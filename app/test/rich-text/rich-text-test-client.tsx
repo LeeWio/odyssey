@@ -1,4 +1,5 @@
 "use client";
+import { normalizeRichTextDocument } from "@/components/rich-text/utils/document-normalizer";
 
 import { Button } from "@heroui/react";
 import type { Editor, JSONContent } from "@tiptap/react";
@@ -80,6 +81,90 @@ const HIGHLIGHTED_CODE_DOCUMENT: JSONContent = {
   ],
 };
 
+const MORPH_SNIPPETS = [
+  {
+    name: "Basic",
+    fileName: "counter.tsx",
+    language: "tsx",
+    code: 'import { useState } from "react";\n\nexport function Counter() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      {count} clicks\n    </button>\n  );\n}',
+  },
+  {
+    name: "Props",
+    fileName: "counter.tsx",
+    language: "tsx",
+    highlight: "3-5, 11",
+    code: 'import { useState } from "react";\n\ninterface CounterProps {\n  step?: number;\n}\n\nexport function Counter({ step = 1 }: CounterProps) {\n  const [count, setCount] = useState(0);\n\n  return (\n    <button onClick={() => setCount(count + step)}>\n      {count} clicks\n    </button>\n  );\n}',
+  },
+  {
+    name: "Animated",
+    fileName: "counter.tsx",
+    language: "tsx",
+    highlight: "2, 12-14",
+    code: 'import { useState } from "react";\nimport { motion } from "motion/react";\n\ninterface CounterProps {\n  step?: number;\n}\n\nexport function Counter({ step = 1 }: CounterProps) {\n  const [count, setCount] = useState(0);\n\n  return (\n    <motion.button whileTap={{ scale: 0.96 }} onClick={() => setCount(count + step)}>\n      {count} clicks\n    </motion.button>\n  );\n}',
+  },
+];
+const CODE_MORPH_DOCUMENT: JSONContent = {
+  type: "doc",
+  content: [
+    { type: "paragraph" },
+    ...(
+      [
+        ["segment", "inset"],
+        ["windows", "solid"],
+        ["none", "inset"],
+        ["windows", "inset"],
+      ] as const
+    ).map(([chrome, frame], index) => ({
+      type: HIGHLIGHTED_CODE_BLOCK,
+      attrs: {
+        chrome,
+        frame,
+        presentation: { theme: "dark", ...(index === 1 && { defaultStep: 1 }) },
+        snippets: index >= 2 ? MORPH_SNIPPETS.slice(0, 1) : MORPH_SNIPPETS,
+      },
+    })),
+    {
+      type: HIGHLIGHTED_CODE_BLOCK,
+      attrs: {
+        chrome: "segment",
+        frame: "inset",
+        presentation: { theme: "light" },
+        snippets: [
+          {
+            name: "routes.ts",
+            language: "typescript",
+            code: [
+              "type Route = { path: string; title: string };",
+              "",
+              "const routes: Route[] = [",
+              ...[
+                "Home",
+                "Journal",
+                "Library",
+                "Projects",
+                "About",
+                "Archive",
+                "Terms",
+                "Privacy",
+                "Contact",
+                "Help",
+                "Search",
+                "Settings",
+              ].map((title) => `  { path: "/${title.toLowerCase()}", title: "${title}" },`),
+              "];",
+              "",
+              "export function findRoute(path: string) {",
+              "  return routes.find((route) => route.path === path);",
+              "}",
+            ].join("\n"),
+          },
+        ],
+      },
+    },
+    { type: "paragraph" },
+  ],
+};
+
 const OUTLINE_DOCUMENT: JSONContent = {
   type: "doc",
   content: Array.from({ length: 6 }, (_, section) => [
@@ -102,6 +187,7 @@ export default function RichTextTestClient({
   outline = false,
   modal = false,
   highlightedCode = false,
+  codeMorph = false,
   postId,
 }: {
   table?: boolean;
@@ -110,13 +196,16 @@ export default function RichTextTestClient({
   outline?: boolean;
   modal?: boolean;
   highlightedCode?: boolean;
+  codeMorph?: boolean;
   postId?: string;
 }) {
   const draftId = table
     ? "browser-table"
-    : highlightedCode
-      ? "highlighted-code-preview"
-      : TEST_DRAFT_ID;
+    : codeMorph
+      ? "code-morph-preview"
+      : highlightedCode
+        ? "highlighted-code-preview"
+        : TEST_DRAFT_ID;
   const initialContent = useMemo<JSONContent>(
     () =>
       typography
@@ -124,10 +213,12 @@ export default function RichTextTestClient({
         : (readRichTextDraft(draftId)?.content ??
           (table
             ? RICH_TEXT_TABLE_FIXTURE
-            : highlightedCode
-              ? HIGHLIGHTED_CODE_DOCUMENT
-              : RICH_TEXT_DOCUMENT_FIXTURE)),
-    [draftId, highlightedCode, table, typography]
+            : codeMorph
+              ? CODE_MORPH_DOCUMENT
+              : highlightedCode
+                ? HIGHLIGHTED_CODE_DOCUMENT
+                : RICH_TEXT_DOCUMENT_FIXTURE)),
+    [draftId, highlightedCode, codeMorph, table, typography]
   );
   const [reading, setReading] = useState(false);
   const [previewContent, setPreviewContent] = useState(initialContent);
@@ -156,7 +247,7 @@ export default function RichTextTestClient({
       return;
     }
 
-    editor.commands.setContent(draft.content, {
+    editor.commands.setContent(normalizeRichTextDocument(draft.content), {
       emitUpdate: true,
       errorOnInvalidContent: true,
     });
@@ -168,7 +259,9 @@ export default function RichTextTestClient({
       <main className="grid gap-6 p-6 md:grid-cols-2">
         {(["First editor", "Second editor"] as const).map((label) => (
           <section key={label} aria-label={label} className="h-[700px] min-w-0">
-            <RichText content={RICH_TEXT_TABLE_FIXTURE} />
+            <RichText
+              content={highlightedCode ? HIGHLIGHTED_CODE_DOCUMENT : RICH_TEXT_TABLE_FIXTURE}
+            />
           </section>
         ))}
       </main>

@@ -17,7 +17,12 @@ import { TaskItem } from "@tiptap/extension-list";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import { FindAndReplace } from "@tiptap/extension-find-and-replace";
 import { Markdown } from "@tiptap/markdown";
-import { HighlightedCodeBlock } from "../code-block/code-block-extension";
+import { CodeEditing } from "../code-block/code-editing";
+import {
+  NativeCodeBlock,
+  CodeSnippet,
+  HighlightedCodeBlock,
+} from "../code-block/code-block-extension";
 
 import { createDocumentExtensions, createDocumentStarterKit } from "./reading-schema";
 import { TaskItemNodeView } from "./task-list/task-item-node-view";
@@ -63,6 +68,8 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
   // The interactive replacements extend the same node definitions used by SSR.
   const nodeViews: AnyExtension[] = [
     HighlightedCodeBlock,
+    NativeCodeBlock,
+    CodeSnippet,
     Image,
     ImageUpload,
     Audio,
@@ -85,6 +92,7 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
 
   return [
     ...schema,
+    CodeEditing.configure({}),
     ...DetailsKit.filter((extension) => !schema.some(({ name }) => name === extension.name)).map(
       (extension) => extension.configure({})
     ),

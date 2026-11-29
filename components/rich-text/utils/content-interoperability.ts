@@ -4,6 +4,7 @@ import { marked } from "marked";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 import { createConversionExtensions } from "../extensions/extension-kit";
+import { normalizeCodeDocument } from "../code-block/code-model";
 import { parseJSONContent } from "./document-normalizer";
 
 export type ContentInteroperabilityFormat = "markdown" | "html" | "json";
@@ -108,7 +109,7 @@ function inspectHTML(source: string): ContentInteroperabilityWarning[] {
 }
 
 function validateAgainstEditor(editor: Editor, document: JSONContent): JSONContent {
-  const node = editor.schema.nodeFromJSON(document);
+  const node = editor.schema.nodeFromJSON(normalizeCodeDocument(document));
   node.check();
   return node.toJSON();
 }
@@ -125,6 +126,7 @@ function canonicalizeForComparison(value: JSONContent, format: ContentInteropera
     const attrs = node.attrs ? { ...node.attrs } : undefined;
     if (attrs) {
       delete attrs.uploadId;
+      delete attrs.codeId;
       if (format === "markdown" && node.type === "heading") {
         delete attrs.id;
         delete attrs["data-toc-id"];

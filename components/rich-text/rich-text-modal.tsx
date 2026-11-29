@@ -289,7 +289,10 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
       const editor = editorRef.current;
       if (!editor) return false;
       try {
-        editor.commands.setContent(content, { emitUpdate: false, errorOnInvalidContent: true });
+        editor.commands.setContent(normalizeRichTextDocument(content), {
+          emitUpdate: false,
+          errorOnInvalidContent: true,
+        });
       } catch {
         setContentSchemaError({ activeId, message: t("unreadable") });
         return false;

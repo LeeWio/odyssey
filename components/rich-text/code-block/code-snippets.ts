@@ -1,10 +1,12 @@
 export interface CodeSnippet {
   name?: string;
+  fileName?: string;
+  highlight?: string;
   language: string | null;
   code: string;
 }
 
-export type CodeSnippetLabel = Pick<CodeSnippet, "name" | "language">;
+export type CodeSnippetLabel = Pick<CodeSnippet, "name" | "language"> & { id?: string };
 
 export const EMPTY_SNIPPET: CodeSnippet = { language: null, code: "" };
 
@@ -16,6 +18,8 @@ export function readCodeSnippets(value: unknown): CodeSnippet[] {
         return [
           {
             ...(name ? { name } : {}),
+            ...(typeof snippet.fileName === "string" ? { fileName: snippet.fileName } : {}),
+            ...(typeof snippet.highlight === "string" ? { highlight: snippet.highlight } : {}),
             language: typeof snippet.language === "string" ? snippet.language : null,
             code: snippet.code,
           },
@@ -61,7 +65,7 @@ const aliases = new Map<string, CodeLanguage>([
 ]);
 
 export function resolveCodeLanguage(value: string | null): CodeLanguage | undefined {
-  if (!value) return undefined;
+  if (typeof value !== "string" || !value) return undefined;
   const language = value.trim().toLowerCase();
   return (
     aliases.get(language) ??
@@ -71,5 +75,13 @@ export function resolveCodeLanguage(value: string | null): CodeLanguage | undefi
 
 export function getSnippetLabel({ name, language }: CodeSnippetLabel, untitled: string) {
   const languageId = resolveCodeLanguage(language);
-  return name || (languageId ? CODE_LANGUAGES[languageId] : language?.trim()) || untitled;
+  return (
+    name ||
+    (languageId
+      ? CODE_LANGUAGES[languageId]
+      : typeof language === "string"
+        ? language.trim()
+        : "") ||
+    untitled
+  );
 }

@@ -18,7 +18,7 @@ export function CopyCodeButton({ copyText }: { copyText: string }) {
 
   return (
     <Tooltip>
-      <Button aria-label={t("copyCode")} isIconOnly variant="ghost" onPress={copy}>
+      <Button aria-label={t("copyCode")} isIconOnly size="sm" variant="ghost" onPress={copy}>
         <Copy aria-hidden="true" />
       </Button>
       <Tooltip.Content>{t("copyCode")}</Tooltip.Content>

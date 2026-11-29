@@ -3,9 +3,18 @@ import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 import { normalizeRichTextDocument } from "../utils/document-normalizer";
-import { HighlightedCodeBlockSchema } from "./code-block-schema";
+import {
+  CodeBlockTextSchema,
+  CodeSnippetSchema,
+  HighlightedCodeBlockSchema,
+} from "./code-block-schema";
+import { codeFiles, normalizeCodeDocument } from "./code-model";
+import { CodeEditing, codeFilesKey } from "./code-editing";
+import { matchMorphTokens, splitMorphTokens } from "./code-morph-tokens";
+import { codeFocusRanges, selectedCodeLines, toggleCodeFocus } from "./code-presentation";
 import { getSnippetLabel, readCodeSnippets } from "./code-snippets";
 import { highlightCode } from "./highlight-code";
+import { TextSelection } from "@tiptap/pm/state";
 
 const snippets = [
   {
@@ -15,7 +24,7 @@ const snippets = [
   },
   { language: null, code: "" },
 ];
-const document: JSONContent = {
+const legacy: JSONContent = {
   type: "doc",
   content: [
     {
@@ -24,88 +33,253 @@ const document: JSONContent = {
     },
   ],
 };
+const document = normalizeRichTextDocument(legacy);
+const extensions = () => [
+  StarterKit.configure({ codeBlock: false }),
+  CodeBlockTextSchema,
+  CodeSnippetSchema,
+  HighlightedCodeBlockSchema,
+  Markdown,
+];
 
-describe("highlighted code block", () => {
-  it("round-trips snippets and line number preferences through HTML and Markdown", () => {
-    const extensions = [StarterKit, HighlightedCodeBlockSchema, Markdown];
-    const html = generateHTML(document, extensions);
-    expect(html).toContain("&lt;script&gt;");
-    expect(generateJSON(html, extensions)).toEqual(document);
-    const legacyHtml = html.replace(' data-show-line-numbers="false"', "");
-    expect(generateJSON(legacyHtml, extensions).content?.[0]?.attrs).toMatchObject({
-      frame: "inset",
-      showLineNumbers: true,
+describe("native code topic", () => {
+  it("toggles the lines covered by the live selection, preserving other focus ranges", () => {
+    const source = "one\r\ntwo\r\nthree\r\nfour";
+    const selection = selectedCodeLines(source, 5, 17);
+    expect(selection).toEqual({ from: 1, count: 2 });
+    expect(selectedCodeLines(source, 10, 10)).toEqual({ from: 2, count: 1 });
+    expect(toggleCodeFocus("1, 4", 4, selection)).toBe("1-4");
+    expect(toggleCodeFocus("1-4", 4, selection)).toBe("1, 4");
+  });
+  it("migrates legacy sources to text without losing whitespace and is idempotent", () => {
+    expect(codeFiles(document.content![0]!)).toMatchObject(snippets);
+    expect(document.content![0]!.attrs).not.toHaveProperty("snippets");
+    expect(normalizeRichTextDocument(document)).toEqual(document);
+    expect(document.content![0]!.content![0]!.content![0]!.text).toBe(snippets[0]!.code);
+  });
+  it("preserves reserved identities and repairs duplicates", () => {
+    const content = normalizeCodeDocument({
+      type: "doc",
+      content: [
+        { type: "codeBlock" },
+        { type: "codeBlock", attrs: { codeId: "code-1" } },
+        { type: "codeBlock", attrs: { codeId: "code-1" } },
+      ],
     });
-
-    const editor = new Editor({ extensions });
-    try {
-      const markdown = editor.markdown!.serialize(document);
-      expect(editor.markdown!.parse(markdown)).toEqual(document);
-      expect(editor.markdown!.parse("```ts\nconst ordinary = true;\n```").content?.[0]?.type).toBe(
-        "codeBlock"
-      );
-    } finally {
-      editor.destroy();
-    }
+    expect(content.content![1]!.attrs!.codeId).toBe("code-1");
+    expect(new Set(content.content!.map((node) => node.attrs!.codeId)).size).toBe(3);
   });
-
-  it.each(["windows", "none"])("round-trips %s chrome with a solid frame", (chrome) => {
-    const extensions = [StarterKit, HighlightedCodeBlockSchema, Markdown];
-    const content = {
-      ...document,
-      content: [
-        {
-          ...document.content![0],
-          attrs: { chrome, frame: "solid", snippets: snippets.slice(0, 1), showLineNumbers: false },
-        },
-      ],
-    };
-    const html = generateHTML(content, extensions);
-    expect(html).toContain('data-frame="solid"');
-    expect(generateJSON(html, extensions)).toEqual(content);
-    const editor = new Editor({ extensions });
-    try {
-      const markdown = editor.markdown!.serialize(content);
-      expect(editor.markdown!.parse(markdown)).toEqual(content);
-    } finally {
-      editor.destroy();
-    }
+  it("prefers new text over stale legacy attributes", () => {
+    const mixed = structuredClone(document);
+    mixed.content![0]!.attrs!.snippets = [{ code: "stale", language: null }];
+    expect(normalizeCodeDocument(mixed)).toEqual(document);
   });
-
-  it.each(["windows", "none"])("preserves all legacy %s snippets in Segment", (chrome) => {
-    const extensions = [StarterKit, HighlightedCodeBlockSchema, Markdown];
-    const legacyDocument = {
-      ...document,
-      content: [
-        {
-          ...document.content![0],
-          attrs: { chrome, frame: "inset", snippets, showLineNumbers: false },
-        },
-      ],
-    };
-    const legacyHtml = generateHTML(document, extensions).replace(
-      'data-highlighted-code-block=""',
-      `data-highlighted-code-block="" data-chrome="${chrome}"`
-    );
-    expect(normalizeRichTextDocument(legacyDocument)).toEqual(document);
-    expect(generateJSON(legacyHtml, extensions)).toEqual(document);
-    expect(generateHTML(legacyDocument, extensions)).not.toContain("data-chrome");
-    const editor = new Editor({ extensions });
-    try {
-      const legacyMarkdown = editor
-        .markdown!.serialize(document)
-        .replace(
-          'data-highlighted-code-block=""',
-          `data-highlighted-code-block="" data-chrome="${chrome}"`
+  it.each(["segment", "windows", "none"])(
+    "round-trips HTML and Markdown with %s chrome",
+    (chrome) => {
+      const content = normalizeCodeDocument({
+        ...legacy,
+        content: [
+          {
+            ...legacy.content![0],
+            attrs: {
+              chrome,
+              frame: "solid",
+              snippets: snippets.slice(0, chrome === "segment" ? 2 : 1),
+              showLineNumbers: false,
+            },
+          },
+        ],
+      });
+      const html = generateHTML(content, extensions());
+      expect(html).toContain("&lt;script&gt;");
+      expect(generateJSON(html, extensions())).toEqual(content);
+      const editor = new Editor({ extensions: extensions() });
+      try {
+        expect(editor.markdown!.parse(editor.markdown!.serialize(content))).toEqual(content);
+        expect(editor.markdown!.parse("```ts\nconst ordinary = true;\n```").content![0]!.type).toBe(
+          "codeBlock"
         );
-      expect(editor.markdown!.parse(legacyMarkdown)).toEqual(document);
-      expect(editor.markdown!.parse(editor.markdown!.serialize(legacyDocument))).toEqual(document);
+      } finally {
+        editor.destroy();
+      }
+    }
+  );
+  it.each(["\r\n", "\r", "\n"])(
+    "preserves %j line endings, empty files and unknown languages in group exports",
+    (newline) => {
+      const content = normalizeCodeDocument({
+        type: "doc",
+        content: [
+          {
+            type: "highlightedCodeBlock",
+            attrs: {
+              snippets: [
+                { code: `a${newline}b${newline}`, name: '<>&"', language: "unrecognized" },
+                { code: "", language: null },
+              ],
+            },
+          },
+        ],
+      });
+      expect(generateJSON(generateHTML(content, extensions()), extensions())).toEqual(content);
+      const editor = new Editor({ extensions: extensions() });
+      try {
+        expect(editor.markdown!.parse(editor.markdown!.serialize(content))).toEqual(content);
+      } finally {
+        editor.destroy();
+      }
+    }
+  );
+  it("uses native text selection and history for source editing", () => {
+    const editor = new Editor({ extensions: [...extensions(), CodeEditing], content: document });
+    try {
+      editor.commands.setTextSelection(2);
+      editor.commands.insertContent("X");
+      expect(editor.state.doc.textContent).toContain("X  const");
+      editor.commands.undo();
+      expect(editor.getJSON().content![0]).toEqual(document.content![0]);
+      editor.commands.redo();
+      expect(editor.state.doc.textContent).toContain("X  const");
+      const second = 1 + editor.state.doc.firstChild!.firstChild!.nodeSize;
+      editor.view.dispatch(
+        editor.state.tr.setSelection(TextSelection.create(editor.state.doc, second + 1))
+      );
+      expect(
+        codeFilesKey.getState(editor.state)?.active.get(document.content![0]!.attrs!.codeId)
+      ).toBe(document.content![0]!.content![1]!.attrs!.codeId);
     } finally {
       editor.destroy();
     }
   });
-
-  it("labels unnamed legacy snippets using their language or the localized fallback", () => {
+  it("preserves single-file metadata in Markdown and uses safe fences for ordinary source", () => {
+    const editor = new Editor({ extensions: extensions() });
+    try {
+      const content = {
+        type: "doc",
+        content: [
+          {
+            type: "codeBlock",
+            attrs: {
+              codeId: "single",
+              fileName: null,
+              highlight: null,
+              presentation: null,
+              name: "index.ts",
+              language: "ts",
+              chrome: "none",
+              frame: "solid",
+              showLineNumbers: false,
+            },
+            content: [{ type: "text", text: "a\r\nb\r\n" }],
+          },
+        ],
+      };
+      expect(editor.markdown!.parse(editor.markdown!.serialize(content))).toEqual(content);
+      const ordinary = {
+        type: "doc",
+        content: [
+          {
+            type: "codeBlock",
+            attrs: { language: "md" },
+            content: [{ type: "text", text: "```html\n<script>\n```" }],
+          },
+        ],
+      };
+      expect(
+        editor.markdown!.parse(editor.markdown!.serialize(ordinary)).content![0]!.content
+      ).toEqual(ordinary.content[0]!.content);
+    } finally {
+      editor.destroy();
+    }
+  });
+  it("validates presentation metadata and preserves it through HTML and Markdown", () => {
+    const content = normalizeCodeDocument({
+      type: "doc",
+      content: [
+        {
+          type: "highlightedCodeBlock",
+          attrs: {
+            presentation: {
+              autoplay: true,
+              defaultStep: 1,
+              duration: 5000,
+              theme: "light",
+              accent: "#3e6aba",
+              surface: "url(example)",
+              unknown: true,
+            },
+            snippets: [
+              { code: "let value = 1;\r\n", fileName: 'x<&".ts', highlight: "1 - 3, 5" },
+              { code: "let value = 2;", highlight: "9-2" },
+            ],
+          },
+        },
+      ],
+    });
+    const block = content.content![0]!;
+    expect(block.attrs!.presentation).toEqual({
+      autoplay: true,
+      defaultStep: 1,
+      duration: 1000,
+      theme: "light",
+      accent: "#3e6aba",
+    });
+    expect(codeFiles(block)).toMatchObject([
+      { fileName: 'x<&".ts', highlight: "1-3, 5", code: "let value = 1;\r\n" },
+      { code: "let value = 2;" },
+    ]);
+    expect(block.content![1]!.attrs!.highlight).toBeNull();
+    expect(generateJSON(generateHTML(content, extensions()), extensions())).toEqual(content);
+    const editor = new Editor({ extensions: extensions() });
+    try {
+      expect(editor.markdown!.parse(editor.markdown!.serialize(content))).toEqual(content);
+    } finally {
+      editor.destroy();
+    }
+    expect(codeFocusRanges("2-4, 3, 5, 9-12", 10)).toEqual([
+      { from: 1, count: 4 },
+      { from: 8, count: 2 },
+    ]);
+  });
+  it("matches repeated tokens by context and bounds work on long input", () => {
+    expect(matchMorphTokens(["+", "x", "y"], ["+", "+", "x", "y"])).toEqual([
+      [0, 1],
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(splitMorphTokens("α\r\n  x😀")).toEqual([
+      { start: 0, text: "α" },
+      { start: 5, text: "x" },
+      { start: 6, text: "😀" },
+    ]);
+    expect(splitMorphTokens("x".repeat(8001))).toBeNull();
+    expect(splitMorphTokens("+".repeat(501))).toBeNull();
+    expect(matchMorphTokens(Array<string>(501).fill("+"), ["+"])).toEqual([]);
+  });
+  it("indents and outdents selected source including an empty first line", () => {
+    const editor = new Editor({
+      extensions: [...extensions(), CodeEditing],
+      content: {
+        type: "doc",
+        content: [{ type: "codeBlock", content: [{ type: "text", text: "\nfirst" }] }],
+      },
+    });
+    try {
+      editor.commands.setTextSelection({ from: 1, to: 7 });
+      editor.view.someProp("handleKeyDown", (handler) =>
+        handler(editor.view, new KeyboardEvent("keydown", { key: "Tab" }))
+      );
+      expect(editor.state.doc.firstChild!.textContent).toBe("  \n  first");
+      editor.view.someProp("handleKeyDown", (handler) =>
+        handler(editor.view, new KeyboardEvent("keydown", { key: "Tab", shiftKey: true }))
+      );
+      expect(editor.state.doc.firstChild!.textContent).toBe("\nfirst");
+    } finally {
+      editor.destroy();
+    }
+  });
+  it("labels unnamed files using language or localized fallback", () => {
     const [typed, plain] = readCodeSnippets([
       { language: "ts", code: "" },
       { language: null, code: "" },
@@ -113,11 +287,18 @@ describe("highlighted code block", () => {
     expect(getSnippetLabel(typed!, "Untitled")).toBe("TypeScript");
     expect(getSnippetLabel(plain!, "Untitled")).toBe("Untitled");
   });
-
-  it("uses Shiki aliases and themes, with a plain fallback for unknown languages", async () => {
+  it("uses aliases and dual themes with safe fallback", async () => {
     const tokens = await highlightCode(snippets[0]!);
-    const keyword = tokens?.flat().find(({ content }) => content === "const");
-    expect(keyword?.htmlStyle).toMatchObject({ color: "#D73A49", "--shiki-dark": "#F97583" });
-    await expect(highlightCode({ language: "unknown", code: "sample" })).resolves.toBeNull();
+    expect(tokens?.flat().find(({ content }) => content === "const")?.htmlStyle).toMatchObject({
+      color: "#D73A49",
+      "--shiki-dark": "#F97583",
+    });
+    await expect(highlightCode({ code: "sample", language: "unknown" })).resolves.toBeNull();
+  });
+  it("enforces total and line length budgets", async () => {
+    await expect(highlightCode({ code: "x".repeat(2001), language: "ts" })).resolves.toBeNull();
+    await expect(highlightCode({ code: "x\n".repeat(25001), language: "ts" })).resolves.toBeNull();
+    expect(await highlightCode({ code: "x".repeat(2000), language: "ts" })).not.toBeNull();
+    expect(await highlightCode({ code: "x\n".repeat(25000), language: "ts" })).not.toBeNull();
   });
 });

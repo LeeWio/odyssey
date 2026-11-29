@@ -38,7 +38,7 @@ function createHighlighter() {
 let highlighterPromise: ReturnType<typeof createHighlighter> | undefined;
 const languageLoads = new Map<string, Promise<void>>();
 
-export async function highlightCode({ code, language }: CodeSnippet) {
+async function tokenizeCode({ code, language }: CodeSnippet) {
   const lang = resolveCodeLanguage(language);
   if (
     !lang ||
@@ -71,4 +71,48 @@ export async function highlightCode({ code, language }: CodeSnippet) {
   }
 }
 
-export type HighlightedLines = Awaited<ReturnType<typeof highlightCode>>;
+export type HighlightedLines = Awaited<ReturnType<typeof tokenizeCode>>;
+
+// LRU bounds source retention as well as token count. In-flight requests are shared.
+const cache = new Map<string, { tokens: HighlightedLines; size: number }>();
+const pending = new Map<string, Promise<HighlightedLines>>();
+const MAX_CACHE_ENTRIES = 24;
+const MAX_CACHE_CHARACTERS = 200_000;
+let retainedCharacters = 0;
+export async function highlightCode(
+  snippet: CodeSnippet
+): Promise<Awaited<ReturnType<typeof tokenizeCode>>> {
+  const language = resolveCodeLanguage(snippet.language);
+  if (
+    !language ||
+    !snippet.code ||
+    snippet.code.length > MAX_HIGHLIGHT_LENGTH ||
+    snippet.code.split(/\r\n|\r|\n/).some((line) => line.length > MAX_HIGHLIGHT_LINE_LENGTH)
+  )
+    return null;
+  const key = `${language}\0${snippet.code}`;
+  const hit = cache.get(key);
+  if (hit) {
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit.tokens;
+  }
+  const running = pending.get(key);
+  if (running) return running;
+  const job = tokenizeCode(snippet)
+    .then((tokens) => {
+      if (tokens) {
+        cache.set(key, { tokens, size: snippet.code.length });
+        retainedCharacters += snippet.code.length;
+        while (cache.size > MAX_CACHE_ENTRIES || retainedCharacters > MAX_CACHE_CHARACTERS) {
+          const oldest = cache.keys().next().value!;
+          retainedCharacters -= cache.get(oldest)!.size;
+          cache.delete(oldest);
+        }
+      }
+      return tokens;
+    })
+    .finally(() => pending.delete(key));
+  pending.set(key, job);
+  return job;
+}

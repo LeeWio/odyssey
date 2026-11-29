@@ -1,36 +1,183 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { readCodeBlockChrome } from "./code-block-chrome";
 import { readCodeBlockFrame } from "./code-block-frame";
+import { getCodeLineCount } from "./code-line-numbers";
+import { readCodePresentation } from "./code-presentation";
+import { CodePreview } from "./code-preview";
 import { CodeWidget } from "./code-widget";
 import type { CodeSnippet } from "./code-snippets";
+import type { HighlightedLines } from "./highlight-code";
+import { useCodeMorph } from "./use-code-morph";
+import { useCodePlayback } from "./use-code-playback";
+
+function tokenKey(item: CodeSnippet) {
+  return `${item.language}\0${item.code}`;
+}
 
 export function ReadingCodeWidget({
   chrome,
   frame,
   snippets,
+  presentation,
+  showLineNumbers,
+  initialTokens,
 }: {
   chrome: unknown;
   frame: unknown;
-  snippets: (CodeSnippet & { panel: ReactNode })[];
+  snippets: readonly (CodeSnippet & { id?: string })[];
+  presentation?: unknown;
+  showLineNumbers?: boolean;
+  initialTokens?: HighlightedLines;
 }) {
-  const [index, setSelectedIndex] = useState(0);
-  const selectedIndex = Math.min(index, snippets.length - 1);
+  const appearance = readCodeBlockChrome(chrome);
+  const minimal = appearance === "none";
+  const settings = useMemo(() => readCodePresentation(presentation), [presentation]);
+  const initial = Math.min(settings.defaultStep, Math.max(0, snippets.length - 1));
+  const [index, setIndex] = useState(initial);
+  const [overflow, setOverflow] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const ghosts = useRef<HTMLDivElement>(null);
+  const cache = useRef(new Map<string, HighlightedLines>());
+  const [loaded, setLoaded] = useState<{ key: string; tokens: HighlightedLines }>();
+  const reduced = useReducedMotionPreference();
+  const selectedIndex = minimal ? initial : Math.min(index, snippets.length - 1);
   const snippet = snippets[selectedIndex];
-  if (!snippet) return null;
+  const key = snippet ? tokenKey(snippet) : "";
+  const animateSwitch = !reduced && snippets.length > 1;
+  const { capture, clear } = useCodeMorph(viewport, ghosts, {
+    step: selectedIndex,
+    animateTokens: !minimal && settings.morph && animateSwitch,
+    animateHeight: animateSwitch && appearance === "segment",
+    milliseconds: settings.duration,
+  });
 
+  const select = (next: number) => {
+    const target = snippets[next];
+    if (!target || next === selectedIndex) return;
+    const targetKey = tokenKey(target);
+    const tokens = cache.current.get(targetKey);
+    capture();
+    setLoaded(tokens === undefined ? undefined : { key: targetKey, tokens });
+    setIndex(next);
+  };
+
+  const { inView, handlers, control } = useCodePlayback({
+    root,
+    settings,
+    index: selectedIndex,
+    count: snippets.length,
+    enabled: !minimal,
+    reduced,
+    select,
+    observe: true,
+  });
+
+  useEffect(() => {
+    const pre = root.current?.querySelector("pre");
+    if (!pre || settings.longLines !== "fade") return;
+    const update = () => setOverflow(pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1);
+    const observer = new ResizeObserver(update);
+    observer.observe(pre);
+    if (pre.firstElementChild) observer.observe(pre.firstElementChild);
+    pre.addEventListener("scroll", update);
+    update();
+    return () => {
+      observer.disconnect();
+      pre.removeEventListener("scroll", update);
+    };
+  }, [key, settings.longLines, loaded]);
+
+  useEffect(() => {
+    if (!snippet || !inView) return;
+    let active = true;
+    const read = async (item: CodeSnippet) => {
+      const cacheKey = tokenKey(item);
+      if (cache.current.has(cacheKey)) return cache.current.get(cacheKey)!;
+      const { highlightCode } = await import("./highlight-code");
+      const tokens = await highlightCode(item);
+      if (active) {
+        if (cache.current.size >= 4) cache.current.delete(cache.current.keys().next().value!);
+        cache.current.set(cacheKey, tokens);
+      }
+      return tokens;
+    };
+    void (async () => {
+      if (selectedIndex !== initial || initialTokens === undefined) {
+        const tokens = await read(snippet);
+        if (active) setLoaded({ key, tokens });
+      }
+      const next = minimal ? undefined : snippets[(selectedIndex + 1) % snippets.length];
+      if (active && next && next !== snippet) await read(next);
+    })().catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [inView, initial, initialTokens, key, minimal, selectedIndex, snippet, snippets]);
+
+  const groupHeight = useMemo(() => {
+    if (appearance !== "windows" || settings.height !== "stable" || snippets.length < 2)
+      return undefined;
+    return snippets.reduce(
+      (height, item) => Math.max(height, getCodeLineCount(item.code) * settings.lineHeight),
+      0
+    );
+  }, [appearance, settings.height, settings.lineHeight, snippets]);
+
+  if (!snippet) return null;
+  const tokens =
+    selectedIndex === initial && initialTokens !== undefined
+      ? initialTokens
+      : loaded?.key === key
+        ? loaded.tokens
+        : null;
   return (
-    <div data-reading-code="" className="min-w-0">
+    <div
+      ref={root}
+      data-reading-code=""
+      data-code-overflow={overflow ? "true" : undefined}
+      className="min-w-0"
+      {...handlers}
+    >
       <CodeWidget
-        chrome={readCodeBlockChrome(chrome, snippets.length)}
+        chrome={appearance}
         frame={readCodeBlockFrame(frame)}
         snippets={snippets}
         selectedIndex={selectedIndex}
-        onSelect={setSelectedIndex}
+        onSelect={select}
         copyText={snippet.code}
+        presentation={settings}
+        playback={control}
       >
-        <div key={selectedIndex}>{snippet.panel}</div>
+        <div
+          ref={viewport}
+          data-code-morph-viewport=""
+          className="relative min-w-0"
+          onScrollCapture={clear}
+        >
+          <CodePreview
+            code={snippet.code}
+            tokens={tokens}
+            showLineNumbers={showLineNumbers}
+            presentation={settings}
+            highlight={snippet.highlight}
+            morph={!minimal && settings.morph && snippets.length > 1}
+            allowExpand={!minimal}
+            minHeight={
+              groupHeight === undefined ? undefined : Math.min(groupHeight, settings.maxHeight)
+            }
+            stableHeight={groupHeight !== undefined && groupHeight > settings.maxHeight}
+          />
+          <div
+            ref={ghosts}
+            data-code-morph-ghosts=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden font-mono text-[length:var(--code-size)] leading-[var(--code-line)] whitespace-pre select-none"
+          />
+        </div>
       </CodeWidget>
     </div>
   );

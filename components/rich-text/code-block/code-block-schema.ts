@@ -1,119 +1,226 @@
-import { Node, type JSONContent } from "@tiptap/core";
+import { Node, mergeAttributes, type JSONContent } from "@tiptap/core";
+import { Fragment } from "@tiptap/pm/model";
+import CodeBlock from "@tiptap/extension-code-block";
 import { readCodeBlockChrome } from "./code-block-chrome";
 import { readCodeBlockFrame } from "./code-block-frame";
-import { EMPTY_SNIPPET, readCodeSnippets } from "./code-snippets";
+import {
+  CODE_GROUP,
+  CODE_SNIPPET,
+  codeFiles,
+  codeText,
+  codeFromElement,
+  codeLineEndings,
+  escapeCodeMarkup,
+} from "./code-model";
+import { compactCodePresentation, parseCodePresentation, readCodeFocus } from "./code-presentation";
 
-export const HIGHLIGHTED_CODE_BLOCK = "highlightedCodeBlock";
-const BLOCK_ATTRIBUTE = "data-highlighted-code-block";
-const CHROME_ATTRIBUTE = "data-chrome";
-const FRAME_ATTRIBUTE = "data-frame";
-const LINE_NUMBERS_ATTRIBUTE = "data-show-line-numbers";
+const presentationAttributes = () => ({
+  presentation: {
+    default: null,
+    parseHTML: (el: HTMLElement) =>
+      parseCodePresentation(el.getAttribute("data-code-presentation")),
+    renderHTML: (attrs: Record<string, unknown>) => {
+      const value = compactCodePresentation(attrs.presentation);
+      return value ? { "data-code-presentation": JSON.stringify(value) } : {};
+    },
+  },
+});
+const presentationMarkup = (attrs: Record<string, unknown>) => {
+  const value = compactCodePresentation(attrs.presentation);
+  return value ? ` data-code-presentation="${escapeCodeMarkup(JSON.stringify(value))}"` : "";
+};
+const fileMarkup = (attrs: { fileName?: string; highlight?: string }) =>
+  (attrs.fileName ? ` data-code-file="${escapeCodeMarkup(attrs.fileName)}"` : "") +
+  (attrs.highlight ? ` data-code-focus="${escapeCodeMarkup(readCodeFocus(attrs.highlight))}"` : "");
 
-// Numeric newlines keep a multiline snippet inside a single Markdown HTML block.
-const escapeMarkup = (text: string) =>
-  text.replace(
-    /[&<>"\r\n]/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "\r": "&#13;",
-        "\n": "&#10;",
-      })[character]!
-  );
-
-export const HighlightedCodeBlockSchema = Node.create({
-  name: HIGHLIGHTED_CODE_BLOCK,
-  group: "block",
-  atom: true,
-
+export const HIGHLIGHTED_CODE_BLOCK = CODE_GROUP;
+const fileAttributes = () => ({
+  fileName: {
+    default: null,
+    parseHTML: (el: HTMLElement) => el.getAttribute("data-code-file") || null,
+    renderHTML: (attrs: Record<string, unknown>) =>
+      attrs.fileName ? { "data-code-file": attrs.fileName } : {},
+  },
+  highlight: {
+    default: null,
+    parseHTML: (el: HTMLElement) => readCodeFocus(el.getAttribute("data-code-focus")) || null,
+    renderHTML: (attrs: Record<string, unknown>) =>
+      readCodeFocus(attrs.highlight) ? { "data-code-focus": readCodeFocus(attrs.highlight) } : {},
+  },
+  codeId: {
+    default: null,
+    parseHTML: (el: HTMLElement) => el.getAttribute("data-code-id"),
+    renderHTML: (attrs: Record<string, unknown>) =>
+      attrs.codeId ? { "data-code-id": attrs.codeId } : {},
+  },
+  name: {
+    default: null,
+    parseHTML: (el: HTMLElement) => el.getAttribute("data-name") || null,
+    renderHTML: (attrs: Record<string, unknown>) => (attrs.name ? { "data-name": attrs.name } : {}),
+  },
+});
+export const CodeBlockTextSchema = CodeBlock.extend({
   addAttributes() {
     return {
+      ...this.parent?.(),
+      ...fileAttributes(),
+      ...presentationAttributes(),
+      showLineNumbers: {
+        default: true,
+        parseHTML: (el) => el.getAttribute("data-show-line-numbers") !== "false",
+        renderHTML: (attrs) => ({
+          "data-show-line-numbers": String(attrs.showLineNumbers !== false),
+        }),
+      },
       chrome: {
         default: "segment",
+        parseHTML: (el) => readCodeBlockChrome(el.getAttribute("data-chrome")),
+        renderHTML: (attrs) => ({ "data-chrome": readCodeBlockChrome(attrs.chrome) }),
+      },
+      frame: {
+        default: "inset",
+        parseHTML: (el) => readCodeBlockFrame(el.getAttribute("data-frame")),
+        renderHTML: (attrs) => ({ "data-frame": readCodeBlockFrame(attrs.frame) }),
+      },
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: "pre",
+        preserveWhitespace: "full",
+        getContent: (el, schema) => {
+          const text = codeFromElement(el as HTMLElement);
+          return text ? Fragment.from(schema.text(text)) : Fragment.empty;
+        },
+      },
+    ];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      "pre",
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        "data-code-eol": codeLineEndings(node.textContent),
+      }),
+      [
+        "code",
+        {
+          class: node.attrs.language
+            ? this.options.languageClassPrefix + node.attrs.language
+            : null,
+        },
+        0,
+      ],
+    ];
+  },
+  renderMarkdown(node) {
+    const code = codeText(node),
+      attrs = node.attrs ?? {},
+      language = attrs.language ?? "";
+    if (
+      attrs.name ||
+      attrs.fileName ||
+      attrs.highlight ||
+      compactCodePresentation(attrs.presentation) ||
+      (attrs.chrome && attrs.chrome !== "segment") ||
+      (attrs.frame && attrs.frame !== "inset") ||
+      attrs.showLineNumbers === false ||
+      code.includes("\r") ||
+      /[^\w+#.-]/.test(language)
+    ) {
+      return `<pre data-code-id="${escapeCodeMarkup(attrs.codeId ?? "")}"${presentationMarkup(attrs)}${fileMarkup(attrs)} data-name="${escapeCodeMarkup(attrs.name ?? "")}" data-chrome="${readCodeBlockChrome(attrs.chrome)}" data-frame="${readCodeBlockFrame(attrs.frame)}" data-show-line-numbers="${attrs.showLineNumbers !== false}"><code class="language-${escapeCodeMarkup(language)}">${escapeCodeMarkup(code)}</code></pre>`;
+    }
+    const fence = "`".repeat(
+      Math.max(3, ...Array.from(code.matchAll(/`+/g), (match) => match[0].length + 1))
+    );
+    return `${fence}${language}\n${code}\n${fence}`;
+  },
+}).configure({ exitOnTripleEnter: true, enableTabIndentation: false });
+export const CodeSnippetSchema = Node.create({
+  name: CODE_SNIPPET,
+  content: "text*",
+  marks: "",
+  code: true,
+  defining: true,
+  isolating: true,
+  addAttributes() {
+    return {
+      ...fileAttributes(),
+      language: {
+        default: null,
+        parseHTML: (el) =>
+          el.getAttribute("data-language") ||
+          el.querySelector("code")?.className.replace(/^language-/, "") ||
+          null,
+        renderHTML: (attrs) => ({ "data-language": attrs.language }),
+      },
+    };
+  },
+  parseHTML: () => [
+    {
+      tag: `div[data-highlighted-code-block] > pre`,
+      priority: 100,
+      preserveWhitespace: "full",
+      getContent: (element, schema) => {
+        const text = codeFromElement(element as HTMLElement);
+        return text ? Fragment.from(schema.text(text)) : Fragment.empty;
+      },
+    },
+  ],
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      "pre",
+      mergeAttributes(HTMLAttributes, {
+        "data-code-snippet": "",
+        "data-code-eol": codeLineEndings(node.textContent),
+      }),
+      ["code", 0],
+    ];
+  },
+});
+export const HighlightedCodeBlockSchema = Node.create({
+  name: CODE_GROUP,
+  group: "block",
+  content: `${CODE_SNIPPET}+`,
+  isolating: true,
+  defining: true,
+  addAttributes() {
+    return {
+      codeId: fileAttributes().codeId,
+      ...presentationAttributes(),
+      chrome: {
+        default: "segment",
+        parseHTML: (el) => readCodeBlockChrome(el.getAttribute("data-chrome")),
         rendered: false,
       },
       frame: {
         default: "inset",
+        parseHTML: (el) => readCodeBlockFrame(el.getAttribute("data-frame")),
         rendered: false,
-        parseHTML: (element) => readCodeBlockFrame(element.getAttribute(FRAME_ATTRIBUTE)),
       },
       showLineNumbers: {
         default: true,
-        rendered: false,
-        parseHTML: (element) => element.getAttribute(LINE_NUMBERS_ATTRIBUTE) !== "false",
-      },
-      snippets: {
-        default: [EMPTY_SNIPPET],
+        parseHTML: (el) => el.getAttribute("data-show-line-numbers") !== "false",
         rendered: false,
       },
     };
   },
-
-  parseHTML: () => [
-    {
-      tag: `div[${BLOCK_ATTRIBUTE}]`,
-      getAttrs: (element) => {
-        const snippets = readCodeSnippets(
-          Array.from(element.children).flatMap((pre) => {
-            const code = pre.firstElementChild;
-            return pre.tagName === "PRE" && code?.tagName === "CODE"
-              ? [
-                  {
-                    name: pre.getAttribute("data-name"),
-                    language: pre.getAttribute("data-language"),
-                    code: code.textContent ?? "",
-                  },
-                ]
-              : [];
-          })
-        );
-        return {
-          snippets,
-          chrome: readCodeBlockChrome(element.getAttribute(CHROME_ATTRIBUTE), snippets.length),
-        };
-      },
-    },
-  ],
-
-  renderHTML({ node }) {
-    const snippets = readCodeSnippets(node.attrs.snippets);
-    const chrome = readCodeBlockChrome(node.attrs.chrome, snippets.length);
+  parseHTML: () => [{ tag: "div[data-highlighted-code-block]" }],
+  renderHTML({ node, HTMLAttributes }) {
     return [
       "div",
-      {
-        [BLOCK_ATTRIBUTE]: "",
-        [CHROME_ATTRIBUTE]: chrome === "segment" ? null : chrome,
-        [FRAME_ATTRIBUTE]: readCodeBlockFrame(node.attrs.frame) === "solid" ? "solid" : null,
-        [LINE_NUMBERS_ATTRIBUTE]: node.attrs.showLineNumbers === false ? "false" : null,
-      },
-      ...snippets.map(
-        ({ name, language, code }) =>
-          ["pre", { "data-name": name ?? null, "data-language": language }, ["code", code]] as const
-      ),
+      mergeAttributes(HTMLAttributes, {
+        "data-highlighted-code-block": "",
+        "data-chrome": readCodeBlockChrome(node.attrs.chrome),
+        "data-frame": readCodeBlockFrame(node.attrs.frame),
+        "data-show-line-numbers": String(node.attrs.showLineNumbers !== false),
+      }),
+      0,
     ];
   },
-
-  renderText: ({ node }) =>
-    readCodeSnippets(node.attrs.snippets)
-      .map(({ code }) => code)
-      .join("\n\n"),
-
   renderMarkdown(node: JSONContent) {
-    const snippets = readCodeSnippets(node.attrs?.snippets);
-    const chrome = readCodeBlockChrome(node.attrs?.chrome, snippets.length);
-    const chromeAttribute = chrome === "segment" ? "" : ` ${CHROME_ATTRIBUTE}="${chrome}"`;
-    const frameAttribute =
-      readCodeBlockFrame(node.attrs?.frame) === "solid" ? ` ${FRAME_ATTRIBUTE}="solid"` : "";
-    const markup = snippets.map(({ name, language, code }) => {
-      const nameAttribute = name ? ` data-name="${escapeMarkup(name)}"` : "";
-      const languageAttribute = language ? ` data-language="${escapeMarkup(language)}"` : "";
-      return `<pre${nameAttribute}${languageAttribute}><code>${escapeMarkup(code)}</code></pre>`;
-    });
-    const lineNumbers =
-      node.attrs?.showLineNumbers === false ? ` ${LINE_NUMBERS_ATTRIBUTE}="false"` : "";
-    return `<div ${BLOCK_ATTRIBUTE}=""${chromeAttribute}${frameAttribute}${lineNumbers}>${markup.join("")}</div>`;
+    const attrs = node.attrs ?? {},
+      files = codeFiles(node);
+    return `<div data-highlighted-code-block="" data-code-id="${escapeCodeMarkup(attrs.codeId ?? "")}"${presentationMarkup(attrs)} data-chrome="${readCodeBlockChrome(attrs.chrome)}" data-frame="${readCodeBlockFrame(attrs.frame)}" data-show-line-numbers="${attrs.showLineNumbers !== false}">${files.map((file) => `<pre data-code-id="${escapeCodeMarkup(file.id ?? "")}"${fileMarkup(file)}${file.name ? ` data-name="${escapeCodeMarkup(file.name)}"` : ""}${file.language ? ` data-language="${escapeCodeMarkup(file.language)}"` : ""}><code>${escapeCodeMarkup(file.code)}</code></pre>`).join("")}</div>`;
   },
 });
