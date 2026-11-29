@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.276.0](https://github.com/LeeWio/odyssey/compare/v1.275.0...v1.276.0) (2026-11-29)
+
+
+### Features
+
+* **editor:** polish code block editing and playback ([#227](https://github.com/LeeWio/odyssey/issues/227)) ([916cee9](https://github.com/LeeWio/odyssey/commit/916cee970df554b2afffede0c71043860e7a4966))
+
 ## [1.275.0](https://github.com/LeeWio/odyssey/compare/v1.274.0...v1.275.0) (2026-11-28)
 
 
