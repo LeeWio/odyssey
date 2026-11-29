@@ -20,7 +20,7 @@ test("loads the persisted schema fixture in the real editor", async ({ page }) =
   await expect(page.getByTestId("schema-nodes")).toContainText("taskList");
   await expect(editor.locator('ul[data-type="taskList"]')).toHaveCount(2);
   await expect(editor.locator('li[data-type="taskItem"]')).toHaveCount(3);
-  await expect(editor.locator('pre code[class="language-typescript"]')).toContainText(
+  await expect(editor.locator('pre[data-code-source][data-language="typescript"]')).toContainText(
     "const stable = true;"
   );
   await expect(page.getByText(/\d+ characters, \d+ words/)).toBeVisible();
@@ -54,7 +54,7 @@ test("preserves nested tasks and code language after save and reload", async ({ 
   await expect(editor.locator('ul[data-type="taskList"]')).toHaveCount(2);
   await expect(editor.locator('li[data-type="taskItem"]')).toHaveCount(3);
   await expect(page.getByRole("checkbox", { name: /Completed task/ })).not.toBeChecked();
-  await expect(editor.locator('pre code[class="language-typescript"]')).toContainText(
+  await expect(editor.locator('pre[data-code-source][data-language="typescript"]')).toContainText(
     "const stable = true;"
   );
 });
@@ -208,16 +208,19 @@ test("changes the code language and preserves it after reload", async ({ page })
   const editor = page.locator(editorSelector);
 
   await editor.locator("pre").click();
-  await page.getByRole("button", { name: "Code language: TypeScript" }).click();
+  await page
+    .getByRole("toolbar", { name: "Code block settings", exact: true })
+    .getByRole("button", { name: "Language", exact: true })
+    .click();
   await page.getByRole("menuitemradio", { name: "Python" }).click();
-  await expect(editor.locator('pre code[class="language-python"]')).toContainText(
+  await expect(editor.locator('pre[data-code-source][data-language="python"]')).toContainText(
     "const stable = true;"
   );
 
   await page.getByTestId("save-draft").click();
   await page.reload();
   await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
-  await expect(editor.locator('pre code[class="language-python"]')).toContainText(
+  await expect(editor.locator('pre[data-code-source][data-language="python"]')).toContainText(
     "const stable = true;"
   );
 });

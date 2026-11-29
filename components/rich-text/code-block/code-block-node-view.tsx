@@ -1,226 +1,278 @@
 "use client";
-
-import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { isNodeSelection } from "@tiptap/core";
-import { NodeSelection } from "@tiptap/pm/state";
-import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import {
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FocusEvent,
-} from "react";
-import { CODE_BLOCK_MENU_KEY } from "../menus/code-block-menu/code-block-menu";
-import { CodeBlockMenuContext } from "../menus/code-block-menu/code-block-menu-provider";
-import { readCodeBlockChrome, type CodeBlockChrome } from "./code-block-chrome";
-import { readCodeBlockFrame, type CodeBlockFrame } from "./code-block-frame";
-import { CodePreview } from "./code-preview";
-import { CodeSourceEditor } from "./code-source-editor";
+  NodeViewContent,
+  NodeViewWrapper,
+  useEditorState,
+  type NodeViewProps,
+} from "@tiptap/react";
+import { useCallback, useEffectEvent, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { CodeOverflow } from "./code-overflow";
+import { useTranslations } from "next-intl";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
+import { readCodeBlockChrome } from "./code-block-chrome";
+import { readCodeBlockFrame } from "./code-block-frame";
+import { CodeLineNumbers, getCodeLineCount } from "./code-line-numbers";
+import { codeFiles, CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex } from "./code-model";
+import { activeCodeFile, selectCodeFile, selectedCodeBlock } from "./code-block-actions";
+import { codeFilesKey } from "./code-editing";
 import { CodeWidget } from "./code-widget";
-import { readCodeSnippets, resolveCodeLanguage, type CodeSnippet } from "./code-snippets";
-import type { HighlightedLines } from "./highlight-code";
+import { ReadingCodeWidget } from "./reading-code-widget";
+import { CodeFocusBands } from "./code-preview";
+import { CODE_SOURCE_GEOMETRY, CODE_TEXT_CLASSES, readCodePresentation } from "./code-presentation";
+import { useCodeMorph } from "./use-code-morph";
+import { useCodePlayback } from "./use-code-playback";
 
-function useSnippetHighlight({ code, language }: CodeSnippet) {
-  const [highlight, setHighlight] = useState<{
-    code: string;
-    language: string | null;
-    tokens: HighlightedLines;
-  }>();
-
-  useEffect(() => {
-    if (!resolveCodeLanguage(language) || !code) return;
-    let active = true;
-    void import("./highlight-code")
-      .then(({ highlightCode }) => highlightCode({ code, language }))
-      .then((tokens) => {
-        if (active) setHighlight({ code, language, tokens });
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
+export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
+  const t = useTranslations("CodeBlock");
+  const wrapper = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const ghosts = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotionPreference();
+  const scrolls = (editor.storage.codeEditing as { scrolls: Map<string, { x: number; y: number }> })
+    .scrolls;
+  useLayoutEffect(() => {
+    if (node.type.name === CODE_GROUP) return;
+    const root = wrapper.current,
+      pre = root?.querySelector("pre"),
+      viewport = root?.querySelector("[data-code-scroll]");
+    if (!pre || !viewport) return;
+    const saved = scrolls.get(node.attrs.codeId);
+    if (saved) {
+      pre.scrollLeft = saved.x;
+      viewport.scrollTop = saved.y;
+    }
+    const remember = () => {
+      if (!root?.getBoundingClientRect().height) return;
+      scrolls.delete(node.attrs.codeId);
+      scrolls.set(node.attrs.codeId, { x: pre.scrollLeft, y: viewport.scrollTop });
+      if (scrolls.size > 128) scrolls.delete(scrolls.keys().next().value!);
     };
-  }, [code, language]);
-
-  return highlight?.code === code && highlight.language === language ? highlight.tokens : null;
-}
-
-export function CodeBlockNodeView({
-  editor,
-  getPos,
-  node,
-  selected,
-  updateAttributes,
-}: NodeViewProps) {
-  const { isDisabled, isReadOnly } = useRichTextEditor();
-  const setMenuTarget = useContext(CodeBlockMenuContext);
-  const [index, setIndex] = useState(0);
-  const pendingSelection = useRef<number | null>(null);
-  const snippets = useMemo(() => readCodeSnippets(node.attrs.snippets), [node.attrs.snippets]);
-  const selectedIndex = Math.min(index, snippets.length - 1);
-  const snippet = snippets[selectedIndex]!;
-  const tokens = useSnippetHighlight(snippet);
-  const chrome = readCodeBlockChrome(node.attrs.chrome, snippets.length);
-  const frame = readCodeBlockFrame(node.attrs.frame);
-  const showLineNumbers = node.attrs.showLineNumbers !== false;
-  const canEdit = !isDisabled && !isReadOnly;
-
-  useEffect(() => {
-    const nextIndex = pendingSelection.current;
-    if (nextIndex === null || nextIndex >= snippets.length) return;
-
-    // Let the new Segment item mount before it participates in the shared indicator animation.
+    pre.addEventListener("scroll", remember);
+    viewport.addEventListener("scroll", remember);
+    return () => {
+      pre.removeEventListener("scroll", remember);
+      viewport.removeEventListener("scroll", remember);
+    };
+  }, [node.attrs.codeId, node.type.name, scrolls]);
+  const editable = useSyncExternalStore(
+    useCallback(
+      (notify) => {
+        editor.on("update", notify);
+        return () => {
+          editor.off("update", notify);
+        };
+      },
+      [editor]
+    ),
+    () => !editor.isDestroyed && editor.isEditable,
+    () => false
+  );
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      doc: editor.state.doc,
+      files: codeFilesKey.getState(editor.state),
+      editable: editor.isEditable,
+    }),
+  });
+  const group = node.type.name === CODE_GROUP;
+  useLayoutEffect(() => {
+    if (node.type.name === CODE_GROUP) return;
+    const source = wrapper.current?.querySelector<HTMLElement>("pre[data-node-view-content-react]");
+    if (!source) return;
+    // Keep one editing host (the PM root) and make the PM-owned contentDOM a block, not inline markup.
+    source.toggleAttribute("data-code-source", editable);
+    if (!editable) return;
+    source.setAttribute("aria-label", t("source"));
+    source.setAttribute("data-language", node.attrs.language ?? "");
+    source.setAttribute("spellcheck", "false");
+    source.setAttribute("autocapitalize", "off");
+    source.setAttribute("autocorrect", "off");
+    source.className = `${CODE_SOURCE_GEOMETRY} ${CODE_TEXT_CLASSES} outline-none`;
+  }, [node.type.name, node.attrs.language, editable, t]);
+  const position = getPos();
+  const parent =
+    typeof position === "number" && position >= 0 && position <= state.doc.content.size
+      ? state.doc.resolve(position).parent
+      : null;
+  const child = node.type.name === CODE_SNIPPET;
+  const activeFile = child
+    ? (state.files?.active.get(parent?.attrs.codeId) ??
+      (parent?.type.name === CODE_GROUP
+        ? parent.maybeChild(defaultCodeFileIndex(parent))?.attrs.codeId
+        : undefined))
+    : node.attrs.codeId;
+  const isActiveFile = activeFile === node.attrs.codeId;
+  useLayoutEffect(() => {
+    if (group || !isActiveFile) return;
     const frame = requestAnimationFrame(() => {
-      if (pendingSelection.current !== nextIndex) return;
-      pendingSelection.current = null;
-      setIndex(nextIndex);
+      const root = wrapper.current,
+        saved = scrolls.get(node.attrs.codeId);
+      if (!root?.getBoundingClientRect().height || !saved) return;
+      const pre = root.querySelector("pre"),
+        viewport = root.querySelector("[data-code-scroll]");
+      if (pre) pre.scrollLeft = saved.x;
+      if (viewport) viewport.scrollTop = saved.y;
     });
     return () => cancelAnimationFrame(frame);
-  }, [snippets.length]);
-
-  const selectSnippet = (nextIndex: number) => {
-    pendingSelection.current = null;
-    setIndex(nextIndex);
-  };
-
-  const refreshMenuPosition = useCallback(() => {
-    const { selection } = editor.state;
-    if (isNodeSelection(selection) && selection.from === getPos()) {
-      editor.commands.setMeta(CODE_BLOCK_MENU_KEY, "updatePosition");
-    }
-  }, [editor, getPos]);
-
-  const selectBlock = () => {
-    if (!canEdit || !editor.isEditable) return;
-    const position = getPos();
-    const { selection } = editor.state;
-    if (typeof position !== "number") return;
-    if (!(isNodeSelection(selection) && selection.from === position)) {
-      editor.commands.setNodeSelection(position);
-      return;
-    }
-
-    // The editor can keep its node selection when focus moves back from another control.
-    editor.commands.setMeta(CODE_BLOCK_MENU_KEY, "show");
-    editor.commands.setMeta(CODE_BLOCK_MENU_KEY, "updatePosition");
-  };
-
-  const updateBlock = useCallback(
-    (attributes: {
-      snippets?: CodeSnippet[];
-      showLineNumbers?: boolean;
-      chrome?: CodeBlockChrome;
-      frame?: CodeBlockFrame;
-    }) => {
-      const position = getPos();
-      const { selection } = editor.state;
-      if (typeof position !== "number") return;
-      if (!isNodeSelection(selection) || selection.from !== position) {
-        updateAttributes(attributes);
-        return;
-      }
-
-      // Changing an atom's attributes can move its node selection to a neighboring block.
-      const transaction = editor.state.tr.setNodeMarkup(position, undefined, {
-        ...selection.node.attrs,
-        ...attributes,
-      });
-      transaction.setSelection(NodeSelection.create(transaction.doc, position));
-      editor.view.dispatch(transaction);
-    },
-    [editor, getPos, updateAttributes]
-  );
-
-  useLayoutEffect(() => {
-    if (!selected || !canEdit || !setMenuTarget) return;
-
-    setMenuTarget({
-      getPos,
-      snippets,
-      selectedIndex,
-      chrome,
-      frame,
-      showLineNumbers,
-      onSnippetsChange: (nextSnippets, nextIndex) => {
-        const isAdding = nextSnippets.length > snippets.length;
-        if (isAdding && chrome !== "segment") return;
-        pendingSelection.current = isAdding ? nextIndex : null;
-        updateBlock({ snippets: nextSnippets, chrome });
-        if (!isAdding) setIndex(nextIndex);
-      },
-      onChromeChange: (nextChrome) => {
-        if (
-          nextChrome !== chrome &&
-          nextChrome === readCodeBlockChrome(nextChrome, snippets.length)
-        ) {
-          updateBlock({ chrome: nextChrome });
-        }
-      },
-      onLineNumbersChange: (show) => updateBlock({ showLineNumbers: show }),
-      onFrameChange: (nextFrame) => updateBlock({ frame: nextFrame }),
+  }, [group, isActiveFile, node.attrs.codeId, scrolls]);
+  const files = group
+    ? codeFiles(node.toJSON())
+    : [
+        {
+          id: node.attrs.codeId,
+          name: node.attrs.name,
+          language: node.attrs.language,
+          highlight: node.attrs.highlight,
+          fileName: node.attrs.fileName,
+          code: node.textContent,
+        },
+      ];
+  const index = activeCodeFile(editor.state, node);
+  const file = files[index]!;
+  const display = child ? (parent?.attrs ?? node.attrs) : node.attrs;
+  const chrome = readCodeBlockChrome(display.chrome),
+    frame = readCodeBlockFrame(display.frame);
+  const settings = readCodePresentation(display.presentation);
+  const count = getCodeLineCount(node.textContent);
+  let groupHeight = 0;
+  if (
+    child &&
+    chrome === "windows" &&
+    settings.height === "stable" &&
+    parent &&
+    parent.childCount > 1
+  ) {
+    parent.forEach((member) => {
+      groupHeight = Math.max(
+        groupHeight,
+        getCodeLineCount(member.textContent) * settings.lineHeight
+      );
     });
-    return () => setMenuTarget((target) => (target?.getPos === getPos ? null : target));
-  }, [
-    canEdit,
-    chrome,
-    frame,
-    getPos,
-    selected,
-    selectedIndex,
-    setMenuTarget,
-    showLineNumbers,
-    snippets,
-    updateBlock,
-  ]);
-
+  }
+  const animateSwitch = editable && group && files.length > 1 && !reduced;
+  const { capture, clear } = useCodeMorph(viewport, ghosts, {
+    step: file.id ?? index,
+    animateTokens: animateSwitch && settings.morph,
+    animateHeight: animateSwitch && chrome === "segment",
+    milliseconds: settings.duration,
+    nativeLineHeight: settings.lineHeight,
+  });
+  const captureBeforeSwitch = useEffectEvent(capture);
+  useLayoutEffect(() => {
+    const root = wrapper.current;
+    if (!group || !root) return;
+    const beforeSwitch = () => captureBeforeSwitch();
+    root.addEventListener("code-morph-capture", beforeSwitch);
+    return () => root.removeEventListener("code-morph-capture", beforeSwitch);
+  }, [group]);
+  const reader = (
+    <ReadingCodeWidget
+      chrome={chrome}
+      frame={frame}
+      snippets={files}
+      presentation={display.presentation}
+      showLineNumbers={display.showLineNumbers !== false}
+    />
+  );
+  const select = (selected: number, automatic = false) => {
+    const pos = getPos();
+    if (typeof pos !== "number") return;
+    const current = editor.state.doc.nodeAt(pos);
+    if (!current || current.attrs.codeId !== node.attrs.codeId) return;
+    const editingThisBlock = selectedCodeBlock(editor.state)?.pos === pos;
+    if (automatic && editingThisBlock && editor.view.hasFocus()) return;
+    selectCodeFile(editor, pos, current, selected, !automatic || editingThisBlock);
+  };
+  const playbackEnabled = editable && group && chrome !== "none" && settings.autoplay;
+  const { handlers, control } = useCodePlayback({
+    root: wrapper,
+    settings,
+    index,
+    count: files.length,
+    enabled: playbackEnabled,
+    reduced,
+    select,
+  });
+  const body =
+    group || !editable ? (
+      <NodeViewContent className="min-w-0" />
+    ) : (
+      <CodeOverflow
+        count={count}
+        maxHeight={settings.maxHeight}
+        lineHeight={settings.lineHeight}
+        allowExpand={chrome !== "none"}
+        stableHeight={groupHeight > settings.maxHeight}
+        duration={settings.duration}
+      >
+        <div
+          className={`relative isolate flex min-w-0 ${CODE_TEXT_CLASSES}`}
+          dir="ltr"
+          style={
+            groupHeight > 0 ? { minHeight: Math.min(groupHeight, settings.maxHeight) } : undefined
+          }
+        >
+          {settings.focus && <CodeFocusBands highlight={node.attrs.highlight} count={count} />}
+          {display.showLineNumbers !== false && (
+            <div contentEditable={false} className="relative shrink-0 pe-4">
+              <CodeLineNumbers count={count} />
+            </div>
+          )}
+          <NodeViewContent className="focus-within:outline-accent/40 relative min-w-0 flex-1 outline-none focus-within:outline-2 focus-within:outline-offset-2" />
+        </div>
+      </CodeOverflow>
+    );
   return (
     <NodeViewWrapper
-      contentEditable={false}
+      ref={wrapper}
       className="min-w-0"
       data-code-block-editor=""
-      onFocus={(event: FocusEvent<HTMLElement>) => {
-        if (event.currentTarget.contains(event.target)) selectBlock();
-      }}
+      data-code-file-id={child ? node.attrs.codeId : undefined}
+      {...handlers}
     >
-      <CodeWidget
-        chrome={chrome}
-        frame={frame}
-        snippets={snippets}
-        selectedIndex={selectedIndex}
-        onSelect={(nextIndex) => {
-          selectSnippet(nextIndex);
-          selectBlock();
-        }}
-        onLayoutTransitionEnd={canEdit ? refreshMenuPosition : undefined}
-        copyText={snippet.code}
-      >
-        {canEdit ? (
-          <CodeSourceEditor
-            key={selectedIndex}
-            code={snippet.code}
-            tokens={tokens}
-            showLineNumbers={showLineNumbers}
-            onChange={(code) =>
-              updateBlock({
-                snippets: snippets.map((item, index) =>
-                  index === selectedIndex ? { ...item, code } : item
-                ),
-              })
-            }
-          />
-        ) : (
-          <CodePreview
-            key={selectedIndex}
-            code={snippet.code}
-            tokens={tokens}
-            showLineNumbers={showLineNumbers}
-          />
-        )}
-      </CodeWidget>
+      {!child && !editable ? (
+        <>
+          <div contentEditable={false}>{reader}</div>
+          <div hidden>{body}</div>
+        </>
+      ) : child ? (
+        body
+      ) : (
+        <CodeWidget
+          chrome={chrome}
+          frame={frame}
+          snippets={files}
+          selectedIndex={index}
+          onSelect={select}
+          copyText={file.code}
+          presentation={settings}
+          playback={control}
+        >
+          {group ? (
+            <div
+              ref={viewport}
+              data-code-morph-viewport=""
+              className="relative min-w-0"
+              onScrollCapture={clear}
+              onBeforeInputCapture={clear}
+              onPointerDownCapture={clear}
+              onKeyDownCapture={clear}
+            >
+              {body}
+              <div
+                ref={ghosts}
+                contentEditable={false}
+                data-code-morph-ghosts=""
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 overflow-hidden whitespace-pre select-none ${CODE_TEXT_CLASSES}`}
+              />
+            </div>
+          ) : (
+            body
+          )}
+        </CodeWidget>
+      )}
     </NodeViewWrapper>
   );
 }

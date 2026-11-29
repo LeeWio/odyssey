@@ -1,9 +1,7 @@
 import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { JSONContent } from "@tiptap/react";
 
-import { readCodeBlockChrome } from "@/components/rich-text/code-block/code-block-chrome";
-import { HIGHLIGHTED_CODE_BLOCK } from "@/components/rich-text/code-block/code-block-schema";
-import { readCodeSnippets } from "@/components/rich-text/code-block/code-snippets";
+import { normalizeCodeDocument } from "@/components/rich-text/code-block/code-model";
 import { clampHeadingLevel } from "@/components/rich-text/extensions/heading";
 
 import { normalizeLinkUrl } from "./link-utils";
@@ -143,10 +141,6 @@ export function normalizeRichTextDocument(content: JSONContent): JSONContent {
     const normalizedMarks = normalizeMarks(node.marks);
     const attrs = node.attrs ? { ...node.attrs } : undefined;
 
-    if (node.type === HIGHLIGHTED_CODE_BLOCK && attrs?.chrome !== undefined) {
-      attrs.chrome = readCodeBlockChrome(attrs.chrome, readCodeSnippets(attrs.snippets).length);
-    }
-
     if (anchor) {
       const level = clampHeadingLevel(Number(attrs?.level));
       return {
@@ -165,7 +159,7 @@ export function normalizeRichTextDocument(content: JSONContent): JSONContent {
     };
   };
 
-  return normalizeNode(content);
+  return normalizeNode(normalizeCodeDocument(content));
 }
 
 /**

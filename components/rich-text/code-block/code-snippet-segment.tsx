@@ -10,11 +10,13 @@ export function CodeSnippetSegment({
   selectedIndex,
   onSelect,
   className,
+  panelId,
 }: {
   snippets: readonly CodeSnippetLabel[];
   selectedIndex: number;
   onSelect: (index: number) => void;
   className?: string;
+  panelId?: string;
 }) {
   const t = useTranslations("CodeBlock");
   const segmentScrollRef = useRef<HTMLDivElement>(null);
@@ -44,13 +46,20 @@ export function CodeSnippetSegment({
           aria-label={t("snippets")}
           className={className}
           size="sm"
-          selectedKey={selectedIndex}
-          onSelectionChange={(key) => onSelect(Number(key))}
+          selectedKey={snippets[selectedIndex]?.id ?? selectedIndex}
+          onSelectionChange={(key) => {
+            const index = snippets.findIndex((snippet, index) => (snippet.id ?? index) === key);
+            if (index >= 0) onSelect(index);
+          }}
         >
           {snippets.map((snippet, index) => {
             const label = getSnippetLabel(snippet, t("untitled"));
             return (
-              <Segment.Item id={index} key={index}>
+              <Segment.Item
+                id={snippet.id ?? index}
+                key={snippet.id ?? index}
+                aria-controls={panelId}
+              >
                 <bdi className="max-w-48 truncate" title={label}>
                   {label}
                 </bdi>

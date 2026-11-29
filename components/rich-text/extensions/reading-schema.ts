@@ -1,6 +1,10 @@
 import { BulletList, ListItem, OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
-import { HighlightedCodeBlockSchema } from "../code-block/code-block-schema";
+import {
+  HighlightedCodeBlockSchema,
+  CodeSnippetSchema,
+  CodeBlockTextSchema,
+} from "../code-block/code-block-schema";
 import { Heading } from "./heading";
 import { ImageSchema } from "./Image/image-schema";
 import { ImageUploadSchema } from "./ImageUpload/image-upload-schema";
@@ -23,6 +27,7 @@ import { Typography } from "./typography";
 
 export function createDocumentStarterKit() {
   return StarterKit.configure({
+    codeBlock: false,
     bulletList: false,
     heading: false,
     listItem: false,
@@ -33,6 +38,8 @@ export function createDocumentStarterKit() {
 export function createDocumentExtensions() {
   return [
     HighlightedCodeBlockSchema,
+    CodeSnippetSchema,
+    CodeBlockTextSchema,
     Details,
     DetailsSummary,
     DetailsContent,

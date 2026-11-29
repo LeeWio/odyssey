@@ -1,224 +1,179 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type Locator } from "@playwright/test";
 
-test("edits source inline and manages snippets and line numbers in the settings menu", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
+const specimen = "/test/rich-text?preview=highlighted-code";
+const sourceOf = (block: Locator) =>
+  block.locator("pre[data-code-source][data-node-view-content-react]:visible");
+async function ready(page: Page, url = specimen) {
+  await page.goto(url);
+  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
+  await expect(page.locator('.ProseMirror[contenteditable="true"]')).toBeFocused();
+}
+const bubbleFor = (page: Page) =>
+  page.getByRole("toolbar", { name: "Code block settings", exact: true });
+async function menu(page: Page, block: Locator, action: string) {
+  await sourceOf(block).click();
+  const files = [
+    "Rename snippet",
+    "Add code snippet",
+    "Duplicate file",
+    "Move file right",
+    "Remove snippet",
+  ];
+  await bubbleFor(page)
+    .getByRole("button", {
+      name: files.includes(action) ? "Code snippets" : action,
+      exact: true,
+    })
+    .click();
+  if (files.includes(action))
+    await page.getByRole("menuitem", { name: action, exact: true }).click();
+}
+async function setCode(page: Page, source: Locator, text: string) {
+  // A folded file only exposes the first several lines for pointer interaction.
+  await source.evaluate((pre) => pre.closest("[data-code-scroll]")?.scrollTo({ top: 0 }));
+  await source.click({ position: { x: 8, y: 8 } });
+  await source.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await page.keyboard.insertText(text);
+  await expect(source).toHaveText(text);
+}
+async function clipboard(page: Page) {
+  await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText: async (text: string) => localStorage.setItem("copied-snippet", text) },
-    });
-  });
-  await page.goto("/test/rich-text");
-  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
-  const editor = page.locator('.ProseMirror[contenteditable="true"]');
-  await editor.locator("p").first().click();
-  await page.getByRole("button", { name: "Insert highlighted code block" }).click();
-  const block = editor.locator("[data-code-widget]");
-  const settings = page.getByRole("toolbar", { name: "Code block settings" });
-  const source = block.getByRole("textbox", { name: "Source code" });
-  const lineNumbers = block.locator("[data-code-line-numbers]");
-  const header = block.locator("[data-slot='widget-header']");
-  const copy = header.getByRole("button", { name: "Copy code" });
-
-  await expect(header.getByRole("radio", { name: "Untitled" })).toBeChecked();
-  await expect(header.getByRole("button")).toHaveCount(1);
-  await expect(copy).toBeVisible();
-  await expect(page.getByRole("button", { name: "Code block settings" })).toHaveCount(0);
-  await source.focus();
-  await expect(settings).toBeVisible();
-  await expect(block.getByRole("toolbar", { name: "Code block settings" })).toHaveCount(0);
-
-  await settings.getByRole("button", { name: "Rename snippet" }).click();
-  const rename = page.getByRole("dialog", { name: "Rename snippet" });
-  const renameField = rename.getByRole("textbox", { name: "Snippet name" });
-  const saveName = rename.getByRole("button", { name: "Save", exact: true });
-  await expect(renameField).toBeFocused();
-  await expect(renameField).toHaveValue("");
-  await expect(saveName).toBeDisabled();
-  await renameField.pressSequentially("Basic");
-  await expect(saveName).toBeEnabled();
-  await renameField.press("Enter");
-  const first = block.getByRole("radio", { name: "Basic", exact: true });
-  await expect(first).toBeChecked();
-
-  await source.pressSequentially("const total = 42;");
-  await source.press("Enter");
-  await expect(source).toHaveValue("const total = 42;\n");
-  await expect(source).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(source).toHaveCSS("backdrop-filter", "none");
-  await expect(lineNumbers).toHaveJSProperty("textContent", "1\n2");
-  await expect(settings.getByRole("textbox", { name: "Source code" })).toHaveCount(0);
-  await settings.getByRole("button", { name: /Language/ }).click();
-  await page.getByRole("option", { name: "TypeScript", exact: true }).click();
-  const lineToggle = settings.getByRole("switch", { name: "Show line numbers" });
-  await expect(lineToggle).toBeChecked();
-  await lineToggle.press("Space");
-  await expect(lineToggle).not.toBeChecked();
-  await expect(lineNumbers).toHaveCount(0);
-
-  const add = settings.getByRole("button", { name: "Add code snippet" });
-  await add.click();
-  const addDialog = page.getByRole("dialog", { name: "Add code snippet" });
-  const name = addDialog.getByRole("textbox", { name: "Snippet name" });
-  await expect(name).toBeFocused();
-  await expect(addDialog.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
-  await name.fill("Canceled");
-  await name.press("Escape");
-  await expect(name).toBeHidden();
-  await expect(block.getByRole("radio", { name: "Canceled" })).toHaveCount(0);
-  await add.click();
-  await name.fill("example.ts");
-  const viewportBeforeAdding = await page.evaluate(() => window.scrollY);
-  await name.press("Enter");
-  const second = block.getByRole("radio", { name: "example.ts" });
-  await expect(second).toBeChecked();
-  await expect(second.locator("[data-slot=segment-indicator]")).toHaveCSS("translate", "none");
-  const firstBounds = (await first.boundingBox())!;
-  expect(firstBounds.y).toBeGreaterThanOrEqual(0);
-  expect(await page.evaluate(() => window.scrollY)).toBe(viewportBeforeAdding);
-  await page.mouse.click(
-    firstBounds.x + firstBounds.width / 2,
-    firstBounds.y + firstBounds.height / 2
+    })
   );
-  await expect(first).toBeChecked();
-  await second.click();
-  await source.fill("  <sample>\n");
+}
 
-  await copy.click();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
-    .toBe("  <sample>\n");
-  await block.getByRole("radio", { name: "Basic" }).press("Space");
-  await expect(block.locator("[data-code-token]").first()).toHaveText("const");
-  await expect(source).toHaveValue("const total = 42;\n");
-  await copy.click();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
-    .toBe("const total = 42;\n");
-  await expect(lineNumbers).toHaveCount(0);
-  await expect(editor.locator('pre code[class="language-typescript"]')).toHaveCount(1);
-
-  await page.getByTestId("save-draft").click();
-  await page.reload();
-  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
-  await expect(block.getByRole("radio", { name: "Basic" })).toBeChecked();
-  await expect(lineNumbers).toHaveCount(0);
-  await expect(source).toHaveValue("const total = 42;\n");
-  await block.getByRole("radio", { name: "example.ts" }).click();
-  await expect(source).toHaveValue("  <sample>\n");
-  await expect(lineToggle).not.toBeChecked();
-  await lineToggle.press("Space");
-  await expect(lineNumbers).toHaveCount(1);
-  await settings.getByRole("button", { name: "Remove snippet" }).click();
-  await expect(block.getByRole("radio", { name: "example.ts" })).toHaveCount(0);
-  await expect(source).toHaveValue("const total = 42;\n");
-  await editor.locator("p").first().click();
-  await expect(settings).toBeHidden();
-});
-
-test("allows multiple snippets only in Segment chrome", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: async (text: string) => localStorage.setItem("copied-snippet", text) },
-    });
-  });
-  await page.goto("/test/rich-text?preview=highlighted-code");
-  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
-  const editor = page.locator('.ProseMirror[contenteditable="true"]');
-  const block = editor.locator("[data-code-block-editor]").first();
-  const settings = page.getByRole("toolbar", { name: "Code block settings" });
-  const appearance = settings.getByRole("button", { name: /Code block appearance/ });
-  const source = block.getByRole("textbox", { name: "Source code" });
-  const addSnippet = settings.getByRole("button", { name: "Add code snippet" });
-  const windows = block.locator('[data-code-chrome="windows"]');
-  const minimal = block.locator('[data-code-chrome="none"]');
-  const snippet = 'print("Chrome preview")';
-
-  await source.focus();
-  await appearance.click();
-  await expect(page.getByRole("option", { name: "Windows", exact: true })).toBeDisabled();
-  await expect(page.getByRole("option", { name: "None", exact: true })).toBeDisabled();
-  await page.keyboard.press("Escape");
-  await expect(block.getByRole("radio", { name: "Basic", exact: true })).toBeChecked();
-  await expect(block.getByRole("radio", { name: "example.py", exact: true })).toBeVisible();
-  await settings.getByRole("button", { name: "Remove snippet" }).click();
-
-  await appearance.click();
-  await page.getByRole("option", { name: "Windows", exact: true }).click();
-  await expect(windows).toHaveCount(1);
-  await expect(addSnippet).toHaveCount(0);
-  await expect(block.locator('[data-slot="widget-title"]')).toHaveText("example.py");
-  await source.fill(snippet);
-  await windows.getByRole("button", { name: "Copy code" }).click();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
-    .toBe(snippet);
-  const lineToggle = settings.getByRole("switch", { name: "Show line numbers" });
-  await lineToggle.press("Space");
-  await expect(block.locator("[data-code-line-numbers]")).toHaveCount(0);
-
-  await appearance.click();
-  await page.getByRole("option", { name: "None", exact: true }).click();
-  await expect(minimal).toHaveCount(1);
-  await expect(addSnippet).toHaveCount(0);
-  await expect(block.locator('[data-slot="widget-header"]')).toHaveCount(0);
-  await expect(block.getByRole("button", { name: "Copy code" })).toHaveCount(0);
-  await expect(source).toHaveValue(snippet);
-  await page.getByTestId("save-draft").click();
-  await page.reload();
-  await expect(minimal).toHaveCount(1);
-
-  await page.getByTestId("toggle-reading").click();
-  const reading = page.locator('[data-code-chrome="none"]').first();
-  await expect(reading.locator("code")).toHaveText(snippet);
-
-  await page.getByTestId("toggle-reading").click();
-  await source.focus();
-  await appearance.click();
-  await page.getByRole("option", { name: "Segment", exact: true }).click();
-  await expect(block.getByRole("radio", { name: "example.py" })).toBeChecked();
-  await expect(source).toHaveValue(snippet);
-  await expect(addSnippet).toBeVisible();
-});
-
-test("@smoke switches Frame independently of the selected snippet and preserves it in reading mode", async ({
+test("@smoke edits native code with indentation, keyboard undo, and saved text", async ({
   page,
 }) => {
-  await page.goto("/test/rich-text?preview=highlighted-code");
-  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first(),
+    source = sourceOf(block);
+  await setCode(page, source, "const total = 42;");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("total;");
+  await expect(source).toHaveText("const total = 42;\n  total;");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(source).not.toContainText("total;");
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(source).toHaveText("const total = 42;\n  total;");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+Tab");
+  await expect(source).toHaveText("const total = 42;\ntotal;");
+  await page.getByTestId("save-draft").click();
+  await page.reload();
+  await expect(source).toHaveText("const total = 42;\ntotal;");
+  await expect(block.locator("[data-code-line-numbers]:visible")).toHaveText("1\n2");
+});
+
+test("renames, adds, duplicates, reorders and removes files with native undo", async ({ page }) => {
+  await ready(page);
   const block = page.locator("[data-code-widget]").first();
-  const content = block.locator('[data-slot="widget-content"]');
-  const frame = page
-    .getByRole("toolbar", { name: "Code block settings" })
-    .getByRole("button", { name: /Frame/ });
-  const second = block.getByRole("radio", { name: "example.py" });
-
-  await expect(block).toHaveAttribute("data-code-frame", "inset");
-  await expect(content).not.toHaveCSS("margin-inline-start", "0px");
-  await second.click();
-  await frame.click();
-  await page.getByRole("option", { name: "Solid", exact: true }).click();
-  await expect(block).toHaveAttribute("data-code-frame", "solid");
-  await expect(content).toHaveCSS("margin-inline-start", "0px");
-  await expect(content).toHaveCSS("margin-bottom", "0px");
-  await expect(content).toHaveCSS("border-top-left-radius", "0px");
-  await expect(second).toBeChecked();
-  await expect(block.getByRole("textbox", { name: "Source code" })).toHaveValue(
-    /print\(greeting\)/
-  );
-
-  await page.getByTestId("save-draft").click();
-  await page.reload();
-  await expect(block).toHaveAttribute("data-code-frame", "solid");
-  await page.getByTestId("toggle-reading").click();
-  await expect(block).toHaveAttribute("data-code-frame", "solid");
-  await expect(content).toHaveCSS("margin-inline-start", "0px");
-  await expect(block.locator("code")).toContainText("const greeting");
+  await menu(page, block, "Rename snippet");
+  const rename = page.getByRole("dialog", { name: "Rename snippet" });
+  await rename.getByRole("textbox", { name: "Snippet name" }).fill("main.ts");
+  await rename.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(block.getByRole("radio", { name: "main.ts" })).toBeChecked();
+  await menu(page, block, "Add code snippet");
+  const add = page.getByRole("dialog", { name: "Add code snippet" });
+  await add.getByRole("textbox").fill("notes.txt");
+  await add.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(block.getByRole("radio", { name: "notes.txt", exact: true })).toBeChecked();
+  await setCode(page, sourceOf(block), "\t原生文本 🦉\n\nend\n");
+  await menu(page, block, "Duplicate file");
+  await expect(block.getByRole("radio", { name: "notes.txt copy", exact: true })).toBeChecked();
+  await expect(sourceOf(block)).toHaveText("\t原生文本 🦉\n\nend\n");
+  await menu(page, block, "Move file right");
+  await expect(block.getByRole("radio").nth(3)).toHaveAccessibleName("notes.txt copy");
+  await menu(page, block, "Remove snippet");
+  await expect(block.getByRole("radio", { name: "notes.txt copy", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo action", exact: true }).click();
+  await expect(block.getByRole("radio", { name: "notes.txt copy", exact: true })).toBeVisible();
 });
 
-test("renders the first snippet on the server and switches and copies on narrow screens", async ({
+test("find and replace includes inactive file text and selects the matching file", async ({
+  page,
+}) => {
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first();
+  await page.getByRole("button", { name: "Find and replace", exact: true }).click();
+  await page.getByPlaceholder("Find", { exact: true }).fill("Welcome");
+  await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  await expect(block.getByRole("radio", { name: "example.py" })).toBeChecked();
+  await expect(sourceOf(block)).toContainText("Welcome");
+  await page.getByPlaceholder("Replace", { exact: true }).fill("Hello");
+  await page.getByRole("button", { name: "Replace all", exact: true }).click();
+  await expect(page.locator(".ProseMirror[contenteditable=true]")).not.toContainText("Welcome");
+});
+
+test("places None controls in the selection toolbar and persists line numbers", async ({
+  page,
+}) => {
+  await clipboard(page);
+  await ready(page);
+  const block = page.locator("[data-code-widget]").nth(2);
+  await menu(page, block, "Code block appearance");
+  await page
+    .getByRole("dialog", { name: "Code block appearance" })
+    .getByRole("radio", { name: "None", exact: true })
+    .click();
+  await page.keyboard.press("Escape");
+  await expect(block).toHaveAttribute("data-code-chrome", "none");
+  await expect(block.getByRole("button", { name: "Copy code", exact: true })).toHaveCount(0);
+  await bubbleFor(page).getByRole("button", { name: "Copy code", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
+    .toContain("export function Counter");
+  await sourceOf(block).click();
+  await bubbleFor(page).getByRole("button", { name: "Code block appearance", exact: true }).click();
+  const appearance = page.getByRole("dialog", { name: "Code block appearance" });
+  await appearance.getByText("Show line numbers", { exact: true }).click();
+  await expect(
+    appearance.getByRole("switch", { name: "Show line numbers", exact: true })
+  ).not.toBeChecked();
+  await expect(block.locator("[data-code-line-numbers]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("save-draft").click();
+  await page.reload();
+  await expect(block).toHaveAttribute("data-code-chrome", "none");
+  await page.getByTestId("toggle-reading").click();
+  await expect(block.getByRole("button", { name: "Copy code", exact: true })).toHaveCount(0);
+  await expect(block.locator("[data-code-line-numbers]")).toHaveCount(0);
+});
+
+test("inserts native code and configures it inside the editor modal", async ({ page }) => {
+  await page.goto("/test/rich-text?modal=1");
+  await page.getByRole("button", { name: "Open editor", exact: true }).click();
+  const editor = page.locator(".ProseMirror[contenteditable=true]");
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("/code");
+  await page.getByRole("option", { name: /^Code block/ }).click();
+  const block = editor.locator("[data-code-widget]");
+  await setCode(page, sourceOf(block), "def answer():\n  return 42");
+  await menu(page, block, "Language");
+  await page.getByRole("menuitemradio", { name: "Python", exact: true }).click();
+  await expect(block.locator("[data-code-token]").first()).toHaveText("def");
+  await menu(page, block, "Rename snippet");
+  const name = page.getByRole("dialog", { name: "Rename snippet" }).getByRole("textbox");
+  await name.fill("answer.py");
+  await name.press("Enter");
+  await expect(block.getByRole("radio", { name: "answer.py" })).toBeChecked();
+  await expect(sourceOf(block)).toHaveText("def answer():\n  return 42");
+});
+
+test("renders SSR first file without JavaScript and switches and copies on narrow screens", async ({
   browser,
   baseURL,
   page,
@@ -229,66 +184,199 @@ test("renders the first snippet on the server and switches and copies on narrow 
     colorScheme: "light",
   });
   try {
-    const articleUrl = new URL("/single/highlighted-code", baseURL);
-    await noScript.addCookies([
-      { name: "odyssey_theme_mode", value: "light", url: articleUrl.origin },
-    ]);
-    const serverPage = await noScript.newPage();
-    await serverPage.goto(articleUrl.href);
-    await expect(serverPage.getByRole("radio", { name: "Basic" })).toBeChecked();
-    const keyword = serverPage.locator("[data-code-token]").first();
-    await expect(keyword).toHaveText("export");
-    await expect(keyword).toHaveCSS("color", "rgb(215, 58, 73)");
-    await expect(serverPage.locator("[data-code-line-numbers]")).toHaveCount(1);
+    const origin = new URL(baseURL!).origin;
+    await noScript.addCookies([{ name: "odyssey_theme_mode", value: "light", url: origin }]);
+    const server = await noScript.newPage();
+    await server.goto("/single/highlighted-code");
+    await expect(server.getByRole("radio", { name: "Basic", exact: true })).toBeChecked();
+    await expect(server.locator("[data-code-token]").first()).toHaveText("export");
+    await expect(server.locator("[data-code-line-numbers]")).toHaveCount(1);
   } finally {
     await noScript.close();
   }
-
+  await clipboard(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem("odyssey_theme_mode", "dark");
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: async (text: string) => localStorage.setItem("copied-snippet", text) },
-    });
-  });
   await page.goto("/single/highlighted-code");
   const block = page.locator("[data-code-widget]");
-  const keyword = block.locator("[data-code-token]").first();
-  await expect(keyword).toHaveCSS("color", "rgb(249, 117, 131)");
-  await block.getByRole("radio", { name: "example.py" }).click();
-  await expect(block.getByRole("radio", { name: "example.py" })).toBeChecked();
-  await expect(block.locator("pre")).toHaveCSS("overflow-x", "auto");
-  expect(await block.locator("pre").evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await block.getByRole("radio", { name: "example.py", exact: true }).click();
+  await expect(block.locator("code")).toContainText("print(message)");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await block.getByRole("button", { name: "Copy code" }).click();
+  await block.getByRole("button", { name: "Copy code", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
     .toBe(`message = "${"A long line ".repeat(18)}"\nprint(message)\n`);
 });
 
-test("inserts a widget from the slash menu and selects its language in the article editor modal", async ({
+test("aligns source and line numbers in edit and reading modes across themes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  for (const reading of [false, true]) {
+    if (reading) await page.getByTestId("toggle-reading").click();
+    const block = page.locator("[data-code-widget]").first();
+    await block.getByRole("radio", { name: "example.py", exact: true }).click();
+    const pre = block.locator("pre:visible"),
+      numbers = block.locator("[data-code-line-numbers]:visible");
+    await expect(pre).toHaveCSS("line-height", "24px");
+    await expect(numbers).toHaveCSS("line-height", "24px");
+    await expect(pre).toHaveCSS("padding-top", "0px");
+    const p = await pre.boundingBox(),
+      n = await numbers.boundingBox();
+    expect(Math.abs(p!.y - n!.y)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
+  }
+});
+
+test("keeps file cursor, selection and scroll while switching files and supports keyboard exit", async ({
   page,
 }) => {
-  await page.goto("/test/rich-text?modal=1");
-  await page.getByRole("button", { name: "Open editor", exact: true }).click();
-  const editor = page.locator('.ProseMirror[contenteditable="true"]');
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.press("Backspace");
-  await page.keyboard.type("/highlighted");
-  await page.getByRole("option", { name: /^Highlighted code block/ }).click();
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first(),
+    source = sourceOf(block);
+  const code = "a".repeat(180) + "\n" + "line\n".repeat(99);
+  await setCode(page, source, code);
+  await expect(block.getByRole("button", { name: "Expand code", exact: true })).toBeVisible();
+  await source.evaluate((element) => {
+    const range = document.createRange();
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
+    range.setStart(text, 30);
+    range.setEnd(text, 33);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  // Browser-generated scroll events save UI state without changing document history.
+  await block.locator("pre:visible").evaluate((element) => {
+    element.scrollLeft = 40;
+  });
+  await block.getByRole("radio", { name: "example.py", exact: true }).click();
+  await block.getByRole("radio", { name: "Basic", exact: true }).click();
+  await expect
+    .poll(() => block.locator("pre:visible").evaluate((element) => element.scrollLeft))
+    .toBe(40);
+  // Native focus may reveal the remembered caret and adjust scroll in WebKit.
+  await page.locator(".ProseMirror[contenteditable=true]").focus();
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe("aaa");
+  await source.click({ position: { x: 8, y: 8 } });
+  await page.keyboard.press("Escape");
+  await expect(
+    bubbleFor(page).getByRole("button", { name: "Code block appearance", exact: true })
+  ).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(bubbleFor(page).getByRole("button", { name: "Focus lines" })).toBeFocused();
+});
 
-  const block = editor.locator("[data-code-widget]");
-  await block.getByRole("textbox", { name: "Source code" }).focus();
-  const settings = page.getByRole("toolbar", { name: "Code block settings" });
-  await settings.getByRole("button", { name: /Language/ }).click();
-  await page.getByRole("option", { name: "Python", exact: true }).click();
-  await settings.getByRole("button", { name: "Rename snippet" }).click();
-  const name = page.getByRole("dialog", { name: "Rename snippet" }).getByRole("textbox");
-  await name.fill("Props");
-  await name.press("Enter");
-  await block.getByRole("textbox", { name: "Source code" }).fill("def answer():\n    return 42");
-  await expect(block.getByRole("radio", { name: "Props" })).toBeChecked();
-  await expect(block.locator("[data-code-token]").first()).toHaveText("def");
+test("keeps editor instances isolated and gives clipboard failures visible feedback", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error("denied");
+        },
+      },
+    })
+  );
+  await page.goto(specimen + "&multiple=1");
+  const first = page
+    .getByRole("region", { name: "First editor", exact: true })
+    .locator("[data-code-widget]")
+    .first();
+  const second = page
+    .getByRole("region", { name: "Second editor", exact: true })
+    .locator("[data-code-widget]")
+    .first();
+  await expect(first.getByRole("radio", { name: "Basic", exact: true })).toBeChecked();
+  await first.getByRole("radio", { name: "example.py", exact: true }).click();
+  await expect(second.getByRole("radio", { name: "Basic", exact: true })).toBeChecked();
+  await first.getByRole("button", { name: "Copy code", exact: true }).click();
+  await expect(page.getByText("Unable to copy code.", { exact: true })).toBeVisible();
+});
+
+test("switches files from the Bubble Menu in Window and None chrome", async ({ page }) => {
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first();
+  for (const appearance of ["Windows", "None"]) {
+    await menu(page, block, "Code block appearance");
+    await page
+      .getByRole("dialog", { name: "Code block appearance" })
+      .getByRole("radio", { name: appearance, exact: true })
+      .click();
+    await page.keyboard.press("Escape");
+    await expect(block).toHaveAttribute("data-code-chrome", appearance.toLowerCase());
+    await expect(block.getByRole("radio")).toHaveCount(0);
+    await sourceOf(block).click();
+    await bubbleFor(page).getByRole("button", { name: "Code snippets" }).click();
+    await page.getByRole("menuitemradio", { name: "example.py", exact: true }).click();
+    await expect(sourceOf(block)).toContainText("Welcome");
+    await expect(block.getByRole("button", { name: "Copy code", exact: true })).toHaveCount(
+      appearance === "None" ? 0 : 1
+    );
+  }
+  await menu(page, block, "Code block appearance");
+  await expect(
+    page
+      .getByRole("dialog", { name: "Code block appearance" })
+      .getByRole("radio", { name: "None", exact: true })
+  ).toBeChecked();
+});
+
+test("preserves readable source under forced colors and handles large input before asynchronous highlighting", async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first(),
+    source = sourceOf(block);
+  const measurements = [];
+  for (const length of [1000, 10000, 50000]) {
+    const line = "const answer = 42; // sample\n";
+    const code = line.repeat(Math.ceil(length / line.length)).slice(0, length);
+    const start = Date.now();
+    await setCode(page, source, code);
+    measurements.push({ characters: code.length, interactionMs: Date.now() - start });
+  }
+  await expect(block.locator("pre:visible")).toHaveCSS("white-space", "pre");
+  await expect(block.getByRole("button", { name: "Expand code", exact: true })).toBeVisible();
+  await block.getByRole("button", { name: "Expand code", exact: true }).click();
+  await expect(block.getByRole("button", { name: "Collapse code", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true"
+  );
+  await testInfo.attach("code-input-measurements", {
+    body: JSON.stringify(measurements, null, 2),
+    contentType: "application/json",
+  });
+});
+
+test("keeps file boundaries intact on Backspace and exits a group with Control or Command Enter", async ({
+  page,
+}) => {
+  await ready(page);
+  const block = page.locator("[data-code-widget]").first();
+  await block.getByRole("radio", { name: "example.py", exact: true }).click();
+  const source = sourceOf(block);
+  await source.evaluate((element) => {
+    const range = document.createRange();
+    range.setStart(element.firstChild!, 0);
+    range.collapse(true);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await page.locator(".ProseMirror[contenteditable=true]").focus();
+  await page.keyboard.press("Backspace");
+  await expect(block.getByRole("radio")).toHaveCount(2);
+  await expect(source).toContainText("greeting =");
+  await source.click();
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await page.keyboard.type("Outside the group");
+  await expect(
+    page.locator(".ProseMirror[contenteditable=true] > p").filter({ hasText: "Outside the group" })
+  ).toBeVisible();
+  await expect(source).not.toContainText("Outside the group");
 });

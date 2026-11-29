@@ -27,6 +27,7 @@ export default async function RichTextTestPage({
       outline={params.outline === "1"}
       modal={params.modal === "1"}
       highlightedCode={params.preview === "highlighted-code"}
+      codeMorph={params.preview === "code-morph"}
       postId={
         params.postId === "new"
           ? "new"

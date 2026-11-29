@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { FixedToolbar } from "./toolbar/fixed-toolbar";
 import { SuggestionToolbar } from "./toolbar/suggestion-toolbar";
 import { createExtensionKit } from "./extensions/extension-kit";
-import { CodeBlockMenuProvider } from "./menus/code-block-menu/code-block-menu-provider";
+import { normalizeRichTextDocument } from "./utils/document-normalizer";
+import { CodeBlockMenu } from "./menus/code-block-menu/code-block-menu";
 import { ColumnsMenu } from "./menus/columns-menu/columns-menu";
 import { ImageMenu } from "./menus/image-menu/image-menu";
 import { LinkMenu } from "./menus/link-menu/link-menu";
@@ -60,7 +61,10 @@ export function RichText({
     [scrollContainerId, showTableOfContents]
   );
 
-  const defaultValue = content || initialValue || undefined;
+  const defaultValue = useMemo(() => {
+    const value = content || initialValue;
+    return value ? normalizeRichTextDocument(value) : undefined;
+  }, [content, initialValue]);
 
   return (
     <RichTextEditor
@@ -98,22 +102,21 @@ export function RichText({
             <ImageMenu />
             <TableMenu />
             <MathMenu />
+            <CodeBlockMenu />
             <ColumnsMenu />
             <ContentItemMenu />
             <MediaInsertDialog />
           </>
         ) : null}
         <div className="flex min-h-0 flex-1 flex-col">
-          <CodeBlockMenuProvider>
-            <RichTextEditor.Content
-              id={scrollContainerId}
-              className={cn(
-                "[&_.ProseMirror-selectednode]:outline-accent/40 min-h-0 flex-1 scrollbar-none overflow-y-auto outline-none focus:outline-none [&_.ProseMirror-selectednode]:rounded-md [&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror.resize-cursor]:cursor-col-resize",
-                !isReadOnly &&
-                  "[&_.ProseMirror]:pl-9! [&_.ProseMirror_.tableWrapper]:mx-[18px] [&_.ProseMirror_.tableWrapper]:my-[18px]"
-              )}
-            />
-          </CodeBlockMenuProvider>
+          <RichTextEditor.Content
+            id={scrollContainerId}
+            className={cn(
+              "[&_.ProseMirror-selectednode]:outline-accent/40 min-h-0 flex-1 scrollbar-none overflow-y-auto outline-none focus:outline-none [&_.ProseMirror-selectednode]:rounded-md [&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror.resize-cursor]:cursor-col-resize",
+              !isReadOnly &&
+                "[&_.ProseMirror]:pl-9! [&_.ProseMirror_.tableWrapper]:mx-[18px] [&_.ProseMirror_.tableWrapper]:my-[18px]"
+            )}
+          />
         </div>
         {showTableOfContents && (
           <RichTextTableOfContents

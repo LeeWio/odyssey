@@ -11,6 +11,8 @@ export const isCustomNodeSelected = (editor: Editor) => {
     "inlineMath",
     "blockMath",
     HIGHLIGHTED_CODE_BLOCK,
+    "codeBlock",
+    "codeSnippet",
     "link",
     "horizontalRule",
     "columns",

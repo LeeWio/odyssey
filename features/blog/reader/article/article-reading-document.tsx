@@ -3,8 +3,9 @@ import type { JSONContent } from "@tiptap/core";
 import { Typography } from "@heroui/react";
 import katex from "katex";
 import type { CSSProperties, ReactNode } from "react";
-import { CodePreview } from "@/components/rich-text/code-block/code-preview";
-import { readCodeSnippets } from "@/components/rich-text/code-block/code-snippets";
+import { readCodePresentation } from "@/components/rich-text/code-block/code-presentation";
+import { codeFiles } from "@/components/rich-text/code-block/code-model";
+import type { CodeSnippet } from "@/components/rich-text/code-block/code-snippets";
 import { ReadingCodeWidget } from "@/components/rich-text/code-block/reading-code-widget";
 import { createReadingSchema } from "@/components/rich-text/extensions/reading-schema";
 import {
@@ -27,7 +28,6 @@ import { RemoteMedia } from "@/components/ui/remote-media";
 import type { ArticleHeading } from "./article-outline";
 import { ReadingContent } from "./reading-content";
 import { READING_OPENING_SCRIPT } from "./reading-opening";
-import { ReadingCode } from "./reading-code";
 
 function textContent(node: JSONContent): string {
   return node.text ?? node.content?.map(textContent).join("") ?? "";
@@ -38,26 +38,27 @@ async function HighlightedReadingCode({
   frame,
   snippets,
   showLineNumbers,
+  presentation,
 }: {
   chrome: unknown;
   frame: unknown;
-  snippets: unknown;
+  snippets: CodeSnippet[];
   showLineNumbers: boolean;
+  presentation: unknown;
 }) {
   const { highlightCode } = await import("@/components/rich-text/code-block/highlight-code");
-  const panels = await Promise.all(
-    readCodeSnippets(snippets).map(async (snippet) => ({
-      ...snippet,
-      panel: (
-        <CodePreview
-          code={snippet.code}
-          tokens={await highlightCode(snippet)}
-          showLineNumbers={showLineNumbers}
-        />
-      ),
-    }))
+  const initial =
+    snippets[Math.min(readCodePresentation(presentation).defaultStep, snippets.length - 1)];
+  return (
+    <ReadingCodeWidget
+      chrome={chrome}
+      frame={frame}
+      snippets={snippets}
+      presentation={presentation}
+      showLineNumbers={showLineNumbers}
+      initialTokens={initial ? await highlightCode(initial) : null}
+    />
   );
-  return <ReadingCodeWidget chrome={chrome} frame={frame} snippets={panels} />;
 }
 
 function describeDocument(document: JSONContent) {
@@ -204,13 +205,28 @@ export function ArticleReadingDocument({
           );
         },
         codeBlock: ({ node }) => (
-          <ReadingCode code={node.textContent} language={node.attrs.language} />
+          <HighlightedReadingCode
+            chrome={node.attrs.chrome}
+            frame={node.attrs.frame}
+            presentation={node.attrs.presentation}
+            showLineNumbers={node.attrs.showLineNumbers !== false}
+            snippets={[
+              {
+                name: node.attrs.name,
+                fileName: node.attrs.fileName,
+                highlight: node.attrs.highlight,
+                language: node.attrs.language,
+                code: node.textContent,
+              },
+            ]}
+          />
         ),
         highlightedCodeBlock: ({ node }) => (
           <HighlightedReadingCode
             chrome={node.attrs.chrome}
             frame={node.attrs.frame}
-            snippets={node.attrs.snippets}
+            presentation={node.attrs.presentation}
+            snippets={codeFiles(node.toJSON())}
             showLineNumbers={node.attrs.showLineNumbers !== false}
           />
         ),
