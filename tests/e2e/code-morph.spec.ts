@@ -268,3 +268,56 @@ test("adapts and animates the height of segmented code on published articles", a
   await expect(block.locator("code")).toContainText("print(message)");
   expect(await measureSwitch(block, "Basic")).toBeGreaterThan(12);
 });
+
+test("saves and resets code surface color through the native settings cell", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openEditor(page);
+  const block = page.locator(blockSelector).first();
+  const panel = block.locator('[data-slot="widget-content"]');
+  const initialColor = await panel.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const dialog = page.getByRole("dialog", { name: "Typography and theme", exact: true });
+  const cell = dialog.getByRole("button", { name: "Code surface", exact: true });
+  const openTypography = async () => {
+    await block.locator(sourceSelector).click({ position: { x: 12, y: 12 } });
+    await bubble(page).getByRole("button", { name: "Typography and theme", exact: true }).click();
+  };
+
+  await openTypography();
+  await expect(cell).toContainText("Theme default");
+  await cell.press("Enter");
+  const picker = page.getByRole("dialog", { name: "Code surface", exact: true });
+  const hex = page.getByRole("textbox", { name: "Hex color", exact: true });
+  const reset = picker.getByRole("button", { name: "Reset color", exact: true });
+  await expect
+    .poll(async () => {
+      const trigger = await cell.boundingBox();
+      const popover = await picker.boundingBox();
+      if (!trigger || !popover) return Infinity;
+      return Math.abs(trigger.x + trigger.width / 2 - popover.x - popover.width / 2);
+    })
+    .toBeLessThan(3);
+  const inputBox = (await hex.boundingBox())!;
+  const resetBox = (await reset.boundingBox())!;
+  expect(resetBox.x).toBeGreaterThanOrEqual(inputBox.x + inputBox.width);
+  expect(
+    Math.abs(inputBox.y + inputBox.height / 2 - resetBox.y - resetBox.height / 2)
+  ).toBeLessThan(2);
+  await hex.fill("#456789");
+  await hex.press("Tab");
+  await expect(cell).toContainText("#456789");
+  await hex.press("Escape");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(panel).toHaveCSS("background-color", "rgb(69, 103, 137)");
+  await page.getByTestId("save-draft").click();
+  await page.reload();
+  await expect(panel).toHaveCSS("background-color", "rgb(69, 103, 137)");
+
+  await openTypography();
+  await expect(cell).toContainText("#456789");
+  await cell.click();
+  await reset.click();
+  await expect(cell).toContainText("Theme default");
+  await hex.press("Escape");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(panel).toHaveCSS("background-color", initialColor);
+});
