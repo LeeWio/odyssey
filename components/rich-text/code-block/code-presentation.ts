@@ -16,7 +16,6 @@ export const CODE_PRESENTATION_DEFAULTS = {
   longLines: "scroll" as "scroll" | "fade",
   fontSize: 14,
   lineHeight: 24,
-  radius: 16,
   maxHeight: 384,
   accent: "",
   surface: "",
@@ -30,7 +29,6 @@ export const CODE_NUMBER_LIMITS = {
   defaultStep: [0, 999],
   fontSize: [12, 20],
   lineHeight: [18, 36],
-  radius: [0, 28],
   maxHeight: [168, 720],
 } as const;
 
@@ -82,7 +80,6 @@ export function codePresentationStyle(settings: CodePresentation): CSSProperties
   return {
     "--code-size": `${settings.fontSize}px`,
     "--code-line": `${settings.lineHeight}px`,
-    "--code-radius": `${settings.radius}px`,
     "--code-max-height": `${settings.maxHeight}px`,
     "--code-accent": settings.accent || undefined,
     "--code-surface": settings.surface || undefined,

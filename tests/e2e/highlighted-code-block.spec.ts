@@ -51,6 +51,39 @@ async function clipboard(page: Page) {
   );
 }
 
+test("keeps existing code highlights while typing in prose and another snippet", async ({
+  page,
+}) => {
+  await ready(page);
+  const editor = page.locator('.ProseMirror[contenteditable="true"]');
+  const blocks = editor.locator("[data-code-widget]");
+  const untouched = sourceOf(blocks.nth(1));
+  const tokens = untouched.locator("[data-code-token]");
+  await expect(tokens.first()).toBeVisible();
+  await expect(sourceOf(blocks.first()).locator("[data-code-token]").first()).toBeVisible();
+  await untouched.evaluate((element) => {
+    const read = () =>
+      Array.from(element.querySelectorAll("[data-code-token]"), (token) => token.textContent);
+    const initial = read();
+    element.setAttribute("data-syntax-stable", "true");
+    new MutationObserver(() => {
+      if (JSON.stringify(read()) !== JSON.stringify(initial)) {
+        element.setAttribute("data-syntax-stable", "false");
+      }
+    }).observe(element, { childList: true, subtree: true, characterData: true });
+  });
+  const paragraph = editor.locator(":scope > p").first();
+  await paragraph.click();
+  await page.keyboard.type("Editing the introduction", { delay: 25 });
+  await expect(paragraph).toHaveText("Editing the introduction");
+  await expect(untouched).toHaveAttribute("data-syntax-stable", "true");
+
+  const edited = sourceOf(blocks.first());
+  await setCode(page, edited, 'const updated = "new";');
+  await expect(edited.locator("[data-code-token]").first()).toHaveText("const");
+  await expect(untouched).toHaveAttribute("data-syntax-stable", "true");
+});
+
 test("@smoke edits native code with indentation, keyboard undo, and saved text", async ({
   page,
 }) => {

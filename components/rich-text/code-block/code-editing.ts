@@ -4,9 +4,7 @@ import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex, isCodeText } from "./code-model";
-import { CODE_SYNTAX_COLOR } from "./code-presentation";
-import { createClientHighlighter } from "./client-highlighter";
-import type { HighlightedLines } from "./highlight-code";
+import { createCodeSyntaxPlugin } from "./code-syntax";
 
 declare module "@tiptap/core" {
   interface Storage {
@@ -17,7 +15,6 @@ export const codeFilesKey = new PluginKey<{
   active: Map<string, string>;
   cursors: Map<string, { anchor: number; head: number }>;
 }>("code-files");
-const syntaxKey = new PluginKey<DecorationSet>("code-syntax");
 export const codeSettingsButtons = new WeakMap<EditorView, HTMLButtonElement>();
 export const deferredCodeSelection = new WeakMap<EditorView, string>();
 export const newCodeId = () => `code-${crypto.randomUUID()}`;
@@ -312,76 +309,7 @@ export const CodeEditing = Extension.create({
           },
         },
       }),
-      new Plugin({
-        key: syntaxKey,
-        state: {
-          init: () => DecorationSet.empty,
-          apply: (tr, value) =>
-            tr.getMeta(syntaxKey) ?? (tr.docChanged ? DecorationSet.empty : value),
-        },
-        props: { decorations: (state) => syntaxKey.getState(state) },
-        view(view) {
-          const highlighter = createClientHighlighter();
-          let timer: ReturnType<typeof setTimeout>,
-            destroyed = false,
-            revision = 0;
-          const schedule = () => {
-            clearTimeout(timer);
-            highlighter.cancel();
-            const current = ++revision;
-            timer = setTimeout(async () => {
-              try {
-                const doc = view.state.doc,
-                  decorations: Decoration[] = [];
-                const jobs: { pos: number; code: string; language: string | null }[] = [];
-                doc.descendants((node, pos) => {
-                  if (isCodeText(node.type.name))
-                    jobs.push({ pos, code: node.textContent, language: node.attrs.language });
-                });
-                // Sequential work checks its version between files, dropping stale work before tokenization.
-                for (const job of jobs) {
-                  await new Promise((resolve) => setTimeout(resolve, 0));
-                  if (destroyed || current !== revision) return;
-                  const tokens: HighlightedLines = await highlighter.highlight(job);
-                  for (const token of tokens?.flat() ?? [])
-                    if (token.content.length)
-                      decorations.push(
-                        Decoration.inline(
-                          job.pos + 1 + token.offset,
-                          job.pos + 1 + token.offset + token.content.length,
-                          {
-                            class: CODE_SYNTAX_COLOR,
-                            "data-code-token": "",
-                            style: `--syntax-light:${token.htmlStyle?.color ?? "inherit"};--syntax-dark:${token.htmlStyle?.["--shiki-dark"] ?? "inherit"}`,
-                          }
-                        )
-                      );
-                }
-                if (!destroyed && current === revision && view.state.doc === doc)
-                  view.dispatch(
-                    view.state.tr
-                      .setMeta(syntaxKey, DecorationSet.create(doc, decorations))
-                      .setMeta("addToHistory", false)
-                  );
-              } catch {
-                /* A failed lazy chunk leaves native text fully editable. */
-              }
-            }, 100);
-          };
-          schedule();
-          return {
-            update: (_view, previous) => {
-              if (previous.doc !== view.state.doc) schedule();
-            },
-            destroy: () => {
-              destroyed = true;
-              highlighter.destroy();
-              ++revision;
-              clearTimeout(timer);
-            },
-          };
-        },
-      }),
+      createCodeSyntaxPlugin(),
     ];
   },
 });

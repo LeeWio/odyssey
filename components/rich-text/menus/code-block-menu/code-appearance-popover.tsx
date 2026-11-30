@@ -111,11 +111,11 @@ export function CodeAppearancePopover({
           )}
           <div className="grid gap-2">
             <Switch size="sm" isSelected={showLineNumbers} onChange={onLineNumbers}>
-              <Switch.Content>
+              <Switch.Content className="flex w-full justify-between">
+                <Label>{t("showLineNumbers")}</Label>
                 <Switch.Control>
                   <Switch.Thumb />
                 </Switch.Control>
-                <Label>{t("showLineNumbers")}</Label>
               </Switch.Content>
             </Switch>
             {chrome !== "none" && (
@@ -124,11 +124,11 @@ export function CodeAppearancePopover({
                 isSelected={settings.copyable}
                 onChange={(copyable) => onSetting("copyable", copyable)}
               >
-                <Switch.Content>
+                <Switch.Content className="flex w-full justify-between">
+                  <Label>{t("copyable")}</Label>
                   <Switch.Control>
                     <Switch.Thumb />
                   </Switch.Control>
-                  <Label>{t("copyable")}</Label>
                 </Switch.Content>
               </Switch>
             )}

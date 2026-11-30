@@ -64,3 +64,17 @@ Quality evidence for this revision:
 - Desktop Chromium and 390px WebKit visual inspection covered the toolbar, appearance panel, typography and colors, the light folded state, and expansion. Screenshots are in `/tmp/odyssey-code-morph/`. Build and local API contract coverage passed. Preflight passed with 568 tests.
 - Browser regressions exercise persisted settings, direct multi-line focus and undo, folded code, adaptive heights in editor and reader, keyboard selection restoration and the editor modal in both engines.
 - Re-reviewed the final source and tests against base `281216a6`. Follow-up fixes cover overlay contrast, private editor selection restoration after reflow, page-scroll menu positioning, and selection clipping in browser tests. The topic makes no backend, dependency, configuration or production data changes. No real-device or screen-reader certification was performed.
+
+## HeroUI color controls
+
+The latest local revision uses HeroUI Pro CellColorPicker for accent, surface and text. It distinguishes inherited and saved values, supports native hex input and preserves focus when a color is reset. Audited the Widget, Segment, menu and form controls against HeroUI MCP docs and CSS. Inset uses the native Widget geometry. Solid overrides only the geometry needed to join its interior to the shell. The previous per-block corner setting falls back to Widget defaults.
+
+Production build, preflight with 568 unit tests, and 56 Chromium and WebKit cases passed. Color entry, persistence, keyboard dismissal and reset are covered. Visual checks used 390px WebKit in the light site theme and 1280px Chromium in the dark site theme. The previous release v1.276.0 is live at revision `97dcf85b`. The color-control revision is local.
+
+## Color alignment and persistent syntax decorations
+
+CellColorPicker now uses HeroUI's centered placement and a native icon button beside the hex field. The browser regression measures the horizontal center and input-row alignment, then verifies save, reload, and reset.
+
+ProseMirror maps existing syntax decorations through transactions. The worker schedules only new source and language pairs, and accepts results at current positions for matching immutable text. Unaffected code stays colored during prose or code edits. The new browser regression reproduced the highlight loss before the fix and passed after it in Chromium and WebKit.
+
+Preflight passed with 568 unit tests. The production-mode build and 58 scoped browser cases passed. The local preview is current at http://127.0.0.1:3198/test/rich-text?preview=code-morph.

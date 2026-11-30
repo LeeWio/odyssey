@@ -1,29 +1,31 @@
 "use client";
 
+import { ArrowRotateLeft } from "@gravity-ui/icons";
 import { codeMenuSurface } from "./code-menu-surface";
 import {
   Button,
   ColorArea,
-  ColorPicker,
+  ColorField,
   ColorSlider,
-  ColorSwatch,
-  Description,
+  Header,
   Input,
   Label,
   NumberField,
   Switch,
   TextField,
+  Tooltip,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
+import { CellColorPicker } from "@heroui-pro/react/cell-color-picker";
 import { Segment } from "@heroui-pro/react/segment";
 import { CODE_NUMBER_LIMITS, type CodePresentation } from "../../code-block/code-presentation";
 
 export type CodeSettingsPage = "typography" | "playback" | "snippetDetails";
 export type CodeFileDetails = { fileName?: string | null };
-const defaultColors = {
-  accent: "#696bf4",
-  surface: "#20232c",
-  foreground: "#e5e9f2",
+const colorStartingPoints = {
+  light: { accent: "#525c70", surface: "#f6f8fc", foreground: "#252c3a" },
+  dark: { accent: "#aeb9d0", surface: "#191d26", foreground: "#e5e9f2" },
 };
 
 export function CodePresentationForm({
@@ -40,6 +42,11 @@ export function CodePresentationForm({
   onDetails: (details: CodeFileDetails) => void;
 }) {
   const t = useTranslations("CodeBlock");
+  const { resolvedTheme } = useTheme();
+  const colorMode =
+    settings.theme === "light" || (settings.theme === "auto" && resolvedTheme === "light")
+      ? "light"
+      : "dark";
   const update = <K extends keyof CodePresentation>(key: K, value: CodePresentation[K]) =>
     onChange({ ...settings, [key]: value });
   if (page === "snippetDetails") {
@@ -50,7 +57,7 @@ export function CodePresentationForm({
         onChange={(fileName) => onDetails({ fileName })}
       >
         <Label>{t("fileName")}</Label>
-        <Input maxLength={120} />
+        <Input maxLength={120} variant="secondary" />
       </TextField>
     );
   }
@@ -66,6 +73,7 @@ export function CodePresentationForm({
       maxValue={CODE_NUMBER_LIMITS[key][1]}
       step={step}
       isDisabled={disabled}
+      variant="secondary"
       formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
     >
       <Label>{t(key)}</Label>
@@ -87,11 +95,11 @@ export function CodePresentationForm({
             isDisabled={(key === "loop" || key === "pauseOnHover") && !settings.autoplay}
             onChange={(value) => update(key, value)}
           >
-            <Switch.Content>
+            <Switch.Content className="flex w-full justify-between">
+              <Label>{t(key)}</Label>
               <Switch.Control>
                 <Switch.Thumb />
               </Switch.Control>
-              <Label>{t(key)}</Label>
             </Switch.Content>
           </Switch>
         ))}
@@ -106,7 +114,7 @@ export function CodePresentationForm({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        {(["fontSize", "lineHeight", "radius", "maxHeight"] as const).map((key) => number(key))}
+        {(["fontSize", "lineHeight", "maxHeight"] as const).map((key) => number(key))}
       </div>
       <div className="grid gap-1.5">
         <Label>{t("longLines")}</Label>
@@ -123,46 +131,64 @@ export function CodePresentationForm({
         </Segment>
       </div>
       <div className="grid gap-2">
-        <Label>{t("customColors")}</Label>
-        <div className="flex flex-wrap gap-2">
-          {(["accent", "surface", "foreground"] as const).map((key) => (
-            <ColorPicker
-              key={key}
-              value={settings[key] || defaultColors[key]}
-              onChange={(color) => update(key, color.toString("hex"))}
-            >
-              <ColorPicker.Trigger aria-label={t(key)}>
-                <ColorSwatch />
-                <Label>{t(key)}</Label>
-              </ColorPicker.Trigger>
-              <ColorPicker.Popover className={`grid w-64 gap-3 ${codeMenuSurface}`}>
-                <ColorArea
-                  colorSpace="hsb"
-                  xChannel="saturation"
-                  yChannel="brightness"
-                  aria-label={t(key)}
-                >
-                  <ColorArea.Thumb />
-                </ColorArea>
-                <ColorSlider channel="hue" colorSpace="hsb">
-                  <Label>{t("hue")}</Label>
-                  <ColorSlider.Track>
-                    <ColorSlider.Thumb />
-                  </ColorSlider.Track>
-                </ColorSlider>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  isDisabled={!settings[key]}
-                  onPress={() => update(key, "")}
-                >
-                  {t("options.auto")}
-                </Button>
-              </ColorPicker.Popover>
-            </ColorPicker>
-          ))}
-        </div>
-        <Description>{t("colorHint")}</Description>
+        <Header>{t("customColors")}</Header>
+        {(["accent", "surface", "foreground"] as const).map((key) => (
+          <CellColorPicker
+            key={key}
+            variant="secondary"
+            value={settings[key] || colorStartingPoints[colorMode][key]}
+            onChange={(color) => update(key, color.toString("hex"))}
+          >
+            <CellColorPicker.Trigger aria-label={t(key)}>
+              <CellColorPicker.Label>{t(key)}</CellColorPicker.Label>
+              <CellColorPicker.ValueDisplay>
+                {settings[key] ? undefined : t("options.inherit")}
+              </CellColorPicker.ValueDisplay>
+              <CellColorPicker.Swatch color={settings[key] || "#00000000"} />
+            </CellColorPicker.Trigger>
+            <CellColorPicker.Popover placement="bottom" className={codeMenuSurface}>
+              <ColorArea
+                className="self-center"
+                colorSpace="hsb"
+                xChannel="saturation"
+                yChannel="brightness"
+                aria-label={t(key)}
+              >
+                <ColorArea.Thumb />
+              </ColorArea>
+              <ColorSlider channel="hue" colorSpace="hsb">
+                <Label>{t("hue")}</Label>
+                <ColorSlider.Output />
+                <ColorSlider.Track>
+                  <ColorSlider.Thumb />
+                </ColorSlider.Track>
+              </ColorSlider>
+              <div className="flex items-center gap-2">
+                <ColorField aria-label={t("hexColor")} className="min-w-0 flex-1">
+                  <ColorField.Group variant="secondary" fullWidth>
+                    <ColorField.Input />
+                  </ColorField.Group>
+                </ColorField>
+                <Tooltip>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    isIconOnly
+                    aria-label={t("resetColor")}
+                    // Keep focus in the picker when resetting so Escape still dismisses it.
+                    aria-disabled={!settings[key]}
+                    onPress={() => {
+                      if (settings[key]) update(key, "");
+                    }}
+                  >
+                    <ArrowRotateLeft aria-hidden="true" />
+                  </Button>
+                  <Tooltip.Content>{t("resetColor")}</Tooltip.Content>
+                </Tooltip>
+              </div>
+            </CellColorPicker.Popover>
+          </CellColorPicker>
+        ))}
       </div>
     </div>
   );
