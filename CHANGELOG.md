@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.276.1](https://github.com/LeeWio/odyssey/compare/v1.276.0...v1.276.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **editor:** preserve code highlighting and refine color controls ([#229](https://github.com/LeeWio/odyssey/issues/229)) ([9bed989](https://github.com/LeeWio/odyssey/commit/9bed989cacff734cc7fec1e0886e7424cbe52cdc))
+
 ## [1.276.0](https://github.com/LeeWio/odyssey/compare/v1.275.0...v1.276.0) (2026-11-29)
 
 
