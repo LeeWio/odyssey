@@ -8,7 +8,7 @@ import {
   CodeSnippetSchema,
   HighlightedCodeBlockSchema,
 } from "./code-block-schema";
-import { codeFiles, normalizeCodeDocument } from "./code-model";
+import { codeFiles, codeText, normalizeCodeDocument } from "./code-model";
 import { CodeEditing, codeFilesKey } from "./code-editing";
 import { matchMorphTokens, splitMorphTokens } from "./code-morph-tokens";
 import { codeFocusRanges, selectedCodeLines, toggleCodeFocus } from "./code-presentation";
@@ -275,6 +275,112 @@ describe("native code topic", () => {
         handler(editor.view, new KeyboardEvent("keydown", { key: "Tab", shiftKey: true }))
       );
       expect(editor.state.doc.firstChild!.textContent).toBe("\nfirst");
+    } finally {
+      editor.destroy();
+    }
+  });
+  it.each([
+    { ending: "\n", group: false, backward: false },
+    { ending: "\r\n", group: false, backward: false },
+    { ending: "\r", group: false, backward: true },
+    { ending: "\n", group: true, backward: true },
+    { ending: "\r\n", group: true, backward: true },
+    { ending: "\r", group: true, backward: false },
+  ])("preserves $ending while editing code (group: $group)", ({ ending, group, backward }) => {
+    const text = `  one${ending}    two${ending}last`;
+    const source = { type: "text", text };
+    const node = group
+      ? { type: "highlightedCodeBlock", content: [{ type: "codeSnippet", content: [source] }] }
+      : { type: "codeBlock", content: [source] };
+    const content = { type: "doc", content: [node] };
+    const editor = new Editor({
+      extensions: [...extensions(), CodeEditing],
+      content: generateHTML(content, extensions()),
+    });
+    const start = group ? 2 : 1;
+    const second = start + 5 + ending.length;
+    const third = second + 7 + ending.length;
+    const key = (key: string, shiftKey = false) =>
+      editor.view.someProp("handleKeyDown", (handler) =>
+        handler(editor.view, new KeyboardEvent("keydown", { key, shiftKey }))
+      );
+
+    try {
+      editor.commands.setTextSelection(second + 7);
+      expect(key("Enter")).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe(
+        `  one${ending}    two${ending}    ${ending}last`
+      );
+      expect(editor.state.selection.head).toBe(second + 7 + ending.length + 4);
+      const exported = generateJSON(editor.getHTML(), extensions());
+      expect(codeText(exported)).toBe(editor.state.doc.textContent);
+      expect(editor.commands.undo()).toBe(true);
+
+      editor.commands.setTextSelection(second + 7);
+      expect(key("Tab", true)).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe(`  one${ending}  two${ending}last`);
+      expect(editor.commands.undo()).toBe(true);
+
+      editor.view.dispatch(
+        editor.state.tr.setSelection(
+          TextSelection.create(editor.state.doc, backward ? third : start, backward ? start : third)
+        )
+      );
+      expect(key("Tab")).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe(
+        `    one${ending}      two${ending}last`
+      );
+      expect(editor.state.selection.anchor > editor.state.selection.head).toBe(backward);
+      expect(editor.commands.undo()).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe(text);
+    } finally {
+      editor.destroy();
+    }
+  });
+  it.each(["\n", "\r\n", "\r"])(
+    "exits a standalone code block after two %j line endings",
+    (ending) => {
+      const text = `code${ending}${ending}`;
+      const editor = new Editor({
+        extensions: [...extensions(), CodeEditing],
+        content: {
+          type: "doc",
+          content: [{ type: "codeBlock", content: [{ type: "text", text }] }],
+        },
+      });
+      try {
+        editor.commands.setTextSelection(text.length + 1);
+        expect(
+          editor.view.someProp("handleKeyDown", (handler) =>
+            handler(editor.view, new KeyboardEvent("keydown", { key: "Enter" }))
+          )
+        ).toBe(true);
+        expect(editor.state.doc.firstChild!.textContent).toBe("code");
+        expect(editor.state.selection.$head.parent.type.name).toBe("paragraph");
+      } finally {
+        editor.destroy();
+      }
+    }
+  );
+  it("uses the current line ending in mixed source and the previous ending on the final line", () => {
+    const editor = new Editor({
+      extensions: [...extensions(), CodeEditing],
+      content: {
+        type: "doc",
+        content: [{ type: "codeBlock", content: [{ type: "text", text: "one\r\n  two\rthree" }] }],
+      },
+    });
+    const enter = () =>
+      editor.view.someProp("handleKeyDown", (handler) =>
+        handler(editor.view, new KeyboardEvent("keydown", { key: "Enter" }))
+      );
+    try {
+      editor.commands.setTextSelection(8);
+      expect(enter()).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe("one\r\n  \r  two\rthree");
+      editor.commands.setTextSelection(editor.state.doc.firstChild!.content.size + 1);
+      expect(enter()).toBe(true);
+      expect(editor.state.doc.firstChild!.textContent).toBe("one\r\n  \r  two\rthree\r");
     } finally {
       editor.destroy();
     }

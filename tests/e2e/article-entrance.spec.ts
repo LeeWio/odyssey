@@ -878,7 +878,10 @@ test("a tall block fades in without blurring the entire surface", async ({ page 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await trackReadingMotion(page);
   await openArticle(page, "entrance-tall");
-  const block = page.locator("[data-article-body] [data-reading-code]").last();
+  const block = page.locator("[data-article-body] blockquote").last();
+  expect(
+    await block.evaluate((element) => element.getBoundingClientRect().height / innerHeight)
+  ).toBeGreaterThan(2);
   await expect(block).toHaveCSS("opacity", "0");
   await approachReadingUnit(block);
   await expect.poll(async () => (await sampleFor(block)).length).toBe(1);
@@ -901,8 +904,16 @@ test("code blocks expose a copy action", async ({ page }) => {
   await openArticle(page, "entrance-copy");
 
   const codeBlock = page.locator("[data-reading-code]");
-  await expect(codeBlock.locator("code span").first()).toHaveText("const");
-  await expect(codeBlock.locator("code span").first()).toHaveAttribute("style", /--shiki-light/);
+  const keyword = codeBlock.locator("code [data-code-token]").first();
+  await expect(keyword).toHaveText("const");
+  await expect
+    .poll(() =>
+      keyword.evaluate((element) => {
+        const code = element.closest("code")!;
+        return getComputedStyle(element).color !== getComputedStyle(code).color;
+      })
+    )
+    .toBe(true);
   await expect(codeBlock.getByRole("button", { name: "Copy code" })).toBeVisible();
   await codeBlock.getByRole("button", { name: "Copy code" }).click();
   await expect(page.getByText("Code copied.", { exact: true })).toBeVisible();
@@ -942,7 +953,9 @@ test("the document and stored anchors are readable without browser JavaScript", 
     );
     await expect(page.locator("[data-article-body] pre").first()).toBeVisible();
     await expect(page.locator("[data-article-body]")).toHaveCSS("opacity", "1");
-    await expect(page.locator("[data-article-body] [contenteditable]")).toHaveCount(0);
+    await expect(
+      page.locator('[data-article-body] [contenteditable]:not([contenteditable="false"])')
+    ).toHaveCount(0);
   } finally {
     await context.close();
   }

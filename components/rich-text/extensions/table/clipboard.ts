@@ -104,7 +104,9 @@ export function serializeTableSelection(selection: CellSelection) {
       );
       seen.add(offset);
     }
-    rows.push(fields.join("\t"));
+    const record = fields.join("\t");
+    // A trailing newline would otherwise terminate the preceding record.
+    rows.push(row === rect.bottom - 1 && rows.length > 0 && record === "" ? '""' : record);
   }
   return rows.join("\n");
 }

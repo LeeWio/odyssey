@@ -224,6 +224,31 @@ describe("spreadsheet text", () => {
       ["Bottom", "Y"],
     ]);
   });
+  it.each([
+    { cells: ["Alpha", ""] },
+    { cells: ["Alpha", "", ""] },
+    { cells: ["", "Alpha", "", "Beta", ""] },
+  ])("round-trips a single-column selection with empty records ($cells)", ({ cells }) => {
+    const table = (contents: string[]) =>
+      `<table>${contents.map((text) => `<tr><td>${text}</td></tr>`).join("")}</table>`;
+    open(table(cells));
+    select(0, 0, cells.length - 1, 0);
+    const copied = editor.view.serializeForClipboard(
+      (editor.state.selection as CellSelection).content()
+    ).text;
+
+    const target = cells.map(() => "Original");
+    open(table(target));
+    select(0, 0, cells.length - 1, 0);
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(2, "cellBackgroundColor", "#bfdbfe"));
+    expect(pasteTableText(editor.view, clipboard(copied))).toBe(true);
+    expect(rows()).toEqual(cells.map((cell) => [cell]));
+    expect(editor.state.doc.firstChild!.firstChild!.firstChild!.attrs.cellBackgroundColor).toBe(
+      "#bfdbfe"
+    );
+    expect(editor.commands.undo()).toBe(true);
+    expect(rows()).toEqual(target.map((cell) => [cell]));
+  });
   it("splits a merged destination using native table repair while retaining column widths", () => {
     open(
       '<table><tr><th colspan="2" colwidth="120,160">Merged</th></tr><tr><td>Amy</td><td>Editor</td></tr></table>'
