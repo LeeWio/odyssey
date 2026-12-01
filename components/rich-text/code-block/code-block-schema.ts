@@ -73,12 +73,12 @@ export const CodeBlockTextSchema = CodeBlock.extend({
         }),
       },
       chrome: {
-        default: "segment",
+        default: "none",
         parseHTML: (el) => readCodeBlockChrome(el.getAttribute("data-chrome")),
         renderHTML: (attrs) => ({ "data-chrome": readCodeBlockChrome(attrs.chrome) }),
       },
       frame: {
-        default: "inset",
+        default: "solid",
         parseHTML: (el) => readCodeBlockFrame(el.getAttribute("data-frame")),
         renderHTML: (attrs) => ({ "data-frame": readCodeBlockFrame(attrs.frame) }),
       },

@@ -18,14 +18,13 @@ import { FeaturedWriting } from "@/features/home/featured-writing";
 import { FootprintsShowcase } from "@/features/home/footprints-showcase";
 import { FriendLinksShowcase } from "@/features/home/friend-links-showcase";
 import { HelloApple } from "@/features/home/hello-apple";
-import { ProjectsShowcase } from "@/features/home/projects-showcase";
+import { LatelySection } from "@/features/home/lately-section";
 import { MotionChip, MotionTypography } from "@/components/ui";
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import {
   Button,
   Card,
-  Chip,
   Link,
   buttonVariants,
   cn,
@@ -37,7 +36,6 @@ import {
   Description,
   Accordion,
   Skeleton,
-  Typography,
   toast,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -52,41 +50,12 @@ import { setLoginOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 
 const MotionAccordion = motion.create(Accordion);
-const LatelySection = dynamic(
-  () => import("./lately-section").then((module) => module.LatelySection),
-  {
-    loading: LatelyPlaceholder,
-  }
-);
 const TrainingJournal = dynamic(() =>
   import("./fitness/training-journal").then((module) => module.TrainingJournal)
 );
 const GuestbookBoard = dynamic(() => import("@/components/corners/guestbook-board"), {
   loading: () => <Skeleton className="h-64 w-full" />,
 });
-
-function LatelyPlaceholder() {
-  const t = useTranslations("Home");
-  return (
-    <Section id="lately" aria-labelledby="lately-title">
-      <header className={HOME_SECTION_HEADER_CENTERED}>
-        <Chip size="sm">{t("lately.sectionLabel")}</Chip>
-        <Typography id="lately-title" type="h2" weight="bold" className={HOME_SECTION_TITLE}>
-          {t("lately.sectionTitle")}
-        </Typography>
-        <Typography color="muted" type="body" className={HOME_SECTION_DESCRIPTION}>
-          {t("lately.sectionDescription")}
-        </Typography>
-      </header>
-      <div className={`${HOME_SECTION_CONTENT} grid gap-5 lg:grid-cols-12 lg:gap-6`}>
-        <Skeleton className="h-[34rem] lg:col-span-7" />
-        <Skeleton className="h-[34rem] lg:col-span-5" />
-        <Skeleton className="h-[30rem] lg:col-span-12" />
-      </div>
-      <Skeleton className="mx-auto mt-20 h-72 w-full max-w-[620px]" />
-    </Section>
-  );
-}
 
 const faqKeys = ["finished", "reply", "building", "desk", "trace"] as const;
 const faqIcons = [
@@ -167,14 +136,11 @@ export function HomePage({
 
         <ExploreOdyssey />
 
-        <DeferredContent fallback={<LatelyPlaceholder />}>
-          <LatelySection />
-        </DeferredContent>
+        <LatelySection />
 
         <TrainingJournal />
 
         <FeaturedWriting />
-        <ProjectsShowcase />
         <FootprintsShowcase />
         {moments}
         {siteRecord}

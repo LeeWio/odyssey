@@ -38,11 +38,14 @@ test("counts and filters only projects with real source links", async ({ page })
   await expect(source).toBeVisible();
 });
 
-test("omits placeholder source links from home project previews", async ({ page }) => {
+test("keeps the projects page accessible from home without a project showcase", async ({
+  page,
+}) => {
   await page.goto("/");
-  const section = page.locator("#projects-showcase");
-  await section.scrollIntoViewIfNeeded();
-  await expect(section.getByText("Starry Weather", { exact: true })).toBeVisible();
-  await expect(section.locator('a[href^="https://github.com/"]')).toHaveCount(1);
-  await expect(section.locator('a[href="https://github.com/LeeWio/nexus"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Things I have shipped" })).toHaveCount(0);
+  const projectsLink = page.getByTestId("home-explore-grid").locator('a[href="/projects"]');
+  await projectsLink.click();
+  await expect(
+    page.getByTestId("projects-grid").getByText("Nexus CMS", { exact: true })
+  ).toBeVisible();
 });
