@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.277.0](https://github.com/LeeWio/odyssey/compare/v1.276.1...v1.277.0) (2026-12-01)
+
+
+### Features
+
+* **home:** publish the fitness journal ([#233](https://github.com/LeeWio/odyssey/issues/233)) ([842df47](https://github.com/LeeWio/odyssey/commit/842df47ef582c1af7d726552284ba1f4953bf36f))
+
 ## [1.276.1](https://github.com/LeeWio/odyssey/compare/v1.276.0...v1.276.1) (2026-11-30)
 
 
