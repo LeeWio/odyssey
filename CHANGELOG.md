@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.277.1](https://github.com/LeeWio/odyssey/compare/v1.277.0...v1.277.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* simplify home sections and update code block defaults ([#235](https://github.com/LeeWio/odyssey/issues/235)) ([bed4d0d](https://github.com/LeeWio/odyssey/commit/bed4d0d81094c6cd84d4aa0232bd1e619c0571c2))
+
 ## [1.277.0](https://github.com/LeeWio/odyssey/compare/v1.276.1...v1.277.0) (2026-12-01)
 
 
