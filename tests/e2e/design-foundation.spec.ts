@@ -52,9 +52,9 @@ for (const viewport of [
     await expect(page.locator("#writing-title")).toBeVisible();
     await expect(page.locator("#gallery-showcase-title")).toHaveCount(0);
     const sections = page.locator(
-      'section[aria-labelledby="explore-odyssey"], #writing, #footprints-showcase > :has(> header), #guestbook, #faq'
+      'section[aria-labelledby="explore-odyssey"], #lately, #writing, #footprints-showcase > :has(> header), #guestbook, #faq'
     );
-    await expect(sections).toHaveCount(5);
+    await expect(sections).toHaveCount(6);
     const boundaries = await sections.evaluateAll((elements) =>
       elements.map((element) => {
         const rect = element.getBoundingClientRect();
@@ -78,19 +78,14 @@ for (const viewport of [
     await page.locator("#writing").scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("writing.png") });
 
-    const developmentLog = page.locator('section[aria-labelledby="github-activity-title"]');
-    await developmentLog.scrollIntoViewIfNeeded();
-    const introduction = developmentLog.locator(":scope > div").first();
-    await expect(introduction).toHaveCSS("text-align", "center");
-    await expect(introduction).toHaveCSS("position", "static");
-    const introductionBounds = (await introduction.boundingBox())!;
-    const activityBounds = (await developmentLog.locator(":scope > div").nth(1).boundingBox())!;
-    expect(activityBounds.y).toBeGreaterThanOrEqual(
-      introductionBounds.y + introductionBounds.height
-    );
-    expect(Math.abs(activityBounds.x - introductionBounds.x)).toBeLessThan(1);
-    expect(Math.abs(activityBounds.width - introductionBounds.width)).toBeLessThan(1);
-    await page.screenshot({ path: testInfo.outputPath("development-log.png") });
+    const lately = page.getByRole("region", { name: "What I've been up to" });
+    await expect(lately.getByText("A few updates and everyday notes.")).toBeVisible();
+    await expect(lately.getByText("On repeat", { exact: true })).toBeVisible();
+    await expect(lately.getByRole("heading", { name: "A space for later" })).toBeVisible();
+    await expect(lately.locator("[data-slot=empty-state]")).toHaveCSS("text-align", "center");
+    await expect(lately.getByRole("button")).toHaveCount(0);
+    await expect(page.locator("#github-activity-title")).toHaveCount(0);
+    await lately.screenshot({ path: testInfo.outputPath("lately.png") });
   });
 
   test(`reading supports every theme at ${viewport.width}px`, async ({ page }, testInfo) => {

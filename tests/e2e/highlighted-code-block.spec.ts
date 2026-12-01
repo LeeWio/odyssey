@@ -194,6 +194,8 @@ test("inserts native code and configures it inside the editor modal", async ({ p
   await page.keyboard.type("/code");
   await page.getByRole("option", { name: /^Code block/ }).click();
   const block = editor.locator("[data-code-widget]");
+  await expect(block).toHaveAttribute("data-code-chrome", "none");
+  await expect(block).toHaveAttribute("data-code-frame", "solid");
   await setCode(page, sourceOf(block), "def answer():\n  return 42");
   await menu(page, block, "Language");
   await page.getByRole("menuitemradio", { name: "Python", exact: true }).click();
@@ -202,7 +204,7 @@ test("inserts native code and configures it inside the editor modal", async ({ p
   const name = page.getByRole("dialog", { name: "Rename snippet" }).getByRole("textbox");
   await name.fill("answer.py");
   await name.press("Enter");
-  await expect(block.getByRole("radio", { name: "answer.py" })).toBeChecked();
+  await expect(block.getByRole("region", { name: "answer.py", exact: true })).toBeVisible();
   await expect(sourceOf(block)).toHaveText("def answer():\n  return 42");
 });
 
