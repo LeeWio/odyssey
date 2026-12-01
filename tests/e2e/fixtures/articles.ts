@@ -27,7 +27,7 @@ export const mobileArticle = {
       },
       {
         type: "codeBlock",
-        attrs: { language: "typescript" },
+        attrs: { language: "typescript", chrome: "segment", frame: "inset" },
         content: [{ type: "text", text: code }],
       },
       {
@@ -216,8 +216,13 @@ const fixtures = [
   entranceArticle("entrance-tall", [
     ...paragraphs,
     {
-      type: "codeBlock",
-      content: [{ type: "text", text: "A very long code block\n".repeat(1500) }],
+      type: "blockquote",
+      content: Array.from({ length: 100 }, () => ({
+        type: "paragraph",
+        content: [
+          { type: "text", text: "A long quotation used to exercise the tall-block reveal." },
+        ],
+      })),
     },
   ]),
   entranceArticle("entrance-compatibility", [
@@ -236,7 +241,7 @@ const fixtures = [
   entranceArticle("entrance-copy", [
     {
       type: "codeBlock",
-      attrs: { language: "typescript" },
+      attrs: { language: "typescript", chrome: "segment" },
       content: [{ type: "text", text: "const answer = 42;" }],
     },
   ]),

@@ -19,6 +19,33 @@ export const codeSettingsButtons = new WeakMap<EditorView, HTMLButtonElement>();
 export const deferredCodeSelection = new WeakMap<EditorView, string>();
 export const newCodeId = () => `code-${crypto.randomUUID()}`;
 
+function codeLineRange(text: string, from: number, to: number) {
+  let start = 0;
+  let previousEnding: string | undefined;
+  let currentEnding: string | undefined;
+  let blankLineStart: number | undefined;
+  const followingStarts: number[] = [];
+  for (const { 0: ending, index } of text.matchAll(/\r\n?|\n/g)) {
+    const nextStart = index + ending.length;
+    if (nextStart <= from) {
+      blankLineStart =
+        previousEnding && index === start ? start - previousEnding.length : undefined;
+      start = nextStart;
+      previousEnding = ending;
+      continue;
+    }
+    currentEnding ??= ending;
+    if (nextStart >= to) break;
+    followingStarts.push(nextStart);
+  }
+  return {
+    start,
+    followingStarts,
+    blankLineStart,
+    ending: currentEnding ?? previousEnding ?? "\n",
+  };
+}
+
 export const CodeEditing = Extension.create({
   name: "codeEditing",
   priority: 1000,
@@ -27,6 +54,7 @@ export const CodeEditing = Extension.create({
     this.storage.scrolls.clear();
   },
   addProseMirrorPlugins() {
+    const { editor } = this;
     return [
       new Plugin({
         key: codeFilesKey,
@@ -256,46 +284,47 @@ export const CodeEditing = Extension.create({
               }
             }
             if (event.key === "Enter" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-              // Preserve the native triple-enter exit; otherwise carry this line's indentation.
+              const line = codeLineRange(text, $from.parentOffset, $from.parentOffset);
+              // Keep the standalone block's triple-enter exit for every line-ending style.
               if (
                 state.selection.empty &&
+                line.start === text.length &&
                 $from.parentOffset === text.length &&
-                text.endsWith("\n\n") &&
+                line.blankLineStart !== undefined &&
                 !event.shiftKey &&
                 $from.parent.type.name === "codeBlock"
-              )
-                return false;
-              const line = text.slice(0, $from.parentOffset).split("\n").at(-1) ?? "";
-              const indent = line.match(/^[\t ]*/)?.[0] ?? "";
+              ) {
+                return editor
+                  .chain()
+                  .deleteRange({ from: start + line.blankLineStart, to: $from.pos })
+                  .exitCode()
+                  .run();
+              }
+              const indent = text.slice(line.start, $from.parentOffset).match(/^[\t ]*/)?.[0] ?? "";
               event.preventDefault();
-              view.dispatch(state.tr.insertText(`\n${indent}`).scrollIntoView());
+              view.dispatch(state.tr.insertText(line.ending + indent).scrollIntoView());
               return true;
             }
             if (event.key !== "Tab" || event.ctrlKey || event.metaKey || event.altKey) return false;
             event.preventDefault();
-            const lineStart =
-              $from.parentOffset === 0 ? 0 : text.lastIndexOf("\n", $from.parentOffset - 1) + 1;
-            const lastOffset =
-              $to.parentOffset > $from.parentOffset && text[$to.parentOffset - 1] === "\n"
-                ? $to.parentOffset - 1
-                : $to.parentOffset;
-            const lines = text.slice(lineStart, lastOffset).split("\n");
             if (state.selection.empty && !event.shiftKey) {
               view.dispatch(state.tr.insertText("  ").scrollIntoView());
               return true;
             }
+            const lines = codeLineRange(text, $from.parentOffset, $to.parentOffset);
             const tr = state.tr;
-            let offset = lineStart;
-            for (const line of lines) {
+            for (const offset of [lines.start, ...lines.followingStarts]) {
               if (event.shiftKey) {
-                const remove = line.startsWith("\t") ? 1 : (line.match(/^ {1,2}/)?.[0].length ?? 0);
+                const prefix = text.slice(offset, offset + 2);
+                const remove = prefix.startsWith("\t")
+                  ? 1
+                  : (prefix.match(/^ {1,2}/)?.[0].length ?? 0);
                 if (remove)
                   tr.delete(
                     tr.mapping.map(start + offset),
                     tr.mapping.map(start + offset + remove)
                   );
               } else tr.insertText("  ", tr.mapping.map(start + offset));
-              offset += line.length + 1;
             }
             tr.setSelection(
               TextSelection.create(
