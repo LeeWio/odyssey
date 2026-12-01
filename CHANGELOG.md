@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.277.2](https://github.com/LeeWio/odyssey/compare/v1.277.1...v1.277.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* resolve editor clipboard, explorer, and reader regressions ([#237](https://github.com/LeeWio/odyssey/issues/237)) ([07e5220](https://github.com/LeeWio/odyssey/commit/07e5220ed4c096d59ad1aa30cd72b4783ba4d004))
+
 ## [1.277.1](https://github.com/LeeWio/odyssey/compare/v1.277.0...v1.277.1) (2026-12-01)
 
 
