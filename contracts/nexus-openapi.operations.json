@@ -1,5 +1,5 @@
 {
-  "nexusRevision": "1e7f28b1b5601964a15cd1e7a2d76f0f6dae20b3",
+  "nexusRevision": "c2fbaa2c10487cafdb8eb77b8ee967c76ea83227",
   "paths": {
     "/api/v1/admin/analytics/content-funnel": {
       "get": {
@@ -243,6 +243,36 @@
       "get": {
         "operationId": "getFileUsage",
         "tags": ["Admin File Management"]
+      }
+    },
+    "/api/v1/admin/fitness-journal": {
+      "get": {
+        "operationId": "getAdminFitnessJournal",
+        "tags": ["Admin Fitness Journal"]
+      }
+    },
+    "/api/v1/admin/fitness-journal/import": {
+      "post": {
+        "operationId": "importFitnessJournal",
+        "tags": ["Admin Fitness Journal"]
+      }
+    },
+    "/api/v1/admin/fitness-journal/measurements": {
+      "post": {
+        "operationId": "addMeasurement",
+        "tags": ["Admin Fitness Journal"]
+      }
+    },
+    "/api/v1/admin/fitness-journal/workouts": {
+      "put": {
+        "operationId": "saveWorkout",
+        "tags": ["Admin Fitness Journal"]
+      }
+    },
+    "/api/v1/admin/fitness-journal/workouts/{date}/check-in": {
+      "patch": {
+        "operationId": "checkIn",
+        "tags": ["Admin Fitness Journal"]
       }
     },
     "/api/v1/admin/friend-links": {
@@ -1191,6 +1221,12 @@
       "get": {
         "operationId": "getConfigByKey",
         "tags": ["Public System Config"]
+      }
+    },
+    "/api/v1/public/fitness-journal": {
+      "get": {
+        "operationId": "getFitnessJournal",
+        "tags": ["Public Fitness Journal"]
       }
     },
     "/api/v1/public/friend-links": {

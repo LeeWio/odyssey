@@ -204,6 +204,7 @@ export const baseApi = createApi({
     "Kanban",
     "AuditLog",
     "LifeList",
+    "FitnessJournal",
   ],
   endpoints: () => ({}),
 });
