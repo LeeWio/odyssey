@@ -58,6 +58,9 @@ const LatelySection = dynamic(
     loading: LatelyPlaceholder,
   }
 );
+const TrainingJournal = dynamic(() =>
+  import("./fitness/training-journal").then((module) => module.TrainingJournal)
+);
 const GuestbookBoard = dynamic(() => import("@/components/corners/guestbook-board"), {
   loading: () => <Skeleton className="h-64 w-full" />,
 });
@@ -167,6 +170,8 @@ export function HomePage({
         <DeferredContent fallback={<LatelyPlaceholder />}>
           <LatelySection />
         </DeferredContent>
+
+        <TrainingJournal />
 
         <FeaturedWriting />
         <ProjectsShowcase />

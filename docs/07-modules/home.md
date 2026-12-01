@@ -50,3 +50,13 @@ Browser regressions cover 390px and 1440px viewports, hydration errors and warni
 visible static artwork, live motion-preference changes, horizontal overflow, keyboard
 retry, prevention of duplicate in-flight requests, and successful empty recovery.
 Moment formatting regressions also cover the home cards using the same content renderer.
+
+## Fitness journal data
+
+The home fitness journal loads measurements and workout schedules from Nexus.
+The four metric cards and the trend chart share the same measurement history.
+A new journal begins empty. Owner access is needed to enter measurements, edit
+workouts, check in, and confirm import of earlier browser entries.
+
+The public API returns body measurements and workouts without private notes.
+Deploy the Nexus API and Flyway V204 before releasing the home section.
