@@ -43,7 +43,10 @@
       }
       .greeting {
         position: absolute;
-        top: min(calc(84.8% + min(12vw, 10.6vh)), calc(100% - env(safe-area-inset-bottom, 0px) - 1.7em));
+        top: min(
+          calc(84.8% + min(12vw, 10.6vh)),
+          calc(100% - env(safe-area-inset-bottom, 0px) - 1.7em)
+        );
         left: 50%;
         transform: translateX(-50%);
         width: max-content;
@@ -82,16 +85,12 @@
         role="img"
         aria-label="彗星点亮圣诞树。枝条舒展为冰环与六瓣冰花，湖面浮出 2026，星光连成爱心，最后写下圣诞祝福。"
       ></canvas>
-      <video
-        id="film"
-        hidden
-        muted
-        playsinline
-        loop
-        preload="none"
-        aria-label="极光圣诞树"
-      >
-        <source media="(max-aspect-ratio: 3/4)" src="assets/performance-portrait.mp4" type="video/mp4" />
+      <video id="film" hidden muted playsinline loop preload="none" aria-label="极光圣诞树">
+        <source
+          media="(max-aspect-ratio: 3/4)"
+          src="assets/performance-portrait.mp4"
+          type="video/mp4"
+        />
         <source src="assets/performance.mp4" type="video/mp4" />
       </video>
       <audio id="music" autoplay loop preload="auto" src="assets/soundtrack.m4a"></audio>
@@ -100,16 +99,14 @@
         <p>送给 最特别的你　 来自 wei.li 来信</p>
       </div>
       <noscript
-        ><video
-            muted
-          autoplay
-          loop
-          playsinline
-          aria-label="极光圣诞树"
-        >
-          <source media="(max-aspect-ratio: 3/4)" src="assets/performance-portrait.mp4" type="video/mp4" />
-          <source src="assets/performance.mp4" type="video/mp4" />
-        </video></noscript>
+        ><video muted autoplay loop playsinline aria-label="极光圣诞树">
+          <source
+            media="(max-aspect-ratio: 3/4)"
+            src="assets/performance-portrait.mp4"
+            type="video/mp4"
+          />
+          <source src="assets/performance.mp4" type="video/mp4" /></video
+      ></noscript>
     </main>
     <script type="module" src="show.js"></script>
   </body>
