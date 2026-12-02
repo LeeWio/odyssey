@@ -51,7 +51,18 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     "attribute vec2 corner; varying vec2 uv; void main(){uv=corner*vec2(.5,-.5)+.5;gl_Position=vec4(corner,0,1);}",
     `precision highp float;
     varying vec2 uv; uniform sampler2D startPlate,fullPlate;
-    uniform float seconds,lit,angle,violet,horizon,spread,aspect;
+    uniform float seconds,lit,angle,violet,horizon,aspect;
+    // Aurora curtains have a narrow luminous hem and tall, slowly folding rays.
+    vec3 curtain(vec2 p,float time,float purple){
+      float fold=p.x*6.8+time*.095;
+      float hem=.244+.063*sin(fold)+.034*sin(fold*2.35-time*.13);
+      float height=hem-p.y;
+      float veil=exp(-abs(height)*8.)*smoothstep(-.034,.018,height);
+      float strands=.5+.5*sin(116.*p.x+4.5*sin(16.*p.x+time*.16)+height*8.);
+      vec3 hue=mix(vec3(.055,.58,.48),vec3(.57,.18,.58),purple);
+      return hue*(.09+.22*strands*strands)*veil
+          + hue*.13*exp(-abs(height)*75.);
+    }
     void main(){
       vec2 p=uv;
       float skySide=1.-smoothstep(horizon-.012,horizon+.012,p.y);
@@ -65,7 +76,9 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       float skyY=p.y/horizon;
       float waterY=(p.y-horizon)/(1.-horizon);
       float sway=sin(x*8.+seconds*.19)*.011*altitude;
-      float ripple=sin(p.y*233.+seconds*.7+x*4.)*.0018*max(waterY,0.);
+      float lake=clamp(waterY,0.,1.);
+      float waves=sin(195.*p.y+seconds*.85+7.*x)+.55*sin(329.*p.y-seconds*.72+19.*x);
+      float ripple=.0038*waves*lake;
       vec2 first=vec2(x+ripple,p.y<horizon ? skyY*.512+sway : .512+waterY*.488);
       vec2 last=vec2(x+ripple,p.y<horizon ? skyY*.551+sway : .551+waterY*.449);
       vec3 c=mix(texture2D(startPlate,first).rgb,texture2D(fullPlate,last).rgb,lit);
@@ -74,8 +87,15 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       c*=1.-.63*night;
       float cyan=max(0.,c.g-c.r*.85);
       c=mix(c,vec3(c.r+cyan*.98,c.g*.36,c.b*.78+cyan*.23),violet);
-      float curtain=pow(max(0.,sin(x*71.+sin(x*19.+seconds*.11)*2.)),4.);
-      c+=vec3(.018,.052,.08)*curtain*cyan*skySide*altitude;
+      vec2 curtainUV=vec2(x,skySide>.5 ? p.y : horizon-.77*lake+.012*waves);
+      c+=curtain(curtainUV,seconds,violet)*mix(.30,1.,skySide)*(.9-.48*night);
+      // The same animated curtain reappears in the lake, broken up by capillary waves.
+      float waterBand=sin(p.y*351.+x*17.+seconds*.92)*.5+.5;
+      c+=vec3(.005,.028,.038)*pow(waterBand,5.)*lake;
+      float rim=length(vec2((uv.x-.5)*aspect,(uv.y-.752)*6.8));
+      float crest=fract(rim*3.8-seconds*.20);
+      c+=mix(vec3(.035,.16,.20),vec3(.17,.06,.19),violet)
+            *exp(-42.*min(crest,1.-crest))*exp(-rim*4.8)*lit;
       vec2 d=(uv-vec2(.5,.752))*vec2(aspect,1.);
       float caustic=exp(-d.x*d.x*71.-d.y*d.y*1700.);
       float gleam=.91+.09*cos(d.y*777.+sin(d.x*31.+seconds*.43));
@@ -154,7 +174,7 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       }
       shape(a, "white");
     }
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 13; i++) {
       ctx.save();
       ctx.translate((i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 32);
       ctx.fillStyle = ctx.strokeStyle = "white";
@@ -321,6 +341,17 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
           [1, 0],
         ]);
       }
+      if (i === 12) {
+        // Each triangular face catches a different colour on the cut-glass topper.
+        const rim = Array.from({ length: 10 }, (_, n) => {
+          const a = (n * Math.PI) / 5 - Math.PI / 2,
+            r = n % 2 ? 11 : 28;
+          return [r * Math.cos(a), r * Math.sin(a)];
+        });
+        const facets = ["#ffffed", "#c1deec", "#86baff", "#e4ffff", "#92b3d0"];
+        for (let n = 0; n < rim.length; n++)
+          shape([[0, 0], rim[n], rim[(n + 1) % 10]], facets[n % 5]);
+      }
       if (i === 11) {
         ctx.beginPath();
         ctx.arc(0, 0, 14, 0, tau);
@@ -335,50 +366,77 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
   const points = program(
     `precision highp float;
     attribute vec3 pos,tint; attribute vec4 spec; attribute float glyph;
-    uniform float seconds,showTime,started,yaw,distance,horizon,focal,aspect,pixels,violet,spread,mirror,eye,heartSide;
+    uniform float seconds,yaw,distance,horizon,focal,aspect,pixels,violet,spread,mirror,eye,heartSide,grow;
+    uniform vec3 comet;
     varying vec3 color; varying float alpha, sprite, twist, water;
     void main(){
       float size=spec.x, group=spec.y, u=spec.z, seed=spec.w;
-      vec3 p=pos;float a=1.;float t=showTime;
+      vec3 p=pos;float a=1.;float t=seconds;
       float shimmer=.76+.24*sin(seed*211.+seconds*(.9+seed*2.6));
-      float grow=clamp((t-1.50)/6.05,0.,1.);
+      float pulse=pow(.5+.5*cos(6.283*(u-t*.098)),16.)*smoothstep(8.,10.,t);
+      float glint=0.;
       // Growth follows arc length up a single spiral. Each established turn stays visible.
       if(group<1.5){
         float reveal=1.-smoothstep(grow-.009,grow+.008,u);
         float head=exp(-abs(u-grow)*70.)*(1.-step(.998,grow));
-        a=started*reveal*(.62+head*1.7)*shimmer;
+        a=reveal*(.54+head*1.7+pulse*.38)*shimmer;
+        // Stray ice grains ease into the climbing strand before settling in place.
+        float gather=exp(-max(0.,grow-u)*37.)*(1.-smoothstep(.94,1.,grow));
+        p.x+=gather*.095*sin(seed*43.+t*2.);
+        p.z+=gather*.095*cos(seed*43.+t*2.);
+        p.y+=gather*.080*(seed-.4);
         if(group>.5)a*=smoothstep(3.,8.3,t)*.78;
         p.xz*=1.+spread*(1.55+.45*sin(u*22.));
         p.y+=spread*.24*sin(seed*11.+u*11.);
         size*=1.+head*.75;
       }else if(group<2.5){
-        a=smoothstep(8.0,10.7,t+(u-.5)*1.5)*shimmer*started;
+        glint=pow(max(0.,cos(yaw*2.3+seed*76.+t*(.36+seed*.21))),22.);
+        a=smoothstep(7.0,9.8,t+(u-.5)*1.5)*shimmer*(.78+.56*glint);
+        size*=1.+.14*glint;
         p.xz*=1.+spread*(1.55+.45*sin(u*22.));p.y+=spread*.43*sin(seed*54.);
       }else if(group<3.5){
-        float landing=smoothstep(.3,2.5,t)*started;
+        float landing=.3+.7*smoothstep(0.,2.1,t);
         float phase=seconds*.045*(.7+u*.4);
         p.xz=mat2(cos(phase),-sin(phase),sin(phase),cos(phase))*p.xz;
         p.xz*=mix(.49,1.,landing);a=(.18+.75*landing)*(.4+.6*shimmer);
       }else if(group<4.5){
         // Wrap snowfall in world space; the camera can pass flakes at different depths.
         p.y=mod(p.y+8.-seconds*(.16+.25*seed),8.)-1.;
-        p.x+=.23*sin(seconds*.32+seed*37.);a=(.61+.37*seed)*shimmer;
+        p.x+=.23*sin(seconds*.32+seed*37.);p.z+=.14*cos(seconds*.21+seed*59.);a=(.61+.37*seed)*shimmer;
       }else if(group<6.5){
-        a=smoothstep(13.7,15.9,t)*started*shimmer;
+        a=smoothstep(12.8,15.6,t)*shimmer;
+        float form=1.-smoothstep(12.6,15.4,t);
+        p+=form*vec3(sin(seed*55.),cos(seed*42.),sin(seed*32.))*.35;
         float side=group<5.5?-1.:1.;
         p*=mix(.49,1.,smoothstep(.45,1.45,aspect));
         p.x+=side*heartSide;p.y+=2.30+.085*sin(seconds*.47+side);p.z+=side*.48;
         if(group>5.5)p.y+=.29;
       }else if(group<7.5){
-        a=(.14*(1.-started)+smoothstep(7.0,8.4,t)*started)*(.92+.08*shimmer);
+        float ignition=exp(-pow((t-7.2)*2.1,2.));
+        a=smoothstep(6.6,7.6,t)*(.87+.13*shimmer+ignition*.60);
+        size*=1.+ignition*.68;
       }else if(group<8.5){
-        float burst=smoothstep(0.,1.10,t)*started;
+        float burst=smoothstep(0.,1.10,t);
         p.xz*=1.+burst*2.1;p.y+=burst*(u-.47)*.9;
-        a=(1.-smoothstep(.35,1.8,t)*started)*shimmer;
-      }else{a=.4+.55*shimmer;}
+        a=(1.-smoothstep(.35,1.8,t))*shimmer;
+      }else if(group<9.5){a=.4+.55*shimmer;
+      }else if(group<10.5){
+        // A champagne-coloured wake sheds embers behind the white comet.
+        float age=grow-u;
+        a=step(0.,age)*exp(-age*62.)*(1.-smoothstep(.96,1.,grow))*shimmer;
+        p.y-=max(0.,age)*1.4;size*=.8+.6*a;
+      }else if(group<11.5){
+        p=comet;a=1.-smoothstep(.975,1.,grow);
+      }else{
+        // Short sprays from each bough catch a travelling band of light.
+        float reveal=1.-smoothstep(grow-.005,grow+.01,u);
+        p.xz*=1.+spread*(1.55+.45*sin(u*22.));
+        a=reveal*smoothstep(2.5,7.9,t)*(.46+.4*pulse)*shimmer;
+      }
       if(mirror>.5){
         if(group==3. || group==4. || group==9.)a=0.;
-        p.y=-abs(p.y)-.025;p.x+=.013*sin(p.y*62.+seconds*1.75+pos.z*3.);
+        p.y=-abs(p.y)-.025;float chop=sin(p.y*56.+seconds*1.6+pos.z*2.8)+.5*sin(p.y*89.-seconds*.8);
+        p.x+=chop*(.008+.014*abs(p.y));
         a*=.72*exp(-abs(p.y)*.24);size*=.97;
       }
       float c=cos(yaw),s=sin(yaw);float x=p.x*c-p.z*s;
@@ -394,8 +452,10 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       gl_PointSize=clamp(diameter,1.,180.);
       alpha=a*min(1.,diameter*diameter);
       color=mix(tint,vec3(tint.b*.98,tint.r*.70+tint.g*.15,tint.b),violet*.73);
-      if(group==6.)color=tint;
+      if(group==6.||group==10.||group==11.)color=tint;
+      color=mix(color,vec3(1.,.94,.83),.37*glint);
       sprite=glyph;twist=(seed*6.28+seconds*(.08+.18*seed))*step(2.5,glyph);
+      if(glyph==12.)twist=.065*sin(seconds*.47);
       water=mirror;
     }`,
     `precision mediump float;
@@ -551,10 +611,10 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
   ])
     add(0, 1.59, 0, [0.8, 0.98, 1], size, 8, 0.5, glyph);
   for (const [size, glyph] of [
-    [59, 9],
-    [37, 2],
-    [21, 7],
-    [8, 0],
+    [57, 9],
+    [28, 2],
+    [34, 12],
+    [5, 0],
   ])
     add(0, H + 0.045, 0, [0.78, 0.94, 1], size, 7, 1, glyph);
   // Sample the contours of the numerals into real points, so their reverse is visible on orbit.
@@ -599,14 +659,57 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       0
     );
   }
+  // Each spray is a curved bough of tiny ice needles. Their fixed seeds keep the
+  // branches coherent as the camera moves and the light passes over them.
+  for (let branch = 0; branch < 165; branch++) {
+    const u = 0.035 + random() * 0.89;
+    const angle = tau * random();
+    const radius = 1.16 * Math.pow(1 - u, 0.85);
+    const length = 0.17 + random() * 0.16;
+    for (let j = 0; j < 23; j++) {
+      const along = j / 22;
+      const r = radius * (1 - length + length * along);
+      const fan = 0.045 * Math.sin(Math.PI * along) * (j % 2 ? 1 : -1);
+      add(
+        r * Math.cos(angle) - fan * Math.sin(angle),
+        H * u - 0.09 * Math.sin(along * Math.PI) + along * 0.025 + normal() * 0.006,
+        r * Math.sin(angle) + fan * Math.cos(angle),
+        pick(ice),
+        0.6 + random() * 1.7,
+        12,
+        u,
+        0
+      );
+    }
+  }
+  for (let i = 0; i < 2600; i++) {
+    const u = random();
+    const [angle, r] = ribbon(u);
+    add(
+      r * Math.cos(angle) + normal() * 0.024,
+      H * u + normal() * 0.026,
+      r * Math.sin(angle) + normal() * 0.024,
+      [1, 0.82 + random() * 0.14, 0.69 + random() * 0.23],
+      0.75 + random() * 2.25,
+      10,
+      u,
+      0
+    );
+  }
+  for (const [size, sprite, color] of [
+    [49, 9, [0.67, 0.69, 0.46]],
+    [23, 2, [1, 0.96, 0.82]],
+    [6, 0, [1, 1, 1]],
+  ])
+    add(0, 0, 0, color, size, 11, 0, sprite);
   const cloud = buffer(data);
   const count = data.length / 11;
   const location = (prog, names) =>
     Object.fromEntries(names.split(" ").map((n) => [n, gl.getUniformLocation(prog, n)]));
-  const bg = location(sky, "startPlate fullPlate seconds lit angle violet horizon spread aspect");
+  const bg = location(sky, "startPlate fullPlate seconds lit angle violet horizon aspect");
   const pu = location(
     points,
-    "seconds showTime started yaw distance horizon focal aspect pixels violet spread mirror eye heartSide symbols"
+    "seconds yaw distance horizon focal aspect pixels violet spread mirror eye heartSide grow comet symbols"
   );
   const corner = gl.getAttribLocation(sky, "corner");
   const attrs = [
@@ -624,7 +727,7 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     event.preventDefault();
     onFailure();
   });
-  function draw(time, elapsed, started, orbit, zoom, tilt, still) {
+  function draw(time, still) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -637,21 +740,23 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       gl.viewport(0, 0, pw, ph);
     }
     const aspect = w / h;
-    const lit = started ? smooth(1, 10.7, elapsed) : 0;
-    const tour = started && !still ? Math.max(0, elapsed - 14.9) : 0;
-    const yaw =
-      orbit +
-      0.04 * Math.sin(time * 0.2) +
-      smooth(0, 2.4, tour) * 1.3 +
-      tour * 0.31 +
-      smooth(1.4, 3.1, tour) * 1.7;
-    const expand = smooth(3.5, 5.9, tour) * (1 - smooth(11.8, 13.9, tour));
-    const violet =
-      smooth(9.3, 12.0, tour) * (1 - smooth(17.6, 20.5, tour)) +
-      0.72 * smooth(25, 29, tour) * (0.5 + 0.5 * Math.sin(tour * 0.23));
-    const horizon = 0.522 + 0.035 * lit + 0.061 * smooth(0, 3, tour) + tilt;
+    const lit = smooth(0.45, 9.8, time);
+    const grow = clamp(0.018 + time / 7.2);
+    const [cometAngle, cometRadius] = ribbon(grow);
+    const tour = still ? 0 : Math.max(0, time - 15.3);
+    // A slow orbit leaves time to see the finished tree. Each later circuit
+    // opens the lower ribbons, glides past the crystals, then settles back.
+    const cycle = tour % 40;
+    const yaw = tour * 0.14 + 0.16 * Math.sin(tour * 0.29) + 0.035 * Math.sin(time * 0.18);
+    const expand =
+      smooth(5, 10, cycle) *
+      (1 - smooth(13, 19, cycle)) *
+      (0.36 + 0.64 * smooth(0.5, 1.48, aspect));
+    const violet = smooth(8, 16, cycle) * (1 - smooth(23, 34, cycle));
+    const horizon =
+      0.522 + 0.035 * lit + 0.034 * smooth(0, 6, tour) + 0.007 * Math.sin(tour * 0.28);
     const focal = Math.min(1.54, aspect * 2.91);
-    const distance = (7.95 - expand * 0.74) / zoom;
+    const distance = 7.95 - expand * 0.44;
     const eye = ((0.752 - horizon) * distance) / focal;
     gl.disable(gl.BLEND);
     gl.useProgram(sky);
@@ -664,7 +769,6 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       angle: yaw,
       violet,
       horizon,
-      spread: expand,
       aspect,
     }))
       gl.uniform1f(bg[k], v);
@@ -680,8 +784,7 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const values = {
       seconds: time,
-      showTime: elapsed,
-      started: started ? 1 : 0,
+      grow,
       yaw,
       distance,
       horizon,
@@ -694,6 +797,12 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       heartSide: Math.min(2.18, aspect * 2.0),
     };
     for (const [k, v] of Object.entries(values)) gl.uniform1f(pu[k], v);
+    gl.uniform3f(
+      pu.comet,
+      cometRadius * Math.cos(cometAngle),
+      0.02 + H * grow,
+      cometRadius * Math.sin(cometAngle)
+    );
     gl.uniform1f(pu.mirror, 1);
     gl.drawArrays(gl.POINTS, 0, count);
     gl.uniform1f(pu.mirror, 0);

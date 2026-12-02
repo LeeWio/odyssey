@@ -1,22 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-test("the Christmas link serves the standalone experience and its scoped assets @smoke", async ({
+test("the Christmas page starts by itself and offers a looping soundtrack @smoke", async ({
   page,
   request,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto("/christmas/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/极光圣诞树/);
-  await expect(page.getByRole("button", { name: "点击点亮圣诞树" })).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(0);
   await expect(page.locator("#greeting")).toContainText("来自 wei.li 来信");
-
+  await expect(page.locator("#music")).toHaveJSProperty("loop", true);
   const videoUrl = await page.locator("#film").evaluate((video) => (video as HTMLVideoElement).src);
   const media = await request.get(videoUrl, { headers: { Range: "bytes=0-31" } });
   expect(media.status()).toBe(206);
   expect(media.headers()["content-type"]).toContain("video/mp4");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const film = document.querySelector<HTMLVideoElement>("#film")!;
+        if (!film.hidden) return film.paused && film.currentTime >= 12;
+        return getComputedStyle(document.querySelector("#greeting")!).opacity === "1";
+      })
+    )
+    .toBe(true);
 });
 
-test("the invitation still starts the film when WebGL is unavailable", async ({ page }) => {
+test("the silent film starts automatically if WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
@@ -26,7 +36,11 @@ test("the invitation still starts the film when WebGL is unavailable", async ({ 
     });
   });
   await page.goto("/christmas");
-  await page.getByRole("button", { name: "点击点亮圣诞树" }).click();
-  await expect(page.locator("#film")).toBeVisible();
-  await expect(page.locator("#invitation")).toBeHidden();
+  const film = page.locator("#film");
+  await expect(film).toBeVisible();
+  await expect(film).toHaveJSProperty("muted", true);
+  await expect(film).toHaveJSProperty("loop", true);
+  await expect
+    .poll(() => film.evaluate((el) => (el as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
 });
