@@ -1,27 +1,15 @@
+import { stillTime } from "./performance.js";
 import { createChristmasScene } from "./scene.js";
 
 const canvas = document.querySelector("#sky");
 const film = document.querySelector("#film");
-const music = document.querySelector("#music");
 const greeting = document.querySelector("#greeting");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const stillTime = 40.5;
 let scene;
 let usingFilm = false;
 let elapsed = 0;
 let previous = null;
 let frame = 0;
-
-// The visuals never wait for sound. On browsers that require user activation,
-// the first ordinary tap or keystroke retries playback without introducing UI.
-function playMusic() {
-  if (document.hidden || !music.paused) return;
-  music.play().catch(() => {});
-}
-// iOS WebKit grants activation on touchend even when the canvas has no click action.
-for (const event of ["touchend", "click", "keydown"]) {
-  document.addEventListener(event, playMusic, { passive: true });
-}
 
 function draw(now) {
   frame = 0;
@@ -58,9 +46,7 @@ function resume() {
   if (document.hidden) {
     cancelAnimationFrame(frame);
     frame = 0;
-    music.pause();
   } else {
-    playMusic();
     schedule();
   }
   syncFilm();
@@ -79,4 +65,3 @@ try {
 } catch {
   fallback();
 }
-playMusic();

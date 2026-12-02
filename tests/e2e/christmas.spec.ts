@@ -11,7 +11,10 @@ test("the Christmas page starts by itself and offers a looping soundtrack @smoke
   await expect(page.getByRole("button")).toHaveCount(0);
   await expect(page.locator("#greeting")).toContainText("来自 wei.li 来信");
   await expect(page.locator("#music")).toHaveJSProperty("loop", true);
-  const videoUrl = await page.locator("#film").evaluate((video) => (video as HTMLVideoElement).src);
+  const videoUrl = await page
+    .locator("#film source")
+    .last()
+    .evaluate((source) => (source as HTMLSourceElement).src);
   const media = await request.get(videoUrl, { headers: { Range: "bytes=0-31" } });
   expect(media.status()).toBe(206);
   expect(media.headers()["content-type"]).toContain("video/mp4");
@@ -19,7 +22,7 @@ test("the Christmas page starts by itself and offers a looping soundtrack @smoke
     .poll(() =>
       page.evaluate(() => {
         const film = document.querySelector<HTMLVideoElement>("#film")!;
-        if (!film.hidden) return film.paused && film.currentTime >= 12;
+        if (!film.hidden) return film.paused && film.currentTime >= 60;
         return getComputedStyle(document.querySelector("#greeting")!).opacity === "1";
       })
     )

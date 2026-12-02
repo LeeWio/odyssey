@@ -18,10 +18,19 @@ function driftDistance(t) {
   );
 }
 
-// Once the comet finishes building the tree, the same particles perform a
-// repeating 35-second passage. Sound may be unlocked later on mobile.
+// The opening comet plays once. Each encore begins with the original expansion,
+// then turns the same branches into a double helix and an orbiting star globe.
+const introduction = 9.8;
+const transformations = 21;
+const cycleLength = transformations + 35;
+export const stillTime = introduction + transformations + 32;
 export function performanceAt(time, still) {
-  const beat = still ? 32 : time < 9.8 ? -1 : (time - 9.8) % 35;
+  const elapsed = Math.max(0, time - introduction);
+  const phase = still ? transformations + 32 : time < introduction ? -1 : elapsed % cycleLength;
+  const beat = phase - transformations;
+  const spread = ease(0.2, 3.2, phase) * (1 - ease(4.4, 7.1, phase));
+  const helix = ease(5.8, 8.4, phase) * (1 - ease(11.5, 14.6, phase));
+  const globe = ease(12.3, 15.1, phase) * (1 - ease(17.7, 20.9, phase));
   const flower = ease(4.6, 7, beat) * (1 - ease(8.7, 11, beat));
   const year = ease(12.0, 13.8, beat);
   const heart = ease(17.1, 20.7, beat);
@@ -31,6 +40,10 @@ export function performanceAt(time, still) {
   return {
     beat,
     flower,
+    spread,
+    helix,
+    globe,
+    phase,
     year,
     heart,
     writing,
@@ -38,17 +51,22 @@ export function performanceAt(time, still) {
     arrival,
     penLight: ease(23.05, 23.45, beat) * (1 - ease(29.28, 29.9, beat)),
     drift:
-      beat < 0
+      phase < 0
         ? time
-        : 9.8 + Math.floor(Math.max(0, time - 9.8) / 35) * driftDistance(35) + driftDistance(beat),
+        : introduction +
+          Math.floor(elapsed / cycleLength) * (transformations + driftDistance(35)) +
+          Math.min(phase, transformations) +
+          driftDistance(Math.max(0, beat)),
     yearFade: 1 - ease(16.1, 17.3, beat),
     heartReturn: ease(22.0, 24.2, beat),
-    signature: ease(29.27, 30.12, beat) * ink,
+    signature: ease(28.9, 31.2, beat),
     // Pan gently while the tree is the subject. Hold the camera for reading.
     yaw:
-      still || beat < 0
+      still || phase < 0
         ? 0
-        : 0.24 * Math.sin(beat * 0.37) * (1 - ease(10.5, 13, beat)) +
-          0.34 * Math.sin(Math.PI * ease(13, 34, beat)) * (1 - ease(22, 25, beat)),
+        : beat < 0
+          ? 0.52 * Math.sin((Math.PI * phase) / transformations)
+          : 0.24 * Math.sin(beat * 0.37) * (1 - ease(10.5, 13, beat)) +
+            0.34 * Math.sin(Math.PI * ease(13, 34, beat)) * (1 - ease(22, 25, beat)),
   };
 }
