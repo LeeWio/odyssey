@@ -7,12 +7,6 @@
     <meta name="theme-color" content="#07162f" />
     <title>极光圣诞树 · Merry Christmas</title>
     <style>
-      /* Great Vibes is served locally under the SIL Open Font License. */
-      @font-face {
-        font-family: "Great Vibes";
-        src: url("assets/greeting.ttf") format("truetype");
-        font-display: swap;
-      }
       * {
         box-sizing: border-box;
       }
@@ -49,7 +43,7 @@
       }
       .greeting {
         position: absolute;
-        top: 79.1%;
+        top: min(calc(84.8% + min(12vw, 10.6vh)), calc(100% - env(safe-area-inset-bottom, 0px) - 1.7em));
         left: 50%;
         transform: translateX(-50%);
         width: max-content;
@@ -58,19 +52,18 @@
         pointer-events: none;
         opacity: 0;
       }
+      /* The continuously drawn pen strokes are visual. Keep the greeting available to readers. */
       h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
         margin: 0;
-        font:
-          400 clamp(43px, min(10.45vh, 10vw), 150px)/1.06 "Great Vibes",
-          "Snell Roundhand",
-          cursive;
-        text-shadow:
-          0 0 2px #d1fbff68,
-          0 0 8px #74dcff9c,
-          0 2px 7px #05204c;
       }
       p {
-        margin: 0.47em 0 0;
+        margin: 0;
         font:
           clamp(10px, min(2.15vh, 2.7vw), 22px) "Songti SC",
           STSong,
@@ -80,11 +73,6 @@
           0 0 7px #8cdeff,
           0 1px 3px #02192e;
       }
-      @media (max-aspect-ratio: 3/4) {
-        h1 {
-          font-size: min(14vw, 8vh);
-        }
-      }
     </style>
   </head>
   <body>
@@ -92,7 +80,7 @@
       <canvas
         id="sky"
         role="img"
-        aria-label="雪夜的湖面上，彗星环绕升起，勾勒出一棵银蓝色水晶圣诞树。"
+        aria-label="彗星点亮圣诞树。枝条舒展为冰环与六瓣冰花，湖面浮出 2026，星光连成爱心，最后写下圣诞祝福。"
       ></canvas>
       <video
         id="film"
@@ -101,9 +89,11 @@
         playsinline
         loop
         preload="none"
-        src="assets/reference.mp4"
         aria-label="极光圣诞树"
-      ></video>
+      >
+        <source media="(max-aspect-ratio: 3/4)" src="assets/performance-portrait.mp4" type="video/mp4" />
+        <source src="assets/performance.mp4" type="video/mp4" />
+      </video>
       <audio id="music" autoplay loop preload="auto" src="assets/soundtrack.m4a"></audio>
       <div class="greeting" id="greeting">
         <h1 lang="en">Merry Christmas</h1>
@@ -111,14 +101,15 @@
       </div>
       <noscript
         ><video
-          src="assets/reference.mp4"
-          muted
+            muted
           autoplay
           loop
           playsinline
           aria-label="极光圣诞树"
-        ></video
-      ></noscript>
+        >
+          <source media="(max-aspect-ratio: 3/4)" src="assets/performance-portrait.mp4" type="video/mp4" />
+          <source src="assets/performance.mp4" type="video/mp4" />
+        </video></noscript>
     </main>
     <script type="module" src="show.js"></script>
   </body>

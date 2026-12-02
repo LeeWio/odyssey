@@ -5,7 +5,7 @@ const film = document.querySelector("#film");
 const music = document.querySelector("#music");
 const greeting = document.querySelector("#greeting");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const stillTime = 15.9;
+const stillTime = 40.5;
 let scene;
 let usingFilm = false;
 let elapsed = 0;
@@ -29,9 +29,8 @@ function draw(now) {
   if (previous !== null && !reduced.matches) elapsed += (now - previous) / 1000;
   previous = now;
   const time = reduced.matches ? stillTime : elapsed;
-  scene.draw(time, reduced.matches);
-  const f = Math.max(0, Math.min(1, (time - 9.5) / 1.35));
-  greeting.style.opacity = String(f * f * (3 - 2 * f));
+  const signature = scene.draw(time, reduced.matches);
+  greeting.style.opacity = String(signature ?? 0);
   if (!reduced.matches) frame = requestAnimationFrame(draw);
 }
 function schedule() {
@@ -41,7 +40,7 @@ function syncFilm() {
   if (!usingFilm) return;
   if (document.hidden || reduced.matches) {
     film.pause();
-    if (reduced.matches && film.readyState >= 1) film.currentTime = 12.5;
+    if (reduced.matches && film.readyState >= 1) film.currentTime = stillTime;
   } else film.play().catch(() => {});
 }
 function fallback() {
