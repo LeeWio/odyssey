@@ -1,0 +1,32 @@
+diff --git a/heroui-stream.mjs b/heroui-stream.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..13cb16452c24171ef5c23a01dd32adc1c3e57225
+--- /dev/null
++++ b/heroui-stream.mjs
+@@ -0,0 +1,13 @@
++// heroui-pro's downloader pipes a Node Readable into x({ cwd, strip }).
++// tar 8 takes an async iterable as input and resolves after extraction.
++import { Duplex } from 'node:stream'
++import { x as extract } from './dist/esm/server/index.min.js'
++export * from './dist/esm/server/index.min.js'
++
++export function x(options, ...args) {
++  if (options?.cwd && options.strip === 1 && !options.file && !options.f &&
++      !options.input && args.length === 0) {
++    return Duplex.from(async input => { await extract({ ...options, input }) })
++  }
++  return extract(options, ...args)
++}
+diff --git a/package.json b/package.json
+index 3edc61d299dbe9f43bf9b007655265cd24fc1b7c..01b69caa19246ad966c35df158b93fa9b3713166 100644
+--- a/package.json
++++ b/package.json
+@@ -94,7 +94,7 @@
+     ".": {
+       "import": {
+         "types": "./dist/esm/server/index.d.ts",
+-        "default": "./dist/esm/server/index.min.js"
++        "default": "./heroui-stream.mjs"
+       },
+       "require": {
+         "types": "./dist/commonjs/server/index.d.ts",
