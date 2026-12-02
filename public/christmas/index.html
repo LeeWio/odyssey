@@ -4,15 +4,10 @@
     <meta charset="utf-8" />
     <base href="/christmas/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" as="audio" href="assets/soundtrack.m4a" type="audio/mp4" />
     <meta name="theme-color" content="#07162f" />
     <title>极光圣诞树 · Merry Christmas</title>
     <style>
-      /* Great Vibes is served locally under the SIL Open Font License. */
-      @font-face {
-        font-family: "Great Vibes";
-        src: url("assets/greeting.ttf") format("truetype");
-        font-display: swap;
-      }
       * {
         box-sizing: border-box;
       }
@@ -47,43 +42,15 @@
       [hidden] {
         display: none !important;
       }
+      /* Both lines are drawn with particles; retain the text for assistive technology. */
       .greeting {
         position: absolute;
-        top: 79.1%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: max-content;
-        max-width: 96vw;
-        text-align: center;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
         pointer-events: none;
-        opacity: 0;
-      }
-      h1 {
-        margin: 0;
-        font:
-          400 clamp(43px, min(10.45vh, 10vw), 150px)/1.06 "Great Vibes",
-          "Snell Roundhand",
-          cursive;
-        text-shadow:
-          0 0 2px #d1fbff68,
-          0 0 8px #74dcff9c,
-          0 2px 7px #05204c;
-      }
-      p {
-        margin: 0.47em 0 0;
-        font:
-          clamp(10px, min(2.15vh, 2.7vw), 22px) "Songti SC",
-          STSong,
-          serif;
-        letter-spacing: 0.23em;
-        text-shadow:
-          0 0 7px #8cdeff,
-          0 1px 3px #02192e;
-      }
-      @media (max-aspect-ratio: 3/4) {
-        h1 {
-          font-size: min(14vw, 8vh);
-        }
       }
     </style>
   </head>
@@ -92,32 +59,30 @@
       <canvas
         id="sky"
         role="img"
-        aria-label="雪夜的湖面上，彗星环绕升起，勾勒出一棵银蓝色水晶圣诞树。"
+        aria-label="彗星点亮圣诞树。树身膨胀，化为双螺旋、星球、冰环与六瓣冰花，湖面浮出 2026，星光连成爱心，最后写下圣诞祝福。"
       ></canvas>
-      <video
-        id="film"
-        hidden
-        muted
-        playsinline
-        loop
-        preload="none"
-        src="assets/reference.mp4"
-        aria-label="极光圣诞树"
-      ></video>
+      <video id="film" hidden muted playsinline loop preload="none" aria-label="极光圣诞树">
+        <source
+          media="(max-aspect-ratio: 3/4)"
+          src="assets/performance-portrait.mp4"
+          type="video/mp4"
+        />
+        <source src="assets/performance.mp4" type="video/mp4" />
+      </video>
       <audio id="music" autoplay loop preload="auto" src="assets/soundtrack.m4a"></audio>
+      <script src="soundtrack.js"></script>
       <div class="greeting" id="greeting">
         <h1 lang="en">Merry Christmas</h1>
-        <p>送给 最特别的你　 来自 wei.li 来信</p>
+        <p>送给最特别的你，来自 wei.li 来信</p>
       </div>
       <noscript
-        ><video
-          src="assets/reference.mp4"
-          muted
-          autoplay
-          loop
-          playsinline
-          aria-label="极光圣诞树"
-        ></video
+        ><video muted autoplay loop playsinline aria-label="极光圣诞树">
+          <source
+            media="(max-aspect-ratio: 3/4)"
+            src="assets/performance-portrait.mp4"
+            type="video/mp4"
+          />
+          <source src="assets/performance.mp4" type="video/mp4" /></video
       ></noscript>
     </main>
     <script type="module" src="show.js"></script>

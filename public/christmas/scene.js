@@ -1,3 +1,6 @@
+import { sampleGreeting } from "./lettering.js";
+import { performanceAt } from "./performance.js";
+
 /* Native WebGL 1. All snow, ribbons, ornaments, reflections, the heart and the year
    are drawn live. The two sky textures contain only the landscape. No runtime libraries. */
 export function createChristmasScene(canvas, onFailure, onTextureReady) {
@@ -51,7 +54,7 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     "attribute vec2 corner; varying vec2 uv; void main(){uv=corner*vec2(.5,-.5)+.5;gl_Position=vec4(corner,0,1);}",
     `precision highp float;
     varying vec2 uv; uniform sampler2D startPlate,fullPlate;
-    uniform float seconds,lit,angle,violet,horizon,aspect;
+    uniform float seconds,drift,lit,angle,violet,horizon,aspect,quiet;
     // Aurora curtains have a narrow luminous hem and tall, slowly folding rays.
     vec3 curtain(vec2 p,float time,float purple){
       float fold=p.x*6.8+time*.095;
@@ -71,11 +74,11 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       float pan=sin(shift)*.4;
       // Mirror the skyline at its edges so the landscape stays continuous during an orbit.
       float x=(p.x-.5)*min(1.,mix(.70,1.,smoothstep(.45,1.78,aspect)))+.5+pan;
-      x+=skySide*altitude*.025*(sin(seconds*.15+p.y*6.)-sin(p.y*6.));
+      x+=skySide*altitude*.025*(sin(drift*.15+p.y*6.)-sin(p.y*6.));
       x=1.-abs(mod(x,2.)-1.);
       float skyY=p.y/horizon;
       float waterY=(p.y-horizon)/(1.-horizon);
-      float sway=sin(x*8.+seconds*.19)*.011*altitude;
+      float sway=sin(x*8.+drift*.19)*.011*altitude;
       float lake=clamp(waterY,0.,1.);
       float waves=sin(195.*p.y+seconds*.85+7.*x)+.55*sin(329.*p.y-seconds*.72+19.*x);
       float ripple=.0038*waves*lake;
@@ -88,7 +91,7 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       float cyan=max(0.,c.g-c.r*.85);
       c=mix(c,vec3(c.r+cyan*.98,c.g*.36,c.b*.78+cyan*.23),violet);
       vec2 curtainUV=vec2(x,skySide>.5 ? p.y : horizon-.77*lake+.012*waves);
-      c+=curtain(curtainUV,seconds,violet)*mix(.30,1.,skySide)*(.9-.48*night);
+      c+=curtain(curtainUV,drift,violet)*mix(.30,1.,skySide)*(.9-.48*night);
       // The same animated curtain reappears in the lake, broken up by capillary waves.
       float waterBand=sin(p.y*351.+x*17.+seconds*.92)*.5+.5;
       c+=vec3(.005,.028,.038)*pow(waterBand,5.)*lake;
@@ -100,6 +103,8 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       float caustic=exp(-d.x*d.x*71.-d.y*d.y*1700.);
       float gleam=.91+.09*cos(d.y*777.+sin(d.x*31.+seconds*.43));
       c+=mix(vec3(.025,.25,.35),vec3(.27,.10,.25),violet)*caustic*gleam*(.25+lit*.75);
+      // Give the blossom a quieter sky and the letter a darker reading area.
+      c *= 1. - quiet * (.12 + .52*smoothstep(.69,.94,uv.y));
       gl_FragColor=vec4(c,1.);
     }`
   );
@@ -366,14 +371,17 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
   const points = program(
     `precision highp float;
     attribute vec3 pos,tint; attribute vec4 spec; attribute float glyph;
-    uniform float seconds,yaw,distance,horizon,focal,aspect,pixels,violet,spread,mirror,eye,heartSide,grow;
+    uniform float seconds,yaw,distance,horizon,focal,aspect,pixels,violet,mirror,eye,heartSide,grow;
+    uniform float phase,spread,helix,globe,signature;
+    uniform float drift,beat,flower,year,yearFade,heart,heartReturn,writing,ink,arrival,penLight;
+    uniform vec2 pen;
     uniform vec3 comet;
     varying vec3 color; varying float alpha, sprite, twist, water;
     void main(){
       float size=spec.x, group=spec.y, u=spec.z, seed=spec.w;
       vec3 p=pos;float a=1.;float t=seconds;
-      float shimmer=.76+.24*sin(seed*211.+seconds*(.9+seed*2.6));
-      float pulse=pow(.5+.5*cos(6.283*(u-t*.098)),16.)*smoothstep(8.,10.,t);
+      float shimmer=.76+.24*sin(seed*211.+drift*(.9+seed*2.6));
+      float pulse=pow(.5+.5*cos(6.283*(u-drift*.098)),16.)*smoothstep(8.,10.,t);
       float glint=0.;
       // Growth follows arc length up a single spiral. Each established turn stays visible.
       if(group<1.5){
@@ -386,31 +394,50 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
         p.z+=gather*.095*cos(seed*43.+t*2.);
         p.y+=gather*.080*(seed-.4);
         if(group>.5)a*=smoothstep(3.,8.3,t)*.78;
-        p.xz*=1.+spread*(1.55+.45*sin(u*22.));
-        p.y+=spread*.24*sin(seed*11.+u*11.);
         size*=1.+head*.75;
       }else if(group<2.5){
-        glint=pow(max(0.,cos(yaw*2.3+seed*76.+t*(.36+seed*.21))),22.);
+        glint=pow(max(0.,cos(yaw*2.3+seed*76.+drift*(.36+seed*.21))),22.);
         a=smoothstep(7.0,9.8,t+(u-.5)*1.5)*shimmer*(.78+.56*glint);
         size*=1.+.14*glint;
-        p.xz*=1.+spread*(1.55+.45*sin(u*22.));p.y+=spread*.43*sin(seed*54.);
       }else if(group<3.5){
         float landing=.3+.7*smoothstep(0.,2.1,t);
-        float phase=seconds*.045*(.7+u*.4);
+        float phase=drift*.045*(.7+u*.4);
         p.xz=mat2(cos(phase),-sin(phase),sin(phase),cos(phase))*p.xz;
         p.xz*=mix(.49,1.,landing);a=(.18+.75*landing)*(.4+.6*shimmer);
       }else if(group<4.5){
         // Wrap snowfall in world space; the camera can pass flakes at different depths.
-        p.y=mod(p.y+8.-seconds*(.16+.25*seed),8.)-1.;
-        p.x+=.23*sin(seconds*.32+seed*37.);p.z+=.14*cos(seconds*.21+seed*59.);a=(.61+.37*seed)*shimmer;
+        p.y=mod(p.y+8.-drift*(.16+.25*seed),8.)-1.;
+        p.x+=.23*sin(drift*.32+seed*37.);p.z+=.14*cos(drift*.21+seed*59.);a=(.61+.37*seed)*shimmer;
+      }else if(group<5.5){
+        // The numerals rise out of the nearest arc of water; their plane faces the shore.
+        float gather=smoothstep(.03+u*.20,.70+u*.25,year);
+        p*=mix(.78,1.,smoothstep(.5,1.3,aspect));
+        p.x+=sin(seed*29.)*.32*(1.-gather);
+        p.y=mix(.012+seed*.018,p.y+.14,gather);
+        p.z+=3.36+(1.-gather)*.42;
+        a=smoothstep(.01,.28,year)*yearFade*(.57+.22*shimmer);
       }else if(group<6.5){
-        a=smoothstep(12.8,15.6,t)*shimmer;
-        float form=1.-smoothstep(12.6,15.4,t);
-        p+=form*vec3(sin(seed*55.),cos(seed*42.),sin(seed*32.))*.35;
-        float side=group<5.5?-1.:1.;
-        p*=mix(.49,1.,smoothstep(.45,1.45,aspect));
-        p.x+=side*heartSide;p.y+=2.30+.085*sin(seconds*.47+side);p.z+=side*.48;
-        if(group>5.5)p.y+=.29;
+        // The leading thread goes from the topper to the first constellation star.
+        float scale=mix(.55,1.,smoothstep(.48,1.32,aspect));
+        vec3 anchor=vec3(heartSide,2.24,.05);
+        if(u<.24){
+          float along=u/.24;
+          vec3 first=anchor+vec3(-.52,.13,0.)*scale;
+          p=mix(vec3(0.,3.505,0.),first,along);
+          p.y-=sin(along*3.14159)*.27;
+          p.xy+=(seed-.5)*.018;
+        }else{
+          p=p*scale+anchor;
+        }
+        float trace=1.-smoothstep(heart-.014,heart+.006,u);
+        float glimmer=exp(-abs(u-heart)*60.)*(1.-smoothstep(.97,1.,heart));
+        float release=smoothstep(seed*.20,.76+seed*.24,heartReturn);
+        vec3 branch=vec3(sin(seed*88.)*.55,1.65+seed*.93,cos(seed*61.)*.33);
+        p=mix(p,branch,release);
+        p.y+=sin(release*3.14159)*.17;
+        a=trace*smoothstep(0.,.04,heart)*(1.-release)*(.70+.3*shimmer+glimmer);
+        if(u<.24)a*=.50;
+        size*=1.+glimmer*.45;
       }else if(group<7.5){
         float ignition=exp(-pow((t-7.2)*2.1,2.));
         a=smoothstep(6.6,7.6,t)*(.87+.13*shimmer+ignition*.60);
@@ -427,24 +454,126 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
         p.y-=max(0.,age)*1.4;size*=.8+.6*a;
       }else if(group<11.5){
         p=comet;a=1.-smoothstep(.975,1.,grow);
-      }else{
+      }else if(group<12.5){
         // Short sprays from each bough catch a travelling band of light.
         float reveal=1.-smoothstep(grow-.005,grow+.01,u);
-        p.xz*=1.+spread*(1.55+.45*sin(u*22.));
         a=reveal*smoothstep(2.5,7.9,t)*(.46+.4*pulse)*shimmer;
       }
+      // Match the original expanding ribbon, including its height-dependent wave.
+      if(phase>=0. && beat<0. && (group<=2. || group==12.)){
+        float wide=smoothstep(.50,1.48,aspect);
+        float expansion=spread*mix(.38,1.,wide);
+        p.xz*=1.+expansion*(1.55+.45*sin(u*22.));
+        p.y+=expansion*.24*sin(seed*11.+u*11.);
+        float strand=step(.5,seed);
+        float angle=u*9.425+strand*3.14159+phase*.45;
+        float radius=(.38+.65*sin(3.14159*u))*mix(.82,1.,wide);
+        vec3 braid=vec3(radius*cos(angle),u*3.46,radius*sin(angle));
+        // Fine crystallites keep the two filaments dimensional as they rotate.
+        braid+=.12*vec3(pos.x,pos.y-u*3.46,pos.z);
+        p=mix(p,braid,helix);
+        float latitude=(u-.5)*3.14159;
+        float orbit=fract(seed*17.13)*6.283+u*2.3+phase*.33;
+        vec3 shell=vec3(cos(latitude)*cos(orbit),sin(latitude),cos(latitude)*sin(orbit));
+        // An inclined equatorial band is drawn from the outer fifth of the grains.
+        if(seed>.80){
+          float azimuth=(seed-.8)*31.416+u*1.7+phase*.31;
+          shell=vec3(1.28*cos(azimuth),.31*sin(azimuth)+.18*cos(azimuth),1.17*sin(azimuth));
+        }
+        shell.xz*=mix(.92,1.24,wide);
+        shell.y=shell.y*1.24+1.75;
+        p=mix(p,shell,globe);
+        if(group==2.) {size*=1.-.56*max(helix,globe);a*=1.-.37*max(helix,globe);}
+      }
+    if(beat>=0. && beat<13. && (group<=2. || group==12.)){
+      float level=clamp(floor(u*6.),0.,5.);
+      float delay=level*.115;
+      // Let a handful of bright grains follow the boughs back into place.
+      float localBeat=beat-delay-smoothstep(8.,10.,beat)*.45*step(.93,seed);
+      float ring=smoothstep(1.,3.5,localBeat)*(1.-smoothstep(8.9,11.4,localBeat));
+      float coil=smoothstep(.05,.77,localBeat)*(1.-smoothstep(.83,1.93,localBeat));
+      float bloom=smoothstep(4.55,6.95,localBeat)*(1.-smoothstep(8.15,10.6,localBeat));
+      float ringU=(level+.51)/6.;
+      float rad=length(pos.xz);
+      float phi=atan(pos.z,pos.x)+ring*(.55*level+.22*sin((beat-1.)*.8));
+      float height=ringU*3.46;
+      float radius=mix(rad,1.66*pow(1.-ringU,.69),.83);
+      vec3 disc=vec3(cos(phi)*radius,height+.18*radius*sin(phi+level*.9),sin(phi)*radius);
+      p.xz*=1.-coil*.12;
+      p=mix(p,disc,ring*.98);
+      // Each of the six rings sweeps into a distinct curved petal.
+      float heading=level*1.04720+.16;
+      vec2 spine=vec2(sin(heading),cos(heading));
+      vec2 side=vec2(spine.y,-spine.x);
+      float along=(1.+cos(phi))*.5;
+      vec2 petal=spine*(.10+1.49*along)+side*(.36*sin(phi)+.09*sin(phi*2.));
+      float wisps=.10*clamp(rad,0.,1.5);
+      petal+=vec2(pos.x,pos.y-height)*wisps;
+      vec3 flower=vec3(petal.x,1.78+petal.y,.38*sin(phi)+.15*level-.33);
+      p=mix(p,flower,bloom);
+      float widthScale=mix(.70,1.,smoothstep(.48,1.10,aspect));
+      p.xz*=mix(1.,widthScale,max(ring,bloom));
+      if(group==2.) {size*=1.-ring*.44; a*=1.-ring*.36;}
+      a*=1.+.19*bloom;
+    }
+    if(group==7.) a*=1.-.63*flower;
+    if(group==3.) a*=(1.-.32*flower)*(1.-.52*ink);
+    if(group==4.) a*=1.-.40*max(flower,ink);
       if(mirror>.5){
         if(group==3. || group==4. || group==9.)a=0.;
         p.y=-abs(p.y)-.025;float chop=sin(p.y*56.+seconds*1.6+pos.z*2.8)+.5*sin(p.y*89.-seconds*.8);
         p.x+=chop*(.008+.014*abs(p.y));
         a*=.72*exp(-abs(p.y)*.24);size*=.97;
+        if(group==5.){a*=.27;p.x-=chop*.006;p.x+=.003*sin(seconds*1.6+p.y*120.);}
+        if(group==6.) a*=.32;
       }
       float c=cos(yaw),s=sin(yaw);float x=p.x*c-p.z*s;
-      float z=p.x*s+p.z*c;float depth=distance-z;
+      float z=p.x*s+p.z*c;
+      if(group==5. || group==6.){x=p.x;z=p.z;}
+      float depth=distance-z;
       float projection=focal/max(.35,depth);
       vec2 screen=vec2(.5+x*projection/aspect,horizon+(eye-p.y)*projection);
       if(group==9.) { // Far stars on a slowly panning celestial sphere.
         screen=vec2(fract(pos.x-yaw*.10),pos.y*horizon);depth=8.;
+      }
+      if(group==13.){
+        // Coordinates are in word widths. All orientations share the same pen path.
+        float width=min(.84*aspect,.87);
+        float lead=u-writing;
+        float incoming=smoothstep(-.004,.043,lead);
+        float settled=1.-smoothstep(.002,.060,lead);
+        float tip=exp(-abs(lead)*230.)*(1.-smoothstep(.985,1.,writing));
+        vec2 letter=vec2(.5+pos.x*width/aspect,.842+pos.y*width);
+        vec2 drift=vec2((.043+.11*seed)*width/aspect,
+                    -.058+.023*sin(seed*94.+seconds*1.9));
+        screen=letter+incoming*drift;
+        a=ink*settled*(.75+.23*shimmer+tip);
+        size*=1.+tip*1.4;
+        depth=8.;
+      }
+      if(group==14.){
+        float width=min(.84*aspect,.87);
+        vec2 target=vec2(.5+pen.x*width/aspect,.842+pen.y*width);
+        float flight=clamp(arrival-u*.12*(1.-arrival),0.,1.);
+        screen=mix(vec2(.5,.755),target,flight);
+        screen.y-=sin(flight*3.14159)*.105;
+        screen+=pos.xy*width*vec2(1./aspect,1.);
+        a=penLight;
+        size*=mix(.7,1.,sin(flight*1.57));
+        depth=8.;
+      }
+      if(group==15.){
+        // The mask is in word widths, as with the numerals. Loose grains rise
+        // from the lake and settle into each glyph from left to right.
+        float width=min(.88*aspect,.99);
+        float gather=smoothstep(u*.26,.70+u*.30,signature);
+        float loose=1.-gather;
+        float baseline=min(.955,.85+min(.118*aspect,.102));
+        screen=vec2(.5+pos.x*width/aspect,baseline+pos.y*width);
+        screen.x+=loose*(seed-.5)*.115*width/aspect;
+        screen.y+=loose*(.025+.023*sin(seed*67.));
+        a=.68*ink*smoothstep(.004,.26,signature)*(.25+.75*gather)*(.84+.16*shimmer);
+        depth=8.;
       }
       float diameter=size*pixels*clamp(8./max(depth,.1),.5,2.8);
       gl_Position=vec4(screen.x*2.-1.,1.-screen.y*2.,0.,1.);
@@ -452,10 +581,10 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       gl_PointSize=clamp(diameter,1.,180.);
       alpha=a*min(1.,diameter*diameter);
       color=mix(tint,vec3(tint.b*.98,tint.r*.70+tint.g*.15,tint.b),violet*.73);
-      if(group==6.||group==10.||group==11.)color=tint;
+      if(group==5.||group==6.||group==10.||group==11.||group>=13.)color=tint;
       color=mix(color,vec3(1.,.94,.83),.37*glint);
-      sprite=glyph;twist=(seed*6.28+seconds*(.08+.18*seed))*step(2.5,glyph);
-      if(glyph==12.)twist=.065*sin(seconds*.47);
+      sprite=glyph;twist=(seed*6.28+drift*(.08+.18*seed))*step(2.5,glyph);
+      if(glyph==12.)twist=.065*sin(drift*.47);
       water=mirror;
     }`,
     `precision mediump float;
@@ -617,47 +746,90 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     [5, 0],
   ])
     add(0, H + 0.045, 0, [0.78, 0.94, 1], size, 7, 1, glyph);
-  // Sample the contours of the numerals into real points, so their reverse is visible on orbit.
   const letters = document.createElement("canvas");
-  letters.width = 360;
-  letters.height = 130;
+  letters.width = 320;
+  letters.height = 110;
   const ctx = letters.getContext("2d");
-  ctx.font = "bold 116px Georgia,serif";
+  ctx.font = "italic 91px Georgia,serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("2026", 180, 68);
-  const mask = ctx.getImageData(0, 0, 360, 130).data;
-  for (let i = 0; i < 18500; i++) {
-    const x = random() * 360,
-      y = random() * 130;
-    if (mask[(Math.floor(y) * 360 + Math.floor(x)) * 4 + 3] < 80) continue;
+  ctx.fillText("2026", 160, 58);
+  const mask = ctx.getImageData(0, 0, 320, 110).data;
+  for (let y = 0; y < 110; y += 1.15) {
+    for (let x = 0; x < 320; x += 1.05) {
+      if (mask[(Math.floor(y) * 320 + Math.floor(x)) * 4 + 3] < 96) continue;
+      add(
+        (x - 160) * 0.0035,
+        (56 - y) * 0.0035,
+        normal() * 0.004,
+        [1, 0.72 + random() * 0.18, 0.42 + random() * 0.23],
+        0.54 + random() * 0.82,
+        5,
+        x / 320,
+        0
+      );
+    }
+  }
+  // Ripples at the foot of the figures lie on the same plane as their reflection.
+  for (let i = 0; i < 680; i++) {
+    const angle = random() * Math.PI;
     add(
-      (x - 180) * 0.0055,
-      (65 - y) * 0.0055,
-      normal() * 0.016,
-      [0.7 + random() * 0.3, 0.88, 1],
-      0.5 + random() * 0.85,
+      0.94 * Math.cos(angle),
+      -0.127 + normal() * 0.004,
+      -0.36 + 0.43 * Math.sin(angle),
+      [1, 0.81, 0.53],
+      0.38 + random() * 0.68,
       5,
-      0,
+      0.12 + random() * 0.65,
       0
     );
   }
-  for (let i = 0; i < 2950; i++) {
-    const t = random() * tau;
-    const band = pick([0.78, 0.92, 1, 1]);
-    const r = band * (1 + normal() * 0.015);
-    const x = 16 * Math.sin(t) ** 3,
-      y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-    add(
-      x * 0.032 * r + normal() * 0.009,
-      y * 0.033 * r + normal() * 0.009,
-      0.13 * Math.sin(2 * t) + normal() * 0.036,
-      [1, 0.48 + random() * 0.31, 0.87],
-      0.38 + random() * 1.14,
-      6,
-      0,
-      0
-    );
+  const rose = [1, 0.65, 0.82],
+    ivory = [1, 0.87, 0.91];
+  for (let i = 0; i < 300; i++) add(0, 0, 0, ivory, 0.7 + random() * 0.9, 6, (0.239 * i) / 299, 0);
+  const heartStart = 1.5 * Math.PI;
+  function heartPoint(fraction) {
+    const t = heartStart + fraction * tau;
+    return [
+      0.52 * Math.sin(t) ** 3,
+      0.034 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)),
+    ];
+  }
+  // Eight brighter stars and fine connecting chords resolve into a single heart.
+  const knots = [0, 0.12, 0.25, 0.38, 0.5, 0.64, 0.75, 0.87, 1];
+  for (let k = 0; k < knots.length - 1; k++) {
+    const start = knots[k],
+      end = knots[k + 1];
+    const [sx, sy] = heartPoint(start),
+      [ex, ey] = heartPoint(end);
+    add(sx, sy, 0, ivory, k === 6 ? 12 : 8.6, 6, 0.24 + 0.76 * start, 2);
+    add(sx, sy, 0, rose, 14, 6, 0.24 + 0.76 * start, 9);
+    for (let i = 0; i < 160; i++) {
+      const along = i / 160,
+        fraction = start + (end - start) * along;
+      const [x, y] = heartPoint(fraction);
+      add(
+        x + normal() * 0.008,
+        y + normal() * 0.008,
+        normal() * 0.003,
+        rose,
+        0.65 + random() * 0.75,
+        6,
+        0.24 + 0.76 * fraction,
+        0
+      );
+      if (i % 3 === 0)
+        add(
+          sx + (ex - sx) * along,
+          sy + (ey - sy) * along,
+          0,
+          ivory,
+          0.53,
+          6,
+          0.24 + 0.76 * fraction,
+          0
+        );
+    }
   }
   // Each spray is a curved bough of tiny ice needles. Their fixed seeds keep the
   // branches coherent as the camera moves and the light passes over them.
@@ -702,14 +874,80 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     [6, 0, [1, 1, 1]],
   ])
     add(0, 0, 0, color, size, 11, 0, sprite);
+  const sceneCount = data.length / 11;
+  const lettering = sampleGreeting();
+  for (const point of lettering.samples) {
+    const progress = point.length / lettering.length;
+    // Light pressure on the upstroke, a broader, denser gold downstroke.
+    const pressure = 0.3 + 0.91 * Math.max(0, point.nx * -1);
+    for (let i = 0; i < 5; i++) {
+      const offset = normal() * pressure * 0.64;
+      add(
+        (point.x + point.nx * offset + 5) / lettering.width - 0.5,
+        (point.y + point.ny * offset - 30) / lettering.width,
+        0,
+        [1, 0.73 + random() * 0.2, 0.45 + random() * 0.24],
+        0.55 + random() * 0.8,
+        13,
+        progress,
+        0
+      );
+    }
+    if (random() < 0.085)
+      add(
+        (point.x + 5 + normal() * 1.6) / lettering.width - 0.5,
+        (point.y + normal() * 1.8 - 30) / lettering.width,
+        0,
+        [1, 0.86, 0.69],
+        1.7 + random() * 1.5,
+        13,
+        progress,
+        2
+      );
+  }
+  add(0, 0, 0, [1, 0.71, 0.39], 18, 14, 0, 9);
+  add(0, 0, 0, [1, 0.93, 0.72], 9, 14, 0, 2);
+  for (let i = 0; i < 43; i++)
+    add(normal() * 0.005, normal() * 0.003, 0, [1, 0.71, 0.4], 0.7 + random(), 14, i / 43, 0);
+  // Rasterize the accessible dedication once. All frames reuse immutable vertices.
+  const dedication = document.querySelector("#greeting p").textContent.trim();
+  const stamp = document.createElement("canvas");
+  const brush = stamp.getContext("2d");
+  const font = '400 40px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  brush.font = font;
+  stamp.width = Math.ceil(brush.measureText(dedication).width) + 8;
+  stamp.height = 58;
+  brush.font = font;
+  brush.textBaseline = "middle";
+  brush.fillText(dedication, 4, 29, stamp.width - 8);
+  const imprint = brush.getImageData(0, 0, stamp.width, stamp.height).data;
+  for (let y = 1; y < stamp.height; y += 1.6) {
+    for (let x = 1; x < stamp.width; x += 1.6) {
+      const coverage = imprint[(Math.floor(y) * stamp.width + Math.floor(x)) * 4 + 3] / 255;
+      if (coverage < 0.24) continue;
+      add(
+        (x + normal() * 0.16) / stamp.width - 0.5,
+        (y - 29) / stamp.width,
+        0,
+        [1, 0.79 + random() * 0.14, 0.53 + random() * 0.21],
+        0.64 + 0.64 * coverage,
+        15,
+        x / stamp.width,
+        0
+      );
+    }
+  }
   const cloud = buffer(data);
-  const count = data.length / 11;
+  const inkCount = data.length / 11 - sceneCount;
   const location = (prog, names) =>
     Object.fromEntries(names.split(" ").map((n) => [n, gl.getUniformLocation(prog, n)]));
-  const bg = location(sky, "startPlate fullPlate seconds lit angle violet horizon aspect");
+  const bg = location(
+    sky,
+    "startPlate fullPlate seconds lit angle violet horizon aspect quiet drift"
+  );
   const pu = location(
     points,
-    "seconds yaw distance horizon focal aspect pixels violet spread mirror eye heartSide grow comet symbols"
+    "seconds yaw distance horizon focal aspect pixels violet mirror eye heartSide grow comet symbols beat flower year yearFade heart heartReturn writing ink drift pen arrival penLight signature spread helix globe phase"
   );
   const corner = gl.getAttribLocation(sky, "corner");
   const attrs = [
@@ -743,20 +981,29 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     const lit = smooth(0.45, 9.8, time);
     const grow = clamp(0.018 + time / 7.2);
     const [cometAngle, cometRadius] = ribbon(grow);
-    const tour = still ? 0 : Math.max(0, time - 15.3);
-    // A slow orbit leaves time to see the finished tree. Each later circuit
-    // opens the lower ribbons, glides past the crystals, then settles back.
-    const cycle = tour % 40;
-    const yaw = tour * 0.14 + 0.16 * Math.sin(tour * 0.29) + 0.035 * Math.sin(time * 0.18);
-    const expand =
-      smooth(5, 10, cycle) *
-      (1 - smooth(13, 19, cycle)) *
-      (0.36 + 0.64 * smooth(0.5, 1.48, aspect));
-    const violet = smooth(8, 16, cycle) * (1 - smooth(23, 34, cycle));
-    const horizon =
-      0.522 + 0.035 * lit + 0.034 * smooth(0, 6, tour) + 0.007 * Math.sin(tour * 0.28);
+    const {
+      beat,
+      flower,
+      spread,
+      helix,
+      globe,
+      phase,
+      year,
+      yearFade,
+      heart,
+      heartReturn,
+      writing,
+      ink,
+      signature,
+      yaw,
+      arrival,
+      penLight,
+      drift,
+    } = performanceAt(time, still);
+    const violet = 0.58 * flower + 0.48 * globe + 0.12 * helix;
+    const horizon = 0.522 + 0.035 * lit + 0.009 * Math.sin(yaw);
     const focal = Math.min(1.54, aspect * 2.91);
-    const distance = 7.95 - expand * 0.44;
+    const distance = 7.95 + 1.68 * spread * (1 - smooth(0.52, 1.05, aspect));
     const eye = ((0.752 - horizon) * distance) / focal;
     gl.disable(gl.BLEND);
     gl.useProgram(sky);
@@ -765,6 +1012,8 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     for (const [k, v] of Object.entries({
       seconds: time,
+      quiet: Math.max(flower, ink),
+      drift,
       lit,
       angle: yaw,
       violet,
@@ -792,9 +1041,24 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       aspect,
       pixels: (ph / 506) * (focal / 1.54),
       violet,
-      spread: expand,
+      beat,
+      flower,
+      spread,
+      helix,
+      globe,
+      phase,
+      year,
+      yearFade,
+      heart,
+      heartReturn,
+      writing,
+      ink,
+      drift,
+      arrival,
+      penLight,
       eye,
-      heartSide: Math.min(2.18, aspect * 2.0),
+      signature,
+      heartSide: Math.min(1.94, aspect * 1.68),
     };
     for (const [k, v] of Object.entries(values)) gl.uniform1f(pu[k], v);
     gl.uniform3f(
@@ -804,10 +1068,16 @@ export function createChristmasScene(canvas, onFailure, onTextureReady) {
       cometRadius * Math.sin(cometAngle)
     );
     gl.uniform1f(pu.mirror, 1);
-    gl.drawArrays(gl.POINTS, 0, count);
+    gl.drawArrays(gl.POINTS, 0, sceneCount);
     gl.uniform1f(pu.mirror, 0);
-    gl.drawArrays(gl.POINTS, 0, count);
+    gl.drawArrays(gl.POINTS, 0, sceneCount);
+    if (ink > 0 || penLight > 0) {
+      const tip = lettering.penAt(writing);
+      gl.uniform2f(pu.pen, (tip.x + 5) / lettering.width - 0.5, (tip.y - 30) / lettering.width);
+      gl.drawArrays(gl.POINTS, sceneCount, inkCount);
+    }
     for (const [attr] of attrs) gl.disableVertexAttribArray(attr);
+    return signature * ink;
   }
   return { draw };
 }
