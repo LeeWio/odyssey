@@ -7,9 +7,9 @@
     <meta name="theme-color" content="#07162f" />
     <title>极光圣诞树 · Merry Christmas</title>
     <style>
-      /* Great Vibes is bundled locally for the handwritten greeting (SIL Open Font License, see assets). */
+      /* Great Vibes is served locally under the SIL Open Font License. */
       @font-face {
-        font-family: Great Vibes;
+        font-family: "Great Vibes";
         src: url("assets/greeting.ttf") format("truetype");
         font-display: swap;
       }
@@ -25,10 +25,8 @@
         overflow: hidden;
       }
       body {
-        color: #fff;
+        color: #efffff;
         background: #07142a;
-        font-family:
-          -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       }
       main {
         position: relative;
@@ -36,260 +34,92 @@
         background: #07142a url("assets/waiting.webp") center/cover no-repeat;
       }
       canvas,
-      #film {
+      video {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         display: block;
       }
-      canvas {
-        touch-action: none;
-      }
-      #film {
+      video {
         object-fit: contain;
-        background: #020713;
       }
       [hidden] {
         display: none !important;
       }
-      .invitation,
       .greeting {
         position: absolute;
+        top: 79.1%;
         left: 50%;
         transform: translateX(-50%);
-        text-align: center;
-        pointer-events: none;
         width: max-content;
         max-width: 96vw;
-      }
-      .invitation {
-        top: 73.2%;
-      }
-      button {
-        font: inherit;
-        cursor: pointer;
-        color: inherit;
-        -webkit-tap-highlight-color: transparent;
-      }
-      #light {
-        pointer-events: auto;
-        border: 1px solid #e7fcff;
-        border-radius: 999px;
-        padding: 0.76em 1.8em;
-        background: linear-gradient(110deg, #076091dd, #0965a5df 60%, #1682b8e8);
-        font-size: clamp(12px, 2.12vmin, 20px);
-        font-weight: 650;
-        letter-spacing: 0.14em;
-        box-shadow:
-          0 0 0 2px #3cc7ff5c,
-          0 0 15px #02c1ff,
-          0 0 40px #09c9ffe6,
-          inset 0 0 11px #82faff5c;
-        text-shadow: 0 1px 4px #053960;
-        white-space: nowrap;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.58em;
-        transition:
-          filter 0.2s,
-          transform 0.2s;
-      }
-      #light:hover {
-        filter: brightness(1.18);
-      }
-      #light:active {
-        transform: scale(0.965);
-      }
-      button:focus-visible,
-      canvas:focus-visible {
-        outline: 2px solid white;
-        outline-offset: 5px;
-      }
-      .invitation p {
-        font-size: clamp(9px, 1.53vmin, 14px);
-        margin: 1.15em 0 0;
-        font-weight: 580;
-        letter-spacing: 0.13em;
-        text-shadow:
-          0 0 6px #74e6ff,
-          0 1px 3px #08324c;
-      }
-      .greeting {
-        top: 79.1%;
+        text-align: center;
+        pointer-events: none;
         opacity: 0;
-        will-change: opacity;
       }
       h1 {
-        font-family: "Great Vibes", "Snell Roundhand", cursive;
-        font-size: clamp(43px, min(10.45vh, 10vw), 150px);
-        font-weight: 400;
-        line-height: 1.06;
         margin: 0;
-        color: #edffff;
+        font:
+          400 clamp(43px, min(10.45vh, 10vw), 150px)/1.06 "Great Vibes",
+          "Snell Roundhand",
+          cursive;
         text-shadow:
           0 0 2px #d1fbff68,
           0 0 8px #74dcff9c,
           0 2px 7px #05204c;
       }
-      .greeting p {
-        font-family: "Songti SC", "STSong", serif;
-        font-size: clamp(10px, min(2.15vh, 2.7vw), 22px);
-        letter-spacing: 0.27em;
+      p {
         margin: 0.47em 0 0;
+        font:
+          clamp(10px, min(2.15vh, 2.7vw), 22px) "Songti SC",
+          STSong,
+          serif;
+        letter-spacing: 0.23em;
         text-shadow:
           0 0 7px #8cdeff,
           0 1px 3px #02192e;
       }
-      .tools {
-        position: absolute;
-        z-index: 5;
-        top: max(10px, env(safe-area-inset-top));
-        right: max(12px, env(safe-area-inset-right));
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 5px;
-        border-radius: 999px;
-        background: #041127a8;
-        backdrop-filter: blur(10px);
-        opacity: 0;
-        transition: opacity 0.3s;
-        pointer-events: none;
-      }
-      .tools button {
-        border: 0;
-        background: transparent;
-        min-width: 38px;
-        min-height: 38px;
-        border-radius: 999px;
-        display: grid;
-        place-content: center;
-      }
-      .tools button:hover,
-      .tools button[aria-pressed="true"] {
-        background: #d4f7ff2b;
-      }
-      .tools svg {
-        width: 17px;
-        height: 17px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.6;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      main[data-tools] .tools,
-      .tools:focus-within,
-      .tools:hover {
-        opacity: 1;
-        pointer-events: auto;
-      }
-      .sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-      .fallback {
-        position: absolute;
-        inset: 40% 12% auto;
-        text-align: center;
-        text-shadow: 0 2px 6px black;
-      }
       @media (max-aspect-ratio: 3/4) {
-        .invitation {
-          top: 72.5%;
-        }
-        .greeting {
-          top: 79%;
-        }
-        .invitation p {
-          font-size: 10px;
-        }
         h1 {
           font-size: min(14vw, 8vh);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          transition: none !important;
         }
       }
     </style>
   </head>
   <body>
-    <main id="stage" aria-label="极光湖上的圣诞树">
+    <main aria-label="极光湖上的圣诞树">
       <canvas
         id="sky"
-        tabindex="0"
-        aria-label="银蓝粒子圣诞树。点亮后可拖动环绕，滚轮缩放，空格暂停。"
+        role="img"
+        aria-label="雪夜的湖面上，彗星环绕升起，勾勒出一棵银蓝色水晶圣诞树。"
       ></canvas>
       <video
         id="film"
         hidden
-        playsinline
         muted
+        playsinline
+        loop
         preload="none"
         src="assets/reference.mp4"
-        aria-label="录屏中的圣诞树原片对照"
+        aria-label="极光圣诞树"
       ></video>
-      <audio id="music" preload="none" src="assets/soundtrack.m4a"></audio>
-      <div class="invitation" id="invitation">
-        <button id="light" type="button">
-          <span aria-hidden="true">✦</span>点击点亮圣诞树
-          <svg
-            aria-hidden="true"
-            width="1.1em"
-            height="1.1em"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path
-              d="M8.6 12.2V4a1.75 1.75 0 1 1 3.5 0v5.5-1.2a1.5 1.5 0 0 1 3 0v1.2a1.45 1.45 0 0 1 2.9 0v1.2a1.4 1.4 0 0 1 2.8 0v4.8c0 4.3-2.1 7.1-6.9 7.1-2.8 0-4.5-1.3-6-3.2l-4.1-5.1a1.7 1.7 0 0 1 2.4-2.3l2.4 2.1z"
-            />
-          </svg>
-        </button>
-        <p>送给 最特别的你 · 轻触开启这次极光星屑与水晶八音盒</p>
-      </div>
-      <div class="greeting" id="greeting" aria-hidden="true">
+      <audio id="music" autoplay loop preload="auto" src="assets/soundtrack.m4a"></audio>
+      <div class="greeting" id="greeting">
         <h1 lang="en">Merry Christmas</h1>
         <p>送给 最特别的你　 来自 wei.li 来信</p>
       </div>
-      <div class="tools" role="toolbar" aria-label="场景控制">
-        <button id="pause" hidden aria-label="暂停" title="暂停（空格）">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
-        </button>
-        <button id="again" hidden aria-label="重新点亮" title="重新点亮">
-          <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .5 6M4 4v6h6" /></svg>
-        </button>
-        <button id="sound" aria-label="开启原声" title="开启原声" aria-pressed="false">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 9h4l5-4v14l-5-4H3z" />
-            <path id="soundIcon" d="m16 9 6 6m0-6-6 6" />
-          </svg>
-        </button>
-        <button id="compare" aria-label="观看原片对照" title="观看原片对照" aria-pressed="false">
-          <svg viewBox="0 0 24 24">
-            <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
-            <path d="M12 5v14M7 10v4l3-2z" />
-          </svg>
-        </button>
-      </div>
-      <p role="status" id="notice" class="sr"></p>
       <noscript
-        ><p class="fallback">
-          请启用 JavaScript 点亮圣诞树，或<a href="assets/reference.mp4" style="color: white"
-            >直接观看动画</a
-          >。
-        </p></noscript
-      >
+        ><video
+          src="assets/reference.mp4"
+          muted
+          autoplay
+          loop
+          playsinline
+          aria-label="极光圣诞树"
+        ></video
+      ></noscript>
     </main>
-    <script type="module" src="controls.js"></script>
+    <script type="module" src="show.js"></script>
   </body>
 </html>
