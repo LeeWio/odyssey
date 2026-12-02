@@ -13,6 +13,7 @@ RUN apk add --no-cache curl unzip \
 FROM base AS deps
 
 COPY package.json bun.lock ./
+COPY patches ./patches
 RUN --mount=type=secret,id=heroui_auth_token,required=true \
     HEROUI_AUTH_TOKEN="$(cat /run/secrets/heroui_auth_token)" \
     bun install --frozen-lockfile
