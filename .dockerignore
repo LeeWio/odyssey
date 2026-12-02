@@ -1,6 +1,10 @@
 .git
 .github
-#.next
+# runner-prebuilt copies only public, .next/standalone, and .next/static.
+# Ignore the rest of the host build, including .next/cache.
+.next
+!.next/standalone
+!.next/static
 node_modules
 .idea
 .gemini
