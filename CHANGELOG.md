@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.281.0](https://github.com/LeeWio/odyssey/compare/v1.280.0...v1.281.0) (2026-12-03)
+
+
+### Features
+
+* **christmas:** refine the interactive particle show ([#248](https://github.com/LeeWio/odyssey/issues/248)) ([303f845](https://github.com/LeeWio/odyssey/commit/303f845aa6d91180e4899ad2cc0f58fa5a7794ca))
+
 ## [1.280.0](https://github.com/LeeWio/odyssey/compare/v1.279.0...v1.280.0) (2026-12-02)
 
 
