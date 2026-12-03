@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.283.0](https://github.com/LeeWio/odyssey/compare/v1.282.0...v1.283.0) (2026-12-03)
+
+
+### Features
+
+* **christmas:** offer a direct offline HTML download ([#252](https://github.com/LeeWio/odyssey/issues/252)) ([4aff26f](https://github.com/LeeWio/odyssey/commit/4aff26fcb192c5a13b354bf172fd712e2c6f67cd))
+
 ## [1.282.0](https://github.com/LeeWio/odyssey/compare/v1.281.0...v1.282.0) (2026-12-03)
 
 
