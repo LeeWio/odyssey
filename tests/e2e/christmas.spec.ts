@@ -1,6 +1,24 @@
 import { expect, test } from "@playwright/test";
+import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+
+test("the Christmas download is served as the standalone HTML attachment @smoke", async ({
+  request,
+}) => {
+  const attachment = await request.head("/christmas/download");
+  expect(attachment.status()).toBe(200);
+  expect(attachment.headers()["content-disposition"]).toBe('attachment; filename="christmas.html"');
+  expect(attachment.headers()["content-type"]).toContain("text/html");
+  expect(Number(attachment.headers()["content-length"])).toBe(
+    (await stat(resolve("public/christmas/index.html"))).size
+  );
+
+  const playback = await request.head("/christmas");
+  expect(playback.status()).toBe(200);
+  expect(playback.headers()["content-disposition"]).toBeUndefined();
+  expect(playback.headers()["etag"]).toBe(attachment.headers()["etag"]);
+});
 
 test("the Christmas page starts by itself and offers a looping soundtrack @smoke", async ({
   page,
