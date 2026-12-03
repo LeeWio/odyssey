@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.282.0](https://github.com/LeeWio/odyssey/compare/v1.281.0...v1.282.0) (2026-12-03)
+
+
+### Features
+
+* **christmas:** bundle the complete show into a standalone HTML ([#250](https://github.com/LeeWio/odyssey/issues/250)) ([5775465](https://github.com/LeeWio/odyssey/commit/5775465682031b5ca776e6897b756894cc512766))
+
 ## [1.281.0](https://github.com/LeeWio/odyssey/compare/v1.280.0...v1.281.0) (2026-12-03)
 
 
