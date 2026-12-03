@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.280.0](https://github.com/LeeWio/odyssey/compare/v1.279.0...v1.280.0) (2026-12-02)
+
+
+### Features
+
+* **christmas:** choreograph the tree, constellations and particle dedication ([#246](https://github.com/LeeWio/odyssey/issues/246)) ([0fa690e](https://github.com/LeeWio/odyssey/commit/0fa690ed73805a4536f2dff70e1b0de72de51819))
+
 ## [1.279.0](https://github.com/LeeWio/odyssey/compare/v1.278.0...v1.279.0) (2026-12-02)
 
 
