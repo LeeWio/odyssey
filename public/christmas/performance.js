@@ -18,38 +18,58 @@ function driftDistance(t) {
   );
 }
 
-// The opening comet plays once. Each encore begins with the original expansion,
-// then turns the same branches into a double helix and an orbiting star globe.
+// Each shape takes over the same particles before the previous shape recedes.
 const introduction = 9.8;
 const transformations = 21;
 const cycleLength = transformations + 35;
+const yearImpact = 12;
+const heartHold = 19.6;
+const heartRelease = 23.4;
 export const stillTime = introduction + transformations + 32;
+export function remainingPerformanceTime(time) {
+  if (time < introduction) return introduction + cycleLength - time;
+  return cycleLength - ((time - introduction) % cycleLength);
+}
+
 export function performanceAt(time, still) {
   const elapsed = Math.max(0, time - introduction);
   const phase = still ? transformations + 32 : time < introduction ? -1 : elapsed % cycleLength;
   const beat = phase - transformations;
-  const spread = ease(0.2, 3.2, phase) * (1 - ease(4.4, 7.1, phase));
-  const helix = ease(5.8, 8.4, phase) * (1 - ease(11.5, 14.6, phase));
-  const globe = ease(12.3, 15.1, phase) * (1 - ease(17.7, 20.9, phase));
-  const flower = ease(4.6, 7, beat) * (1 - ease(8.7, 11, beat));
-  const year = ease(12.0, 13.8, beat);
-  const heart = ease(17.1, 20.7, beat);
-  const arrival = ease(23.05, 24.45, beat);
-  const writing = ease(24.45, 29.35, beat);
+  const spread = ease(0.2, 2.7, phase) * (1 - ease(4.5, 6.5, phase));
+  const spiral = ease(2.8, 5.2, phase) * (1 - ease(9.2, 10.4, phase));
+  const helix = ease(7.2, 10.1, phase) * (1 - ease(13.7, 16.2, phase));
+  const globe = ease(11.2, 15.7, phase) * (1 - ease(6.8, 8.6, beat));
+  const flower = ease(3.4, 7, beat) * (1 - ease(8.7, 11.8, beat));
+  const sinceImpact = beat - yearImpact;
+  const year = ease(0, 1.8, sinceImpact);
+  const finale = ease(11.7, 13.5, beat) * (1 - ease(33.6, 35, beat));
+  const heart = ease(16.4, heartHold, beat);
+  const heartPulseTime = beat - heartHold;
+  const pulsePhase = heartPulseTime % 1.18;
+  const heartPulse =
+    still || heartPulseTime < 0 || heartPulseTime >= 3 * 1.18
+      ? 0
+      : ease(0.01, 0.12, pulsePhase) * (1 - ease(0.12, 0.33, pulsePhase)) +
+        0.57 * ease(0.3, 0.42, pulsePhase) * (1 - ease(0.42, 0.7, pulsePhase));
+  const heartPresence = ease(18.6, heartHold, beat) * (1 - ease(heartRelease, 24.55, beat));
+  const writing = ease(24.55, 29.35, beat);
   const ink = ease(23.65, 24.1, beat) * (1 - ease(33.6, 35, beat));
   return {
     beat,
     flower,
     spread,
+    spiral,
     helix,
     globe,
     phase,
     year,
+    sinceImpact,
     heart,
+    heartPresence,
+    heartPulse,
+    finale,
     writing,
     ink,
-    arrival,
-    penLight: ease(23.05, 23.45, beat) * (1 - ease(29.28, 29.9, beat)),
     drift:
       phase < 0
         ? time
@@ -57,8 +77,7 @@ export function performanceAt(time, still) {
           Math.floor(elapsed / cycleLength) * (transformations + driftDistance(35)) +
           Math.min(phase, transformations) +
           driftDistance(Math.max(0, beat)),
-    yearFade: 1 - ease(16.1, 17.3, beat),
-    heartReturn: ease(22.0, 24.2, beat),
+    heartReturn: ease(heartRelease, 24.55, beat),
     signature: ease(28.9, 31.2, beat),
     // Pan gently while the tree is the subject. Hold the camera for reading.
     yaw:

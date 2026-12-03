@@ -76,23 +76,5 @@ export function sampleGreeting() {
     }
     offset += advance;
   }
-  // The distance lookup lets the bright nib follow the exact same strokes as the grains.
-  function penAt(progress) {
-    const target = progress * length;
-    let lo = 0,
-      hi = samples.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      if (samples[mid].length < target) lo = mid + 1;
-      else hi = mid;
-    }
-    const here = samples[lo],
-      before = samples[Math.max(0, lo - 1)];
-    const mix = Math.max(
-      0,
-      Math.min(1, (target - before.length) / (here.length - before.length || 1))
-    );
-    return { x: before.x + (here.x - before.x) * mix, y: before.y + (here.y - before.y) * mix };
-  }
-  return { samples, width: offset + 10, length, penAt };
+  return { samples, width: offset + 10, length };
 }
