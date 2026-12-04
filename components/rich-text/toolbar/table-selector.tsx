@@ -1,7 +1,9 @@
 "use client";
 
-import { Button, Label, Popover, Surface, Tooltip, cn } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+
+import { Button, Label, Popover, Surface, cn } from "@heroui/react";
+import { LayoutHeaderCellsLargeFill } from "@gravity-ui/icons";
 import { useReducedMotion } from "motion/react";
 import { useState, type KeyboardEvent } from "react";
 
@@ -16,6 +18,7 @@ interface TableSelectorProps {
 }
 
 export function TableSelector({ onSelect }: TableSelectorProps) {
+  const t = useTranslations("EditorDraft");
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredGrid, setHoveredGrid] = useState({
     rows: 0,
@@ -85,14 +88,15 @@ export function TableSelector({ onSelect }: TableSelectorProps) {
 
   return (
     <Popover isOpen={isOpen} onOpenChange={handleOpenChange}>
-      <Tooltip delay={0}>
-        <Button aria-label="Insert table" isIconOnly size="sm" variant="ghost">
-          <Icon icon="gravity-ui:layout-header-cells-large-fill" className="h-4 w-4" />
-        </Button>
-        <Tooltip.Content>Insert table</Tooltip.Content>
-      </Tooltip>
+      <Button aria-label={t("toolbar.table")} size="sm" variant="ghost">
+        <LayoutHeaderCellsLargeFill aria-hidden="true" className="h-4 w-4" />
+        {t("slash.commands.table")}
+      </Button>
 
-      <Popover.Content placement="bottom">
+      <Popover.Content
+        placement="bottom"
+        className="bg-[var(--glass-pinned-surface,var(--overlay))]"
+      >
         <Popover.Dialog className="w-max space-y-3">
           <Popover.Arrow />
 
@@ -104,7 +108,7 @@ export function TableSelector({ onSelect }: TableSelectorProps) {
                 shouldReduceMotion && "transition-none"
               )}
             >
-              Insert table
+              {t("toolbar.table")}
             </Label>
             <Label
               aria-live="polite"
@@ -114,12 +118,12 @@ export function TableSelector({ onSelect }: TableSelectorProps) {
                 shouldReduceMotion && "transition-none"
               )}
             >
-              {hoveredGrid.cols} × {hoveredGrid.rows} table
+              {t("toolbar.tableSize", hoveredGrid)}
             </Label>
           </Popover.Heading>
 
           <Surface
-            aria-label="Table size grid"
+            aria-label={t("toolbar.tableGrid")}
             className="relative grid gap-1"
             role="grid"
             style={{
@@ -165,7 +169,7 @@ export function TableSelector({ onSelect }: TableSelectorProps) {
                             : -1
                         }
                         type="button"
-                        aria-label={`Insert ${cols} by ${rows} table`}
+                        aria-label={t("toolbar.insertTableSize", { cols, rows })}
                         className={cn(
                           "relative z-10 size-5 rounded-sm border outline-none",
                           "cursor-[var(--cursor-interactive)]",

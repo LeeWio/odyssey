@@ -1,4 +1,4 @@
-import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
+import { canEmbedYoutubeUrl } from "./youtube-url";
 import type { JSONContent } from "@tiptap/react";
 
 import { normalizeCodeDocument } from "@/components/rich-text/code-block/code-model";
@@ -189,30 +189,39 @@ export function hasPendingMediaUploads(content: JSONContent): boolean {
 
 export const hasPendingImageUploads = hasPendingMediaUploads;
 
+export function blocksArticleSave(issue: MediaValidationIssue) {
+  return issue.code === "pending-upload" || issue.code === "missing-source";
+}
+
+export function getNodeMediaIssues(node: JSONContent): MediaValidationIssue[] {
+  const issues: MediaValidationIssue[] = [];
+  const nodeType = node.type || "unknown";
+  const src = typeof node.attrs?.src === "string" ? node.attrs.src.trim() : "";
+
+  if (isPendingMediaUpload(node)) {
+    issues.push({ code: "pending-upload", nodeType });
+  }
+
+  if (["attachment", "audio", "image"].includes(nodeType) && !src) {
+    issues.push({ code: "missing-source", nodeType });
+  }
+
+  if (nodeType === "image" && src) {
+    const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt.trim() : "";
+    if (!alt) issues.push({ code: "missing-alt", nodeType });
+  }
+
+  if (nodeType === "youtube") {
+    if (!canEmbedYoutubeUrl(src)) issues.push({ code: "invalid-youtube", nodeType });
+  }
+
+  return issues;
+}
+
 export function getMediaValidationIssues(content: JSONContent): MediaValidationIssue[] {
   const issues: MediaValidationIssue[] = [];
-
   const visit = (node: JSONContent) => {
-    const nodeType = node.type || "unknown";
-    const src = typeof node.attrs?.src === "string" ? node.attrs.src.trim() : "";
-
-    if (isPendingMediaUpload(node)) {
-      issues.push({ code: "pending-upload", nodeType });
-    }
-
-    if (["attachment", "audio", "image"].includes(nodeType) && !src) {
-      issues.push({ code: "missing-source", nodeType });
-    }
-
-    if (nodeType === "image" && src) {
-      const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt.trim() : "";
-      if (!alt) issues.push({ code: "missing-alt", nodeType });
-    }
-
-    if (nodeType === "youtube") {
-      if (!src || !isValidYoutubeUrl(src)) issues.push({ code: "invalid-youtube", nodeType });
-    }
-
+    issues.push(...getNodeMediaIssues(node));
     node.content?.forEach(visit);
   };
 

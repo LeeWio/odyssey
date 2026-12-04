@@ -43,6 +43,7 @@ async function start(page: Page, modal = false, theme = "dark") {
   if (modal) {
     await page.getByRole("button", { name: "Open editor", exact: true }).click();
     await expect(page.locator('.ProseMirror[contenteditable="true"]')).toBeVisible();
+    await page.getByRole("button", { name: "Insert", exact: true }).click();
     await page.getByRole("button", { name: "Insert table", exact: true }).click();
     await page.getByRole("button", { name: "Insert 3 by 2 table", exact: true }).click();
   } else await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");

@@ -14,7 +14,14 @@ const PENDING_CLASS = "reading-reveal-pending";
  * Containers stay still. Their reading units reveal independently so a list
  * and its items do not fade as one slab.
  */
-const GROUPED_BLOCKS = new Set(["listItem", "taskItem", "tableRow", "blockquote", "details"]);
+const GROUPED_BLOCKS = new Set([
+  "listItem",
+  "taskItem",
+  "tableRow",
+  "blockquote",
+  "details",
+  "callout",
+]);
 
 type RevealPhase = "pending" | "playing" | "done";
 

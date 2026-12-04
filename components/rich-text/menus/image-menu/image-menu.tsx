@@ -3,6 +3,7 @@
 import {
   Button,
   Description,
+  Dropdown,
   Input,
   Label,
   Modal,
@@ -17,10 +18,23 @@ import {
   useRichTextEditor,
   useRichTextEditorState,
 } from "@heroui-pro/react/rich-text-editor";
-import { Icon } from "@iconify/react";
+import {
+  ArrowsExpand,
+  ArrowRotateRight,
+  ArrowUpRightFromSquare,
+  Copy,
+  Ellipsis,
+  Picture,
+  Text,
+  TextAlignCenter,
+  TextAlignLeft,
+  TextAlignRight,
+  TrashBin,
+} from "@gravity-ui/icons";
+import { useTranslations } from "next-intl";
 import { isNodeSelection } from "@tiptap/core";
 import NextImage from "next/image";
-import { useCallback, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useState } from "react";
 
 import {
   IMAGE_MAX_WIDTH_PERCENT,
@@ -30,8 +44,9 @@ import {
   normalizeImageWidthPercent,
   type ImageAlignment,
 } from "../../extensions/Image/attributes";
-import { validateMediaFile } from "../../extensions/media/media-upload";
-import { useUploadFileMutation } from "@/lib/features/file";
+import { ACCEPTED_IMAGE_TYPES } from "../../extensions/media/media-upload";
+import { selectedImageIsReplacing } from "../../extensions/Image/image-replacement";
+import { useImageReplacement } from "./use-image-replacement";
 import type { ShouldShowProps } from "../types";
 import { BubbleMenu } from "../bubble-menu";
 
@@ -42,11 +57,12 @@ interface ImagePreview {
 
 export function ImageMenu() {
   const [preview, setPreview] = useState<ImagePreview | null>(null);
-  const replacementInputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("EditorDraft.imageMenu");
   const { editor, isReadOnly } = useRichTextEditor();
-  const [uploadFile] = useUploadFileMutation();
+  const { inputRef, openPicker, selectFile } = useImageReplacement(editor);
+  const replacing = useRichTextEditorState(({ editor }) => selectedImageIsReplacing(editor.state));
   const imageAttributes = useRichTextEditorState((state) => state.editor.getAttributes("image"));
-  const src = typeof imageAttributes?.src === "string" ? imageAttributes.src : "";
+  const hasSource = Boolean(imageAttributes?.src);
   const alt = typeof imageAttributes?.alt === "string" ? imageAttributes.alt : "";
   const caption = typeof imageAttributes?.caption === "string" ? imageAttributes.caption : "";
   const widthPercent = normalizeImageWidthPercent(imageAttributes?.widthPercent);
@@ -60,24 +76,10 @@ export function ImageMenu() {
 
       const { selection } = state;
 
-      return (
-        isNodeSelection(selection) &&
-        selection.node.type.name === "image" &&
-        typeof selection.node.attrs.src === "string" &&
-        selection.node.attrs.src.length > 0
-      );
+      return isNodeSelection(selection) && selection.node.type.name === "image";
     },
     [isReadOnly]
   );
-
-  const copyImageUrl = useCallback(() => {
-    if (!src) return;
-
-    void navigator.clipboard
-      .writeText(src)
-      .then(() => toast.success("Image URL copied."))
-      .catch(() => toast.danger("Could not copy the image URL."));
-  }, [src]);
 
   const updateImageAttributes = useCallback(
     (attributes: {
@@ -86,45 +88,34 @@ export function ImageMenu() {
       caption?: string;
       widthPercent?: number;
     }) => {
-      editor?.chain().updateAttributes("image", attributes).run();
+      if (!editor) return;
+      const { selection, tr } = editor.state;
+      if (!isNodeSelection(selection) || selection.node.type.name !== "image") return;
+      for (const [key, value] of Object.entries(attributes)) {
+        if (selection.node.attrs[key] !== value) tr.setNodeAttribute(selection.from, key, value);
+      }
+      if (tr.docChanged) editor.view.dispatch(tr);
     },
     [editor]
   );
 
-  const replaceImage = useCallback(
-    async (event: ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.item(0);
-      event.target.value = "";
-      if (!file || !editor) return;
-
-      const validationError = validateMediaFile(file, "image");
-      if (validationError) {
-        toast.warning(validationError);
-        return;
-      }
-
-      try {
-        const response = await uploadFile(file).unwrap();
-        editor.chain().focus().updateAttributes("image", { src: response.fileUrl }).run();
-      } catch {
-        toast.danger("Image upload failed. Please try again.");
-      }
-    },
-    [editor, uploadFile]
-  );
-
   return (
     <>
-      <BubbleMenu aria-label="Image actions" pluginKey="image-menu" shouldShow={shouldShow}>
-        <RichTextEditor.ToolbarGroup aria-label="Image actions">
+      <BubbleMenu
+        toolbarProps={{ "aria-label": t("actions") }}
+        pluginKey="image-menu"
+        shouldShow={shouldShow}
+        options={{ placement: "top", flip: true, shift: { padding: 8, crossAxis: true } }}
+      >
+        <RichTextEditor.ToolbarGroup aria-label={t("actions")}>
           <Popover>
             <Button
-              aria-label={`Image width: ${widthPercent}%`}
+              aria-label={t("widthValue", { width: widthPercent })}
               className="tabular-nums"
               size="sm"
               variant="ghost"
             >
-              <Icon aria-hidden="true" icon="gravity-ui:picture" />
+              <Picture aria-hidden="true" className="max-[380px]:hidden" />
               {widthPercent}%
             </Button>
             <Popover.Content className="w-64" placement="top">
@@ -142,7 +133,7 @@ export function ImageMenu() {
                     });
                   }}
                 >
-                  <Label>Image width</Label>
+                  <Label>{t("width")}</Label>
                   <Slider.Output>{({ state }) => `${state.values[0]}%`}</Slider.Output>
                   <Slider.Track>
                     <Slider.Fill />
@@ -154,7 +145,7 @@ export function ImageMenu() {
           </Popover>
 
           <Segment
-            aria-label="Image alignment"
+            aria-label={t("alignment")}
             selectedKey={alignment}
             size="sm"
             variant="ghost"
@@ -162,41 +153,38 @@ export function ImageMenu() {
               updateImageAttributes({ alignment: normalizeImageAlignment(key) });
             }}
           >
-            <Segment.Item aria-label="Align image left" id="left">
-              <Icon aria-hidden="true" icon="gravity-ui:layout-split-side-content-left" />
+            <Segment.Item aria-label={t("left")} id="left">
+              <TextAlignLeft aria-hidden="true" />
             </Segment.Item>
-            <Segment.Item aria-label="Align image center" id="center">
-              <Icon aria-hidden="true" icon="gravity-ui:layout-split-columns" />
+            <Segment.Item aria-label={t("center")} id="center">
+              <TextAlignCenter aria-hidden="true" />
             </Segment.Item>
-            <Segment.Item aria-label="Align image right" id="right">
-              <Icon aria-hidden="true" icon="gravity-ui:layout-split-side-content-right" />
+            <Segment.Item aria-label={t("right")} id="right">
+              <TextAlignRight aria-hidden="true" />
             </Segment.Item>
           </Segment>
 
-          <RichTextEditor.ToolbarSeparator orientation="vertical" />
+          <RichTextEditor.ToolbarSeparator orientation="vertical" className="max-[380px]:hidden" />
 
           <Popover>
-            <Button isIconOnly aria-label="Edit image description" size="sm" variant="ghost">
-              <Icon aria-hidden="true" icon="gravity-ui:text" />
+            <Button isIconOnly aria-label={t("description")} size="sm" variant="ghost">
+              <Text aria-hidden="true" />
             </Button>
             <Popover.Content className="w-72" placement="top">
               <Popover.Dialog className="flex flex-col gap-3 p-3">
                 <Popover.Arrow />
                 <TextField isRequired isInvalid={!alt.trim()} name="image-alt-text">
-                  <Label>Alternative text</Label>
+                  <Label>{t("alt")}</Label>
                   <Input
                     autoFocus
-                    aria-describedby="image-alt-help"
                     value={alt}
                     variant="secondary"
                     onChange={(event) => updateImageAttributes({ alt: event.target.value })}
                   />
-                  <Description id="image-alt-help">
-                    Describe the image for people who cannot see it. Required to publish.
-                  </Description>
+                  <Description>{t("altHelp")}</Description>
                 </TextField>
                 <TextField name="image-caption">
-                  <Label>Caption</Label>
+                  <Label>{t("caption")}</Label>
                   <Input
                     value={caption}
                     variant="secondary"
@@ -208,61 +196,81 @@ export function ImageMenu() {
           </Popover>
 
           <RichTextEditor.CommandButton
-            aria-label="Replace image"
-            tooltip="Replace image"
-            onCommand={() => replacementInputRef.current?.click()}
+            aria-label={t(replacing ? "replacing" : "replace")}
+            tooltip={t(replacing ? "replacing" : "replace")}
+            isDisabled={Boolean(replacing)}
+            onCommand={openPicker}
           >
-            <Icon aria-hidden="true" icon="gravity-ui:arrow-rotate-right" />
+            <ArrowRotateRight
+              aria-hidden="true"
+              className={replacing ? "motion-safe:animate-spin" : undefined}
+            />
           </RichTextEditor.CommandButton>
-
-          <RichTextEditor.CommandButton
-            aria-label="View image full screen"
-            isDisabled={!src}
-            tooltip="View full screen"
-            onCommand={() => setPreview({ alt, src })}
-          >
-            <Icon aria-hidden="true" icon="gravity-ui:arrows-expand" />
-          </RichTextEditor.CommandButton>
-
-          <RichTextEditor.CommandButton
-            aria-label="Open original image"
-            isDisabled={!src}
-            tooltip="Open original"
-            onCommand={() => {
-              if (src) window.open(src, "_blank", "noopener,noreferrer");
-            }}
-          >
-            <Icon aria-hidden="true" icon="gravity-ui:arrow-up-right-from-square" />
-          </RichTextEditor.CommandButton>
-
-          <RichTextEditor.CommandButton
-            aria-label="Copy image URL"
-            isDisabled={!src}
-            tooltip="Copy image URL"
-            onCommand={copyImageUrl}
-          >
-            <Icon aria-hidden="true" icon="gravity-ui:copy" />
-          </RichTextEditor.CommandButton>
-
-          <RichTextEditor.ToolbarSeparator orientation="vertical" />
-
-          <RichTextEditor.CommandButton
-            aria-label="Delete image"
-            tooltip="Delete image"
-            onCommand={(editor) => editor.chain().focus().deleteSelection().run()}
-          >
-            <Icon aria-hidden="true" className="text-danger" icon="gravity-ui:trash-bin" />
-          </RichTextEditor.CommandButton>
+          <Dropdown>
+            <Button isIconOnly size="sm" variant="ghost" aria-label={t("more")}>
+              <Ellipsis aria-hidden="true" />
+            </Button>
+            <Dropdown.Popover
+              placement="bottom end"
+              className="bg-[var(--glass-pinned-surface,var(--overlay))]"
+            >
+              <Dropdown.Menu
+                disabledKeys={hasSource ? [] : ["preview", "original", "copy"]}
+                aria-label={t("more")}
+                onAction={async (key) => {
+                  if (!editor) return;
+                  const { selection } = editor.state;
+                  if (!isNodeSelection(selection) || selection.node.type.name !== "image") return;
+                  const { src, alt } = selection.node.attrs;
+                  switch (key) {
+                    case "preview":
+                      setPreview({ src, alt });
+                      break;
+                    case "original":
+                      window.open(src, "_blank", "noopener,noreferrer");
+                      break;
+                    case "copy":
+                      try {
+                        await navigator.clipboard.writeText(src);
+                        toast.success(t("copied"));
+                      } catch {
+                        toast.danger(t("copyFailed"));
+                      }
+                      break;
+                    case "delete":
+                      editor.chain().focus().deleteSelection().run();
+                      break;
+                  }
+                }}
+              >
+                <Dropdown.Item id="preview" textValue={t("fullScreen")}>
+                  <ArrowsExpand aria-hidden="true" />
+                  <Label>{t("fullScreen")}</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="original" textValue={t("original")}>
+                  <ArrowUpRightFromSquare aria-hidden="true" />
+                  <Label>{t("original")}</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="copy" textValue={t("copy")}>
+                  <Copy aria-hidden="true" />
+                  <Label>{t("copy")}</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="delete" variant="danger" textValue={t("delete")}>
+                  <TrashBin aria-hidden="true" />
+                  <Label>{t("delete")}</Label>
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown.Popover>
+          </Dropdown>
         </RichTextEditor.ToolbarGroup>
-        <input
-          ref={replacementInputRef}
-          accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
-          className="sr-only"
-          tabIndex={-1}
-          type="file"
-          onChange={replaceImage}
-        />
       </BubbleMenu>
+      <input
+        hidden
+        ref={inputRef}
+        type="file"
+        accept={[...ACCEPTED_IMAGE_TYPES].join(",")}
+        onChange={selectFile}
+      />
 
       <Modal.Backdrop
         isOpen={preview !== null}
@@ -273,7 +281,7 @@ export function ImageMenu() {
       >
         <Modal.Container size="full">
           <Modal.Dialog
-            aria-label="Image preview"
+            aria-label={t("preview")}
             className="bg-background h-dvh overflow-hidden p-0"
           >
             <Modal.CloseTrigger />
@@ -282,7 +290,7 @@ export function ImageMenu() {
                 <NextImage
                   fill
                   priority
-                  alt={preview.alt || "Selected image"}
+                  alt={preview.alt || t("selected")}
                   className="object-contain p-6 sm:p-10"
                   sizes="100vw"
                   src={preview.src}

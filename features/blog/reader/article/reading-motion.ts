@@ -4,7 +4,7 @@ import { readingRevealProfiles } from "./reading-reveal-keyframes";
 const READING_UNITS = [
   "p:not(:empty)",
   "h1, h2, h3, h4, h5, h6",
-  "li, blockquote, tr, details",
+  "li, blockquote, tr, details, [data-type='callout']",
   "figure, audio, video, hr, a[download]",
   "[data-reading-code], [data-type='block-math'], [data-type='columns']",
 ].join(", ");

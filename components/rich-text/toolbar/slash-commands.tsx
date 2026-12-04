@@ -1,0 +1,251 @@
+import {
+  Bulb,
+  CircleInfo,
+  TriangleExclamation,
+  Heading1,
+  Heading2,
+  Heading3,
+  Text,
+  ListUl,
+  ListOl,
+  ListCheck,
+  QuoteOpen,
+  CurlyBrackets,
+  CircleChevronDown,
+  Function as FunctionIcon,
+  Picture,
+  MusicNote,
+  Paperclip,
+  Play,
+  LayoutCellsLarge,
+  LayoutColumns,
+  Minus,
+} from "@gravity-ui/icons";
+import {
+  filterRichTextEditorSuggestionItems,
+  type RichTextEditorSuggestionItem,
+} from "@heroui-pro/react/rich-text-editor";
+import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { CALLOUT_KINDS, setCallout } from "../extensions/callout";
+import { OPEN_YOUTUBE_DIALOG_EVENT } from "../media-insert-dialog";
+
+export const slashGroups = ["text", "blocks", "callout", "media", "layout"] as const;
+
+export interface SlashCommandItem extends RichTextEditorSuggestionItem {
+  group: (typeof slashGroups)[number];
+  id: string;
+}
+
+const headingIcons = { 1: <Heading1 />, 2: <Heading2 />, 3: <Heading3 /> };
+const calloutAliases = {
+  note: ["备注", "笔记", "action", "takeaway"],
+  tip: ["建议", "技巧"],
+  warning: ["警告", "注意"],
+};
+const calloutIcons = { note: <CircleInfo />, tip: <Bulb />, warning: <TriangleExclamation /> };
+
+const commands: Omit<SlashCommandItem, "title">[] = [
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).setParagraph().run();
+    },
+    group: "text",
+    icon: <Text />,
+    id: "paragraph",
+    keywords: ["body", "paragraph", "plain", "text", "段落", "正文"],
+  },
+  ...([1, 2, 3] as const).map((level): Omit<SlashCommandItem, "title"> => ({
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).setNode("heading", { level }).run();
+    },
+    group: "text",
+    icon: headingIcons[level],
+    id: `heading-${level}`,
+    keywords: [
+      `h${level}`,
+      `heading ${level}`,
+      ["一级标题", "二级标题", "三级标题"][level - 1],
+      "heading",
+      "section",
+      "title",
+      "标题",
+    ],
+  })),
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).toggleBulletList().run();
+    },
+    group: "blocks",
+    icon: <ListUl />,
+    id: "bullet-list",
+    keywords: ["bullet", "list", "unordered", "无序列表", "项目符号", "bulleted list"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).toggleOrderedList().run();
+    },
+    group: "blocks",
+    icon: <ListOl />,
+    id: "ordered-list",
+    keywords: ["list", "number", "ordered", "有序列表", "编号", "numbered list"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).toggleTaskList().run();
+    },
+    group: "blocks",
+    icon: <ListCheck />,
+    id: "task-list",
+    keywords: ["check", "checklist", "task", "todo", "待办", "清单", "task list", "任务列表"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).toggleBlockquote().run();
+    },
+    group: "blocks",
+    icon: <QuoteOpen />,
+    id: "blockquote",
+    keywords: ["blockquote", "citation", "quote", "引文", "引用"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).toggleCodeBlock().run();
+    },
+    group: "blocks",
+    icon: <CurlyBrackets />,
+    id: "code-block",
+    keywords: ["code", "developer", "pre", "代码", "code block", "代码块"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .setDetails()
+        .updateAttributes("details", { open: true })
+        .run();
+    },
+    group: "blocks",
+    icon: <CircleChevronDown />,
+    id: "details",
+    keywords: ["accordion", "collapse", "details", "disclosure", "折叠", "展开", "折叠块"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .insertBlockMath({ latex: "x", pos: range.from })
+        .command(({ commands, tr }) => {
+          // The insertion can replace an empty paragraph or split a populated one.
+          let formulaPosition: number | undefined;
+          tr.mapping.maps.at(-1)?.forEach((_oldStart, _oldEnd, start, end) => {
+            tr.doc.nodesBetween(start, end, (node, pos) => {
+              if (node.type.name === "blockMath") formulaPosition = pos;
+              return formulaPosition === undefined;
+            });
+          });
+          return formulaPosition !== undefined && commands.setNodeSelection(formulaPosition);
+        })
+        .run();
+    },
+    group: "blocks",
+    icon: <FunctionIcon />,
+    id: "equation",
+    keywords: ["equation", "formula", "latex", "math", "数学", "公式"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).setImageUpload().run();
+    },
+    group: "media",
+    icon: <Picture />,
+    id: "image",
+    keywords: ["image", "media", "photo", "picture", "upload", "图像", "照片", "图片"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).insertContent({ type: "audio" }).run();
+    },
+    group: "media",
+    icon: <MusicNote />,
+    id: "audio",
+    keywords: ["audio", "music", "podcast", "sound", "upload", "音乐", "声音", "音频"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).insertContent({ type: "attachment" }).run();
+    },
+    group: "media",
+    icon: <Paperclip />,
+    id: "attachment",
+    keywords: ["attachment", "download", "file", "upload", "文件", "附件"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      editor.view.dom.dispatchEvent(new Event(OPEN_YOUTUBE_DIALOG_EVENT));
+    },
+    group: "media",
+    icon: <Play />,
+    id: "youtube",
+    keywords: ["embed", "video", "youtube", "视频", "youtube 视频"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .insertTable({ cols: 3, rows: 3, withHeaderRow: true })
+        .run();
+    },
+    group: "layout",
+    icon: <LayoutCellsLarge />,
+    id: "table",
+    keywords: ["cells", "grid", "table", "表格"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).insertColumns(2).run();
+    },
+    group: "layout",
+    icon: <LayoutColumns />,
+    id: "columns",
+    keywords: ["columns", "layout", "split", "two", "分栏", "两栏", "双栏"],
+  },
+  {
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).setHorizontalRule().run();
+    },
+    group: "layout",
+    icon: <Minus />,
+    id: "divider",
+    keywords: ["divider", "horizontal", "line", "rule", "separator", "分割线", "分隔线"],
+  },
+];
+
+export function useSlashItems() {
+  const locale = useLocale();
+  const t = useTranslations("EditorDraft");
+  return useMemo(() => {
+    const blocks = commands.map((item) => ({ ...item, title: t(`slash.commands.${item.id}`) }));
+    const callouts = CALLOUT_KINDS.map((kind): SlashCommandItem => ({
+      id: `callout-${kind}`,
+      group: "callout",
+      title: t(kind),
+      icon: calloutIcons[kind],
+      keywords: ["callout", "提示块", kind, ...calloutAliases[kind]],
+      command: ({ editor, range }) => {
+        setCallout(editor, kind, locale, range);
+      },
+    }));
+    // Tiptap moves by array index. Keep its order identical to the visible sections.
+    const all = [...blocks, ...callouts];
+    const ordered = slashGroups.flatMap((group) => all.filter((item) => item.group === group));
+    return ({ query }: { query: string }) => filterRichTextEditorSuggestionItems(ordered, query);
+  }, [locale, t]);
+}

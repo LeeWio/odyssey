@@ -1,4 +1,5 @@
 import { Editor } from "@tiptap/core";
+import { Callout } from "../callout";
 import StarterKit from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectRevealTargets, MotionKit, REVEAL_GAP_MS } from "./reading-reveal";
@@ -30,7 +31,7 @@ function setup(content = "<p>First paragraph</p><p>Second paragraph</p>") {
   document.body.append(element);
   editor = new Editor({
     element,
-    extensions: [StarterKit, MotionKit],
+    extensions: [StarterKit, Callout, MotionKit],
     content,
     editable: false,
   });
@@ -61,6 +62,13 @@ describe("reading reveal", () => {
   it("collects reading units and skips empty paragraphs", () => {
     setup("<p></p><p>Visible</p><blockquote><p>Quoted</p></blockquote>");
     expect(collectRevealTargets(editor.view).map(({ pos }) => pos)).toEqual([2, 11]);
+  });
+
+  it("reveals a callout label and its paragraphs as one reading unit", () => {
+    const root = setup('<div data-type="callout"><p>Look up.</p><p>Watch the ridge.</p></div>');
+    expect(collectRevealTargets(editor.view).map(({ element }) => element)).toEqual([
+      root.querySelector('[data-type="callout"]'),
+    ]);
   });
 
   it("hides a paragraph until its turn, then reveals the next one after the gap", async () => {

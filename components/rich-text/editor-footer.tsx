@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import { Keyboard } from "@gravity-ui/icons";
 
 import { Button, Kbd, Modal } from "@heroui/react";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
@@ -81,7 +81,7 @@ export function EditorFooter() {
       <RichTextEditor.Footer className="flex shrink-0 items-center justify-between gap-3 select-none">
         <RichTextEditor.CharacterCount showWords />
         <Button size="sm" variant="tertiary" onPress={() => setIsShortcutHelpOpen(true)}>
-          <Icon icon="gravity-ui:keyboard" aria-hidden="true" className="size-4" />
+          <Keyboard aria-hidden="true" className="size-4" />
           Shortcuts
         </Button>
       </RichTextEditor.Footer>

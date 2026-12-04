@@ -4,7 +4,6 @@ import { AlertDialog, Button, Modal, Spinner, TextArea, toast } from "@heroui/re
 import { Icon } from "@iconify/react";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { Editor, JSONContent } from "@tiptap/react";
-import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
@@ -13,10 +12,8 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { getArticlePublicationProblems } from "./utils/publication-validation";
 import { RichText } from "@/components/rich-text/rich-text";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
-import { MotionButton } from "@/components/ui";
 import { closeRichText, selectRichTextState } from "@/lib/features";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
-import { microEaseOut } from "@/lib/motion";
 import {
   clearRichTextDraft,
   readRichTextDraft,
@@ -24,6 +21,9 @@ import {
   type DraftPostData,
 } from "./utils/editor-draft";
 import {
+  blocksArticleSave,
+  getNodeMediaIssues,
+  type MediaValidationIssue,
   getMediaValidationIssues,
   hasPendingMediaUploads,
   normalizeJSONContent,
@@ -104,6 +104,10 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const dispatch = useAppDispatch();
   const t = useTranslations("EditorDraft");
 
+  const titleInput = useRef<HTMLInputElement>(null);
+  const slugInput = useRef<HTMLInputElement>(null);
+  const [slugMissing, setSlugMissing] = useState(false);
+  const [titleMissing, setTitleMissing] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const editorRef = useRef<Editor | null>(null);
   const initialEditorDocumentRef = useRef<ProseMirrorNode | null>(null);
@@ -386,6 +390,8 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const isDirty = isContentDirty || isMetadataDirty;
 
   const handlePostDataChange = (nextPostData: Partial<PostRequest>) => {
+    if (nextPostData.title?.trim()) setTitleMissing(false);
+    if (nextPostData.slug?.trim()) setSlugMissing(false);
     latestPostDataRef.current = nextPostData;
     setPostData(nextPostData);
     setSaveError(null);
@@ -510,6 +516,29 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     }
   };
 
+  const locateMedia = (issue: MediaValidationIssue) => {
+    setSettingsOpen(false);
+    requestAnimationFrame(() => {
+      const editor = editorRef.current;
+      if (!editor || editor.isDestroyed) return;
+      let target: number | undefined;
+      editor.state.doc.descendants((node, pos) => {
+        if (target !== undefined) return false;
+        if (
+          getNodeMediaIssues({ type: node.type.name, attrs: node.attrs }).some(
+            (candidate) => candidate.code === issue.code && candidate.nodeType === issue.nodeType
+          )
+        ) {
+          target = pos;
+          return false;
+        }
+      });
+      if (target !== undefined)
+        editor.chain().setNodeSelection(target).focus().scrollIntoView().run();
+      else editor.commands.focus();
+    });
+  };
+
   const publicationError = (content: string | undefined) =>
     getArticlePublicationProblems(content).length ? t("publicationProblems") : null;
 
@@ -552,18 +581,24 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
 
     const content = editor.getJSON();
     const nextMediaIssues = getMediaValidationIssues(content);
-    const hasUnresolvedUpload = nextMediaIssues.some(
-      (issue) => issue.code === "pending-upload" || issue.code === "missing-source"
-    );
-    if (hasUnresolvedUpload) {
-      toast.warning("Finish, retry, or remove media uploads before saving.");
+    const blockingIssue =
+      nextMediaIssues.find(blocksArticleSave) ??
+      (requestedStatus === "PUBLISHED" ? nextMediaIssues[0] : undefined);
+    if (blockingIssue) {
+      setMediaIssues(nextMediaIssues);
       return;
     }
 
     const title = postData.title?.trim();
     const slug = postData.slug?.trim();
-    if (!title || !slug) {
-      toast.warning("Title and slug are required before saving.");
+    if (!title) {
+      setTitleMissing(true);
+      titleInput.current?.focus();
+      return;
+    }
+    if (!slug) {
+      setSlugMissing(true);
+      slugInput.current?.focus();
       return;
     }
 
@@ -600,7 +635,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
       closeEditor();
     } catch (error) {
       if (!markDraftConflict(error)) {
-        setSaveError(getApiErrorMessage(error, "The article could not be saved. Try again."));
+        setSaveError(getApiErrorMessage(error, t("saveFailureDetail")));
         scheduleAutosave();
       } else {
         setDraftState("error");
@@ -634,62 +669,36 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
         >
           <Modal.Container size="cover">
             <Modal.Dialog
-              aria-label={isExistingPost ? "Edit article" : "Create article"}
-              className="relative flex h-full w-full flex-col overflow-hidden"
+              aria-label={t(isExistingPost ? "editArticle" : "createArticle")}
+              className="relative mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden p-3 sm:p-6"
             >
-              {/* Toggle Button */}
-              <MotionButton
-                isIconOnly
-                variant="secondary"
-                size="sm"
-                className="absolute top-4 right-4 z-50 overflow-hidden backdrop-blur-xl"
-                aria-label={settingsOpen ? "Back to editor" : "Open settings"}
-                onPress={() => setSettingsOpen((open) => !open)}
-                whileHover={{
-                  scale: 1.06,
-                }}
-                whileTap={{
-                  scale: 0.92,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 420,
-                  damping: 22,
-                }}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={settingsOpen ? "back" : "settings"}
-                    initial={{
-                      opacity: 0,
-                      scale: 0.4,
-                      rotate: -45,
-                      filter: "blur(8px)",
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      rotate: 0,
-                      filter: "blur(0px)",
-                    }}
-                    exit={{
-                      opacity: 0,
-                      scale: 0.4,
-                      rotate: 45,
-                      filter: "blur(8px)",
-                    }}
-                    transition={{
-                      duration: 0.35,
-                      ease: microEaseOut,
-                    }}
+              <Modal.Header className="border-separator flex-row items-center justify-between gap-2 border-b pb-3">
+                <Modal.Heading className="min-w-0 truncate">
+                  {settingsOpen
+                    ? t("articleSettings")
+                    : t(isExistingPost ? "editArticle" : "createArticle")}
+                </Modal.Heading>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    isDisabled={isPending}
+                    aria-expanded={settingsOpen}
+                    onPress={() => setSettingsOpen((open) => !open)}
                   >
-                    <Icon
-                      icon={settingsOpen ? "gravity-ui:arrow-left" : "gravity-ui:sliders"}
-                      className="size-4"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </MotionButton>
+                    {t(settingsOpen ? "backToEditor" : "openSettings")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    isDisabled={isPending}
+                    aria-label={t("close")}
+                    onPress={() => void requestClose()}
+                  >
+                    {t("closeShort")}
+                  </Button>
+                </div>
+              </Modal.Header>
 
               <Modal.Body className="relative min-h-0 flex-1 overflow-hidden">
                 {serverDraft.isError && !draftReady ? (
@@ -710,14 +719,12 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                   </div>
                 ) : (
                   <div className="flex h-full w-full overflow-hidden">
-                    <motion.div
-                      layout
-                      initial={false}
-                      animate={{ width: "100%" }}
-                      transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-                      className={`flex h-full min-w-0 flex-shrink-0 flex-col ${settingsOpen ? "invisible" : ""}`}
+                    <div
+                      className={
+                        settingsOpen ? "hidden" : "relative flex h-full w-full min-w-0 flex-col"
+                      }
                     >
-                      <div className="relative min-h-0 flex-1">
+                      <div className="relative min-h-0 flex-1 [&_.ProseMirror]:mx-auto! [&_.ProseMirror]:max-w-4xl! [&_.ProseMirror]:pe-5! sm:[&_.ProseMirror]:py-8!">
                         <RichText
                           key={`${activeId}-${existingPost?.updatedAt || "new"}-${editorInstanceVersion}`}
                           content={editorContent}
@@ -775,7 +782,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                           </div>
                         </div>
                       )}
-                    </motion.div>
+                    </div>
                     <ArticleSettingsPanel
                       data={postData}
                       isDisabled={
@@ -791,16 +798,12 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                       isExistingPost={isExistingPost}
                       isOpen={settingsOpen}
                       isPending={isPending}
-                      mediaWarning={
-                        mediaIssues.length === 0
-                          ? null
-                          : mediaIssues.some(
-                                (issue) =>
-                                  issue.code === "pending-upload" || issue.code === "missing-source"
-                              )
-                            ? "Finish, retry, or remove incomplete uploads before saving."
-                            : "Add alternative text to every image before publishing."
-                      }
+                      mediaIssue={mediaIssues.find(blocksArticleSave) ?? mediaIssues[0]}
+                      onLocateMedia={locateMedia}
+                      titleMissing={titleMissing}
+                      titleInput={titleInput}
+                      slugMissing={slugMissing}
+                      slugInput={slugInput}
                       postId={isExistingPost ? Number(activeId) : undefined}
                       saveError={saveError}
                       scheduledAt={existingPost?.scheduledAt ?? undefined}
@@ -813,7 +816,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                   </div>
                 )}
               </Modal.Body>
-              {supportsDraft ? (
+              {supportsDraft && (draftConflict || (draftReady && draftState !== "idle")) ? (
                 <Modal.Footer className="flex-wrap items-center justify-between">
                   <p role="status" className="text-muted text-sm">
                     {draftConflict
@@ -851,14 +854,6 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                         {t("discard")}
                       </Button>
                     ) : null}
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      isDisabled={isPending}
-                      onPress={() => void requestClose()}
-                    >
-                      {t("close")}
-                    </Button>
                   </div>
                 </Modal.Footer>
               ) : null}

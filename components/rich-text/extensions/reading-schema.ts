@@ -5,6 +5,7 @@ import {
   CodeSnippetSchema,
   CodeBlockTextSchema,
 } from "../code-block/code-block-schema";
+import { Callout } from "./callout";
 import { Heading } from "./heading";
 import { ImageSchema } from "./Image/image-schema";
 import { ImageUploadSchema } from "./ImageUpload/image-upload-schema";
@@ -37,6 +38,7 @@ export function createDocumentStarterKit() {
 
 export function createDocumentExtensions() {
   return [
+    Callout,
     HighlightedCodeBlockSchema,
     CodeSnippetSchema,
     CodeBlockTextSchema,

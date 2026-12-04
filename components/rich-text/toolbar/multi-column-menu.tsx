@@ -1,8 +1,10 @@
 "use client";
 
-import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
+import { useTranslations } from "next-intl";
+
+import { Button, Dropdown, Label } from "@heroui/react";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
-import { Icon } from "@iconify/react";
+import { Check, Equal, LayoutColumns, LayoutColumns3, Xmark } from "@gravity-ui/icons";
 import { areEqualColumnWidths } from "../extensions/multi-column/column-widths";
 import {
   getColumnCountAtSelection,
@@ -26,6 +28,7 @@ const EMPTY_COMMAND_STATE: MultiColumnCommandState = {
 };
 
 export function MultiColumnMenu() {
+  const t = useTranslations("EditorDraft");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const commandState =
     useRichTextEditorState(
@@ -91,22 +94,19 @@ export function MultiColumnMenu() {
 
   return (
     <Dropdown>
-      <Tooltip delay={0}>
-        <Button
-          aria-label="Multi-column layout"
-          isDisabled={!editor || isDisabled || isReadOnly}
-          isIconOnly
-          size="sm"
-          variant={commandState.columnCount ? "secondary" : "ghost"}
-        >
-          <Icon aria-hidden="true" className="size-4" icon="lucide:columns" />
-        </Button>
-        <Tooltip.Content>Multi-column layout</Tooltip.Content>
-      </Tooltip>
+      <Button
+        aria-label={t("toolbar.columns")}
+        isDisabled={!editor || isDisabled || isReadOnly}
+        size="sm"
+        variant={commandState.columnCount ? "secondary" : "ghost"}
+      >
+        <LayoutColumns aria-hidden="true" className="size-4" />
+        {t("toolbar.columns")}
+      </Button>
 
       <Dropdown.Popover>
         <Dropdown.Menu
-          aria-label="Multi-column layout"
+          aria-label={t("toolbar.columns")}
           disabledKeys={unavailableKeys}
           onAction={(key) => {
             if (key === "cols-2") applyColumnCount(2);
@@ -115,53 +115,33 @@ export function MultiColumnMenu() {
             if (key === "remove-columns") removeColumns();
           }}
         >
-          <Dropdown.Item id="cols-2" textValue="2 columns">
-            <Icon
-              aria-hidden="true"
-              className="text-muted size-4"
-              data-slot="icon"
-              icon="lucide:columns-2"
-            />
-            <Label>2 Columns</Label>
+          <Dropdown.Item id="cols-2" textValue={t("toolbar.columns2")}>
+            <LayoutColumns aria-hidden="true" className="text-muted size-4" data-slot="icon" />
+            <Label>{t("toolbar.columns2")}</Label>
             {commandState.columnCount === 2 && (
               <>
-                <Icon aria-hidden="true" className="ms-auto size-4" icon="gravity-ui:check" />
-                <Label className="sr-only">Current layout</Label>
+                <Check aria-hidden="true" className="ms-auto size-4" />
+                <Label className="sr-only">{t("toolbar.current")}</Label>
               </>
             )}
           </Dropdown.Item>
-          <Dropdown.Item id="cols-3" textValue="3 columns">
-            <Icon
-              aria-hidden="true"
-              className="text-muted size-4"
-              data-slot="icon"
-              icon="lucide:columns-3"
-            />
-            <Label>3 Columns</Label>
+          <Dropdown.Item id="cols-3" textValue={t("toolbar.columns3")}>
+            <LayoutColumns3 aria-hidden="true" className="text-muted size-4" data-slot="icon" />
+            <Label>{t("toolbar.columns3")}</Label>
             {commandState.columnCount === 3 && (
               <>
-                <Icon aria-hidden="true" className="ms-auto size-4" icon="gravity-ui:check" />
-                <Label className="sr-only">Current layout</Label>
+                <Check aria-hidden="true" className="ms-auto size-4" />
+                <Label className="sr-only">{t("toolbar.current")}</Label>
               </>
             )}
           </Dropdown.Item>
-          <Dropdown.Item id="equal-widths" textValue="Equal column widths">
-            <Icon
-              aria-hidden="true"
-              className="text-muted size-4"
-              data-slot="icon"
-              icon="lucide:equal"
-            />
-            <Label>Equal Widths</Label>
+          <Dropdown.Item id="equal-widths" textValue={t("toolbar.equal")}>
+            <Equal aria-hidden="true" className="text-muted size-4" data-slot="icon" />
+            <Label>{t("toolbar.equal")}</Label>
           </Dropdown.Item>
-          <Dropdown.Item id="remove-columns" textValue="Remove columns">
-            <Icon
-              aria-hidden="true"
-              className="text-muted size-4"
-              data-slot="icon"
-              icon="gravity-ui:xmark"
-            />
-            <Label>Remove Columns</Label>
+          <Dropdown.Item id="remove-columns" textValue={t("toolbar.removeColumns")}>
+            <Xmark aria-hidden="true" className="text-muted size-4" data-slot="icon" />
+            <Label>{t("toolbar.removeColumns")}</Label>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>

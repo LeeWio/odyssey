@@ -270,6 +270,7 @@ test("inserts the selected table dimensions using arrow keys in the toolbar grid
   await page.getByTestId("clear-editor").click();
   const editor = page.locator(editorSelector);
   await editor.locator("p").first().click();
+  await page.getByRole("button", { name: "Insert", exact: true }).click();
   const trigger = page.getByRole("button", { name: "Insert table", exact: true });
   await trigger.focus();
   await page.keyboard.press("Enter");

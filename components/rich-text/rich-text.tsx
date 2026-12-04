@@ -3,6 +3,7 @@
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { Editor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/react";
+import { useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { selectRichTextState } from "@/lib/features";
 import { useAppSelector } from "@/lib/hooks";
@@ -12,7 +13,9 @@ import { SuggestionToolbar } from "./toolbar/suggestion-toolbar";
 import { createExtensionKit } from "./extensions/extension-kit";
 import { normalizeRichTextDocument } from "./utils/document-normalizer";
 import { CodeBlockMenu } from "./menus/code-block-menu/code-block-menu";
+import { CalloutMenu } from "./menus/callout-menu";
 import { ColumnsMenu } from "./menus/columns-menu/columns-menu";
+import { YoutubeMenu } from "./menus/youtube-menu";
 import { ImageMenu } from "./menus/image-menu/image-menu";
 import { LinkMenu } from "./menus/link-menu/link-menu";
 import { MathMenu } from "./menus/math-menu";
@@ -46,6 +49,7 @@ export function RichText({
 }: RichTextProps) {
   const { initialValue, isReadOnly } = useAppSelector(selectRichTextState);
   const scrollContainerId = useId();
+  const t = useTranslations("EditorDraft");
   // Fresh extension instances per editor mount — do not share configured extensions.
   const extensions = useMemo(
     () =>
@@ -68,6 +72,8 @@ export function RichText({
 
   return (
     <RichTextEditor
+      aria-label={t("articleBody")}
+      placeholder={isReadOnly ? undefined : t("bodyPlaceholder")}
       extensions={extensions}
       editorOptions={{
         editorProps: { attributes: { class: RICH_TEXT_PROSE_CLASS_NAME } },
@@ -98,8 +104,10 @@ export function RichText({
           <>
             <FixedToolbar />
             <TextMenu />
+            <CalloutMenu />
             <LinkMenu />
             <ImageMenu />
+            <YoutubeMenu />
             <TableMenu />
             <MathMenu />
             <CodeBlockMenu />
@@ -114,7 +122,7 @@ export function RichText({
             className={cn(
               "[&_.ProseMirror-selectednode]:outline-accent/40 min-h-0 flex-1 scrollbar-none overflow-y-auto outline-none focus:outline-none [&_.ProseMirror-selectednode]:rounded-md [&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror.resize-cursor]:cursor-col-resize",
               !isReadOnly &&
-                "[&_.ProseMirror]:pl-9! [&_.ProseMirror_.tableWrapper]:mx-[18px] [&_.ProseMirror_.tableWrapper]:my-[18px]"
+                "[&_.ProseMirror]:pl-9! [&_.ProseMirror_.tableWrapper]:mx-[18px] [&_.ProseMirror_.tableWrapper]:my-[18px] [&_.ProseMirror[contenteditable=true]_[data-youtube-video]_iframe]:pointer-events-none"
             )}
           />
         </div>

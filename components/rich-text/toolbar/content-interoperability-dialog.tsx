@@ -1,8 +1,21 @@
 "use client";
 
-import { Alert, Button, Label, ListBox, Modal, Select, Tabs, TextArea, toast } from "@heroui/react";
+import { useTranslations } from "next-intl";
+
+import {
+  Alert,
+  Button,
+  Label,
+  ListBox,
+  Modal,
+  Select,
+  Tabs,
+  TextArea,
+  Tooltip,
+  toast,
+} from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { Icon } from "@iconify/react";
+import { ArrowUpArrowDown } from "@gravity-ui/icons";
 import { useMemo, useState } from "react";
 
 import {
@@ -24,6 +37,7 @@ const FORMAT_OPTIONS: Array<{
 ];
 
 export function ContentInteroperabilityDialog() {
+  const t = useTranslations("EditorDraft.toolbar");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"import" | "export">("import");
@@ -99,16 +113,19 @@ export function ContentInteroperabilityDialog() {
 
   return (
     <Modal>
-      <Button
-        aria-label="Import or export content"
-        isDisabled={!editor || isDisabled || isReadOnly}
-        size="sm"
-        variant="tertiary"
-        onPress={() => setIsOpen(true)}
-      >
-        <Icon aria-hidden="true" className="size-4" icon="gravity-ui:arrows-rotate-left" />
-        Import / export
-      </Button>
+      <Tooltip>
+        <Button
+          isIconOnly
+          aria-label={t("transfer")}
+          isDisabled={!editor || isDisabled || isReadOnly}
+          size="sm"
+          variant="ghost"
+          onPress={() => setIsOpen(true)}
+        >
+          <ArrowUpArrowDown aria-hidden="true" className="size-4" />
+        </Button>
+        <Tooltip.Content>{t("transfer")}</Tooltip.Content>
+      </Tooltip>
       <Modal.Backdrop
         isOpen={isOpen}
         variant="blur"

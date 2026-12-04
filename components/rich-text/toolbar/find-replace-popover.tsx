@@ -1,6 +1,8 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+
+import { ArrowRight, ChevronDown, ChevronUp, Magnifier } from "@gravity-ui/icons";
 
 import {
   Button,
@@ -27,6 +29,7 @@ const REGEX_EXAMPLES = [
 ] as const;
 
 export function FindReplacePopover() {
+  const t = useTranslations("EditorDraft.toolbar");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
   const findInputRef = useRef<HTMLInputElement>(null);
@@ -134,17 +137,25 @@ export function FindReplacePopover() {
 
   return (
     <Popover isOpen={isOpen} onOpenChange={handleOpenChange}>
-      <Button aria-label="Find and replace" isDisabled={unavailable} size="sm" variant="tertiary">
-        <Icon icon="gravity-ui:magnifier" aria-hidden="true" className="size-4" />
-        Find
-      </Button>
+      <Tooltip>
+        <Button
+          isIconOnly
+          aria-label={t("find")}
+          isDisabled={unavailable}
+          size="sm"
+          variant="ghost"
+        >
+          <Magnifier aria-hidden="true" className="size-4" />
+        </Button>
+        <Tooltip.Content>{t("find")}</Tooltip.Content>
+      </Tooltip>
       <Popover.Content
         className="w-[min(23rem,calc(100vw-1rem))] overflow-hidden p-0"
         placement="bottom start"
       >
         <Popover.Dialog className="flex max-h-[min(38rem,calc(100vh-2rem))] flex-col p-0">
           <Popover.Arrow />
-          <Popover.Heading className="sr-only">Find and replace</Popover.Heading>
+          <Popover.Heading className="sr-only">{t("find")}</Popover.Heading>
 
           <div className="flex items-center gap-1 px-4 pt-3">
             <Description
@@ -163,7 +174,7 @@ export function FindReplacePopover() {
                 variant="tertiary"
                 onPress={() => navigate("previous")}
               >
-                <Icon icon="gravity-ui:chevron-up" aria-hidden="true" className="size-4" />
+                <ChevronUp aria-hidden="true" className="size-4" />
               </Button>
               <Tooltip.Content>Previous match (Shift+Enter)</Tooltip.Content>
             </Tooltip>
@@ -176,7 +187,7 @@ export function FindReplacePopover() {
                 variant="tertiary"
                 onPress={() => navigate("next")}
               >
-                <Icon icon="gravity-ui:chevron-down" aria-hidden="true" className="size-4" />
+                <ChevronDown aria-hidden="true" className="size-4" />
               </Button>
               <Tooltip.Content>Next match (Enter)</Tooltip.Content>
             </Tooltip>
@@ -271,7 +282,7 @@ export function FindReplacePopover() {
               <EmptyState className="py-4" size="sm">
                 <EmptyState.Header>
                   <EmptyState.Media variant="icon">
-                    <Icon icon="gravity-ui:magnifier" aria-hidden="true" />
+                    <Magnifier aria-hidden="true" />
                   </EmptyState.Media>
                   <EmptyState.Title>No matches</EmptyState.Title>
                   <EmptyState.Description>
@@ -304,11 +315,7 @@ export function FindReplacePopover() {
                         {example.pattern}
                       </code>
                     </span>
-                    <Icon
-                      icon="gravity-ui:arrow-right"
-                      aria-hidden="true"
-                      className="size-4 shrink-0"
-                    />
+                    <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                   </Button>
                 ))}
               </Surface>

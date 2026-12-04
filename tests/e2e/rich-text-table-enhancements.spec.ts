@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Editor } from "@tiptap/core";
 
-const editorName = { name: "Rich text editor", exact: true } as const;
+const editorName = { name: "Article body", exact: true } as const;
 
 test("header toggles show native trailing checkmarks without shifting leading icons", async ({
   page,

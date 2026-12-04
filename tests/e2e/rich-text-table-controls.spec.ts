@@ -6,7 +6,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/test/rich-text?table=1");
-    const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+    const editor = page.getByRole("textbox", { name: "Article body", exact: true });
     const cell = editor.getByRole("cell", { name: "Amy", exact: true });
     await cell.click();
     const grip = page.getByRole("button", { name: "Cell actions", exact: true });
@@ -52,7 +52,7 @@ for (const width of [390, 911, 1280]) {
   test(`uses native Color and Alignment submenus without Back at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/test/rich-text?table=1");
-    const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+    const editor = page.getByRole("textbox", { name: "Article body", exact: true });
     await editor.getByRole("cell", { name: "Amy", exact: true }).click();
     await expect(page.getByRole("button", { name: "Cell actions", exact: true })).toBeVisible();
     await editor.press("Shift+F10");
@@ -86,7 +86,7 @@ for (const width of [390, 911, 1280]) {
 
 test("the thin row rail has a 24px hit target without covering the grid", async ({ page }) => {
   await page.goto("/test/rich-text?table=1");
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   await editor.getByRole("cell", { name: "Amy", exact: true }).click();
   const rowGrip = page.getByRole("button", { name: "Row actions", exact: true });
   await expect(rowGrip).toBeVisible();
@@ -100,7 +100,7 @@ test("the border grip owns its midpoint while the column edge still resizes besi
 }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/test/rich-text?table=1");
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   const header = editor.getByRole("columnheader", { name: "Location", exact: true });
   await header.click();
   const grip = page.getByRole("button", { name: "Cell actions", exact: true });
@@ -122,7 +122,7 @@ test("the border grip owns its midpoint while the column edge still resizes besi
 test("the last-column grip and append control remain independently clickable", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/test/rich-text?table=1");
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   await editor.getByRole("cell", { name: "New York", exact: true }).click();
   const grip = page.getByRole("button", { name: "Cell actions", exact: true });
   await grip.click();
@@ -163,6 +163,7 @@ for (const width of [390, 1280])
     await page.getByRole("button", { name: "Open editor", exact: true }).click();
     const editor = page.locator('.ProseMirror[contenteditable="true"]');
     await expect(editor).toBeVisible();
+    await page.getByRole("button", { name: "Insert", exact: true }).click();
     await page.getByRole("button", { name: "Insert table", exact: true }).click();
     await page.getByRole("button", { name: "Insert 3 by 2 table", exact: true }).click();
     const cell = editor.locator("th").first();

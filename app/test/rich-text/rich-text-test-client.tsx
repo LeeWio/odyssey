@@ -1,5 +1,8 @@
 "use client";
-import { normalizeRichTextDocument } from "@/components/rich-text/utils/document-normalizer";
+import {
+  EMPTY_DOC,
+  normalizeRichTextDocument,
+} from "@/components/rich-text/utils/document-normalizer";
 
 import { Button } from "@heroui/react";
 import type { Editor, JSONContent } from "@tiptap/react";
@@ -165,6 +168,49 @@ const CODE_MORPH_DOCUMENT: JSONContent = {
   ],
 };
 
+const IMAGE_DOCUMENT: JSONContent = {
+  type: "doc",
+  content: [
+    { type: "paragraph" },
+    {
+      type: "image",
+      attrs: { src: "/zelda-landscape.jpg", alt: "Hyrule landscape", widthPercent: 65 },
+    },
+    { type: "image", attrs: { src: "/zelda-hero.webp", alt: "Hyrule artwork", widthPercent: 65 } },
+    { type: "paragraph" },
+  ],
+};
+
+const VIDEO_DOCUMENT: JSONContent = {
+  type: "doc",
+  content: [
+    { type: "youtube", attrs: { src: "https://www.youtube.com/watch?v=jNQXAC9IVRw" } },
+    { type: "paragraph" },
+  ],
+};
+
+const CALLOUT_DOCUMENT: JSONContent = {
+  type: "doc",
+  content: [
+    {
+      type: "paragraph",
+      content: [
+        { type: "text", text: "从山脚的林场出发，沿着溪流向北走。过了木桥，就是通往山脊的石阶。" },
+      ],
+    },
+    ...[
+      ["note", "木桥旁的岔路通往旧林场，地图上标的是它以前的名字。"],
+      ["tip", "在林线下的最后一处水源补满水。上到山脊后，离下一处补给还有两小时。"],
+      ["warning", "雨后石阶湿滑。遇到浓雾时，沿原路返回木桥。"],
+    ].map(([kind, text]) => ({
+      type: "callout",
+      attrs: { kind, language: "zh" },
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    })),
+    { type: "paragraph" },
+  ],
+};
+
 const OUTLINE_DOCUMENT: JSONContent = {
   type: "doc",
   content: Array.from({ length: 6 }, (_, section) => [
@@ -186,6 +232,10 @@ export default function RichTextTestClient({
   typography = false,
   outline = false,
   modal = false,
+  video = false,
+  slash = false,
+  images = false,
+  callouts = false,
   highlightedCode = false,
   codeMorph = false,
   postId,
@@ -195,30 +245,42 @@ export default function RichTextTestClient({
   typography?: boolean;
   outline?: boolean;
   modal?: boolean;
+  video?: boolean;
+  slash?: boolean;
+  images?: boolean;
+  callouts?: boolean;
   highlightedCode?: boolean;
   codeMorph?: boolean;
   postId?: string;
 }) {
-  const draftId = table
-    ? "browser-table"
-    : codeMorph
-      ? "code-morph-preview"
-      : highlightedCode
-        ? "highlighted-code-preview"
-        : TEST_DRAFT_ID;
+  let draftId = TEST_DRAFT_ID;
+  let specimen = RICH_TEXT_DOCUMENT_FIXTURE;
+  if (table) {
+    draftId = "browser-table";
+    specimen = RICH_TEXT_TABLE_FIXTURE;
+  } else if (codeMorph) {
+    draftId = "code-morph-preview";
+    specimen = CODE_MORPH_DOCUMENT;
+  } else if (highlightedCode) {
+    draftId = "highlighted-code-preview";
+    specimen = HIGHLIGHTED_CODE_DOCUMENT;
+  } else if (images) {
+    draftId = "image-preview";
+    specimen = IMAGE_DOCUMENT;
+  } else if (slash) {
+    draftId = "slash-preview";
+    specimen = EMPTY_DOC;
+  } else if (video) {
+    draftId = "video-preview";
+    specimen = VIDEO_DOCUMENT;
+  } else if (callouts) {
+    draftId = "callout-preview";
+    specimen = CALLOUT_DOCUMENT;
+  }
   const initialContent = useMemo<JSONContent>(
     () =>
-      typography
-        ? RICH_TEXT_TYPOGRAPHY_FIXTURE
-        : (readRichTextDraft(draftId)?.content ??
-          (table
-            ? RICH_TEXT_TABLE_FIXTURE
-            : codeMorph
-              ? CODE_MORPH_DOCUMENT
-              : highlightedCode
-                ? HIGHLIGHTED_CODE_DOCUMENT
-                : RICH_TEXT_DOCUMENT_FIXTURE)),
-    [draftId, highlightedCode, codeMorph, table, typography]
+      typography ? RICH_TEXT_TYPOGRAPHY_FIXTURE : (readRichTextDraft(draftId)?.content ?? specimen),
+    [draftId, specimen, typography]
   );
   const [reading, setReading] = useState(false);
   const [previewContent, setPreviewContent] = useState(initialContent);
@@ -226,7 +288,7 @@ export default function RichTextTestClient({
   const [status, setStatus] = useState("Loading editor");
   const [schemaNodes, setSchemaNodes] = useState("");
   const articleEndRef = useRef<HTMLDivElement>(null);
-  const hasReadingPreview = typography || highlightedCode || table;
+  const hasReadingPreview = images || video || callouts || typography || highlightedCode || table;
 
   const saveDraft = () => {
     if (!editor) return;
@@ -366,6 +428,8 @@ export default function RichTextTestClient({
             onContentError={(error) => setStatus(`Content error: ${error.message}`)}
             onReady={(readyEditor) => {
               setEditor(readyEditor);
+              if (slash && readyEditor.isEmpty)
+                readyEditor.chain().focus().insertContent("/").run();
               setSchemaNodes(Object.keys(readyEditor.schema.nodes).sort().join(","));
               setStatus("Editor ready");
             }}

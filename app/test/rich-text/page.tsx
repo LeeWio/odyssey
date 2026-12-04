@@ -26,6 +26,10 @@ export default async function RichTextTestPage({
       typography={params.typography === "1"}
       outline={params.outline === "1"}
       modal={params.modal === "1"}
+      images={params.preview === "images"}
+      slash={params.preview === "slash"}
+      video={params.preview === "video"}
+      callouts={params.preview === "callouts"}
       highlightedCode={params.preview === "highlighted-code"}
       codeMorph={params.preview === "code-morph"}
       postId={

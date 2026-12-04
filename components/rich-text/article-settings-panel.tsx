@@ -1,6 +1,8 @@
 "use client";
 
-import { Alert, Button, Card, Spinner } from "@heroui/react";
+import { Alert, Button, Card, Disclosure, Spinner } from "@heroui/react";
+import { type Ref, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
 import { ShaderBackgroundPreview } from "@/components/shader-background/shader-background-preview";
@@ -8,32 +10,21 @@ import type { PostRequest } from "@/lib/features/post";
 
 import { PublishingWorkflow } from "./publishing-workflow";
 import { RevisionHistoryDialog } from "./revision-history-dialog";
-import { RichTextForm } from "./rich-text-form";
+import { blocksArticleSave, type MediaValidationIssue } from "./utils/document-normalizer";
+import { ArticleDetailsFields, OrganizationFields, FeaturedField } from "./rich-text-form";
 
-export function ArticleSettingsPanel({
-  data,
-  isDisabled,
-  isExistingPost,
-  isOpen,
-  isWorkflowDisabled,
-  isPending,
-  mediaWarning,
-  onChange,
-  onRetrySave,
-  onSave,
-  onWorkflowCompleted,
-  postId,
-  saveError,
-  scheduledAt,
-  validatePublication,
-}: {
+interface SettingsProps {
   data: Partial<PostRequest>;
   isDisabled: boolean;
   isExistingPost: boolean;
   isWorkflowDisabled: boolean;
-  isOpen: boolean;
   isPending: boolean;
-  mediaWarning: string | null;
+  mediaIssue?: MediaValidationIssue;
+  titleMissing: boolean;
+  titleInput: Ref<HTMLInputElement>;
+  slugMissing: boolean;
+  slugInput: Ref<HTMLInputElement>;
+  onLocateMedia: (issue: MediaValidationIssue) => void;
   onChange: (data: Partial<PostRequest>) => void;
   onRetrySave: () => void;
   onSave: (status: "DRAFT" | "PUBLISHED") => void;
@@ -42,44 +33,24 @@ export function ArticleSettingsPanel({
   saveError: string | null;
   scheduledAt?: string;
   validatePublication: () => string | null;
-}) {
-  const hasBlockingMedia = Boolean(mediaWarning?.includes("uploads"));
+}
 
-  return (
-    <AnimatePresence>
-      {isOpen ? (
-        <SettingsMotion
-          hasBlockingMedia={hasBlockingMedia}
-          {...{
-            data,
-            isDisabled,
-            isExistingPost,
-            isWorkflowDisabled,
-            isPending,
-            mediaWarning,
-            onChange,
-            onRetrySave,
-            onSave,
-            onWorkflowCompleted,
-            postId,
-            saveError,
-            scheduledAt,
-            validatePublication,
-          }}
-        />
-      ) : null}
-    </AnimatePresence>
-  );
+export function ArticleSettingsPanel({ isOpen, ...props }: SettingsProps & { isOpen: boolean }) {
+  return <AnimatePresence>{isOpen && <SettingsMotion {...props} />}</AnimatePresence>;
 }
 
 function SettingsMotion({
   data,
-  hasBlockingMedia,
   isDisabled,
   isExistingPost,
   isPending,
   isWorkflowDisabled,
-  mediaWarning,
+  mediaIssue,
+  onLocateMedia,
+  titleMissing,
+  titleInput,
+  slugMissing,
+  slugInput,
   onChange,
   onRetrySave,
   onSave,
@@ -88,64 +59,69 @@ function SettingsMotion({
   saveError,
   scheduledAt,
   validatePublication,
-}: Omit<Parameters<typeof ArticleSettingsPanel>[0], "isOpen"> & {
-  hasBlockingMedia: boolean;
-}) {
+}: SettingsProps) {
+  const [organizing, setOrganizing] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const present = useIsPresent();
-  const reveal = reducedMotion ? "none" : "translateX(12px)";
-
+  const t = useTranslations("EditorDraft");
   return (
     <motion.section
-      key="article-settings"
-      animate="show"
-      aria-label="Article settings"
-      className="absolute inset-0 z-30 flex flex-col"
-      exit="exit"
-      initial="hidden"
-      style={{
-        pointerEvents: present ? "auto" : "none",
-        transformOrigin: "top right",
-      }}
-      transition={{ duration: reducedMotion ? 0.12 : 0.22, ease: [0.23, 1, 0.32, 1] }}
-      variants={{
-        hidden: { opacity: 0, transform: reveal },
-        show: {
-          opacity: 1,
-          transform: "none",
-          transition: { staggerChildren: reducedMotion ? 0 : 0.045 },
-        },
-        exit: {
-          opacity: 0,
-          transform: reveal,
-          transition: { duration: reducedMotion ? 0.1 : 0.16, ease: [0.23, 1, 0.32, 1] },
-        },
-      }}
+      aria-label={t("articleSettings")}
+      inert={!present}
+      className="absolute inset-0 z-30 mx-auto flex max-w-5xl flex-col"
+      initial={{ opacity: 0, x: reducedMotion ? 0 : 6 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : 0.09 } }}
+      transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.23, 1, 0.32, 1] }}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto xl:flex-row xl:items-start">
-        <motion.div
-          className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4"
-          variants={columnVariants(reducedMotion)}
-        >
+      <div
+        inert={isDisabled}
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto xl:flex-row xl:items-start"
+      >
+        <div className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4">
           <SettingsSection className="order-1 xl:order-none">
-            <RichTextForm data={data} step="article" onChange={onChange} />
-          </SettingsSection>
-          <SettingsSection className="order-3 xl:order-none">
-            <RichTextForm data={data} step="organize" onChange={onChange} />
-          </SettingsSection>
-        </motion.div>
-        <motion.div
-          className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4"
-          variants={columnVariants(reducedMotion)}
-        >
-          <SettingsSection className="order-2 xl:order-none">
-            <ShaderBackgroundPreview
-              value={data.shaderPreset}
-              onChange={(presetId) => onChange({ ...data, shaderPreset: presetId })}
+            <ArticleDetailsFields
+              data={data}
+              titleInput={titleInput}
+              titleMissing={titleMissing}
+              slugInput={slugInput}
+              slugMissing={slugMissing}
+              onChange={onChange}
             />
           </SettingsSection>
+          <SettingsSection className="order-2 xl:order-none">
+            <Disclosure isExpanded={organizing} onExpandedChange={setOrganizing}>
+              <Disclosure.Heading>
+                <Disclosure.Trigger className="flex w-full items-center justify-between">
+                  {t("organization")}
+                  <Disclosure.Indicator />
+                </Disclosure.Trigger>
+              </Disclosure.Heading>
+              <Disclosure.Content>
+                {organizing && <OrganizationFields data={data} onChange={onChange} />}
+              </Disclosure.Content>
+            </Disclosure>
+          </SettingsSection>
+        </div>
+        <div className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4">
+          <SettingsSection className="order-3 xl:order-none">
+            <Disclosure>
+              <Disclosure.Heading>
+                <Disclosure.Trigger className="flex w-full items-center justify-between">
+                  {t("coverAppearance")}
+                  <Disclosure.Indicator />
+                </Disclosure.Trigger>
+              </Disclosure.Heading>
+              <Disclosure.Content>
+                <ShaderBackgroundPreview
+                  value={data.shaderPreset}
+                  onChange={(presetId) => onChange({ ...data, shaderPreset: presetId })}
+                />
+              </Disclosure.Content>
+            </Disclosure>
+          </SettingsSection>
           <SettingsSection className="order-4 xl:order-none">
-            <RichTextForm data={data} step="publish" onChange={onChange} />
+            <FeaturedField data={data} onChange={onChange} />
             {isExistingPost && postId ? (
               <div className="border-separator mt-4 flex flex-col gap-4 border-t pt-4">
                 <RevisionHistoryDialog
@@ -165,37 +141,49 @@ function SettingsMotion({
               </div>
             ) : null}
           </SettingsSection>
-        </motion.div>
+        </div>
       </div>
-      <motion.div
-        className="border-separator mt-4 flex flex-col gap-3 border-t pt-4"
-        variants={columnVariants(reducedMotion)}
-      >
+      <div className="border-separator mt-4 flex flex-col gap-3 border-t pt-4">
         {saveError ? (
           <Alert status="danger">
             <Alert.Content>
-              <Alert.Title>Save failed</Alert.Title>
+              <Alert.Title>{t("saveFailed")}</Alert.Title>
               <Alert.Description>
                 <span>{saveError}</span>
-                <Button className="mt-2" size="sm" variant="tertiary" onPress={onRetrySave}>
-                  Retry save
+                <Button
+                  className="mt-2"
+                  size="sm"
+                  isDisabled={isDisabled}
+                  variant="tertiary"
+                  onPress={onRetrySave}
+                >
+                  {t("retry")}
                 </Button>
               </Alert.Description>
             </Alert.Content>
           </Alert>
         ) : null}
-        {mediaWarning ? (
+        {mediaIssue ? (
           <Alert status="warning">
             <Alert.Content>
-              <Alert.Title>Media needs attention</Alert.Title>
-              <Alert.Description>{mediaWarning}</Alert.Description>
+              <Alert.Title>{t("mediaAttention")}</Alert.Title>
+              <Alert.Description>{t(`mediaIssues.${mediaIssue.code}`)}</Alert.Description>
+              <Button
+                className="mt-2 self-start"
+                size="sm"
+                variant="secondary"
+                isDisabled={isDisabled}
+                onPress={() => onLocateMedia(mediaIssue)}
+              >
+                {t("locateMedia")}
+              </Button>
             </Alert.Content>
           </Alert>
         ) : null}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex items-center justify-end gap-2">
           <Button
-            className="flex-1"
-            isDisabled={isDisabled || hasBlockingMedia}
+            className="flex-1 sm:flex-none"
+            isDisabled={isDisabled || Boolean(mediaIssue && blocksArticleSave(mediaIssue))}
             isPending={isPending}
             variant="secondary"
             onPress={() => onSave("DRAFT")}
@@ -203,13 +191,13 @@ function SettingsMotion({
             {({ isPending: pending }) => (
               <>
                 {pending ? <Spinner color="current" size="sm" /> : null}
-                Save Draft
+                {t("saveDraft")}
               </>
             )}
           </Button>
           <Button
-            className="flex-1"
-            isDisabled={isDisabled || Boolean(mediaWarning)}
+            className="flex-1 sm:flex-none"
+            isDisabled={isDisabled || Boolean(mediaIssue)}
             isPending={isPending}
             variant="primary"
             onPress={() => onSave("PUBLISHED")}
@@ -217,26 +205,14 @@ function SettingsMotion({
             {({ isPending: pending }) => (
               <>
                 {pending ? <Spinner color="current" size="sm" /> : null}
-                {data.status === "PUBLISHED" ? "Update" : "Publish"}
+                {t(data.status === "PUBLISHED" ? "updateArticle" : "publishArticle")}
               </>
             )}
           </Button>
         </div>
-      </motion.div>
+      </div>
     </motion.section>
   );
-}
-
-function columnVariants(reducedMotion: boolean) {
-  return {
-    hidden: { opacity: 0, transform: reducedMotion ? "none" : "translateY(8px)" },
-    show: {
-      opacity: 1,
-      transform: "none",
-      transition: { duration: reducedMotion ? 0.12 : 0.22, ease: [0.23, 1, 0.32, 1] as const },
-    },
-    exit: { opacity: 0, transform: "none", transition: { duration: 0.1 } },
-  };
 }
 
 function SettingsSection({
