@@ -137,39 +137,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Require the production SSH host fingerprint
-        shell: bash
-        env:
-          SERVER_SSH_FINGERPRINT: ${{ secrets.SERVER_SSH_FINGERPRINT }}
-        run: |
-          if [[ ! ${SERVER_SSH_FINGERPRINT} =~ ^SHA256:[A-Za-z0-9+/]{43}$ ]]; then
-            echo "Configure the trusted production SSH host fingerprint before deploying." >&2
-            exit 1
-          fi
-
-      - name: Prepare remote mirror script
-        shell: bash
-        run: |
-          {
-            printf '%s\n' "bash -s <<'MIRROR_IMAGE_SCRIPT'"
-            cat .github/scripts/mirror-image.sh
-            printf '%s\n' MIRROR_IMAGE_SCRIPT
-          } > "$RUNNER_TEMP/mirror-image.sh"
-
-      # Copy from the domestic host. A GitHub-hosted runner stalls while uploading
-      # changed layers to Aliyun's mainland personal registry.
       - name: Copy Image to Aliyun
-        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f # v1.2.2
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
-          port: ${{ secrets.SERVER_PORT || 22 }}
-          envs: GHCR_TOKEN,GHCR_USERNAME,ALIYUN_REGISTRY,ALIYUN_REGISTRY_USER,ALIYUN_REGISTRY_PASSWORD,SOURCE_IMAGE,ALIYUN_IMAGE,EXPECTED_REVISION
-          command_timeout: 20m
-          script_path: ${{ runner.temp }}/mirror-image.sh
+        shell: bash
+        timeout-minutes: 40
+        run: bash .github/scripts/mirror-over-ssh.sh
         env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || 22 }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_SSH_FINGERPRINT: ${{ secrets.SERVER_SSH_FINGERPRINT }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USERNAME: ${{ github.actor }}
           ALIYUN_REGISTRY: crpi-jljp0dhu73tl5aot.cn-shenzhen.personal.cr.aliyuncs.com
