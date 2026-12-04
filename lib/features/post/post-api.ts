@@ -3,6 +3,7 @@ import type { ApiResponse, Pageable, PageResult } from "@/lib/api";
 import { apiResponseSchema, baseApi, pageResultSchema, transformApiError } from "@/lib/api";
 import { notifyMutation } from "@/lib/toast";
 import {
+  type PostStatus,
   PostResponseSchema,
   PostResponse,
   PostDigestResponseSchema,
@@ -26,10 +27,10 @@ export const postApi = baseApi.injectEndpoints({
     /**
      * Admin: Search all posts
      */
-    searchAdminPosts: builder.query<PageResult<PostResponse>, Pageable>({
-      query: ({ page = 0, size = 10, sort }) => ({
+    searchAdminPosts: builder.query<PageResult<PostResponse>, Pageable & { status?: PostStatus }>({
+      query: ({ page = 0, size = 10, sort, status }) => ({
         url: "/api/v1/admin/posts",
-        params: { page, size, sort },
+        params: { page, size, sort, status },
       }),
       rawResponseSchema: apiResponseSchema(pageResultSchema(PostResponseSchema)),
       transformResponse: (response: ApiResponse<PageResult<PostResponse>>) => response.data,

@@ -361,6 +361,8 @@
       "draft": "草稿",
       "review": "审核中",
       "scheduled": "已排期",
+      "publishedStage": "已发布",
+      "rejected": "已拒绝",
       "archived": "已归档",
       "rowActions": "行操作",
       "stage": "阶段",
