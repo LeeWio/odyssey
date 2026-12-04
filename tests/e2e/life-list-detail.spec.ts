@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { lifeListFixture } from "./fixtures/life-list";
 
-test.use({ locale: "en-US" });
+test.use({ locale: "en-US", timezoneId: "Asia/Shanghai" });
 
 test("retries a temporarily unavailable wish in place", async ({ page }) => {
   const number = 79991;
@@ -35,6 +35,7 @@ test("offers a way back for a missing wish", async ({ page }) => {
 test("keeps a server-rendered wish current after editing and preserves failed notes", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-12-31T16:30:00Z"));
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() =>
@@ -58,6 +59,8 @@ test("keeps a server-rendered wish current after editing and preserves failed no
   });
   await page.route("**/api/v1/admin/life-list/items/1/status", (route) => {
     expect(route.request().method()).toBe("PATCH");
+    const { completedAt } = route.request().postDataJSON();
+    wish.completedAt = completedAt;
     wish.status = "completed";
     return route.fulfill({ json: envelope(wish) });
   });
@@ -80,6 +83,7 @@ test("keeps a server-rendered wish current after editing and preserves failed no
   const complete = page.getByRole("button", { name: "Mark complete" });
   await complete.click();
   await expect(complete).toHaveCount(0);
+  expect(wish.completedAt).toBe("2027-01-01");
   const note = page.getByLabel("What happened");
   await note.fill("The garden bloomed.");
   await page.getByLabel("Visibility").selectOption("public");

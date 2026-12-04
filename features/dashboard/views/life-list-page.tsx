@@ -49,6 +49,7 @@ import {
   type LifeListStatus,
   type LifeListVisibility,
 } from "@/lib/features/life-list";
+import { localToday } from "@/features/life-list/today";
 import { type AppLocale } from "@/i18n/config";
 import {
   TranslationFields,
@@ -81,7 +82,7 @@ function toRequest(item: LifeListItemResponse, status: LifeListStatus): LifeList
     status,
     visibility: item.visibility,
     sortOrder: item.sortOrder,
-    completedAt: status === "completed" ? (item.completedAt ?? today()) : null,
+    completedAt: status === "completed" ? (item.completedAt ?? localToday()) : null,
   };
 }
 
@@ -429,7 +430,7 @@ function LifeListBoard({
   const onStageChange = (item: BoardItem, status: LifeListStatus) => {
     void changeStatus({
       id: item.id,
-      body: { status, completedAt: status === "completed" ? today() : null },
+      body: { status, completedAt: status === "completed" ? localToday() : null },
     })
       .unwrap()
       .catch(() => {
@@ -611,7 +612,7 @@ function LifeListSheet({
       body: {
         ...form,
         title: form.title.trim(),
-        completedAt: form.status === "completed" ? form.completedAt || today() : null,
+        completedAt: form.status === "completed" ? form.completedAt || localToday() : null,
       },
     }).unwrap();
     setDraft(null);
@@ -807,7 +808,7 @@ function LifeListSheet({
                         <TextField
                           name="completed-at"
                           type="date"
-                          value={form.completedAt ?? today()}
+                          value={form.completedAt ?? localToday()}
                           variant="secondary"
                           onChange={(completedAt) => setDraft({ ...form, completedAt })}
                         >
@@ -841,7 +842,7 @@ function LifeListSheet({
                             body: {
                               content: memory.trim(),
                               visibility: "private",
-                              occurredAt: today(),
+                              occurredAt: localToday(),
                             },
                           })
                             .unwrap()
@@ -1040,7 +1041,7 @@ function CreateWishSheet({
                     title: trimmed,
                     status,
                     visibility: "public",
-                    completedAt: status === "completed" ? today() : null,
+                    completedAt: status === "completed" ? localToday() : null,
                   })
                     .unwrap()
                     .then((item) => {
@@ -1075,8 +1076,4 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="text-muted text-[11px] font-medium tracking-wide uppercase">{children}</p>;
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
 }
