@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { Home } from "../../messages/home/en.json";
 
@@ -9,14 +7,6 @@ async function prepare(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/v1/**", (route) =>
     route.fulfill({ status: 503, json: { message: "Unavailable" } })
-  );
-  await page.route(
-    "https://cdn.jsdelivr.net/npm/maplibre-gl@*/dist/maplibre-gl-worker.mjs",
-    (route) =>
-      route.fulfill({
-        contentType: "text/javascript",
-        body: readFileSync(resolve("node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs")),
-      })
   );
   await page.route("https://tiles.openfreemap.org/**", (route) =>
     route.fulfill({
@@ -98,6 +88,18 @@ test("timeline, popup and year selection stay in sync", async ({ page }) => {
   await expect(page.locator('[data-slot="map"]')).toHaveAttribute("data-loaded", "true", {
     timeout: 30_000,
   });
+  await expect
+    .poll(async () => {
+      const worker = page.workers().find((candidate) => {
+        const url = new URL(candidate.url());
+        return (
+          url.origin === new URL(page.url()).origin &&
+          url.pathname.endsWith("/maplibre-gl-worker.mjs")
+        );
+      });
+      return worker && worker.evaluate(() => "worker" in self);
+    })
+    .toBe(true);
   const entry = page.getByRole("button", { name: "Read memory from Shenzhen" });
   await entry.click();
   await expect(entry).toHaveAttribute("aria-pressed", "true");

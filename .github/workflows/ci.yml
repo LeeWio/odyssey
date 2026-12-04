@@ -71,11 +71,11 @@ jobs:
       - name: Setup Project
         uses: ./.github/actions/setup-project
 
-      - name: Cache Next.js Build
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - name: Restore Next.js Build Cache
+        id: next-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .next/cache
-          # Vercel-recommended high-performance GHA cache key strategy
           key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
@@ -95,6 +95,14 @@ jobs:
           name: lighthouse-reports
           path: .lighthouseci/
           retention-days: 7
+
+      # PR merge refs cannot share their caches with main or other pull requests.
+      - name: Save Next.js Build Cache
+        if: github.event_name == 'push' && steps.next-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
   api-contract:
     name: OpenAPI Contract (versioned API)
