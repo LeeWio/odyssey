@@ -2,6 +2,8 @@
   "Home": {
     "fitness": {
       "trend": {
+        "keyboardInstructions": "Use the left and right arrow keys to read measurements. Home and End select the first and last readings.",
+        "readingAnnouncement": "{date}, {value}{hasChange, select, yes {, {change}} other {}}",
         "range": "Date Range",
         "rangeEmpty": "No records in this date range.",
         "ranges": {
