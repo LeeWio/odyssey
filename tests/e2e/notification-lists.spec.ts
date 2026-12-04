@@ -73,6 +73,13 @@ test("switching views hides the previous list and pagination while loading @smok
   try {
     await page.goto("/notifications");
     await expect(page.getByText("Inbox message", { exact: true })).toBeVisible();
+    const navigations: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname === "/notifications" && request.headers().rsc === "1") {
+        navigations.push(url.search);
+      }
+    });
     await page.getByRole("tab", { name: "Saved", exact: true }).press("Enter");
     await expect(page.getByText("Inbox message", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("status", { name: "Loading notifications" })).toBeVisible();
@@ -80,6 +87,8 @@ test("switching views hides the previous list and pagination while loading @smok
     await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
     response.resolve();
     await expect(page.getByText("No saved notifications", { exact: true })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("view")).toBe("saved");
+    expect(navigations).toEqual([]);
     await expect(page.getByRole("status", { name: "Loading notifications" })).toHaveCount(0);
   } finally {
     response.resolve();
