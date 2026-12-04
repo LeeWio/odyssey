@@ -51,3 +51,4 @@ bun.lockb
 demo/
 
 shader_background/
+/public/vendor/maplibre/
