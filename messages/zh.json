@@ -1698,6 +1698,7 @@
     "noResults": "没有符合筛选的事项。",
     "loadError": "清单暂时无法加载。",
     "retry": "重试",
+    "detailLoadError": "心愿暂时加载失败。",
     "notFound": "这件事是私密的、已归档，或已经不在这里。",
     "why": "为什么想做",
     "completedOn": "完成于 {date}",
