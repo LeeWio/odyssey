@@ -26,6 +26,26 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.285.2](https://github.com/LeeWio/odyssey/compare/v1.285.1...v1.285.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **dashboard:** filter article stages across the full list ([#284](https://github.com/LeeWio/odyssey/issues/284)) ([7bd7500](https://github.com/LeeWio/odyssey/commit/7bd75000b5dc58f5447708d5d9910b810b1dd56d))
+* **dashboard:** preserve text fields in CSV downloads ([#290](https://github.com/LeeWio/odyssey/issues/290)) ([0a59d19](https://github.com/LeeWio/odyssey/commit/0a59d190880d6cf6a65e1937a038bfff05d8e12f))
+* **footprints:** serve the map worker and its dependency locally ([#281](https://github.com/LeeWio/odyssey/issues/281)) ([18f43e1](https://github.com/LeeWio/odyssey/commit/18f43e10c71473387132d2f3ef2f5eb83cf6d2b8))
+* **home:** link merged activity to its pull request ([#283](https://github.com/LeeWio/odyssey/issues/283)) ([8b6c7ab](https://github.com/LeeWio/odyssey/commit/8b6c7abd61b466475de476018c6ff3fe58ca183f))
+* **home:** make training measurements readable with the keyboard ([#288](https://github.com/LeeWio/odyssey/issues/288)) ([05dd942](https://github.com/LeeWio/odyssey/commit/05dd9421da6cc55ae28709b2cc96af37927fc018))
+* **home:** remember orientation visits before hydration ([#286](https://github.com/LeeWio/odyssey/issues/286)) ([2ce7d83](https://github.com/LeeWio/odyssey/commit/2ce7d83156a067ba728789a19dd590b5fc88b911))
+* **life-list:** record dates in the local calendar ([#289](https://github.com/LeeWio/odyssey/issues/289)) ([cc71e8b](https://github.com/LeeWio/odyssey/commit/cc71e8b0ab32a65e60e5f74d6fab74d4ef75f3a3))
+* **life-list:** refresh server-rendered wishes after editing ([#280](https://github.com/LeeWio/odyssey/issues/280)) ([26ac650](https://github.com/LeeWio/odyssey/commit/26ac650c9416a5978ad330284ae63753f5133a0d))
+* **navigation:** indicate when the mobile menu is ready ([#287](https://github.com/LeeWio/odyssey/issues/287)) ([421e859](https://github.com/LeeWio/odyssey/commit/421e8597ed5f687d2c6bec14c88d58bfb14c21b7))
+
+
+### Performance Improvements
+
+* **account:** switch library and notification views without rerendering the route ([#279](https://github.com/LeeWio/odyssey/issues/279)) ([44ac845](https://github.com/LeeWio/odyssey/commit/44ac845908d147b57e933e74df0bb413e8bb7e34))
+
 ## [1.285.1](https://github.com/LeeWio/odyssey/compare/v1.285.0...v1.285.1) (2026-12-04)
 
 
