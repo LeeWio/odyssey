@@ -33,6 +33,7 @@ import {
   useUpdateUserRolesMutation,
   useUpdateUserStatusMutation,
 } from "@/lib/features/user";
+import { downloadCsv } from "@/lib/features/dashboard/csv";
 import { usePortalContainer } from "../use-portal-container";
 
 const DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -272,29 +273,17 @@ export function UsersPage() {
   const handleExportSelected = useCallback(() => {
     if (selectedUsers.length === 0) return;
 
-    const escapeCsv = (value: string | number) => `"${String(value).replaceAll('"', '""')}"`;
-    const csv = [
-      "ID,Username,Email,Status,Roles,Joined",
-      ...selectedUsers.map((user) =>
-        [
-          user.id,
-          user.username,
-          user.email,
-          user.status,
-          user.roles.join("; "),
-          formatDate(user.createdAt, locale),
-        ]
-          .map(escapeCsv)
-          .join(",")
-      ),
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-
-    link.download = "odyssey-users.csv";
-    link.href = url;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv("odyssey-users.csv", [
+      ["ID", "Username", "Email", "Status", "Roles", "Joined"],
+      ...selectedUsers.map((user) => [
+        user.id,
+        user.username,
+        user.email,
+        user.status,
+        user.roles.join("; "),
+        formatDate(user.createdAt, locale),
+      ]),
+    ]);
   }, [locale, selectedUsers]);
 
   const handleRowAction = useCallback(
