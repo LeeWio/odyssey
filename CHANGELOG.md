@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.283.1](https://github.com/LeeWio/odyssey/compare/v1.283.0...v1.283.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **home:** restore the GitHub activity timeline ([#257](https://github.com/LeeWio/odyssey/issues/257)) ([54a8195](https://github.com/LeeWio/odyssey/commit/54a81955f3fa87083a9446d51b2b8936f151a8a9))
+
 ## [1.283.0](https://github.com/LeeWio/odyssey/compare/v1.282.0...v1.283.0) (2026-12-03)
 
 
