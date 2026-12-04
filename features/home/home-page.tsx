@@ -14,6 +14,7 @@ import {
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 
 import { ExploreOdyssey } from "@/features/home/explore-odyssey";
+import { TrainingJournal } from "./fitness/training-journal";
 import { FeaturedWriting } from "@/features/home/featured-writing";
 import { FootprintsShowcase } from "@/features/home/footprints-showcase";
 import { FriendLinksShowcase } from "@/features/home/friend-links-showcase";
@@ -50,9 +51,6 @@ import { setLoginOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 
 const MotionAccordion = motion.create(Accordion);
-const TrainingJournal = dynamic(() =>
-  import("./fitness/training-journal").then((module) => module.TrainingJournal)
-);
 const GuestbookBoard = dynamic(() => import("@/components/corners/guestbook-board"), {
   loading: () => <Skeleton className="h-64 w-full" />,
 });
