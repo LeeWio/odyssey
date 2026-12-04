@@ -5,13 +5,12 @@ import { PageContainer } from "@/components/layout/page-container";
 import { Card, Chip, CloseButton, Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { useIsSSR } from "react-aria";
 
-import { dismissHomeOrientation } from "./home-orientation-storage";
-
-const DESTINATION_HREFS = ["/chronicle", "/footprints", "/uses"] as const;
-const DESTINATION_KEYS = ["writing", "footprints", "tools"] as const;
+import { HOME_ORIENTATION_DOORS, dismissHomeOrientation } from "./home-orientation-storage";
 
 export function HomeOrientation() {
+  const isSSR = useIsSSR();
   const t = useTranslations("Home");
   const [dismissed, setDismissed] = useState(false);
 
@@ -38,9 +37,13 @@ export function HomeOrientation() {
           </Card.Description>
         </Card.Header>
         <Card.Footer className="flex flex-wrap gap-3">
-          {DESTINATION_HREFS.map((href, index) => (
-            <Link key={href} href={href} onPress={dismiss}>
-              {t(`orientation.${DESTINATION_KEYS[index]}`)}
+          {HOME_ORIENTATION_DOORS.map(({ destination, label }) => (
+            <Link
+              key={destination}
+              href={isSSR ? `/orientation/${destination}` : `/${destination}`}
+              onPress={dismiss}
+            >
+              {t(`orientation.${label}`)}
               <Link.Icon aria-hidden="true" />
             </Link>
           ))}

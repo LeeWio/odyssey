@@ -65,15 +65,15 @@ const ALL_COLUMN_IDS = [
   "actions",
 ] as const;
 
-const STATUS_OPTIONS: { id: PostStatus | "all"; label: string }[] = [
-  { id: "all", label: "All stages" },
-  { id: "DRAFT", label: "Draft" },
-  { id: "PENDING_REVIEW", label: "Review" },
-  { id: "SCHEDULED", label: "Scheduled" },
-  { id: "PUBLISHED", label: "Published" },
-  { id: "REJECTED", label: "Rejected" },
-  { id: "ARCHIVED", label: "Archived" },
-];
+const STATUS_OPTIONS = [
+  { id: "all", label: "allStages" },
+  { id: "DRAFT", label: "draft" },
+  { id: "PENDING_REVIEW", label: "review" },
+  { id: "SCHEDULED", label: "scheduled" },
+  { id: "PUBLISHED", label: "publishedStage" },
+  { id: "REJECTED", label: "rejected" },
+  { id: "ARCHIVED", label: "archived" },
+] as const satisfies readonly { id: PostStatus | "all"; label: string }[];
 
 const STATUS_COLORS: Record<string, "success" | "warning" | "danger" | "default"> = {
   ARCHIVED: "default",
@@ -129,25 +129,7 @@ export function PostsPage() {
   const [archiveReason, setArchiveReason] = useState("");
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const statusOptions = useMemo(
-    () =>
-      STATUS_OPTIONS.map((option) => ({
-        ...option,
-        label: t(
-          `posts.${
-            (
-              {
-                all: "allStages",
-                DRAFT: "draft",
-                PENDING_REVIEW: "review",
-                SCHEDULED: "scheduled",
-                PUBLISHED: "published",
-                REJECTED: "rejected",
-                ARCHIVED: "archived",
-              } as Record<string, string>
-            )[option.id]
-          }`
-        ),
-      })),
+    () => STATUS_OPTIONS.map(({ id, label }) => ({ id, label: t(`posts.${label}`) })),
     [t]
   );
   const columnOptions = useMemo(
@@ -182,6 +164,7 @@ export function PostsPage() {
       const response = await loadPosts({
         page,
         size: pageSize,
+        status: statusFilter === "all" ? undefined : statusFilter,
         sort: sortDescriptor.column
           ? [
               `${sortDescriptor.column},${sortDescriptor.direction === "descending" ? "desc" : "asc"}`,
@@ -202,12 +185,22 @@ export function PostsPage() {
       setNextPage(page + 1);
       setTotalPosts(response.total);
     },
-    [loadPosts, sortDescriptor]
+    [loadPosts, sortDescriptor, statusFilter]
   );
 
   useEffect(() => {
     void loadPage(0, true);
   }, [loadPage]);
+
+  function changeStatusFilter(value: PostStatus | "all") {
+    if (value === statusFilter) return;
+    requestSequence.current++;
+    setSelectedKeys(new Set());
+    setPosts([]);
+    setTotalPosts(0);
+    setNextPage(0);
+    setStatusFilter(value);
+  }
 
   const hasMore = posts.length < totalPosts;
   const handleLoadMore = useCallback(() => {
@@ -529,7 +522,7 @@ export function PostsPage() {
             options={statusOptions}
             portalContainer={portalContainer}
             selected={statusFilter}
-            onChange={(value) => setStatusFilter(value as PostStatus | "all")}
+            onChange={(value) => changeStatusFilter(value as PostStatus | "all")}
           />
           <FilterMenu
             icon={<Funnel className="size-4" />}
@@ -611,7 +604,7 @@ export function PostsPage() {
                       variant="outline"
                       onPress={() => {
                         setQuery("");
-                        setStatusFilter("all");
+                        changeStatusFilter("all");
                         setCategoryFilter("all");
                       }}
                     >
