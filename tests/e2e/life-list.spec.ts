@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { lifeListFixture } from "./fixtures/life-list";
 
 const catalogRequests = /\/api\/v1\/public\/life-list\?/;
 
@@ -101,4 +102,54 @@ test("retries a failed status filter and ignores a late response after clearing 
   } finally {
     inProgress.resolve();
   }
+});
+
+test("pages through filtered wishes and resets the page when the filter changes", async ({
+  page,
+}) => {
+  let failed = false;
+  await page.route(catalogRequests, async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get("status") !== "planned") return route.continue();
+    expect(params.get("size")).toBe("20");
+    const second = params.get("page") === "1";
+    if (second && !failed) {
+      failed = true;
+      return route.fulfill({ status: 503, json: { message: "Unavailable" } });
+    }
+    const data = lifeListFixture(params);
+    const count = second ? 1 : 20;
+    data.list = Array.from({ length: count }, (_, index) => {
+      const number = (second ? 20 : 0) + index + 1;
+      return { ...data.list[0], number, id: number, title: `Wish ${number}` };
+    });
+    return route.fulfill({
+      json: {
+        code: 200,
+        message: "OK",
+        data: {
+          ...data,
+          page: second ? 2 : 1,
+          size: 20,
+          total: 21,
+          totalPages: 2,
+        },
+      },
+    });
+  });
+  await page.goto("/life-list");
+  await page.getByRole("button", { name: "Planned", exact: true }).click();
+  const pager = page.getByRole("navigation", { name: "Wish list pages" });
+  await expect(pager.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await pager.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("The list could not be loaded.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("link", { name: /Wish 21/ })).toBeVisible();
+  await expect(pager.getByRole("button", { name: "Next" })).toBeDisabled();
+  await pager.getByRole("button", { name: "Previous" }).click();
+  await expect(page.getByRole("link", { name: /Wish 20/ })).toBeVisible();
+  await pager.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Any status" }).click();
+  await expect(page.getByRole("link", { name: /Learn pottery/ })).toBeVisible();
+  await expect(pager).toHaveCount(0);
 });
