@@ -67,12 +67,10 @@ export function usePostSearchCommands(query: string, isOpen: boolean): PostSearc
       return { dynamicGroups: [], allCommands: [], total: 0 };
     }
 
-    let commandTotal = 0;
     const allCmds: CommandItem[] = [];
     const groups = groupsData.map((group, groupIndex) => {
       const items = group.items || [];
       const commands = items.map((item, itemIndex) => {
-        commandTotal++;
         const Icon = item.icon ? (ICON_MAP[item.icon] ?? MagnifierIcon) : MagnifierIcon;
         const id = `search-${group.type.toLowerCase()}-${itemIndex}-${groupIndex}`;
 
@@ -100,24 +98,16 @@ export function usePostSearchCommands(query: string, isOpen: boolean): PostSearc
 
       return {
         id: `search-group-${group.type.toLowerCase()}-${groupIndex}`,
+        priority: group.priority ?? 0,
         heading: group.label,
         commands,
         badge: String(commands.length),
       };
     });
 
-    // Sort groups by priority if available
-    groups.sort((a, b) => {
-      const gA = groupsData.find(
-        (g) => `search-group-${g.type.toLowerCase()}-${groupsData.indexOf(g)}` === a.id
-      );
-      const gB = groupsData.find(
-        (g) => `search-group-${g.type.toLowerCase()}-${groupsData.indexOf(g)}` === b.id
-      );
-      return (gA?.priority ?? 0) - (gB?.priority ?? 0);
-    });
+    groups.sort((a, b) => a.priority - b.priority);
 
-    return { dynamicGroups: groups, allCommands: allCmds, total: commandTotal };
+    return { dynamicGroups: groups, allCommands: allCmds, total: allCmds.length };
   }, [groupsData]);
 
   return {

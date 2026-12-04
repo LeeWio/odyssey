@@ -36,7 +36,7 @@ import {
   useModerateCommentMutation,
   usePinCommentMutation,
 } from "@/lib/features/comment";
-import { useGetPublicPostsQuery } from "@/lib/features/post";
+import { useGetPublicPostDigestsQuery } from "@/lib/features/post";
 import { CommentStatusChip } from "./status-chip";
 
 type StatusFilter = "all" | CommentStatus;
@@ -54,7 +54,7 @@ export function CommentModerationPanel() {
     direction: "descending",
   });
 
-  const { data: postsData } = useGetPublicPostsQuery({ page: 0, size: 50 });
+  const { data: postsData } = useGetPublicPostDigestsQuery({ page: 0, size: 50 });
   const posts = postsData?.list ?? [];
 
   const {

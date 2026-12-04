@@ -5,14 +5,14 @@ import { useEffect, useState } from "react";
 import { useAppDispatch } from "@/lib/hooks";
 
 import { postApi } from "./post-api";
-import type { PostResponse } from "./post-contracts";
+import type { PostDigestResponse } from "./post-contracts";
 
 const PAGE_SIZE = 100;
 
 export function usePublishedCatalog() {
   const dispatch = useAppDispatch();
   const [attempt, setAttempt] = useState(0);
-  const [posts, setPosts] = useState<PostResponse[]>([]);
+  const [posts, setPosts] = useState<PostDigestResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
@@ -22,23 +22,23 @@ export function usePublishedCatalog() {
     async function load() {
       setIsLoading(true);
       setIsError(false);
-      const pages: PostResponse[][] = [];
+      const pages: PostDigestResponse[][] = [];
       try {
-        const first = dispatch(
-          postApi.endpoints.getPublicPosts.initiate({ page: 0, size: PAGE_SIZE })
-        );
-        const firstPage = await first.unwrap();
-        first.unsubscribe();
-        pages.push(firstPage.list);
-        for (let page = 1; page < firstPage.totalPages; page += 1) {
-          const next = dispatch(
-            postApi.endpoints.getPublicPosts.initiate({ page, size: PAGE_SIZE })
-          );
-          const result = await next.unwrap();
-          next.unsubscribe();
+        let page = 0;
+        let totalPages = 1;
+        do {
+          const result = await dispatch(
+            postApi.endpoints.getPublicPostDigests.initiate(
+              { page, size: PAGE_SIZE },
+              { subscribe: false }
+            )
+          ).unwrap();
+          if (cancelled) return;
           pages.push(result.list);
-        }
-        if (!cancelled) setPosts(pages.flat());
+          if (page === 0) totalPages = result.totalPages;
+          page += 1;
+        } while (page < totalPages);
+        setPosts(pages.flat());
       } catch {
         if (!cancelled) setIsError(true);
       } finally {

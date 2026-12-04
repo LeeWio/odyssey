@@ -10,7 +10,7 @@ import {
   useGetCommentGovernanceOverviewQuery,
   useRepairCommentCountersMutation,
 } from "@/lib/features/comment";
-import { useGetPublicPostsQuery } from "@/lib/features/post";
+import { useGetPublicPostDigestsQuery } from "@/lib/features/post";
 import { CommentHighRiskPanel } from "./comments/high-risk-panel";
 import { CommentLogsPanel } from "./comments/logs-panel";
 import { CommentModerationPanel } from "./comments/moderation-panel";
@@ -24,10 +24,13 @@ export function CommentsPage() {
   const [repairOpen, setRepairOpen] = useState(false);
 
   const { data: overview, isLoading: isOverviewLoading } = useGetCommentGovernanceOverviewQuery();
-  const { data: postsData, isLoading: isPostsLoading } = useGetPublicPostsQuery({
-    page: 0,
-    size: 50,
-  });
+  const { data: postsData, isLoading: isPostsLoading } = useGetPublicPostDigestsQuery(
+    {
+      page: 0,
+      size: 50,
+    },
+    { skip: activeTab !== "preview" }
+  );
   const [repairCounters, { isLoading: isRepairing }] = useRepairCommentCountersMutation();
   const posts = postsData?.list ?? [];
 
