@@ -2,6 +2,8 @@
   "Home": {
     "fitness": {
       "trend": {
+        "keyboardInstructions": "使用左右方向键逐条查看测量记录，按 Home 或 End 跳至第一条或最后一条记录。",
+        "readingAnnouncement": "{date}，{value}{hasChange, select, yes {，{change}} other {}}",
         "range": "时间范围",
         "rangeEmpty": "这个时间范围内还没有记录。",
         "ranges": {

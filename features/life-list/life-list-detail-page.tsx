@@ -19,6 +19,8 @@ import {
   type LifeListVisibility,
 } from "@/lib/features/life-list";
 
+import { localToday } from "./today";
+
 function formatDate(value: string | null, locale: string) {
   if (!value) return "";
   const date = new Date(value.includes("T") ? value : `${value}T00:00:00Z`);
@@ -86,7 +88,7 @@ export function LifeListDetailPage({
   const complete = async () => {
     const result = await changeStatus({
       id: item.id,
-      body: { status: "completed", completedAt: new Date().toISOString().slice(0, 10) },
+      body: { status: "completed", completedAt: localToday() },
     });
     if ("error" in result) return;
     setShowMemory(true);
