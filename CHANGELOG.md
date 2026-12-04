@@ -26,6 +26,19 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.285.1](https://github.com/LeeWio/odyssey/compare/v1.285.0...v1.285.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **taxonomy:** retry failed article listings without stale results ([#276](https://github.com/LeeWio/odyssey/issues/276)) ([978efd3](https://github.com/LeeWio/odyssey/commit/978efd3e703a5ca2930b6637baa0d4634fd7ae0c))
+
+
+### Performance Improvements
+
+* **deploy:** reuse runtime image layers across revisions ([#278](https://github.com/LeeWio/odyssey/issues/278)) ([113ee18](https://github.com/LeeWio/odyssey/commit/113ee18aa740c65a03c7be3aac4868ce8d508ee3))
+* **rss:** revalidate unchanged feeds with entity tags ([#275](https://github.com/LeeWio/odyssey/issues/275)) ([8ed9b0d](https://github.com/LeeWio/odyssey/commit/8ed9b0d88bbfdcab55dd05b5fd828407488efd22))
+
 ## [1.285.0](https://github.com/LeeWio/odyssey/compare/v1.284.2...v1.285.0) (2026-12-04)
 
 
