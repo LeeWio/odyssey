@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import { appendApiParams } from "@/lib/api";
@@ -86,15 +87,19 @@ export async function GET(request: Request) {
     <atom:link href="${escapeXml(`${origin}/rss.xml`)}" rel="self" type="application/rss+xml" />
     <generator>Odyssey RSS</generator>
     <ttl>60</ttl>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
-    },
-  });
+  const tag = `"${createHash("sha256").update(xml).digest("base64url")}"`;
+  const headers = {
+    "Content-Type": "application/rss+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+    ETag: `W/${tag}`,
+  };
+  const condition = request.headers.get("If-None-Match");
+  const unchanged =
+    condition?.trim() === "*" ||
+    condition?.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === tag);
+  return unchanged ? new Response(null, { status: 304, headers }) : new Response(xml, { headers });
 }

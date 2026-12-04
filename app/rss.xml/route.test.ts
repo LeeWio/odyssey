@@ -87,3 +87,38 @@ describe("GET /rss.xml", () => {
     }
   );
 });
+
+describe("conditional RSS requests", () => {
+  it("revalidates stable content and sends edited content even with the same publish date", async () => {
+    fetchUpstream.mockImplementation(() => Promise.resolve(feedResponse([post])));
+    const first = await GET(request);
+    const tag = first.headers.get("ETag");
+    expect(tag).toMatch(/^W\/"[^"]+"$/);
+    const probe = new Request(request, {
+      headers: { "If-None-Match": `"older", ${tag!.slice(2)}` },
+    });
+
+    const unchanged = await GET(probe);
+    expect(unchanged.status).toBe(304);
+    expect(await unchanged.text()).toBe("");
+    expect(unchanged.headers.get("ETag")).toBe(tag);
+    expect(unchanged.headers.get("Cache-Control")).toBe(first.headers.get("Cache-Control"));
+
+    fetchUpstream.mockResolvedValueOnce(feedResponse([{ ...post, summary: "Updated summary" }]));
+    const changed = await GET(probe);
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get("ETag")).not.toBe(tag);
+    expect(await changed.text()).toContain("Updated summary");
+  });
+
+  it("honors a wildcard only after validating the upstream feed", async () => {
+    const probe = new Request(request, { headers: { "If-None-Match": "*" } });
+    fetchUpstream
+      .mockResolvedValueOnce(feedResponse([]))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    expect((await GET(probe)).status).toBe(304);
+    const failure = await GET(probe);
+    expect(failure.status).toBe(503);
+    expect(failure.headers.get("ETag")).toBeNull();
+  });
+});
