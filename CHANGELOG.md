@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.284.1](https://github.com/LeeWio/odyssey/compare/v1.284.0...v1.284.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** recover stalled production image mirrors ([#266](https://github.com/LeeWio/odyssey/issues/266)) ([e5f6ace](https://github.com/LeeWio/odyssey/commit/e5f6ace6c460b77393b6639f4917e553747b3ea2)), closes [#261](https://github.com/LeeWio/odyssey/issues/261)
+
 ## [1.284.0](https://github.com/LeeWio/odyssey/compare/v1.283.2...v1.284.0) (2026-12-04)
 
 
