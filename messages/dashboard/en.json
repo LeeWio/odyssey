@@ -361,6 +361,8 @@
       "draft": "Draft",
       "review": "Review",
       "scheduled": "Scheduled",
+      "publishedStage": "Published",
+      "rejected": "Rejected",
       "archived": "Archived",
       "rowActions": "Row actions",
       "stage": "Stage",
