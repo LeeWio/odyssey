@@ -50,6 +50,7 @@ import {
 import { openRichText } from "@/lib/features/ui";
 import { useAppDispatch } from "@/lib/hooks";
 
+import { downloadCsv } from "@/lib/features/dashboard/csv";
 import { usePortalContainer } from "../use-portal-container";
 
 const ALL_COLUMN_IDS = [
@@ -485,11 +486,30 @@ export function PostsPage() {
 
   const exportPosts = (records: readonly PostResponse[]) => {
     downloadCsv("posts.csv", [
-      "Title,Slug,Status,Category,Column,Author,Views,Likes,Created,Updated",
-      ...records.map(
-        (post) =>
-          `"${post.title}",${post.slug},${post.status},${post.category?.name ?? ""},${post.series?.name ?? ""},${post.authorName ?? ""},${post.views},${post.likesCount},${post.createdAt},${post.updatedAt}`
-      ),
+      [
+        "Title",
+        "Slug",
+        "Status",
+        "Category",
+        "Column",
+        "Author",
+        "Views",
+        "Likes",
+        "Created",
+        "Updated",
+      ],
+      ...records.map((post) => [
+        post.title,
+        post.slug,
+        post.status,
+        post.category?.name ?? "",
+        post.series?.name ?? "",
+        post.authorName ?? "",
+        post.views,
+        post.likesCount,
+        post.createdAt,
+        post.updatedAt,
+      ]),
     ]);
   };
 
@@ -924,16 +944,6 @@ function PostRowMenu({
       </Dropdown.Popover>
     </Dropdown>
   );
-}
-
-function downloadCsv(filename: string, lines: readonly string[]) {
-  const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 function initials(name: string): string {
