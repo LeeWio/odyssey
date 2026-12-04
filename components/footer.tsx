@@ -2,6 +2,7 @@
 
 import { Button, Link, Popover, toast } from "@heroui/react";
 import { ChevronUp, FileText, Globe, LogoGithub } from "@gravity-ui/icons";
+import { useMounted } from "@mantine/hooks";
 import { motion, useInView } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -95,6 +96,7 @@ export function Footer() {
   const rootRef = useRef<HTMLElement>(null);
   const inView = useInView(rootRef, { amount: 0.18, once: true });
   const reduced = useReducedMotionPreference();
+  const mounted = useMounted();
   const visible = { opacity: 1, y: 0, filter: "blur(0px)" };
 
   const reveal = (index: number, paper = false) => ({
@@ -117,6 +119,7 @@ export function Footer() {
   return (
     <footer
       ref={rootRef}
+      data-hydrated={mounted}
       className="bg-background text-accent-foreground [container-type:size] relative isolate h-[clamp(670px,65vw,1160px)] w-full overflow-clip font-[family-name:Arial,Helvetica,sans-serif] text-[max(14px,1.85cqmin)] antialiased max-[620px]:h-[760px]"
     >
       <motion.div
