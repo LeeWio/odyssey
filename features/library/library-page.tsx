@@ -33,7 +33,7 @@ export function LibraryPage() {
   const t = useTranslations("Library");
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const { searchParams, updateQuery } = useQueryState();
+  const { searchParams, updateQuery } = useQueryState({ clientOnly: true });
   const activeView = getLibraryView(searchParams.get("view"));
 
   const handleViewChange = (key: Key) => {

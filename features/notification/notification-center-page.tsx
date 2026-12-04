@@ -135,7 +135,7 @@ export function NotificationCenterPage() {
   const dispatch = useAppDispatch();
   const { openDashboard } = useDashboardNavigation();
   const router = useRouter();
-  const { searchParams, updateQuery } = useQueryState();
+  const { searchParams, updateQuery } = useQueryState({ clientOnly: true });
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const view = parseNotificationView(searchParams.get("view"));
   const category = parseNotificationCategory(searchParams.get("category"));

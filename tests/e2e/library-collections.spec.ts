@@ -587,3 +587,21 @@ test("shows saved writing beyond six articles and retries the requested page", a
     pending.resolve();
   }
 });
+
+test("changes library tabs locally and restores the selected tab on reload", async ({ page }) => {
+  await page.goto("/library?view=organize&source=reader");
+  const history = page.getByRole("tab", { name: "History", exact: true });
+  const navigations: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/library" && request.headers().rsc === "1") navigations.push(url.search);
+  });
+  await history.press("Enter");
+  await expect(history).toHaveAttribute("aria-selected", "true");
+  const url = new URL(page.url());
+  expect(url.searchParams.get("view")).toBe("history");
+  expect(url.searchParams.get("source")).toBe("reader");
+  expect(navigations).toEqual([]);
+  await page.reload();
+  await expect(history).toHaveAttribute("aria-selected", "true");
+});
