@@ -126,7 +126,11 @@ for (const viewport of [
     await expect(
       entries.nth(0).getByRole("link", { name: repository.nameWithOwner })
     ).toHaveAttribute("href", repository.url);
-    await expect(entries.nth(1)).toContainText("Refine the home page");
+    const mergedPullRequest = entries.nth(1).getByRole("link", { name: "Refine the home page" });
+    await expect(mergedPullRequest).toHaveAttribute("href", `${repository.url}/pull/235`);
+    await entries.nth(0).getByRole("link", { name: repository.nameWithOwner }).focus();
+    await page.keyboard.press("Tab");
+    await expect(mergedPullRequest).toBeFocused();
     await expect(entries.nth(2)).toContainText("Opened 2 issues");
     await expect(entries.nth(3)).toContainText("Reviewed 3 pull requests");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

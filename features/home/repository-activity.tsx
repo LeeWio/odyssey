@@ -55,6 +55,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
               deletions: activity.latestMergedPullRequest.deletions,
               description: activity.latestMergedPullRequest.description,
               title: activity.latestMergedPullRequest.title,
+              href: activity.latestMergedPullRequest.url,
             },
             status: "current" as const,
             title: t("activityMergedPullRequest", {
@@ -149,7 +150,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
                       />
                       <div className="min-w-0">
                         <Card.Title className="text-sm leading-5">
-                          {event.pullRequest.title}
+                          <Link href={event.pullRequest.href}>{event.pullRequest.title}</Link>
                         </Card.Title>
                         <Card.Description className="mt-1 text-xs leading-5">
                           {event.pullRequest.description}

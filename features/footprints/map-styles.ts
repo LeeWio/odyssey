@@ -7,6 +7,4 @@ export const footprintMapStyles = {
   light: "https://tiles.openfreemap.org/styles/positron",
 };
 
-// MapLibre's style worker ships as a separate ESM chunk. Pass `workerUrl` when your
-// bundler cannot resolve that worker from the maplibre-gl package on its own.
-export const footprintMapWorkerUrl = `https://cdn.jsdelivr.net/npm/maplibre-gl@${getVersion()}/dist/maplibre-gl-worker.mjs`;
+export const footprintMapWorkerUrl = `/vendor/maplibre/${getVersion()}/maplibre-gl-worker.mjs`;
