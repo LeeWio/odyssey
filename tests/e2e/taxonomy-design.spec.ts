@@ -56,6 +56,36 @@ async function checkGrid(page: Page, grid: Locator, columns: number, width: numb
 }
 
 for (const kind of ["categories", "tags"] as const) {
+  test(`${kind} retries only the failed detail query`, async ({ page }) => {
+    let directoryAttempts = 0;
+    let articleAttempts = 0;
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route(`**/api/v1/public/${kind}`, (route) =>
+      ++directoryAttempts === 1
+        ? route.fulfill({ status: 503, json: { message: "Unavailable" } })
+        : route.fulfill({ json: envelope(entries) })
+    );
+    await page.route("**/api/v1/public/blog/posts?**", (route) =>
+      ++articleAttempts === 1
+        ? route.fulfill({ status: 503, json: { message: "Unavailable" } })
+        : route.fulfill({
+            json: envelope({ list: posts, page: 0, total: 8, totalPages: 1, size: 8 }),
+          })
+    );
+    await page.goto(`/single/${kind}/topic-1`);
+    const retry = page.getByRole("button", { name: messages.Journal.tryAgain, exact: true });
+    await expect(retry).toBeVisible();
+    expect(articleAttempts).toBe(0);
+    await retry.click();
+    await expect.poll(() => articleAttempts).toBe(1);
+    await retry.click();
+    await expect(page.getByTestId("essay-grid").locator("li")).toHaveCount(8);
+    expect(directoryAttempts).toBe(2);
+    expect(articleAttempts).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
   test(`${kind} retains navigation and adapts directory and essay density`, async ({
     page,
   }, testInfo) => {
