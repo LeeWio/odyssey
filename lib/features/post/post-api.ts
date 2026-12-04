@@ -143,9 +143,9 @@ export const postApi = baseApi.injectEndpoints({
         result
           ? [
               ...result.list.map(({ id }) => ({ type: "Post" as const, id })),
-              { type: "Post", id: "DIGEST" },
+              { type: "Post", id: "LIST" },
             ]
-          : [{ type: "Post", id: "DIGEST" }],
+          : [{ type: "Post", id: "LIST" }],
     }),
 
     getPublicPosts: builder.query<PageResult<PostResponse>, PostSearchQuery>({

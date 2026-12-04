@@ -15,7 +15,7 @@ import { PageFrame } from "@/components/layout/page-frame";
 import { ArticleCover } from "@/components/card/article-cover";
 
 // API hooks to fetch fresh content for the featured tab
-import { useGetFeaturedPostsQuery, useGetPublicPostsQuery } from "@/lib/features/post";
+import { useGetFeaturedPostsQuery, useGetPublicPostDigestsQuery } from "@/lib/features/post";
 import type { PublicJournalInitialData } from "@/lib/features/post/server";
 import { useQueryState } from "@/lib/hooks/use-query-state";
 
@@ -85,7 +85,7 @@ export function ChroniclePage({ initialData }: { initialData: PublicJournalIniti
     },
     { skip: Boolean(initialData.featured) }
   );
-  const { data: recentData, isLoading: isRecentLoading } = useGetPublicPostsQuery(
+  const { data: recentData, isLoading: isRecentLoading } = useGetPublicPostDigestsQuery(
     {
       page: 0,
       size: 3,

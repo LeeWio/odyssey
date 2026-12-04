@@ -38,6 +38,9 @@ describe("GET /rss.xml", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(200);
+    expect(String(fetchUpstream.mock.calls[0]?.[0])).toBe(
+      "https://api.example.test/api/v1/public/blog/posts/digest?page=0&size=50"
+    );
     expect(response.headers.get("Content-Type")).toContain("application/rss+xml");
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=3600");
     const items = await parseItems(response);

@@ -45,10 +45,10 @@ const toPublishedDate = (value?: string | null) => {
 export async function GET(request: Request) {
   const origin = getCanonicalOrigin(request);
   const result = await fetchServerApiJson(
-    appendApiParams("/api/v1/public/blog/posts", { page: 0, size: 50 }),
+    appendApiParams("/api/v1/public/blog/posts/digest", { page: 0, size: 50 }),
     feedPostsSchema,
     // Cache the validated feed so an invalid upstream response can recover on the next request.
-    { locale: "en", cache: "no-store" }
+    { locale: "en", localize: false, cache: "no-store" }
   );
   if (!result.data) {
     return new Response("RSS feed temporarily unavailable", {

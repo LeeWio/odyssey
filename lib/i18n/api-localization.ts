@@ -29,23 +29,41 @@ export function getRuntimeLocale(): AppLocale {
 }
 
 export function localizeApiPayload<T>(value: T, locale = getRuntimeLocale()): T {
-  if (Array.isArray(value)) return value.map((item) => localizeApiPayload(item, locale)) as T;
+  if (Array.isArray(value)) {
+    let localized: unknown[] | undefined;
+    for (let index = 0; index < value.length; index++) {
+      const item = localizeApiPayload(value[index], locale);
+      if (item !== value[index]) {
+        (localized ??= value.slice())[index] = item;
+      }
+    }
+    return (localized ?? value) as T;
+  }
   if (!value || typeof value !== "object") return value;
 
   const source = value as JsonObject;
-  const localized = Object.fromEntries(
-    Object.entries(source).map(([key, item]) => [key, localizeApiPayload(item, locale)])
-  ) as JsonObject;
-  const translations = localized.translations;
+  let localized: JsonObject | undefined;
+  for (const key of Object.keys(source)) {
+    const item = source[key];
+    if (!item || typeof item !== "object") continue;
+    const child = localizeApiPayload(item, locale);
+    if (child !== item) {
+      localized ??= { ...source };
+      localized[key] = child;
+    }
+  }
+  const translations = (localized ?? source).translations;
   if (translations && typeof translations === "object" && !Array.isArray(translations)) {
     const selected = pickTranslation(translations as JsonObject, locale);
     if (selected) {
       for (const field of LOCALIZED_FIELDS) {
-        if (field in selected && selected[field] !== null && selected[field] !== undefined) {
-          localized[field] = selected[field];
+        const translated = selected[field];
+        if (translated != null && translated !== (localized ?? source)[field]) {
+          localized ??= { ...source };
+          localized[field] = translated;
         }
       }
     }
   }
-  return localized as T;
+  return (localized ?? source) as T;
 }

@@ -2,11 +2,12 @@
 
 import { EmptyState, NumberValue } from "@heroui-pro/react";
 import { Avatar, Button, Card, Link, Skeleton } from "@heroui/react";
+import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { type PostResponse, usePublishedCatalog } from "@/lib/features/post";
+import { type PostDigestResponse, usePublishedCatalog } from "@/lib/features/post";
 
 function initials(name: string) {
   return name
@@ -21,12 +22,12 @@ type AuthorCard = {
   avatar?: string | null;
   categories: string[];
   count: number;
-  latest?: PostResponse;
+  latest?: PostDigestResponse;
   name: string;
   views: number;
 };
 
-function collectAuthors(posts: PostResponse[]) {
+function collectAuthors(posts: PostDigestResponse[]) {
   const authors = new Map<string, AuthorCard>();
 
   for (const post of posts) {
@@ -59,7 +60,7 @@ export default function AuthorsPage() {
   const t = useTranslations("Journal");
   const locale = useLocale();
   const catalog = usePublishedCatalog();
-  const list = collectAuthors(catalog.posts);
+  const list = useMemo(() => collectAuthors(catalog.posts), [catalog.posts]);
 
   return (
     <PageContainer className="bg-background flex min-h-[100dvh] flex-col gap-10 pt-28 pb-24">

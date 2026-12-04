@@ -122,3 +122,18 @@ it("clears errors for new input and suppresses requests and results when disable
   expect(state.isLoading).toBe(true);
   await settle(() => expect(fetch).toHaveBeenCalledTimes(2));
 });
+
+it("orders groups by priority and preserves ties and command identities", async () => {
+  const groups = ["Last", "First", "Second"].map((label, index) => ({
+    label,
+    type: "POST",
+    priority: index === 0 ? 2 : null,
+    items: [{ title: label, url: "/single" }],
+  }));
+  vi.stubGlobal("fetch", async () => Response.json({ code: 200, message: "OK", data: { groups } }));
+  await render("order");
+  await settle(() => expect(state.total).toBe(3));
+  expect(state.dynamicGroups.map((group) => group.heading)).toEqual(["First", "Second", "Last"]);
+  expect(state.allCommands.map((command) => command.title)).toEqual(["Last", "First", "Second"]);
+  expect(state.dynamicGroups[0]?.commands[0]).toBe(state.allCommands[1]);
+});
