@@ -1,5 +1,36 @@
 import { designArticle as article } from "./fixtures/articles";
 import { expect, test } from "@playwright/test";
+import type { GitHubActivityResponse } from "@/lib/features/github";
+
+const repository = { nameWithOwner: "LeeWio/odyssey", url: "https://github.com/LeeWio/odyssey" };
+const githubActivity: GitHubActivityResponse = {
+  month: "2026-12",
+  periodLabel: "December 2026",
+  actor: "wei.li",
+  login: "LeeWio",
+  profileUrl: "https://github.com/LeeWio",
+  commitRepositories: [{ ...repository, count: 12 }],
+  latestMergedPullRequest: {
+    title: "Refine the home page",
+    description: "Update the home page layout.",
+    repositoryNameWithOwner: repository.nameWithOwner,
+    url: `${repository.url}/pull/235`,
+    mergedAt: "2026-12-01T13:55:55Z",
+    additions: 80,
+    deletions: 901,
+    commentCount: 1,
+  },
+  issueRepositories: [{ ...repository, count: 2 }],
+  reviewRepositories: [{ ...repository, count: 3 }],
+  totalCommits: 12,
+  totalIssues: 2,
+  openIssues: 1,
+  closedIssues: 1,
+  totalReviews: 3,
+  latestReviewAt: "2026-12-02T12:00:00Z",
+  fetchedAt: "2026-12-03T12:00:00Z",
+  available: true,
+};
 
 test.use({ locale: "en-US" });
 
@@ -7,6 +38,9 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v1/public/github/activity") {
+      return route.fulfill({ json: { code: 200, message: "OK", data: githubActivity } });
+    }
     if (!path.includes("/public/blog/posts") && path !== "/api/v1/public/moments") {
       return route.fulfill({ status: 503, json: { message: "Unmocked API request" } });
     }
@@ -84,7 +118,20 @@ for (const viewport of [
     await expect(lately.getByRole("heading", { name: "A space for later" })).toBeVisible();
     await expect(lately.locator("[data-slot=empty-state]")).toHaveCSS("text-align", "center");
     await expect(lately.getByRole("button")).toHaveCount(0);
-    await expect(page.locator("#github-activity-title")).toHaveCount(0);
+    const activity = lately.getByRole("region", { name: "What's Being Built" });
+    await expect(activity.getByRole("heading", { name: "December 2026" })).toBeVisible();
+    const entries = activity.getByRole("listitem");
+    await expect(entries).toHaveCount(4);
+    await expect(entries.nth(0)).toContainText("12 commits");
+    await expect(
+      entries.nth(0).getByRole("link", { name: repository.nameWithOwner })
+    ).toHaveAttribute("href", repository.url);
+    await expect(entries.nth(1)).toContainText("Refine the home page");
+    await expect(entries.nth(2)).toContainText("Opened 2 issues");
+    await expect(entries.nth(3)).toContainText("Reviewed 3 pull requests");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
     await lately.screenshot({ path: testInfo.outputPath("lately.png") });
   });
 

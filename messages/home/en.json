@@ -303,7 +303,11 @@
       "activityReviewedPullRequests": "Reviewed {count} pull requests in {repositories} workspaces",
       "activityIssueOpened": "{count} opened",
       "activityIssueClosed": "{count} closed",
-      "activityIssueOpen": "{count} open"
+      "activityIssueOpen": "{count} open",
+      "buildTitle": "What's Being Built",
+      "loadingGithub": "Loading GitHub repository activity",
+      "githubUnavailable": "GitHub activity is unavailable",
+      "githubUnavailableHint": "The public activity feed could not be loaded right now."
     },
     "globe": {
       "label": "Places and people around the world",
