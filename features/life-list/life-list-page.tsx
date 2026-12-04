@@ -1,7 +1,7 @@
 "use client";
 
 import { EmptyState } from "@heroui-pro/react";
-import { Button, Skeleton, Typography } from "@heroui/react";
+import { Button, Pagination, Skeleton, Typography } from "@heroui/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import { PageFrame } from "@/components/layout/page-frame";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProgressMeter, StatusMeter } from "@/components/life-list/progress-meter";
 import {
+  PUBLIC_LIFE_LIST_PAGE_SIZE,
   useGetPublicLifeListCategoriesQuery,
   useGetPublicLifeListQuery,
   type LifeListCategoryResponse,
@@ -48,20 +49,33 @@ export function LifeListPage({
   initialCategories: LifeListCategoryResponse[];
 }) {
   const t = useTranslations("LifeList");
-  const [category, setCategory] = useState<string | undefined>();
-  const [status, setStatus] = useState<LifeListStatus | undefined>();
+  const [pageIndex, setPageIndex] = useState(0);
+  const [category, selectCategory] = useState<string | undefined>();
+  const [status, selectStatus] = useState<LifeListStatus | undefined>();
   const filtered = Boolean(category || status);
 
+  const useInitialPage = !filtered && pageIndex === 0 && initialPage != null;
+
+  function setCategory(value?: string) {
+    selectCategory(value);
+    setPageIndex(0);
+  }
+
+  function setStatus(value?: LifeListStatus) {
+    selectStatus(value);
+    setPageIndex(0);
+  }
+
   const categoriesQuery = useGetPublicLifeListCategoriesQuery(undefined, {
-    skip: initialCategories.length > 0 && !filtered,
+    skip: initialCategories.length > 0,
   });
   const listQuery = useGetPublicLifeListQuery(
-    { category, status, page: 0, size: 100 },
-    { skip: !filtered && initialPage != null }
+    { category, status, page: pageIndex, size: PUBLIC_LIFE_LIST_PAGE_SIZE },
+    { skip: useInitialPage }
   );
 
   const categories = categoriesQuery.data ?? initialCategories;
-  const page = filtered ? listQuery.currentData : (initialPage ?? listQuery.currentData);
+  const page = useInitialPage ? initialPage : listQuery.currentData;
   const failed = !page && listQuery.isError && !listQuery.isFetching;
   const isLoading = !page && !failed;
 
@@ -123,6 +137,38 @@ export function LifeListPage({
           ))}
         </div>
       </div>
+
+      {pageIndex > 0 || (page?.totalPages ?? 0) > 1 ? (
+        <Pagination aria-label={t("pagination")} size="sm">
+          <Pagination.Content>
+            <Pagination.Item>
+              <Pagination.Previous
+                aria-label={t("previous")}
+                isDisabled={pageIndex === 0}
+                onPress={() => setPageIndex(pageIndex - 1)}
+              >
+                <Pagination.PreviousIcon />
+                {t("previous")}
+              </Pagination.Previous>
+            </Pagination.Item>
+            <Pagination.Item>
+              <span className="mx-2 text-sm tabular-nums" aria-live="polite">
+                {t("pageNumber", { page: pageIndex + 1 })}
+              </span>
+            </Pagination.Item>
+            <Pagination.Item>
+              <Pagination.Next
+                aria-label={t("next")}
+                isDisabled={!page || pageIndex + 1 >= page.totalPages}
+                onPress={() => setPageIndex(pageIndex + 1)}
+              >
+                {t("next")}
+                <Pagination.NextIcon />
+              </Pagination.Next>
+            </Pagination.Item>
+          </Pagination.Content>
+        </Pagination>
+      ) : null}
 
       {isLoading ? (
         <div className="flex flex-col gap-3" aria-busy="true">

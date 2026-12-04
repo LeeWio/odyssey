@@ -1687,6 +1687,10 @@
     "progress": "{completed} / {total} completed",
     "progressPrivate": "{completed} / {total} completed, including private wishes",
     "allCategories": "All",
+    "pagination": "Wish list pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageNumber": "Page {page}",
     "allStatuses": "Any status",
     "status": {
       "planned": "Planned",

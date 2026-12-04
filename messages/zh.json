@@ -1687,6 +1687,10 @@
     "progress": "{completed} / {total} 已发生",
     "progressPrivate": "{completed} / {total} 已发生，含私密事项",
     "allCategories": "全部",
+    "pagination": "心愿清单分页",
+    "previous": "上一页",
+    "next": "下一页",
+    "pageNumber": "第 {page} 页",
     "allStatuses": "全部状态",
     "status": {
       "planned": "计划中",
