@@ -26,6 +26,15 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.284.2](https://github.com/LeeWio/odyssey/compare/v1.284.1...v1.284.2) (2026-12-04)
+
+
+### Performance Improvements
+
+* **content:** reduce article list payloads and repeated processing ([#268](https://github.com/LeeWio/odyssey/issues/268)) ([3d112d4](https://github.com/LeeWio/odyssey/commit/3d112d4ebab334818179e5def2739b3d4d983dae))
+* **fonts:** serve compact WOFF2 assets across main pages ([#270](https://github.com/LeeWio/odyssey/issues/270)) ([2d50f2e](https://github.com/LeeWio/odyssey/commit/2d50f2e9a15b65d3c769e360fa7846f4e1ee1a05))
+* **home:** defer the training journal until it approaches the viewport ([#271](https://github.com/LeeWio/odyssey/issues/271)) ([ca1e9de](https://github.com/LeeWio/odyssey/commit/ca1e9de1bf4ea8155c3fa99027b903bfe062081c))
+
 ## [1.284.1](https://github.com/LeeWio/odyssey/compare/v1.284.0...v1.284.1) (2026-12-04)
 
 
