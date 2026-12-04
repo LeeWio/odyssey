@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.284.0](https://github.com/LeeWio/odyssey/compare/v1.283.2...v1.284.0) (2026-12-04)
+
+
+### Features
+
+* **footer:** add theme-aware torn-paper footer ([#264](https://github.com/LeeWio/odyssey/issues/264)) ([5ca1192](https://github.com/LeeWio/odyssey/commit/5ca11924f96251e4465e3b0ffcf997536e086df7))
+
 ## [1.283.2](https://github.com/LeeWio/odyssey/compare/v1.283.1...v1.283.2) (2026-12-04)
 
 
