@@ -73,3 +73,23 @@ test.describe("home orientation", () => {
     await expect(page.getByRole("region", { name: "Site orientation" })).toHaveCount(0);
   });
 });
+
+test.describe("native orientation links", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const [label, destination] of [
+    ["Read writing", "/chronicle"],
+    ["Open footprints", "/footprints"],
+    ["See tools", "/uses"],
+  ]) {
+    test(`remembers a visit to ${destination} before hydration`, async ({ page }) => {
+      await page.goto("/");
+      const card = page.getByRole("region", { name: "Site orientation" });
+      await card.getByRole("link", { name: label }).press("Enter");
+      await expect(page).toHaveURL((url) => url.pathname === destination);
+      await page.goBack();
+      await expect(card).toHaveCount(0);
+      await page.reload();
+      await expect(card).toHaveCount(0);
+    });
+  }
+});

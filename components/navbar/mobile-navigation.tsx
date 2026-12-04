@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowUpRight, Bars, BookOpen, Comment, Hammer, MapPin } from "@gravity-ui/icons";
-import { Button, Link, Sheet, Tooltip, Typography } from "@heroui/react";
+import { Button, Link, Sheet, Spinner, Tooltip, Typography } from "@heroui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useIsSSR } from "react-aria";
 
 import { DestinationLink } from "@/components/ui/destination-link";
 
@@ -56,6 +57,7 @@ export function MobileNavigation({
   onOpenAuth: (mode: AuthMode) => void;
 }) {
   const t = useTranslations("Nav");
+  const isSSR = useIsSSR();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const pendingAuth = useRef<AuthMode | null>(null);
@@ -91,8 +93,17 @@ export function MobileNavigation({
       >
         <Sheet.Trigger>
           <Tooltip>
-            <Button aria-label={t("openMenu")} isIconOnly variant="ghost">
-              <Bars aria-hidden="true" className="size-5" />
+            <Button
+              aria-label={t(isSSR ? "loadingMenu" : "openMenu")}
+              isDisabled={isSSR}
+              isIconOnly
+              variant="ghost"
+            >
+              {isSSR ? (
+                <Spinner aria-hidden="true" size="sm" />
+              ) : (
+                <Bars aria-hidden="true" className="size-5" />
+              )}
             </Button>
             <Tooltip.Content>{t("openMenu")}</Tooltip.Content>
           </Tooltip>
