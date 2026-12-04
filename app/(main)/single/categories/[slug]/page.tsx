@@ -29,8 +29,8 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
     { categoryId: category?.id, page: page - 1, size: PAGE_SIZE },
     { skip: !category }
   );
-  const totalPages = posts.data?.totalPages ?? 0;
-  useNormalizePageParam(page, posts.currentData ? (posts.currentData.totalPages ?? 0) : undefined);
+  const results = posts.currentData;
+  useNormalizePageParam(page, results?.totalPages);
 
   return (
     <PageContainer className="flex flex-col gap-8 pt-28 pb-24 lg:pt-32">
@@ -42,16 +42,16 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
           {t("allCategories")}
           <Link.Icon />
         </Link>
-        {posts.data ? (
+        {results ? (
           <span className="text-muted text-sm tabular-nums">
-            <NumberValue locale={locale} value={posts.data.total}>
+            <NumberValue locale={locale} value={results.total}>
               {(formatted) => t("categoryEssays", { count: formatted })}
             </NumberValue>
           </span>
         ) : null}
       </PageHeader>
 
-      {categories.isLoading || (category && posts.isLoading) ? (
+      {(categories.isFetching && !categories.data) || (posts.isFetching && !results) ? (
         <div className={ESSAY_GRID} aria-busy="true">
           {Array.from({ length: PAGE_SIZE }, (_, index) => (
             <Skeleton key={index} className="h-36 w-full rounded-2xl" />
@@ -68,15 +68,15 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
               size="sm"
               variant="secondary"
               onPress={() => {
-                void categories.refetch();
-                void posts.refetch();
+                if (categories.isError) void categories.refetch();
+                if (category && posts.isError) void posts.refetch();
               }}
             >
               {t("tryAgain")}
             </Button>
           </EmptyState.Content>
         </EmptyState>
-      ) : !category || (posts.data?.list.length ?? 0) === 0 ? (
+      ) : !category || (results?.list.length ?? 0) === 0 ? (
         <EmptyState>
           <EmptyState.Header>
             <EmptyState.Title>{t("categoryMissing")}</EmptyState.Title>
@@ -87,13 +87,13 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
         </EmptyState>
       ) : (
         <>
-          <EssayGrid posts={posts.data?.list ?? []} />
+          <EssayGrid posts={results?.list ?? []} />
           <EssayPagination
             onPageChange={(nextPage) => {
               updateQuery({ page: nextPage <= 1 ? null : String(nextPage) }, { scroll: true });
             }}
             page={page}
-            pages={totalPages}
+            pages={results?.totalPages ?? 0}
           />
         </>
       )}
