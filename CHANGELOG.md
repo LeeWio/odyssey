@@ -26,6 +26,18 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.285.0](https://github.com/LeeWio/odyssey/compare/v1.284.2...v1.285.0) (2026-12-04)
+
+
+### Features
+
+* **life-list:** paginate public wishes and filtered results ([#272](https://github.com/LeeWio/odyssey/issues/272)) ([9b32f48](https://github.com/LeeWio/odyssey/commit/9b32f48255d988680391ef9aa98abd7f41f6d3b6))
+
+
+### Bug Fixes
+
+* **life-list:** let readers retry a failed wish detail request ([#273](https://github.com/LeeWio/odyssey/issues/273)) ([d82c696](https://github.com/LeeWio/odyssey/commit/d82c6969d2b08c130240181e83cd7e7fca627e8e))
+
 ## [1.284.2](https://github.com/LeeWio/odyssey/compare/v1.284.1...v1.284.2) (2026-12-04)
 
 
