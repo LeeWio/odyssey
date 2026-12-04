@@ -28,6 +28,7 @@ createServer((request, response) => {
     return;
   }
   if (pathname === "/health") return send(200, { ready: true });
+  if (pathname === `${lifeListPath}/1`) return send(200, lifeListFixture(url.searchParams).list[0]);
   if (pathname === lifeListPath) return send(200, lifeListFixture(url.searchParams));
   if (pathname === `${lifeListPath}/categories`) return send(200, lifeListCategories);
   if (pathname === "/api/v1/public/blog/facets") {
