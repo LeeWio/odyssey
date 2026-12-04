@@ -4,11 +4,11 @@ import localFont from "next/font/local";
 export const fontSans = localFont({
   src: [
     {
-      path: "../fonts/Geist/Geist-VariableFont_wght.ttf",
+      path: "../fonts/Geist/Geist-VariableFont_wght.woff2",
       style: "normal",
     },
     {
-      path: "../fonts/Geist/Geist-Italic-VariableFont_wght.ttf",
+      path: "../fonts/Geist/Geist-Italic-VariableFont_wght.woff2",
       style: "italic",
     },
   ],
@@ -21,11 +21,11 @@ export const fontSans = localFont({
 export const fontMono = localFont({
   src: [
     {
-      path: "../fonts/Geist_Mono/GeistMono-VariableFont_wght.ttf",
+      path: "../fonts/Geist_Mono/GeistMono-VariableFont_wght.woff2",
       style: "normal",
     },
     {
-      path: "../fonts/Geist_Mono/GeistMono-Italic-VariableFont_wght.ttf",
+      path: "../fonts/Geist_Mono/GeistMono-Italic-VariableFont_wght.woff2",
       style: "italic",
     },
   ],
@@ -38,11 +38,11 @@ export const fontMono = localFont({
 export const fontDisplay = localFont({
   src: [
     {
-      path: "../fonts/Instrument_Serif/InstrumentSerif-Regular.ttf",
+      path: "../fonts/Instrument_Serif/InstrumentSerif-Regular.woff2",
       style: "normal",
     },
     {
-      path: "../fonts/Instrument_Serif/InstrumentSerif-Italic.ttf",
+      path: "../fonts/Instrument_Serif/InstrumentSerif-Italic.woff2",
       style: "italic",
     },
   ],
@@ -53,7 +53,7 @@ export const fontDisplay = localFont({
 });
 
 export const fontBrutalismBody = localFont({
-  src: "../fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf",
+  src: "../fonts/Share_Tech_Mono/ShareTechMono-Regular.woff2",
   adjustFontFallback: "Arial",
   display: "swap",
   preload: false,
@@ -61,7 +61,7 @@ export const fontBrutalismBody = localFont({
 });
 
 export const fontBrutalismDisplay = localFont({
-  src: "../fonts/Anton/Anton-Regular.ttf",
+  src: "../fonts/Anton/Anton-Regular.woff2",
   adjustFontFallback: "Arial",
   display: "swap",
   preload: false,
