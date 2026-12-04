@@ -34,6 +34,7 @@ test("mobile navigation opens Footprints and old gallery URLs still show the sta
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
   await page.getByRole("button", { name: "Open menu" }).click();
 
   const menu = page.getByRole("dialog", { name: "Site navigation" });
@@ -58,7 +59,7 @@ test("the tour leads to Footprints and the Universe tab announces the gallery's 
 
   await page.goto("/universe");
   const galleryTab = page.getByRole("tab", { name: "Gallery (coming later)" });
-  await expect(page.getByRole("radiogroup", { name: "Color mode" })).toBeAttached();
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
   await galleryTab.click();
   await expect(galleryTab).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("The gallery is coming later", { exact: true })).toBeVisible();

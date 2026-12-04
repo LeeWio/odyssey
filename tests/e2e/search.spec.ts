@@ -29,7 +29,7 @@ const endpoint = "**/api/v1/public/search/unified?**";
 const envelope = (data: unknown) => ({ code: 200, message: "OK", data });
 async function openSearch(page: Page, route = "/newsletter/verify") {
   await page.goto(route);
-  await expect(page.getByRole("radiogroup", { name: "Color mode" })).toBeAttached();
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
   await page.getByRole("button", { name: /Search, keyboard shortcut/ }).press("Enter");
   const input = page.getByRole("searchbox", { name: "Search commands" });
   await expect(input).toBeVisible();

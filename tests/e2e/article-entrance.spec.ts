@@ -117,8 +117,7 @@ test("opens the first reading viewport in order from the journal @smoke", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await trackReadingMotion(page);
   await page.goto("/single?page=2");
-  // The color mode controls mount after hydration, when React Aria can handle the link.
-  await expect(page.getByRole("radiogroup", { name: "Color mode" })).toBeAttached();
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await page
     .getByTestId("journal-latest-list")

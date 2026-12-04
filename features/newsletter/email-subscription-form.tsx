@@ -12,13 +12,14 @@ import {
   cn,
   toast,
 } from "@heroui/react";
+import { ArrowRight } from "@gravity-ui/icons";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 
 type EmailSubscriptionFormProps = {
   channel: "Newsletter" | "MomentSubscription";
   subscribe: (email: string) => Promise<unknown>;
-  variant?: "inline" | "stacked";
+  variant?: "inline" | "stacked" | "footer";
 };
 
 export function EmailSubscriptionForm({
@@ -28,6 +29,7 @@ export function EmailSubscriptionForm({
 }: EmailSubscriptionFormProps) {
   const t = useTranslations(channel);
   const isMoments = channel === "MomentSubscription";
+  const isFooter = variant === "footer";
   const [email, setEmail] = useState("");
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -70,13 +72,16 @@ export function EmailSubscriptionForm({
   };
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className={cn("flex w-full flex-col gap-3", isFooter && "relative")}>
       <Form
         aria-label={t("formLabel")}
         aria-busy={isSubscribing}
         className={cn(
           "flex w-full gap-3",
-          variant === "inline" ? "flex-col sm:flex-row sm:items-start" : "flex-col"
+          isFooter &&
+            "bg-background relative isolate min-h-[max(46px,6.35cqmin)] flex-row items-stretch rounded-full",
+          variant === "inline" && "flex-col sm:flex-row sm:items-start",
+          variant === "stacked" && "flex-col"
         )}
         validationBehavior="native"
         onSubmit={handleSubmit}
@@ -102,26 +107,46 @@ export function EmailSubscriptionForm({
             autoFocus={isMoments}
             maxLength={isMoments ? 254 : undefined}
             placeholder="you@example.com"
-            variant="secondary"
+            variant={isFooter ? "primary" : "secondary"}
+            className={
+              isFooter
+                ? "h-full min-h-[max(46px,6.35cqmin)] w-full rounded-full py-0 pr-[max(52px,6.5cqmin)] pl-[max(16px,2.25cqmin)] text-[max(16px,2cqmin)]"
+                : undefined
+            }
           />
-          <FieldError />
+          <FieldError
+            className={
+              isFooter
+                ? "bg-background absolute top-full left-0 mt-1 rounded-md px-2 py-1"
+                : undefined
+            }
+          />
         </TextField>
         <Button
-          className={variant === "inline" ? "shrink-0" : undefined}
-          fullWidth={variant !== "inline"}
+          aria-label={isFooter ? t("subscribe") : undefined}
+          className={cn(
+            variant === "inline" && "shrink-0",
+            isFooter &&
+              "ring-accent-foreground/25 absolute top-1/2 right-[max(4px,.55cqmin)] size-[max(40px,5.25cqmin)] -translate-y-1/2 p-0 ring-4 ring-inset [&_svg]:size-[max(16px,2.2cqmin)]"
+          )}
+          fullWidth={variant === "stacked"}
+          isIconOnly={isFooter}
           isPending={isSubscribing}
           type="submit"
         >
           {({ isPending }) => (
             <>
               {isPending ? <Spinner color="current" size="sm" /> : null}
-              {t("subscribe")}
+              {isFooter ? !isPending && <ArrowRight aria-hidden="true" /> : t("subscribe")}
             </>
           )}
         </Button>
       </Form>
       {feedback ? (
         <Alert
+          className={
+            isFooter ? "bg-background absolute inset-x-0 top-full z-10 mt-1 px-3 py-1.5" : undefined
+          }
           role={feedback.kind === "success" ? "status" : "alert"}
           status={feedback.kind === "success" ? "success" : "danger"}
         >

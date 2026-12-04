@@ -39,9 +39,7 @@ const result = (list: unknown[], page = 0, total = list.length) =>
 const endpoint = "**/api/v1/public/blog/posts?**";
 
 async function selectFeedTab(page: Page) {
-  // Theme controls are rendered after hydration. A server-rendered tab can
-  // otherwise receive a click before its React Aria handlers are attached.
-  await expect(page.getByRole("radiogroup", { name: "Color mode" })).toBeAttached();
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
   const tab = page.getByRole("tab", { name: "Read through", exact: true });
   await tab.press("Enter");
   await expect(tab).toHaveAttribute("aria-selected", "true");
@@ -51,7 +49,7 @@ async function openFeed(page: Page, query = "") {
   const params = new URLSearchParams(query);
   params.set("section", "orbit");
   await page.goto(`/chronicle?${params}`, { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("radiogroup", { name: "Color mode" })).toBeAttached();
+  await expect(page.getByRole("contentinfo")).toHaveAttribute("data-hydrated", "true");
 }
 
 test.use({ locale: "en-US" });
