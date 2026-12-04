@@ -303,7 +303,11 @@
       "activityReviewedPullRequests": "在 {repositories} 个项目中审查了 {count} 个拉取请求",
       "activityIssueOpened": "新建 {count}",
       "activityIssueClosed": "已关闭 {count}",
-      "activityIssueOpen": "未关闭 {count}"
+      "activityIssueOpen": "未关闭 {count}",
+      "buildTitle": "手头在做的事",
+      "loadingGithub": "正在加载 GitHub 仓库动态",
+      "githubUnavailable": "GitHub 动态暂时不可用",
+      "githubUnavailableHint": "公开动态现在加载不出来。"
     },
     "globe": {
       "label": "世界各地的地方和人",
