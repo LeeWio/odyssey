@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const PUBLIC_LIFE_LIST_PAGE_SIZE = 20;
+
 export const LifeListStatusSchema = z.enum(["planned", "in_progress", "completed", "abandoned"]);
 export const LifeListVisibilitySchema = z.enum(["public", "private"]);
 

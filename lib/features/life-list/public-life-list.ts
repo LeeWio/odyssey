@@ -4,6 +4,7 @@ import { appendApiParams } from "@/lib/api";
 import { fetchServerApiJson } from "@/lib/api/server-client";
 
 import {
+  PUBLIC_LIFE_LIST_PAGE_SIZE,
   LifeListCategoryResponseSchema,
   LifeListItemResponseSchema,
   LifeListPageResponseSchema,
@@ -34,7 +35,7 @@ export async function getPublicLifeListInitialData(): Promise<PublicLifeListInit
   }
   const [page, categories] = await Promise.all([
     readPublicData(
-      appendApiParams("/api/v1/public/life-list", { page: 0, size: 100 }),
+      appendApiParams("/api/v1/public/life-list", { page: 0, size: PUBLIC_LIFE_LIST_PAGE_SIZE }),
       LifeListPageResponseSchema
     ),
     readPublicData("/api/v1/public/life-list/categories", z.array(LifeListCategoryResponseSchema)),
