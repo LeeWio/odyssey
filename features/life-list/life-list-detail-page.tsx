@@ -1,7 +1,7 @@
 "use client";
 
 import { EmptyState } from "@heroui-pro/react";
-import { Button, Chip, Input, Label, TextArea, TextField, Typography, toast } from "@heroui/react";
+import { Button, Chip, Input, Label, TextArea, TextField, Typography } from "@heroui/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
@@ -41,7 +41,7 @@ export function LifeListDetailPage({
   const t = useTranslations("LifeList");
   const locale = useLocale();
   const isAdmin = useAppSelector(selectIsAdmin);
-  const query = useGetPublicLifeListItemQuery(number, { skip: initialItem != null });
+  const query = useGetPublicLifeListItemQuery(number, { skip: initialItem != null && !isAdmin });
   const item = query.currentData ?? initialItem;
   const [changeStatus, { isLoading: isCompleting }] = useChangeLifeListStatusMutation();
   const [createMemory, { isLoading: isSavingMemory }] = useCreateLifeListMemoryMutation();
@@ -84,18 +84,18 @@ export function LifeListDetailPage({
   }
 
   const complete = async () => {
-    await changeStatus({
+    const result = await changeStatus({
       id: item.id,
       body: { status: "completed", completedAt: new Date().toISOString().slice(0, 10) },
-    }).unwrap();
-    toast.success(t("completedToast"));
+    });
+    if ("error" in result) return;
     setShowMemory(true);
   };
 
   const saveMemory = async (event: FormEvent) => {
     event.preventDefault();
     if (!content.trim()) return;
-    await createMemory({
+    const result = await createMemory({
       itemId: item.id,
       body: {
         content: content.trim(),
@@ -103,7 +103,8 @@ export function LifeListDetailPage({
         occurredAt: occurredAt || null,
         visibility,
       },
-    }).unwrap();
+    });
+    if ("error" in result) return;
     setContent("");
     setLocation("");
     setShowMemory(false);
@@ -155,11 +156,13 @@ export function LifeListDetailPage({
         </section>
       ) : null}
 
-      {isAdmin && item.status !== "completed" ? (
+      {isAdmin ? (
         <div className="flex flex-wrap gap-2">
-          <Button onPress={() => void complete()} isDisabled={isCompleting}>
-            {t("markComplete")}
-          </Button>
+          {item.status !== "completed" && (
+            <Button onPress={() => void complete()} isDisabled={isCompleting}>
+              {t("markComplete")}
+            </Button>
+          )}
           <Button variant="ghost" onPress={() => setShowMemory(true)}>
             {t("addMemory")}
           </Button>

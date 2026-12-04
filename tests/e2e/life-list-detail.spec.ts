@@ -31,3 +31,66 @@ test("offers a way back for a missing wish", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/life-list$/);
 });
+
+test("keeps a server-rendered wish current after editing and preserves failed notes", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "odyssey_auth",
+      JSON.stringify({
+        accessToken: "test",
+        username: "editor",
+        roles: ["ROLE_ADMIN"],
+        isAuthenticated: true,
+        permissions: [],
+      })
+    )
+  );
+  const wish = structuredClone(lifeListFixture(new URLSearchParams()).list[0]);
+  const envelope = (data: unknown) => ({ code: 200, message: "OK", data });
+  let reads = 0;
+  await page.route("**/api/v1/public/life-list/1", (route) => {
+    reads++;
+    return route.fulfill({ json: envelope(wish) });
+  });
+  await page.route("**/api/v1/admin/life-list/items/1/status", (route) => {
+    expect(route.request().method()).toBe("PATCH");
+    wish.status = "completed";
+    return route.fulfill({ json: envelope(wish) });
+  });
+  let saves = 0;
+  await page.route("**/api/v1/admin/life-list/items/1/memories", (route) => {
+    if (++saves === 1) return route.fulfill({ status: 503, json: { message: "Unavailable" } });
+    const memory = {
+      ...route.request().postDataJSON(),
+      id: 50,
+      itemId: 1,
+      createdAt: null,
+      updatedAt: null,
+    };
+    expect(memory.visibility).toBe("public");
+    wish.memories.push(memory);
+    return route.fulfill({ json: envelope(memory) });
+  });
+  await page.goto("/life-list/1");
+  await expect.poll(() => reads).toBe(1);
+  const complete = page.getByRole("button", { name: "Mark complete" });
+  await complete.click();
+  await expect(complete).toHaveCount(0);
+  const note = page.getByLabel("What happened");
+  await note.fill("The garden bloomed.");
+  await page.getByLabel("Visibility").selectOption("public");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await save.click();
+  await expect.poll(() => saves).toBe(1);
+  await expect(note).toHaveValue("The garden bloomed.");
+  await save.click();
+  await expect(page.getByText("The garden bloomed.", { exact: true })).toBeVisible();
+  await expect(note).toHaveCount(0);
+  await page.getByRole("button", { name: "Leave a note" }).click();
+  await expect(note).toHaveValue("");
+  expect(errors).toEqual([]);
+});
