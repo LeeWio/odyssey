@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-: "${GHCR_TOKEN:?}" "${ALIYUN_REGISTRY:?}" "${ALIYUN_REGISTRY_USER:?}" "${ALIYUN_REGISTRY_PASSWORD:?}"
-: "${SOURCE_IMAGE:?}" "${ALIYUN_IMAGE:?}" "${EXPECTED_REVISION:?}"
+mode="${1:?mirror mode is required}"
+for name in GHCR_TOKEN GHCR_USERNAME ALIYUN_REGISTRY ALIYUN_REGISTRY_USER ALIYUN_REGISTRY_PASSWORD SOURCE_IMAGE ALIYUN_IMAGE EXPECTED_REVISION; do
+  IFS= read -r -d '' "${name}"
+done
 
-[[ ${SOURCE_IMAGE} =~ @sha256:[0-9a-f]{64}$ ]] &&
-  [[ ${EXPECTED_REVISION} =~ ^[0-9a-f]{40}$ ]] || {
-    echo "Invalid source digest or revision" >&2
-    exit 1
-  }
+digest="${SOURCE_IMAGE##*@}"
+if [[ ${SOURCE_IMAGE} != "ghcr.io/leewio/odyssey-web@${digest}" ||
+      ! ${digest} =~ ^sha256:[0-9a-f]{64}$ ||
+      ! ${EXPECTED_REVISION} =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Invalid source image digest or revision." >&2
+  exit 1
+fi
 
 crane_bin="${HOME}/bin/crane"
 if [[ ! -x ${crane_bin} ]]; then
@@ -16,57 +20,84 @@ if [[ ! -x ${crane_bin} ]]; then
   exit 1
 fi
 
-config_dir="$(mktemp -d)"
-cleanup() {
-  rm -rf "${config_dir}"
-}
-trap cleanup EXIT
+work_dir="$(mktemp -d)"
+trap 'rm -rf -- "${work_dir}"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-export DOCKER_CONFIG="${config_dir}"
+export DOCKER_CONFIG="${work_dir}/docker"
 export NO_PROXY='*' no_proxy='*'
+# Aliyun previously reset an HTTP/2 PATCH while handling a layer upload.
+export GODEBUG=http2client=0
 
-printf '%s' "${GHCR_TOKEN}" |
-  "${crane_bin}" auth login ghcr.io --username "${GHCR_USERNAME:-LeeWio}" --password-stdin >/dev/null
 printf '%s' "${ALIYUN_REGISTRY_PASSWORD}" |
-  "${crane_bin}" auth login "${ALIYUN_REGISTRY}" --username "${ALIYUN_REGISTRY_USER}" --password-stdin >/dev/null
+  timeout 45s "${crane_bin}" auth login "${ALIYUN_REGISTRY}" --username "${ALIYUN_REGISTRY_USER}" --password-stdin >/dev/null
 
 revision_image="${ALIYUN_IMAGE}:${EXPECTED_REVISION}"
-copy_log="${config_dir}/crane-copy.log"
-report_copy_log() {
-  # Registry redirects may contain signed query parameters.
-  sed -E 's#(https?://[^[:space:]"?]+)\?[^[:space:]"]+#\1?[redacted]#g' "${copy_log}" >&2
+digest_image="${ALIYUN_IMAGE}@${digest}"
+copy_log="${work_dir}/transfer.log"
+redact_urls() {
+  sed -uE 's#(https?://[^[:space:]"?]+)\?[^[:space:]"]+#\1?[redacted]#g'
+}
+transfer() {
+  "$@" 2>&1 | tee "${copy_log}" | redact_urls
+}
+transport_error() {
+  grep -Eiq '^Error:.*(EOF|timed? ?out|deadline exceeded|connection (reset|refused)|broken pipe|no such host|server misbehaving|temporary failure in name resolution|network is unreachable|no route to host|PROTOCOL_ERROR|(HTTP[^ ]*|status code) (429|50[0234]))' "${copy_log}"
 }
 
-echo "Mirroring the published GHCR digest over the direct connection."
-if "${crane_bin}" copy "${SOURCE_IMAGE}" "${revision_image}" 2>"${copy_log}"; then
-  report_copy_log
-else
-  copy_status=$?
-  report_copy_log
-  # Match the final source transport error. Aliyun uploads always use the direct path.
-  source_url='"https://(ghcr\.io|pkg-containers\.githubusercontent\.com)/[^"]*":'
-  network_error='\bEOF\b|timeout|timed out|deadline exceeded|connection (reset|refused)|broken pipe|no such host|server misbehaving|temporary failure in name resolution|network is unreachable|no route to host'
-  if ! grep -Eiq "^Error:.*(Get|Head) ${source_url}.*(${network_error})" "${copy_log}"; then
-    exit "${copy_status}"
-  fi
+case "${mode}" in
+  direct)
+    printf '%s' "${GHCR_TOKEN}" |
+      timeout 45s "${crane_bin}" auth login ghcr.io --username "${GHCR_USERNAME}" --password-stdin >/dev/null
 
-  echo "The direct GHCR connection failed. Retrying once through the proxy."
-  proxy="${GHCR_PROXY:-http://127.0.0.1:7890}"
-  no_proxy_hosts="${ALIYUN_REGISTRY},localhost,127.0.0.1"
-  HTTPS_PROXY="${proxy}" https_proxy="${proxy}" HTTP_PROXY="${proxy}" http_proxy="${proxy}" \
-    NO_PROXY="${no_proxy_hosts}" no_proxy="${no_proxy_hosts}" \
-    "${crane_bin}" copy "${SOURCE_IMAGE}" "${revision_image}" 2>"${copy_log}" || {
-    copy_status=$?
-    report_copy_log
-    exit "${copy_status}"
-  }
-  report_copy_log
-fi
+    echo "Copying the published GHCR digest directly (five-minute limit)."
+    if transfer timeout --kill-after=10s 5m "${crane_bin}" copy "${SOURCE_IMAGE}" "${revision_image}"; then
+      :
+    else
+      status=$?
+      if [[ ${status} == 124 || ${status} == 137 ]] || transport_error; then
+        echo "The direct mirror timed out or encountered a transport error." >&2
+        exit 75
+      fi
+      exit "${status}"
+    fi
+    ;;
+  staged)
+    echo "Receiving the verified runner archive over SSH."
+    mkdir "${work_dir}/image"
+    # The SSH stream contains a tar created from crane's OCI directory, with
+    # the manifest and blobs in their original registry format.
+    timeout --kill-after=10s 12m tar -xf - -C "${work_dir}/image"
+    manifest="${work_dir}/image/blobs/sha256/${digest#sha256:}"
+    if ! printf '%s  %s\n' "${digest#sha256:}" "${manifest}" | sha256sum --status --check; then
+      echo "The received OCI manifest does not match the published GHCR digest." >&2
+      exit 1
+    fi
+    echo "Uploading the staged digest to Aliyun over HTTP/1.1."
+    if transfer timeout --kill-after=10s 4m "${crane_bin}" push "${work_dir}/image" "${revision_image}"; then
+      :
+    else
+      status=$?
+      if [[ ${status} != 124 && ${status} != 137 ]] && ! transport_error; then
+        exit "${status}"
+      fi
+      echo "Retrying the interrupted Aliyun upload once."
+      sleep 5
+      transfer timeout --kill-after=10s 4m "${crane_bin}" push "${work_dir}/image" "${revision_image}"
+    fi
+    ;;
+  *)
+    echo "Invalid mirror mode." >&2
+    exit 1
+    ;;
+esac
 
-copied="$("${crane_bin}" digest --full-ref "${revision_image}")"
-if [[ ${copied} != "${ALIYUN_IMAGE}@${SOURCE_IMAGE#*@}" ]]; then
+copied="$(timeout 45s "${crane_bin}" digest --full-ref "${revision_image}")"
+if [[ ${copied} != "${digest_image}" ]]; then
   echo "Aliyun digest does not match the published GHCR digest." >&2
   exit 1
 fi
-"${crane_bin}" tag "${copied}" latest
+timeout 45s "${crane_bin}" tag "${copied}" latest
 echo "Mirrored ${copied}"
