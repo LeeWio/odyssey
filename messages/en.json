@@ -1583,6 +1583,7 @@
     "signIn": "Sign in",
     "createAccount": "Create account",
     "closeMenu": "Close menu",
+    "loadingMenu": "Loading navigation",
     "openMenu": "Open menu",
     "sectionOverview": "{name} overview",
     "sections": "Navigation sections",

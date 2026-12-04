@@ -50,6 +50,44 @@ test("mobile navigation opens Footprints and old gallery URLs still show the sta
   await expect(page).toHaveTitle(/The gallery is coming later/);
 });
 
+test.describe("mobile menu readiness", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  for (const path of ["/", "/single"]) {
+    test(`shows loading until the menu can open on ${path}`, async ({ page }) => {
+      let releaseScripts!: () => void;
+      const scriptsReady = new Promise<void>((resolve) => {
+        releaseScripts = resolve;
+      });
+      await page.route("**/_next/static/**/*.js", async (route) => {
+        await scriptsReady;
+        await route.continue();
+      });
+      try {
+        await page.goto(path, { waitUntil: "commit" });
+        const loading = page.getByRole("button", { name: "Loading navigation" });
+        await expect(loading).toBeDisabled();
+        await expect(loading.locator('[data-slot="spinner"]')).toBeVisible();
+      } finally {
+        releaseScripts();
+      }
+      const trigger = page.getByRole("button", { name: "Open menu" });
+      await trigger.tap();
+      const menu = page.getByRole("dialog", { name: "Site navigation" });
+      await expect(menu).toBeVisible();
+      await expect
+        .poll(() => menu.evaluate((node) => node.contains(document.activeElement)))
+        .toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await trigger.press("Enter");
+      await menu.getByRole("link", { name: /^Footprints/ }).tap();
+      await expect(page).toHaveURL(/\/footprints$/);
+    });
+  }
+});
+
 test("the tour leads to Footprints and the Universe tab announces the gallery's status", async ({
   page,
 }) => {

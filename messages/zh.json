@@ -1583,6 +1583,7 @@
     "signIn": "登录",
     "createAccount": "注册",
     "closeMenu": "关闭菜单",
+    "loadingMenu": "正在加载导航",
     "openMenu": "打开菜单",
     "sectionOverview": "{name}概览",
     "sections": "导航分区",
