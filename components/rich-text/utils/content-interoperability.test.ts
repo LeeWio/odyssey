@@ -67,6 +67,40 @@ describe("HTML import inspection", () => {
     expect(imported.canonicalSource).toContain("<colgroup>");
   });
 
+  it("keeps multi-paragraph callouts across JSON, HTML, Markdown and article rendering", () => {
+    const writer = new Editor({
+      extensions: [createDocumentStarterKit(), ...createExtensionKit()],
+    });
+    try {
+      writer.commands.setContent(
+        '<div data-type="callout" data-kind="warning" data-label-lang="zh"><p><strong>Tip</strong></p><p>第二段</p></div>'
+      );
+      const content = writer.getJSON();
+      expect(content.content?.[0]?.type).toBe("callout");
+      for (const format of ["json", "html", "markdown"] as const) {
+        const exported = analyzeContentExport(writer, format);
+        expect(exported.warnings).toEqual([]);
+        expect(analyzeContentImport(writer, format, exported.source).document).toEqual(content);
+      }
+      const html = renderToStaticMarkup(
+        renderToReactElement({ extensions: createReadingSchema(), content })
+      );
+      expect(html).toContain('role="note"');
+      expect(html).toContain("警告");
+      expect(html).toContain('data-kind="warning"');
+      expect(html).toContain("<strong>Tip</strong>");
+      expect(html).toContain("第二段");
+      writer.commands.setContent('<div data-type="callout"><p></p></div>');
+      const empty = analyzeContentExport(writer, "markdown");
+      expect(empty.warnings).toEqual([]);
+      expect(analyzeContentImport(writer, "markdown", empty.source).document).toEqual(
+        writer.getJSON()
+      );
+    } finally {
+      writer.destroy();
+    }
+  });
+
   it("treats code fences as text while inspecting raw HTML in Markdown", () => {
     const markdownEditor = new Editor({
       extensions: [createDocumentStarterKit(), ...createExtensionKit({ fileHandler: false })],

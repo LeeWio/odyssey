@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("pastes and copies a spreadsheet grid and undoes it in one step @smoke", async ({ page }) => {
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   const target = editor.getByRole("cell", { name: "Amy", exact: true });
   await target.click();
   await expect(target).toHaveClass(/table-cell-active/);
@@ -46,7 +46,7 @@ test("pastes and copies a spreadsheet grid and undoes it in one step @smoke", as
 });
 
 test("expands a partial range to two rows and duplicates both records", async ({ page }) => {
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   await editor.getByRole("cell", { name: "Amy", exact: true }).click();
   await editor
     .getByRole("cell", { name: "Product Manager", exact: true })
@@ -78,7 +78,7 @@ test("expands a partial range to two rows and duplicates both records", async ({
 test("Shift-click extends and shrinks the row bands without losing the anchor", async ({
   page,
 }) => {
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   const rowGrip = page.getByRole("button", { name: "Row actions", exact: true });
   await editor.getByRole("cell", { name: "Cy", exact: true }).click();
   await rowGrip.click();
@@ -100,7 +100,7 @@ test("Shift-click extends and shrinks the row bands without losing the anchor", 
 test("rich HTML table paste retains its native formatting and grows at the last cell", async ({
   page,
 }) => {
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   await editor.getByRole("cell", { name: "Remote", exact: true }).click();
   // Synthetic paste must wait for the browser's click selection to reach the editor model.
   await expect
@@ -130,7 +130,7 @@ test("rich HTML table paste retains its native formatting and grows at the last 
 test("expands a partial range to complete columns and duplicates both columns", async ({
   page,
 }) => {
-  const editor = page.getByRole("textbox", { name: "Rich text editor", exact: true });
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
   await editor.getByRole("cell", { name: "Amy", exact: true }).click();
   await editor
     .getByRole("cell", { name: "Product Manager", exact: true })

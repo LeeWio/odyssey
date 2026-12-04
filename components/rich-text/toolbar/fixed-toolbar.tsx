@@ -1,139 +1,79 @@
 "use client";
 
-import { ScrollShadow } from "@heroui/react";
+import { useTranslations } from "next-intl";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { Icon } from "@iconify/react";
-import { EmojiToolbarPicker } from "./emoji-picker";
+import { ArrowUturnCcwLeft, ArrowUturnCwRight, Bold, Italic } from "@gravity-ui/icons";
 import { LinkPopover } from "./link-popover";
-import { MathInsertPopover } from "./math-insert-popover";
-import { MultiColumnMenu } from "./multi-column-menu";
-import { TableSelector } from "./table-selector";
 import { BlockTypeSelector } from "./block-type-selector";
 import { FindReplacePopover } from "./find-replace-popover";
 import { ContentInteroperabilityDialog } from "./content-interoperability-dialog";
+import { InsertToolsPopover } from "./insert-tools-popover";
+import { ToolbarFormattingMenu } from "./toolbar-formatting-menu";
 
 export function FixedToolbar() {
+  const t = useTranslations("EditorDraft.toolbar");
   const { editor, isReadOnly } = useRichTextEditor();
-
   if (!editor || isReadOnly) return null;
 
   return (
-    <ScrollShadow
-      className="max-w-full min-w-0"
-      hideScrollBar
-      offset={8}
-      orientation="horizontal"
-      size={24}
-    >
-      <RichTextEditor.Toolbar className="min-w-max flex-nowrap overflow-visible">
-        <RichTextEditor.ToolbarGroup aria-label="Edit history actions">
-          <RichTextEditor.ActionButton aria-label="Undo action" tooltip="Undo" action="undo">
-            <Icon icon="gravity-ui:arrow-uturn-ccw-left" />
+    <div className="@container shrink-0">
+      <RichTextEditor.Toolbar
+        aria-label={t("label")}
+        className="grid! grid-cols-[1fr_auto] gap-x-2! gap-y-0.5! @min-[36rem]:flex! @min-[36rem]:flex-nowrap"
+      >
+        <RichTextEditor.ToolbarGroup aria-label={t("blocks")}>
+          <BlockTypeSelector />
+          <InsertToolsPopover />
+        </RichTextEditor.ToolbarGroup>
+        <RichTextEditor.ToolbarSeparator
+          orientation="vertical"
+          className="hidden @min-[36rem]:block"
+        />
+        <RichTextEditor.ToolbarGroup aria-label={t("format")} className="col-start-1 row-start-2">
+          <RichTextEditor.ToggleButton command="bold" aria-label={t("bold")} tooltip={t("bold")}>
+            <Bold aria-hidden="true" />
+          </RichTextEditor.ToggleButton>
+          <RichTextEditor.ToggleButton
+            command="italic"
+            aria-label={t("italic")}
+            tooltip={t("italic")}
+          >
+            <Italic aria-hidden="true" />
+          </RichTextEditor.ToggleButton>
+          <LinkPopover />
+          <ToolbarFormattingMenu />
+        </RichTextEditor.ToolbarGroup>
+        <RichTextEditor.ToolbarGroup
+          aria-label={t("history")}
+          className="col-start-2 row-start-1 justify-end @min-[36rem]:ms-auto"
+        >
+          <RichTextEditor.ActionButton
+            aria-label={t("undoAction")}
+            tooltip={t("undo")}
+            action="undo"
+          >
+            <ArrowUturnCcwLeft aria-hidden="true" />
           </RichTextEditor.ActionButton>
-          <RichTextEditor.ActionButton aria-label="Redo action" tooltip="Redo" action="redo">
-            <Icon icon="gravity-ui:arrow-uturn-cw-right" />
+          <RichTextEditor.ActionButton
+            aria-label={t("redoAction")}
+            tooltip={t("redo")}
+            action="redo"
+          >
+            <ArrowUturnCwRight aria-hidden="true" />
           </RichTextEditor.ActionButton>
         </RichTextEditor.ToolbarGroup>
-        <RichTextEditor.ToolbarSeparator />
-        <RichTextEditor.ToolbarGroup aria-label="Document tools">
+        <RichTextEditor.ToolbarSeparator
+          orientation="vertical"
+          className="hidden @min-[36rem]:block"
+        />
+        <RichTextEditor.ToolbarGroup
+          aria-label={t("document")}
+          className="col-start-2 row-start-2 justify-end"
+        >
           <FindReplacePopover />
           <ContentInteroperabilityDialog />
         </RichTextEditor.ToolbarGroup>
-        <RichTextEditor.ToolbarSeparator />
-        <RichTextEditor.ToolbarGroup aria-label="Block type">
-          <BlockTypeSelector />
-        </RichTextEditor.ToolbarGroup>
-        <RichTextEditor.ToolbarSeparator />
-        <RichTextEditor.ToolbarGroup aria-label="Text Formatting">
-          <RichTextEditor.ToggleButton command="bold" tooltip="Bold">
-            <Icon icon="gravity-ui:bold" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="italic" tooltip="Italic">
-            <Icon icon="gravity-ui:italic" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="underline" tooltip="Underline">
-            <Icon icon="gravity-ui:underline" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="strike" tooltip="Strike">
-            <Icon icon="gravity-ui:strikethrough" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="code" tooltip="Code">
-            <Icon icon="gravity-ui:code" />
-          </RichTextEditor.ToggleButton>
-          <LinkPopover />
-        </RichTextEditor.ToolbarGroup>
-
-        <RichTextEditor.ToolbarGroup aria-label="Lists and Layout">
-          <RichTextEditor.ToggleButton command="bulletList" tooltip="Bullet List">
-            <Icon icon="gravity-ui:list-ul" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="orderedList" tooltip="Numbered List">
-            <Icon icon="gravity-ui:list-ol" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.CommandButton
-            aria-label="Toggle task list"
-            tooltip="Task list"
-            isActive={(currentEditor) => currentEditor.isActive("taskList")}
-            isDisabled={(currentEditor) =>
-              !currentEditor.can().chain().focus().toggleTaskList().run()
-            }
-            onCommand={(currentEditor) => currentEditor.chain().focus().toggleTaskList().run()}
-          >
-            <Icon icon="gravity-ui:list-check" />
-          </RichTextEditor.CommandButton>
-          <RichTextEditor.ToggleButton command="blockquote" tooltip="Blockquote">
-            <Icon icon="gravity-ui:quote-open" />
-          </RichTextEditor.ToggleButton>
-          <RichTextEditor.ToggleButton command="codeBlock" tooltip="Code Block">
-            <Icon icon="gravity-ui:curly-brackets" />
-          </RichTextEditor.ToggleButton>
-          <MathInsertPopover />
-
-          <EmojiToolbarPicker />
-
-          <RichTextEditor.CommandButton
-            aria-label="Toggle details block"
-            tooltip="Details"
-            isActive={(currentEditor) => currentEditor.isActive("details")}
-            isDisabled={(currentEditor) => {
-              const chain = currentEditor.can().chain().focus();
-
-              return currentEditor.isActive("details")
-                ? !chain.unsetDetails().run()
-                : !chain.setDetails().run();
-            }}
-            onCommand={(currentEditor) =>
-              currentEditor.isActive("details")
-                ? currentEditor.chain().focus().unsetDetails().run()
-                : currentEditor
-                    .chain()
-                    .focus()
-                    .setDetails()
-                    .updateAttributes("details", { open: true })
-                    .run()
-            }
-          >
-            <Icon icon="gravity-ui:circle-chevron-down" />
-          </RichTextEditor.CommandButton>
-
-          <RichTextEditor.CommandButton
-            aria-label="Insert image"
-            tooltip="Insert image"
-            isDisabled={(currentEditor) => !currentEditor.can().chain().setImageUpload().run()}
-            onCommand={(currentEditor) => currentEditor.chain().focus().setImageUpload().run()}
-          >
-            <Icon icon="gravity-ui:picture" />
-          </RichTextEditor.CommandButton>
-
-          <TableSelector
-            onSelect={(rows, cols) => {
-              editor?.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run();
-            }}
-          />
-
-          <MultiColumnMenu />
-        </RichTextEditor.ToolbarGroup>
       </RichTextEditor.Toolbar>
-    </ScrollShadow>
+    </div>
   );
 }

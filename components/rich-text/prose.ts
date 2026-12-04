@@ -23,6 +23,7 @@ export const RICH_TEXT_PROSE_CLASS_NAME = [
   "[&_ul[data-type=taskList]]:list-none! [&_ul[data-type=taskList]]:ps-0!",
   "[&_.node-taskItem_[data-node-view-content-react]>:first-child]:mt-0! [&_.node-taskItem_[data-node-view-content-react]>:last-child]:mb-0!",
   "[&_.node-taskItem>[data-checked=true]>[data-node-view-content]>[data-node-view-content-react]>p:first-child]:text-muted [&_.node-taskItem>[data-checked=true]>[data-node-view-content]>[data-node-view-content-react]>p:first-child]:line-through",
+  "[&_[data-callout-body]>:first-child]:mt-0! [&_[data-callout-body]>:last-child]:mb-0!",
   "[&_blockquote]:border-s-4! [&_blockquote]:italic [&_blockquote>:first-child]:mt-0! [&_blockquote>:last-child]:mb-0!",
   "[&_pre]:max-w-full [&_pre:not([data-code-source])]:p-4! [&_pre:not([data-code-source])]:leading-relaxed! [&_pre]:whitespace-pre! [&_pre]:[overflow-wrap:normal]",
   "[&_pre_code]:rounded-none! [&_pre_code]:bg-transparent! [&_pre_code]:p-0! [&_pre_code]:text-inherit! [&_pre_code]:[font-size:inherit]! [&_pre_code]:[line-height:inherit]!",

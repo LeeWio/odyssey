@@ -268,7 +268,9 @@ test("article modal menus keep pointer and keyboard interactions inside the focu
   await expect(page.getByRole("dialog", { name: "Create article", exact: true })).toBeVisible();
 });
 
-test("restored article drafts show working text and image menus", async ({ page }) => {
+test("restored article drafts show contextual menus for text, images and callouts", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -290,6 +292,11 @@ test("restored article drafts show working text and image menus", async ({ page 
         {
           type: "paragraph",
           content: [{ type: "text", text: "Format", marks: [{ type: "bold" }] }],
+        },
+        {
+          type: "callout",
+          attrs: { kind: "tip", language: "en" },
+          content: [{ type: "paragraph", content: [{ type: "text", text: "Pack a torch." }] }],
         },
         {
           type: "image",
@@ -322,6 +329,19 @@ test("restored article drafts show working text and image menus", async ({ page 
   await expect(textMenu).toBeVisible();
   await textMenu.getByRole("button", { name: "Italic", exact: true }).click();
   await expect(editor.locator("em")).toHaveText("Format");
+
+  const callout = editor.getByRole("note");
+  await callout.locator("[data-callout-label]").click();
+  const calloutMenu = page.getByRole("toolbar", { name: "Callout", exact: true });
+  await expect(calloutMenu.getByRole("radio", { name: "Tip" })).toBeChecked();
+  await calloutMenu.getByRole("radio", { name: "Warning" }).press("Space");
+  await expect(callout).toHaveAttribute("data-kind", "warning");
+  await callout.locator("p").click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(".");
+  await expect(textMenu).toBeVisible();
+  await expect(calloutMenu).toBeHidden();
 
   await editor.getByRole("img", { name: "Draft image", exact: true }).click();
   const imageMenu = page.getByRole("toolbar", { name: "Image actions", exact: true });

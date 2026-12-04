@@ -1,6 +1,8 @@
 "use client";
 
-import { Surface, Typography } from "@heroui/react";
+import { Picture } from "@gravity-ui/icons";
+import { useTranslations } from "next-intl";
+import { Button, Surface, Typography } from "@heroui/react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import type { MouseEvent } from "react";
 
@@ -17,30 +19,12 @@ import {
  * Upload UX lives in the separate `imageUpload` placeholder node.
  */
 export function ImageView({ editor, getPos, node }: NodeViewProps) {
+  const t = useTranslations("EditorDraft.imageMenu");
   const src = typeof node.attrs.src === "string" ? node.attrs.src : "";
   const alt = typeof node.attrs.alt === "string" ? node.attrs.alt : "";
   const caption = typeof node.attrs.caption === "string" ? node.attrs.caption : "";
   const widthPercent = normalizeImageWidthPercent(node.attrs.widthPercent);
   const alignment = normalizeImageAlignment(node.attrs.alignment);
-
-  if (!src) {
-    if (!editor.isEditable) {
-      return (
-        <NodeViewWrapper contentEditable={false}>
-          <Surface
-            variant="secondary"
-            className="flex min-h-32 items-center justify-center rounded-2xl px-4"
-          >
-            <Typography color="muted" type="body-sm">
-              Image unavailable
-            </Typography>
-          </Surface>
-        </NodeViewWrapper>
-      );
-    }
-
-    return null;
-  }
 
   const selectImageNode = () => {
     const pos = getPos();
@@ -48,6 +32,30 @@ export function ImageView({ editor, getPos, node }: NodeViewProps) {
       editor.chain().focus().setNodeSelection(pos).run();
     }
   };
+
+  if (!src) {
+    // Draft restoration can enable the editor without updating this node view.
+    return (
+      <NodeViewWrapper contentEditable={false}>
+        <Surface
+          variant="secondary"
+          className="flex min-h-32 items-center justify-center rounded-2xl px-4 [.ProseMirror[contenteditable=true]_&]:hidden"
+        >
+          <Typography color="muted" type="body-sm">
+            {t("unavailable")}
+          </Typography>
+        </Surface>
+        <Button
+          variant="secondary"
+          className="hidden w-full [.ProseMirror[contenteditable=true]_&]:inline-flex"
+          onPress={selectImageNode}
+        >
+          <Picture aria-hidden="true" />
+          {t("missing")}
+        </Button>
+      </NodeViewWrapper>
+    );
+  }
 
   return (
     <NodeViewWrapper

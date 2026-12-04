@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Editor } from "@tiptap/core";
-const textbox = { name: "Rich text editor", exact: true } as const;
+const textbox = { name: "Article body", exact: true } as const;
 test.beforeEach(async ({ page }) => {
   await page.goto("/test/rich-text?table=1");
 });

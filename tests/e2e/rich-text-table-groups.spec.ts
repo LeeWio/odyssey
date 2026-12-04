@@ -14,6 +14,7 @@ for (const modal of [false, true])
       await page.goto(`/test/rich-text?${modal ? "modal=1" : "table=1"}`);
       if (modal) {
         await page.getByRole("button", { name: "Open editor", exact: true }).click();
+        await page.getByRole("button", { name: "Insert", exact: true }).click();
         await page.getByRole("button", { name: "Insert table", exact: true }).click();
         await page.getByRole("button", { name: "Insert 3 by 2 table", exact: true }).click();
       } else await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");

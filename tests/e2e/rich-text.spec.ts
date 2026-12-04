@@ -32,7 +32,8 @@ test("creates a task list from the HeroUI toolbar", async ({ page }) => {
   const paragraph = editor.locator("p").filter({ hasText: "Bold and linked text" });
 
   await paragraph.click();
-  await page.getByRole("button", { name: "Toggle task list" }).click();
+  await page.getByRole("button", { name: "More formatting", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Task list" }).click();
   await expect(editor.locator('ul[data-type="taskList"]')).toHaveCount(3);
   await expect(editor.locator('li[data-type="taskItem"]')).toHaveCount(4);
 });
