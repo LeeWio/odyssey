@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { PageFrame } from "@/components/layout/page-frame";
+import { RouteLinkButton } from "@/components/system/route-state";
 import { StatusMeter } from "@/components/life-list/progress-meter";
 import { selectIsAdmin } from "@/lib/features/auth";
 import { useAppSelector } from "@/lib/hooks";
@@ -41,7 +42,7 @@ export function LifeListDetailPage({
   const locale = useLocale();
   const isAdmin = useAppSelector(selectIsAdmin);
   const query = useGetPublicLifeListItemQuery(number, { skip: initialItem != null });
-  const item = query.data ?? initialItem;
+  const item = query.currentData ?? initialItem;
   const [changeStatus, { isLoading: isCompleting }] = useChangeLifeListStatusMutation();
   const [createMemory, { isLoading: isSavingMemory }] = useCreateLifeListMemoryMutation();
   const [showMemory, setShowMemory] = useState(false);
@@ -50,7 +51,7 @@ export function LifeListDetailPage({
   const [occurredAt, setOccurredAt] = useState("");
   const [visibility, setVisibility] = useState<LifeListVisibility>("private");
 
-  if (query.isLoading && !item) {
+  if (query.isFetching && !item) {
     return (
       <PageFrame>
         <Typography color="muted">{t("pace")}</Typography>
@@ -59,13 +60,24 @@ export function LifeListDetailPage({
   }
 
   if (!item || query.isError) {
+    const status = query.error && "status" in query.error ? query.error.status : undefined;
+    const unavailable = status === 403 || status === 404 || status === 410 || status === 401;
     return (
       <PageFrame className="mx-auto max-w-3xl">
         <EmptyState>
-          <EmptyState.Title>{t("notFound")}</EmptyState.Title>
-          <Button variant="ghost">
-            <Link href="/life-list">{t("back")}</Link>
-          </Button>
+          <EmptyState.Header>
+            <EmptyState.Title>{t(unavailable ? "notFound" : "detailLoadError")}</EmptyState.Title>
+          </EmptyState.Header>
+          <EmptyState.Content>
+            {!unavailable && (
+              <Button variant="secondary" onPress={() => void query.refetch()}>
+                {t("retry")}
+              </Button>
+            )}
+            <RouteLinkButton href="/life-list" variant="ghost">
+              {t("back")}
+            </RouteLinkButton>
+          </EmptyState.Content>
         </EmptyState>
       </PageFrame>
     );
