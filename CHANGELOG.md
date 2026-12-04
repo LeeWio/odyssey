@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.283.2](https://github.com/LeeWio/odyssey/compare/v1.283.1...v1.283.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** prefer direct GHCR access when mirroring images ([#259](https://github.com/LeeWio/odyssey/issues/259)) ([8fe3680](https://github.com/LeeWio/odyssey/commit/8fe36809a25a6422d8861ee043a0cdf086b889ed))
+
 ## [1.283.1](https://github.com/LeeWio/odyssey/compare/v1.283.0...v1.283.1) (2026-12-04)
 
 
