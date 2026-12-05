@@ -874,6 +874,11 @@
     "totalUpdates": "{count} total updates",
     "activityInbox": "Your activity inbox",
     "viewAll": "View all",
+    "activityFeed": "Activity",
+    "enterCenter": "Open notification center",
+    "viewHistory": "View all activity",
+    "pendingReviewCount": "{count} to review",
+    "unreadChip": "{count} unread",
     "typeFallback": "Update",
     "genericContent": "There is a new update in your activity inbox.",
     "notification": {

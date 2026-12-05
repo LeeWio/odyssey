@@ -874,6 +874,11 @@
     "totalUpdates": "共 {count} 条更新",
     "activityInbox": "你的动态收件箱",
     "viewAll": "查看全部",
+    "activityFeed": "通知动态",
+    "enterCenter": "进入通知中心",
+    "viewHistory": "查看历史全部动态",
+    "pendingReviewCount": "{count} 待审",
+    "unreadChip": "{count} 未读",
     "typeFallback": "更新",
     "genericContent": "你的动态收件箱里有一条新更新。",
     "notification": {

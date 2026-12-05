@@ -35,7 +35,7 @@ type NotificationListProps = {
   view?: InboxView;
 };
 
-function reviewTarget(notification: NotificationResponse) {
+export function reviewTarget(notification: NotificationResponse) {
   const context = notification.context;
   if (!context || context.action !== "REVIEW") return null;
   if (notification.type === "USER_PENDING_REVIEW" && context.objectType === "USER") {
@@ -59,7 +59,7 @@ function reviewTarget(notification: NotificationResponse) {
   return null;
 }
 
-function RegistrationDecision({
+export function RegistrationDecision({
   disabled,
   notification,
 }: {
@@ -118,12 +118,12 @@ function RegistrationDecision({
   };
 
   return (
-    <div className="mt-3 flex gap-2">
+    <div className="flex gap-2">
       <Button
         isDisabled={disabled || pending}
         isPending={pending}
         size="sm"
-        variant="secondary"
+        variant="primary"
         onPress={() => decide(true)}
       >
         {target.kind === "user" ? t("approveAccount") : t("approve")}

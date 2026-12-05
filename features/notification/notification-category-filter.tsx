@@ -20,13 +20,13 @@ export function NotificationCategoryFilter({
 
   return (
     <Tabs
-      className="min-w-0"
+      className="w-full"
       selectedKey={category ?? "all"}
       onSelectionChange={(key) =>
         onCategoryChange(key === "all" ? undefined : (key as NotificationCategory))
       }
     >
-      <Tabs.ListContainer className="overflow-x-auto">
+      <Tabs.ListContainer>
         <Tabs.List aria-label={t("categories")}>
           {tabs.map((tab) => (
             <Tabs.Tab key={tab.id ?? "all"} id={tab.id ?? "all"}>
