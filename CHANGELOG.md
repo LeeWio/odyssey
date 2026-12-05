@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.287.0](https://github.com/LeeWio/odyssey/compare/v1.286.0...v1.287.0) (2026-12-05)
+
+
+### Features
+
+* **notification:** rebuild the navbar inbox with HeroUI ([#293](https://github.com/LeeWio/odyssey/issues/293)) ([3872081](https://github.com/LeeWio/odyssey/commit/38720817f5d2d09827593c598cc05d2ca546bf01))
+
 ## [1.286.0](https://github.com/LeeWio/odyssey/compare/v1.285.2...v1.286.0) (2026-12-04)
 
 
