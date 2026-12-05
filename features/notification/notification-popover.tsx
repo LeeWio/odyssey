@@ -128,11 +128,7 @@ function NotificationFeedItem({
   const pending = deciding || disabled;
 
   return (
-    <ListView.Item
-      id={notification.id}
-      isDisabled={pending}
-      textValue={`${title}. ${content}`}
-    >
+    <ListView.Item id={notification.id} isDisabled={pending} textValue={`${title}. ${content}`}>
       <ListView.ItemContent className="items-start">
         <Avatar size="sm">
           {initial ? (
@@ -292,11 +288,7 @@ export function NotificationPopover() {
               </Segment>
             </div>
             <NotificationCategoryFilter category={category} onCategoryChange={setCategory} />
-            <ScrollShadow
-              className="max-h-64"
-              hideScrollBar
-              orientation="vertical"
-            >
+            <ScrollShadow className="max-h-64" hideScrollBar orientation="vertical">
               {isLoadingList ? <NotificationPopoverSkeleton /> : null}
               {!isLoadingList && notifications.isError ? (
                 <EmptyState size="sm">
