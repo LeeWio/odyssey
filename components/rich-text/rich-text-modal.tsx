@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog, Button, Modal, Spinner, TextArea, toast } from "@heroui/react";
+import { useMediaQuery } from "@mantine/hooks";
 import { Icon } from "@iconify/react";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { Editor, JSONContent } from "@tiptap/react";
@@ -11,6 +12,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getArticlePublicationProblems } from "./utils/publication-validation";
 import { RichText } from "@/components/rich-text/rich-text";
+import { useEditorViewport } from "./use-editor-viewport";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
 import { closeRichText, selectRichTextState } from "@/lib/features";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
@@ -104,6 +106,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const dispatch = useAppDispatch();
   const t = useTranslations("EditorDraft");
 
+  const compact = useMediaQuery("(width < 40rem)");
   const titleInput = useRef<HTMLInputElement>(null);
   const slugInput = useRef<HTMLInputElement>(null);
   const [slugMissing, setSlugMissing] = useState(false);
@@ -137,6 +140,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const draftRequestRef = useRef<Promise<boolean> | null>(null);
   const latestPostDataRef = useRef<DraftPostData>(EMPTY_POST_DATA);
   const [readyEditor, setReadyEditor] = useState<Editor | null>(null);
+  useEditorViewport(readyEditor, compact);
   const [editorInstanceVersion, setEditorInstanceVersion] = useState(0);
   const [isPostDataReady, setIsPostDataReady] = useState(false);
   const [mediaIssues, setMediaIssues] = useState(() =>
@@ -678,6 +682,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     <>
       <Modal>
         <Modal.Backdrop
+          className="max-sm:top-(--editor-viewport-top,0px)"
           isDismissable={false}
           isKeyboardDismissDisabled={isPending}
           isOpen
@@ -685,10 +690,10 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
             if (!nextIsOpen) void requestClose();
           }}
         >
-          <Modal.Container size="cover">
+          <Modal.Container size={compact ? "full" : "cover"}>
             <Modal.Dialog
               aria-label={t(isExistingPost ? "editArticle" : "createArticle")}
-              className="relative mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden p-3 sm:p-6"
+              className="relative mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden p-3 max-sm:bg-[var(--glass-pinned-surface,var(--overlay))]! sm:p-6"
             >
               <Modal.Header className="border-separator flex-row items-center justify-between gap-2 border-b pb-3">
                 <Modal.Heading className="min-w-0 truncate">
@@ -742,7 +747,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                         settingsOpen ? "hidden" : "relative flex h-full w-full min-w-0 flex-col"
                       }
                     >
-                      <div className="relative min-h-0 flex-1 [&_.ProseMirror]:mx-auto! [&_.ProseMirror]:max-w-4xl! [&_.ProseMirror]:pe-5! sm:[&_.ProseMirror]:py-8!">
+                      <div className="relative min-h-0 flex-1 [&_.ProseMirror]:mx-auto! [&_.ProseMirror]:min-h-full [&_.ProseMirror]:max-w-3xl! [&_.ProseMirror]:pe-3! [&_.ProseMirror]:pt-5! [&_.ProseMirror]:pb-16! sm:[&_.ProseMirror]:px-10! sm:[&_.ProseMirror]:pt-8!">
                         <RichText
                           key={`${activeId}-${existingPost?.updatedAt || "new"}-${editorInstanceVersion}`}
                           content={editorContent}

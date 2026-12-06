@@ -214,9 +214,9 @@ for (const width of [360, 768, 1440]) {
         await expect(editor.locator(":scope > :first-child")).toHaveCSS("margin-top", "0px");
         await expect(editor.locator(":scope > :last-child")).toHaveCSS("margin-bottom", "0px");
         for (const [tag, size, line, margin] of [
-          ["h1", "36px", "40px", "32px"],
-          ["h2", "30px", "36px", "32px"],
-          ["h3", "24px", "32px", "24px"],
+          ["h1", width < 640 ? "30px" : "36px", width < 640 ? "36px" : "40px", "32px"],
+          ["h2", width < 640 ? "24px" : "30px", width < 640 ? "32px" : "36px", "32px"],
+          ["h3", width < 640 ? "20px" : "24px", width < 640 ? "28px" : "32px", "24px"],
         ]) {
           const heading = editor.locator(tag).last();
           await expect(heading).toHaveCSS("font-size", size);

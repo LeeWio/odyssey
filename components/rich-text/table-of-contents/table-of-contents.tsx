@@ -1,6 +1,8 @@
 "use client";
 
-import { Header } from "@heroui/react";
+import { ListUl } from "@gravity-ui/icons";
+import { useTranslations } from "next-intl";
+import { Button, Dropdown, Header, Label } from "@heroui/react";
 import { FloatingToc } from "@heroui-pro/react";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import type {
@@ -77,6 +79,77 @@ function scrollToHeading(
     behavior: "auto",
     top: scrollRoot.scrollTop + element.getBoundingClientRect().top - rootTop - topOffset,
   });
+}
+
+/** Navigate the draft by its current selection, including chapters below the fold. */
+export function EditorOutlineMenu() {
+  const { editor, isDisabled } = useRichTextEditor();
+  const t = useTranslations("EditorDraft");
+  const headings = useRichTextEditorState(({ editor }) =>
+    editor.storage.tableOfContents?.content.filter((item) => item.originalLevel <= 3)
+  );
+  const activeId = useRichTextEditorState(
+    ({ editor }) =>
+      editor.storage.tableOfContents?.content.findLast(
+        (item) => item.originalLevel <= 3 && item.pos <= editor.state.selection.from
+      )?.id
+  );
+
+  if (!editor || !headings?.length) return null;
+  const scroller = editor.view.dom.closest<HTMLElement>('[data-slot="rich-text-editor-content"]');
+
+  const goToHeading = (item: TableOfContentsAnchor) => {
+    const heading = getHeadingElement(editor.view.dom, item.id);
+    if (!heading || !scroller) return;
+    editor
+      .chain()
+      .setTextSelection(editor.view.posAtDOM(heading, 0))
+      .focus(undefined, { scrollIntoView: false })
+      .run();
+    if (!isHeadingVisible(heading, scroller, 16)) scrollToHeading(heading, scroller, 16);
+  };
+
+  return (
+    <Dropdown>
+      <Button size="sm" variant="tertiary" isDisabled={isDisabled}>
+        <ListUl aria-hidden="true" className="size-4" />
+        {t("outline")}
+      </Button>
+      <Dropdown.Popover
+        placement="top end"
+        className="max-h-[min(24rem,60dvh)] w-64 max-w-[calc(100dvw-2rem)] overflow-y-auto overscroll-contain bg-[var(--glass-pinned-surface,var(--overlay))]!"
+        UNSTABLE_portalContainer={
+          editor.view.dom.closest<HTMLElement>('[data-slot="modal-dialog"]') ?? undefined
+        }
+      >
+        <Dropdown.Menu
+          aria-label={t("outline")}
+          selectionMode="single"
+          selectedKeys={activeId ? [activeId] : []}
+        >
+          {headings.map((item) => (
+            <Dropdown.Item
+              id={item.id}
+              key={item.id}
+              textValue={item.textContent}
+              onAction={() => goToHeading(item)}
+            >
+              <Label
+                className={cn(
+                  "min-w-0 flex-1 wrap-anywhere whitespace-normal",
+                  item.level === 2 && "ps-3",
+                  item.level >= 3 && "ps-6"
+                )}
+              >
+                {item.textContent}
+              </Label>
+              <Dropdown.ItemIndicator />
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
+  );
 }
 
 export const RichTextTableOfContents = memo(

@@ -279,6 +279,7 @@
     "indexPagination": "文章分页"
   },
   "EditorDraft": {
+    "outline": "大纲",
     "articleBody": "文章正文",
     "bodyPlaceholder": "开始写作，或输入 / 插入内容块。",
     "titleRequired": "请填写文章标题再保存。",

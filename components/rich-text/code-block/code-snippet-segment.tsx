@@ -3,6 +3,7 @@
 import { Segment } from "@heroui-pro/react";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
+import { useIsSSR } from "react-aria/SSRProvider";
 import { getSnippetLabel, type CodeSnippetLabel } from "./code-snippets";
 
 export function CodeSnippetSegment({
@@ -18,6 +19,7 @@ export function CodeSnippetSegment({
 }) {
   const t = useTranslations("CodeBlock");
   const segmentScrollRef = useRef<HTMLDivElement>(null);
+  const isSSR = useIsSSR();
   const count = snippets.length;
   const currentLabel = getSnippetLabel(snippets[selectedIndex]!, t("untitled"));
 
@@ -54,6 +56,7 @@ export function CodeSnippetSegment({
               id={snippet.id ?? index}
               key={snippet.id ?? index}
               aria-controls={panelId}
+              isDisabled={isSSR && index !== selectedIndex}
             >
               <bdi className="max-w-48 truncate" title={label}>
                 {label}

@@ -137,3 +137,67 @@ test("retains an attachment on cancellation and replaces the original while edit
   await expect(editor.getByRole("link").last()).toHaveAttribute("href", "/other.txt");
   await expect(editor.getByText("Another paragraph edited", { exact: true })).toBeVisible();
 });
+
+test("jumps from the mobile outline to a late heading and resumes writing", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.context().addCookies([{ name: "odyssey_locale", value: "zh", url: baseURL! }]);
+  await page.goto("/test/rich-text?modal=1");
+  await page.getByRole("button", { name: "Open editor" }).click();
+  const body = page.getByRole("textbox", { name: "文章正文", exact: true });
+  const outline = page.getByRole("button", { name: "大纲", exact: true });
+  await expect(body).toBeVisible();
+  await expect(outline).toHaveCount(0);
+  await body.evaluate((el) => {
+    const editor = (el as HTMLElement & { editor: Editor }).editor;
+    editor.commands.setContent({
+      type: "doc",
+      content: Array.from({ length: 24 }, (_, index) => [
+        {
+          type: "heading",
+          attrs: { level: (index % 3) + 1 },
+          content: [{ type: "text", text: `章节 ${index + 1}` }],
+        },
+        { type: "paragraph", content: [{ type: "text", text: "沿着海岸继续走。" }] },
+      ]).flat(),
+    });
+    editor.commands.focus("start");
+  });
+  await outline.press("Enter");
+  const menu = page.getByRole("menu", { name: "大纲" });
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(24);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeHidden();
+  await expect(body).toBeFocused();
+  await expect(body.getByRole("heading", { name: "章节 24", exact: true })).toBeInViewport();
+  await page.setViewportSize({ width: 320, height: 420 });
+  const scroller = body.locator('xpath=ancestor::*[@data-slot="rich-text-editor-content"]');
+  // Mobile Safari can scroll the editable element again after its keyboard resizes the viewport.
+  await scroller.evaluate((el) => el.scrollTo({ top: 0, behavior: "instant" }));
+  await expect
+    .poll(() =>
+      body.evaluate((el) => {
+        const editor = (el as HTMLElement & { editor: Editor }).editor;
+        const caret = editor.view.coordsAtPos(editor.state.selection.head);
+        const bounds = el
+          .closest('[data-slot="rich-text-editor-content"]')!
+          .getBoundingClientRect();
+        return caret.top >= bounds.top && caret.bottom <= bounds.bottom;
+      })
+    )
+    .toBe(true);
+  await page.keyboard.insertText("终章 · ");
+  await expect(body.locator("h3").last()).toHaveText("终章 · 章节 24");
+  await body.press("ControlOrMeta+End");
+  for (let i = 0; i < 6; i++) await body.press("Enter");
+  const caret = await body.evaluate((el) => {
+    const editor = (el as HTMLElement & { editor: Editor }).editor;
+    return editor.view.coordsAtPos(editor.state.selection.from).bottom;
+  });
+  const bounds = (await scroller.boundingBox())!;
+  expect(bounds.y + bounds.height - caret).toBeGreaterThanOrEqual(20);
+  expect(new URL(page.url()).hash).toBe("");
+});

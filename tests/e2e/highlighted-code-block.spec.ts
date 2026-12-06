@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Locator } from "@playwright/test";
 
+import type { Editor } from "@tiptap/core";
+
 const specimen = "/test/rich-text?preview=highlighted-code";
 const sourceOf = (block: Locator) =>
   block.locator("pre[data-code-source][data-node-view-content-react]:visible");
@@ -224,6 +226,7 @@ test("renders SSR first file without JavaScript and switches and copies on narro
     const server = await noScript.newPage();
     await server.goto("/single/highlighted-code");
     await expect(server.getByRole("radio", { name: "Basic", exact: true })).toBeChecked();
+    await expect(server.getByRole("radio", { name: "example.py", exact: true })).toBeDisabled();
     await expect(server.locator("[data-code-token]").first()).toHaveText("export");
     await expect(server.locator("[data-code-line-numbers]")).toHaveCount(1);
   } finally {
@@ -415,3 +418,83 @@ test("keeps file boundaries intact on Backspace and exits a group with Control o
   ).toBeVisible();
   await expect(source).not.toContainText("Outside the group");
 });
+
+for (const mode of ["light", "dark"] as const) {
+  test(`code menus inherit the Glass ${mode} surface and apply changes inside the article editor`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width: mode === "dark" ? 390 : 1280, height: 850 });
+    await page.context().addCookies([{ name: "odyssey_locale", value: "en", url: baseURL! }]);
+    await page.addInitScript((mode) => {
+      localStorage.setItem("odyssey_theme_variant", "glass");
+      localStorage.setItem("odyssey_theme_mode", mode);
+    }, mode);
+    await page.goto("/test/rich-text?modal=1");
+    await page.getByRole("button", { name: "Open editor", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", `glass-${mode}`);
+    const body = page.getByRole("textbox", { name: "Article body", exact: true });
+    await body.evaluate((el) => {
+      const editor = (el as HTMLElement & { editor: Editor }).editor;
+      editor.commands.setContent({
+        type: "doc",
+        content: [
+          {
+            type: "highlightedCodeBlock",
+            content: ["first", "second"].map((name) => ({
+              type: "codeSnippet",
+              attrs: { name, language: "typescript" },
+              content: [{ type: "text", text: name }],
+            })),
+          },
+          { type: "paragraph" },
+        ],
+      });
+    });
+    const block = body.locator("[data-code-widget]");
+    const toolbar = bubbleFor(page);
+    const themeOverlay = await page
+      .locator("html")
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--overlay"));
+    const expectGlass = async (surface: Locator) => {
+      await expect(surface).toBeVisible();
+      expect(
+        await surface.evaluate((el) => getComputedStyle(el).getPropertyValue("--overlay"))
+      ).toBe(themeOverlay);
+    };
+
+    await sourceOf(block).click({ position: { x: 10, y: 10 } });
+    await toolbar.getByRole("button", { name: "Code snippets", exact: true }).click();
+    const files = page.getByRole("menu", { name: "Code snippets", exact: true });
+    await expectGlass(files);
+    await files.getByRole("menuitemradio", { name: "second", exact: true }).click();
+    await expect(sourceOf(block)).toHaveText("second");
+
+    const language = toolbar.getByRole("button", { name: "Language", exact: true });
+    await language.press("Enter");
+    const languages = page.getByRole("menu", { name: "Language", exact: true });
+    await expectGlass(languages);
+    await languages.getByRole("menuitemradio", { name: "Python", exact: true }).press("Enter");
+    await expect(language).toHaveText("Python");
+
+    await toolbar.getByRole("button", { name: "Code block appearance", exact: true }).click();
+    const appearance = page.getByRole("dialog", { name: "Code block appearance", exact: true });
+    await expectGlass(appearance);
+    await appearance.getByRole("radio", { name: "Windows", exact: true }).click();
+    await expect(block).toHaveAttribute("data-code-chrome", "windows");
+    await page.keyboard.press("Escape");
+    await toolbar.getByRole("button", { name: "Typography and theme", exact: true }).click();
+    const typography = page.getByRole("dialog", { name: "Typography and theme", exact: true });
+    await expectGlass(typography);
+    await typography.getByRole("button", { name: /^Code surface/ }).click();
+    const picker = typography.getByRole("group", { name: /^Code surface/ });
+    await expect(picker.getByRole("textbox", { name: "Hex color", exact: true })).toBeVisible();
+    await picker.getByRole("textbox", { name: "Hex color", exact: true }).fill("#456789");
+    await picker.getByRole("textbox", { name: "Hex color", exact: true }).press("Tab");
+    await typography.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(block.locator('[data-slot="widget-content"]')).toHaveCSS(
+      "background-color",
+      "rgb(69, 103, 137)"
+    );
+  });
+}

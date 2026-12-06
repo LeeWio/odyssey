@@ -8,7 +8,7 @@ const QUARTIC_OUT = `linear(${travelSamples.join(", ")})`;
 
 const TEXT = { duration: 680, fade: 340, focus: 390, blur: 7, y: 16, scale: 1 };
 const IMAGE = { duration: 820, fade: 460, focus: 500, blur: 6, y: 8, scale: 1.025 };
-const TALL: { duration: number; keyframes: Keyframe[] } = {
+const FADE: { duration: number; keyframes: Keyframe[] } = {
   duration: 280,
   keyframes: [{ opacity: 0.65, easing: CUBIC_OUT }, { opacity: 1 }],
 };
@@ -39,5 +39,5 @@ function reveal({ duration, fade, focus, blur, y, scale }: typeof TEXT, linearEa
 
 export function readingRevealProfiles() {
   const linearEasing = CSS.supports("animation-timing-function", QUARTIC_OUT);
-  return { text: reveal(TEXT, linearEasing), image: reveal(IMAGE, linearEasing), tall: TALL };
+  return { text: reveal(TEXT, linearEasing), image: reveal(IMAGE, linearEasing), fade: FADE };
 }

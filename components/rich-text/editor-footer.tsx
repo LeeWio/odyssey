@@ -5,7 +5,8 @@ import { Keyboard } from "@gravity-ui/icons";
 
 import { Button, Kbd, Modal } from "@heroui/react";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "@mantine/hooks";
+import { type ReactNode, useEffect, useState } from "react";
 
 const SHORTCUT_GROUPS = [
   {
@@ -48,9 +49,10 @@ const SHORTCUT_GROUPS = [
   },
 ] as const;
 
-export function EditorFooter() {
+export function EditorFooter({ children }: { children?: ReactNode }) {
   const { editor } = useRichTextEditor();
   const t = useTranslations("EditorDraft");
+  const compact = useMediaQuery("(width < 40rem)");
   const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -88,10 +90,19 @@ export function EditorFooter() {
         <RichTextEditor.CharacterCount>
           {({ characters, words }) => t("shortcut.stats", { characters, words })}
         </RichTextEditor.CharacterCount>
-        <Button size="sm" variant="tertiary" onPress={() => setIsShortcutHelpOpen(true)}>
-          <Keyboard aria-hidden="true" className="size-4" />
-          {t("shortcut.short")}
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          {children}
+          <Button
+            aria-label={t("shortcut.short")}
+            isIconOnly={compact}
+            size="sm"
+            variant="tertiary"
+            onPress={() => setIsShortcutHelpOpen(true)}
+          >
+            <Keyboard aria-hidden="true" className="size-4" />
+            {compact ? null : t("shortcut.short")}
+          </Button>
+        </div>
       </RichTextEditor.Footer>
 
       <Modal>
