@@ -276,20 +276,34 @@ export function MediaNodeView({
   }
 
   return (
-    <NodeViewWrapper contentEditable={false} data-drag-handle>
-      {editor.isEditable && (
-        <input
-          type="file"
-          hidden
-          data-replace-media
-          accept={kind === "audio" ? [...ACCEPTED_AUDIO_TYPES].join(",") : undefined}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.item(0);
-            event.currentTarget.value = "";
-            if (file) queueUpload(file);
-          }}
-        />
-      )}
+    <NodeViewWrapper
+      contentEditable={false}
+      data-drag-handle
+      onClick={(event: React.MouseEvent<HTMLElement>) => {
+        if (
+          !editor.isEditable ||
+          !(event.target instanceof Element) ||
+          event.target.closest("a, audio, button, input")
+        )
+          return;
+        const pos = getPos();
+        if (typeof pos === "number") {
+          editor.commands.setNodeSelection(pos);
+          editor.view.focus();
+        }
+      }}
+    >
+      <input
+        type="file"
+        hidden
+        data-replace-media
+        accept={kind === "audio" ? [...ACCEPTED_AUDIO_TYPES].join(",") : undefined}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.item(0);
+          event.currentTarget.value = "";
+          if (file && editor.isEditable) queueUpload(file);
+        }}
+      />
       {kind === "audio" ? (
         <div className="flex w-full flex-col gap-2">
           <ItemCard variant="secondary" className="w-full">
