@@ -2,7 +2,7 @@ import { tableSelectionHighlight } from "./selection-highlight";
 import { tableResizeInteractions } from "./resize";
 import { exitTable, leaveCellSelection } from "./keyboard";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { CellSelection, columnResizing, columnResizingPluginKey } from "@tiptap/pm/tables";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { tableClipboardPlugin, type TablePasteFailure } from "./clipboard";
@@ -85,6 +85,32 @@ export const TableKit = TableSchemaKit.extend<TableKitOptions>({
               key: activeCellKey,
               props: {
                 decorations: (state) => activeCellDecoration(state),
+                handleClick(view, pos, event) {
+                  if (
+                    !view.editable ||
+                    event.shiftKey ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey
+                  )
+                    return false;
+                  const element = event.target instanceof Element ? event.target : null;
+                  if (!element || !element.matches("p, th, td")) return false;
+                  const cell = element.closest("th, td");
+                  if (!cell) return false;
+
+                  // A single click should leave a band selection immediately,
+                  // even before the browser delivers its selectionchange event.
+                  const caret = TextSelection.near(view.state.doc.resolve(pos));
+                  if (
+                    !(caret instanceof TextSelection) ||
+                    !cell.contains(view.domAtPos(caret.from).node)
+                  )
+                    return false;
+                  view.dispatch(view.state.tr.setSelection(caret).setMeta("pointer", true));
+                  view.focus();
+                  return true;
+                },
               },
             }),
           ];
