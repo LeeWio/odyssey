@@ -53,4 +53,6 @@ export const RICH_TEXT_PROSE_CLASS_NAME = [
   "[&_[data-youtube-video]]:aspect-video [&_[data-youtube-video]]:max-w-full [&_[data-youtube-video]_iframe]:h-full [&_[data-youtube-video]_iframe]:w-full",
   "[&_[data-type=block-math]]:overflow-x-auto [&_[data-type=block-math]]:py-4 [&_[data-type=block-math]]:text-center [&_.katex-display]:m-0",
   "[&[contenteditable=false]_.ProseMirror-selectednode]:rounded-none! [&[contenteditable=false]_.ProseMirror-selectednode]:outline-none!",
+  // Tiptap floats the placeholder and gives it height 0, so it paints over the next block.
+  "[&_.is-empty:before]:float-none! [&_.is-empty:before]:block!",
 ].join(" ");
