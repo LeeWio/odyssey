@@ -31,7 +31,7 @@ describe("EditorPlaceholder", () => {
     editor.destroy();
   });
 
-  it("keeps the document prompt on the empty paragraph when a code block is selected", () => {
+  it("hides the document prompt once a code block is inserted", () => {
     const editor = editorWith(
       {
         type: "doc",
@@ -40,15 +40,11 @@ describe("EditorPlaceholder", () => {
       [CodeBlockTextSchema]
     );
     editor.commands.setTextSelection(1);
-    const labeled = [...editor.view.dom.querySelectorAll("[data-placeholder]")].filter((node) =>
-      node.getAttribute("data-placeholder")
-    );
-    expect(labeled.map((node) => node.getAttribute("data-placeholder"))).toEqual(["Start writing"]);
-    expect(labeled.every((node) => node.tagName === "P")).toBe(true);
+    expect(placeholderText(editor).filter(Boolean)).toEqual([]);
     editor.destroy();
   });
 
-  it("keeps the prompt on a later empty paragraph after writing starts", () => {
+  it("hides the prompt on a later empty paragraph after writing starts", () => {
     const editor = editorWith({
       type: "doc",
       content: [
@@ -57,7 +53,7 @@ describe("EditorPlaceholder", () => {
       ],
     });
     editor.commands.setTextSelection(8);
-    expect(placeholderText(editor)).toEqual(["Start writing"]);
+    expect(placeholderText(editor).filter(Boolean)).toEqual([]);
     editor.destroy();
   });
 

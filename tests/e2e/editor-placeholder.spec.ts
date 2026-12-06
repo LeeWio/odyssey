@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Editor } from "@tiptap/core";
 
-test("document prompt stays on the paragraph when a code block is selected", async ({ page }) => {
+test("document prompt disappears after a code block is inserted", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 });
   await page.addInitScript(() => {
     localStorage.setItem("odyssey_theme_variant", "glass");
@@ -36,38 +36,6 @@ test("document prompt stays on the paragraph when a code block is selected", asy
     });
     editor.commands.setTextSelection(1);
   });
-  const labeled = body.locator("[data-placeholder]");
-  await expect(labeled).toHaveCount(2);
-  const overlap = await body.evaluate((el) => {
-    const prompts = [...el.querySelectorAll("[data-placeholder]")];
-    const code = el.querySelector("[data-code-widget]")!.getBoundingClientRect();
-    const cell = el.querySelector("td, th");
-    return {
-      labels: prompts.map((node) => node.getAttribute("data-placeholder")),
-      tags: prompts.map((node) => node.tagName),
-      overlaps: prompts.some((node) => {
-        const box = node.getBoundingClientRect();
-        return (
-          box.top < code.bottom &&
-          box.bottom > code.top &&
-          box.left < code.right &&
-          box.right > code.left
-        );
-      }),
-      inCode: Boolean(
-        el.querySelector("[data-code-widget] [data-placeholder], pre[data-placeholder]")
-      ),
-      cellLabeled: Boolean(
-        cell?.querySelector("[data-placeholder]") || cell?.hasAttribute("data-placeholder")
-      ),
-    };
-  });
-  expect(overlap.labels).toEqual([
-    "Start writing, or type / to insert a block.",
-    "Start writing, or type / to insert a block.",
-  ]);
-  expect(overlap.tags).toEqual(["P", "P"]);
-  expect(overlap.overlaps).toBe(false);
-  expect(overlap.inCode).toBe(false);
-  expect(overlap.cellLabeled).toBe(false);
+  await expect(body.locator("[data-placeholder]")).toHaveCount(0);
+  await expect(body).not.toContainText("Start writing, or type / to insert a block.");
 });
