@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.288.4](https://github.com/LeeWio/odyssey/compare/v1.288.3...v1.288.4) (2026-12-06)
+
+
+### Bug Fixes
+
+* **editor:** show the writing hint only in an empty article ([#305](https://github.com/LeeWio/odyssey/issues/305)) ([53841b6](https://github.com/LeeWio/odyssey/commit/53841b6be6953868829d405ab18135d608fc0592))
+
 ## [1.288.3](https://github.com/LeeWio/odyssey/compare/v1.288.2...v1.288.3) (2026-12-06)
 
 
