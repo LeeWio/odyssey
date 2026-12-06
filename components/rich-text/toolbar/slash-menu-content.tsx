@@ -60,29 +60,31 @@ export function SlashMenuContent({
     >
       {hasItems ? (
         <>
-          <div className="flex min-h-0">
+          <div className="flex min-h-0 max-sm:flex-col">
             {!query && (
               <div
                 role="group"
                 aria-label={t("categories")}
-                className="bg-default/50 flex w-24 shrink-0 flex-col gap-0.5 overflow-y-auto p-1.5"
+                className="bg-default/50 flex w-24 shrink-0 flex-col gap-0.5 overflow-y-auto p-1.5 max-sm:w-full max-sm:flex-row max-sm:overflow-x-auto"
               >
-                {slashGroups.map((group) => (
-                  <Button
-                    key={group}
-                    size="sm"
-                    variant={selected?.group === group ? "secondary" : "ghost"}
-                    aria-pressed={selected?.group === group}
-                    preventFocusOnPress
-                    className="w-full justify-start px-2.5 pointer-coarse:min-h-10"
-                    onPress={() => {
-                      setSelectedIndex(items.findIndex((item) => item.group === group));
-                      editor.view.focus();
-                    }}
-                  >
-                    {t(`groups.${group}`)}
-                  </Button>
-                ))}
+                {slashGroups
+                  .filter((group) => items.some((item) => item.group === group))
+                  .map((group) => (
+                    <Button
+                      key={group}
+                      size="sm"
+                      variant={selected?.group === group ? "secondary" : "ghost"}
+                      aria-pressed={selected?.group === group}
+                      preventFocusOnPress
+                      className="justify-start px-2.5 max-sm:flex-1 pointer-coarse:min-h-11"
+                      onPress={() => {
+                        setSelectedIndex(items.findIndex((item) => item.group === group));
+                        editor.view.focus();
+                      }}
+                    >
+                      {t(`groups.${group}`)}
+                    </Button>
+                  ))}
               </div>
             )}
             <ScrollShadow

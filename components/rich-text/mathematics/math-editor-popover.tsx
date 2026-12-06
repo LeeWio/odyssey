@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { MathOperations, Text } from "@gravity-ui/icons";
 import { Button, FieldError, Label, Popover, Surface, TextArea, TextField } from "@heroui/react";
 import { Segment } from "@heroui-pro/react/segment";
@@ -76,6 +77,7 @@ export function MathEditorPanel({
   onDelete,
   onSubmit,
 }: MathEditorPanelProps) {
+  const t = useTranslations("EditorDraft.math");
   const [kind, setKind] = useState<MathKind>(initialKind);
   const [latex, setLatex] = useState(initialLatex);
   const sourceRef = useRef<HTMLTextAreaElement>(null);
@@ -115,7 +117,7 @@ export function MathEditorPanel({
     <div className="flex flex-col gap-3">
       {allowKindChange && (
         <Segment
-          aria-label="Formula type"
+          aria-label={t("kind")}
           className="w-full"
           selectedKey={kind}
           size="sm"
@@ -125,11 +127,11 @@ export function MathEditorPanel({
         >
           <Segment.Item id="inline">
             <Text aria-hidden="true" />
-            Inline
+            {t("inline")}
           </Segment.Item>
           <Segment.Item id="block">
             <MathOperations aria-hidden="true" />
-            Block
+            {t("block")}
           </Segment.Item>
         </Segment>
       )}
@@ -147,7 +149,7 @@ export function MathEditorPanel({
           autoCapitalize="off"
           autoComplete="off"
           className="max-h-40 resize-y font-mono"
-          placeholder="Enter LaTeX"
+          placeholder={t("input")}
           rows={2}
           spellCheck={false}
           onKeyDown={(event) => {
@@ -161,9 +163,9 @@ export function MathEditorPanel({
             }
           }}
         />
-        <section aria-label="Formula preview" className="mt-2 flex min-w-0 flex-col gap-1">
+        <section aria-label={t("previewLabel")} className="mt-2 flex min-w-0 flex-col gap-1">
           <div className="flex min-h-8 items-center justify-between gap-2">
-            <h3 className="text-sm font-medium">Preview</h3>
+            <h3 className="text-sm font-medium">{t("preview")}</h3>
             {!normalizedLatex && (
               <Button
                 size="sm"
@@ -173,7 +175,7 @@ export function MathEditorPanel({
                   sourceRef.current?.focus();
                 }}
               >
-                Use example
+                {t("example")}
               </Button>
             )}
           </div>
@@ -196,12 +198,12 @@ export function MathEditorPanel({
       <div className="flex items-center justify-end gap-2">
         {onDelete && (
           <Button className="mr-auto" size="sm" variant="danger-soft" onPress={onDelete}>
-            Delete
+            {t("delete")}
           </Button>
         )}
         {onCancel && (
           <Button size="sm" variant="ghost" onPress={onCancel}>
-            Cancel
+            {t("cancel")}
           </Button>
         )}
         <Button isDisabled={!canSubmit} size="sm" onPress={submit}>

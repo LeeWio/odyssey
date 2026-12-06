@@ -1,8 +1,10 @@
 "use client";
 
-import { Chip, Link, Surface, Typography, toast } from "@heroui/react";
+import { useTranslations } from "next-intl";
+import { Link, Surface, Typography, toast } from "@heroui/react";
 import { DropZone, ItemCard } from "@heroui-pro/react";
 import { Icon } from "@iconify/react";
+import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import type { DropZoneProps } from "react-aria-components";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -40,7 +42,14 @@ function getFileExtension(fileName: string): string {
   return extension && extension !== fileName ? extension.toUpperCase() : "FILE";
 }
 
-export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: NodeViewProps) {
+export function MediaNodeView({
+  deleteNode,
+  editor,
+  getPos,
+  node,
+  updateAttributes,
+}: NodeViewProps) {
+  const t = useTranslations("EditorDraft.media");
   const kind = node.type.name as Exclude<MediaKind, "image">;
   const src = typeof node.attrs.src === "string" ? node.attrs.src : "";
   const fileName = typeof node.attrs.fileName === "string" ? node.attrs.fileName : "";
@@ -60,10 +69,10 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
         activeUploadRef.current = null;
       }
       clearMediaUpload(editor, id);
-      if (removeEmptyNode) deleteNode();
+      if (removeEmptyNode && !src) deleteNode();
       else updateAttributes({ uploadId: null });
     },
-    [deleteNode, editor, updateAttributes]
+    [deleteNode, editor, src, updateAttributes]
   );
 
   const beginUpload = useCallback(
@@ -99,13 +108,13 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
         });
       } catch {
         if (activeUploadRef.current !== activeUpload) return;
-        failMediaUpload(editor, id, "Upload failed. Try again.");
+        failMediaUpload(editor, id, t("failure"));
         refreshUpload();
       } finally {
         if (activeUploadRef.current === activeUpload) activeUploadRef.current = null;
       }
     },
-    [editor, refreshUpload, updateAttributes, uploadFile]
+    [editor, refreshUpload, updateAttributes, uploadFile, t]
   );
 
   useEffect(() => {
@@ -150,14 +159,21 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
         toast.warning(validationError);
       }
       updateAttributes({
-        fileName: file.name,
-        fileSize: file.size,
-        mimeType: file.type,
+        ...(!src && { fileName: file.name, fileSize: file.size, mimeType: file.type }),
         uploadId: id,
       });
+      // A file chooser leaves its atom selected. Put the caret in the next text
+      // block so typing during replacement cannot overwrite the pending file.
+      const { selection, doc } = editor.state;
+      if (src && selection instanceof NodeSelection && selection.from === getPos()) {
+        const caret =
+          TextSelection.findFrom(doc.resolve(selection.to), 1, true) ??
+          TextSelection.findFrom(doc.resolve(selection.from), -1, true);
+        if (caret) editor.view.dispatch(editor.state.tr.setSelection(caret));
+      }
       refreshUpload();
     },
-    [editor, kind, refreshUpload, updateAttributes]
+    [editor, getPos, kind, src, refreshUpload, updateAttributes]
   );
 
   const handleSelect = useCallback(
@@ -179,9 +195,8 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
   const pendingUpload = uploadId ? getMediaUpload(editor, uploadId) : null;
   const isUploading = pendingUpload?.status === "uploading";
   const isFailed = pendingUpload?.status === "failed";
-  const label = kind === "audio" ? "audio file" : "attachment";
 
-  if (!src) {
+  if (!src || (editor.isEditable && pendingUpload)) {
     const isDisabled = !editor.isEditable || isUploading;
     const acceptedTypes = kind === "audio" ? [...ACCEPTED_AUDIO_TYPES].join(",") : undefined;
 
@@ -193,7 +208,7 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
             className="flex min-h-24 items-center justify-center rounded-2xl px-4"
           >
             <Typography color="muted" type="body-sm">
-              {kind === "audio" ? "Audio unavailable" : "Attachment unavailable"}
+              {t(kind === "audio" ? "audioUnavailable" : "attachmentUnavailable")}
             </Typography>
           </Surface>
         </NodeViewWrapper>
@@ -211,13 +226,11 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
                   icon={kind === "audio" ? "gravity-ui:music-note" : "gravity-ui:paperclip"}
                 />
               </DropZone.Icon>
-              <DropZone.Label>Add an {label}</DropZone.Label>
+              <DropZone.Label>{t(kind === "audio" ? "addAudio" : "addAttachment")}</DropZone.Label>
               <DropZone.Description>
-                {kind === "audio"
-                  ? "MP3, M4A, AAC, WAV, FLAC, OGG, or WebM up to 50 MB."
-                  : "Upload a file up to 50 MB."}
+                {t(kind === "audio" ? "audioTypes" : "attachmentTypes")}
               </DropZone.Description>
-              <DropZone.Trigger isDisabled={isDisabled}>Select file</DropZone.Trigger>
+              <DropZone.Trigger isDisabled={isDisabled}>{t("select")}</DropZone.Trigger>
             </DropZone.Area>
           )}
           <DropZone.Input accept={acceptedTypes} disabled={isDisabled} onSelect={handleSelect} />
@@ -231,11 +244,11 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
                   <DropZone.FileName>{pendingUpload.file.name}</DropZone.FileName>
                   <DropZone.FileMeta>
                     {formatFileSize(pendingUpload.file.size)} ·{" "}
-                    {pendingUpload.error ?? "Uploading…"}
+                    {pendingUpload.error ?? t("uploading")}
                   </DropZone.FileMeta>
                   {isUploading && (
                     <DropZone.FileProgress
-                      aria-label={`Uploading ${pendingUpload.file.name}`}
+                      aria-label={t("progress", { name: pendingUpload.file.name })}
                       isIndeterminate
                     >
                       <DropZone.FileProgressTrack>
@@ -246,12 +259,12 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
                 </DropZone.FileInfo>
                 {isFailed && (
                   <DropZone.FileRetryTrigger
-                    aria-label={`Retry uploading ${pendingUpload.file.name}`}
+                    aria-label={t("retry", { name: pendingUpload.file.name })}
                     onPress={() => void beginUpload(uploadId!, true)}
                   />
                 )}
                 <DropZone.FileRemoveTrigger
-                  aria-label={`Remove ${pendingUpload.file.name}`}
+                  aria-label={t("remove", { name: pendingUpload.file.name })}
                   onPress={() => cancelUpload(uploadId!, true)}
                 />
               </DropZone.FileItem>
@@ -264,6 +277,19 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
 
   return (
     <NodeViewWrapper contentEditable={false} data-drag-handle>
+      {editor.isEditable && (
+        <input
+          type="file"
+          hidden
+          data-replace-media
+          accept={kind === "audio" ? [...ACCEPTED_AUDIO_TYPES].join(",") : undefined}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.item(0);
+            event.currentTarget.value = "";
+            if (file) queueUpload(file);
+          }}
+        />
+      )}
       {kind === "audio" ? (
         <div className="flex w-full flex-col gap-2">
           <ItemCard variant="secondary" className="w-full">
@@ -271,16 +297,11 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
               <Icon aria-hidden="true" icon="gravity-ui:music-note" />
             </ItemCard.Icon>
             <ItemCard.Content>
-              <ItemCard.Title>{fileName || "Audio"}</ItemCard.Title>
+              <ItemCard.Title>{fileName || t("audio")}</ItemCard.Title>
               {fileSize > 0 ? (
                 <ItemCard.Description>{formatFileSize(fileSize)}</ItemCard.Description>
               ) : null}
             </ItemCard.Content>
-            <ItemCard.Action>
-              <Chip size="sm" variant="soft">
-                Audio
-              </Chip>
-            </ItemCard.Action>
           </ItemCard>
           <Surface variant="secondary" className="rounded-2xl p-3">
             <audio className="w-full" controls preload="metadata" src={src}>
@@ -294,17 +315,14 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
             <Icon aria-hidden="true" icon="gravity-ui:paperclip" />
           </ItemCard.Icon>
           <ItemCard.Content>
-            <ItemCard.Title>{fileName || "Attachment"}</ItemCard.Title>
+            <ItemCard.Title>{fileName || t("attachment")}</ItemCard.Title>
             {fileSize > 0 ? (
               <ItemCard.Description>{formatFileSize(fileSize)}</ItemCard.Description>
             ) : (
-              <ItemCard.Description>Downloadable file</ItemCard.Description>
+              <ItemCard.Description>{t("downloadable")}</ItemCard.Description>
             )}
           </ItemCard.Content>
           <ItemCard.Action>
-            <Chip className="me-1" size="sm" variant="soft">
-              File
-            </Chip>
             <Link
               className="text-sm font-medium"
               download={fileName || true}
@@ -312,7 +330,7 @@ export function MediaNodeView({ deleteNode, editor, node, updateAttributes }: No
               rel="noopener noreferrer"
               target="_blank"
             >
-              Download
+              {t("download")}
             </Link>
           </ItemCard.Action>
         </ItemCard>

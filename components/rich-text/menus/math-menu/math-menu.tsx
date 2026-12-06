@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import { isNodeSelection } from "@tiptap/core";
 import { useCallback } from "react";
@@ -20,6 +21,7 @@ const EMPTY_MATH_SELECTION: MathSelectionState = {
 const mathMenuPosition = { shift: { crossAxis: true, padding: 12 } };
 
 export function MathMenu() {
+  const t = useTranslations("EditorDraft.math");
   const { editor, isReadOnly } = useRichTextEditor();
   const mathSelection =
     useRichTextEditorState(
@@ -63,7 +65,7 @@ export function MathMenu() {
 
   return (
     <BubbleMenu
-      aria-label="Formula actions"
+      aria-label={t("actions")}
       options={mathMenuPosition}
       pluginKey="math-menu"
       shouldShow={shouldShow}
@@ -71,7 +73,7 @@ export function MathMenu() {
       {mathSelection.kind && (
         <div className="flex max-h-[calc(100dvh-2rem)] w-88 max-w-[calc(100dvw-2rem)] flex-col gap-3 overflow-y-auto p-2">
           <h2 className="text-base font-semibold">
-            {mathSelection.kind === "inline" ? "Edit inline formula" : "Edit block formula"}
+            {t(mathSelection.kind === "inline" ? "editInline" : "editBlock")}
           </h2>
           <MathEditorPanel
             key={`${mathSelection.kind}:${mathSelection.latex}`}
@@ -79,7 +81,7 @@ export function MathMenu() {
             autoFocus={false}
             initialKind={mathSelection.kind}
             initialLatex={mathSelection.latex}
-            submitLabel="Update"
+            submitLabel={t("update")}
             onDelete={() => editor?.chain().focus().deleteSelection().run()}
             onSubmit={({ kind, latex }) => {
               if (!editor) return false;

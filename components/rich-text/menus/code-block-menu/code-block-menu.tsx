@@ -139,8 +139,11 @@ function CodeBlockMenuActions({
       <RichTextEditor.ToolbarGroup aria-label={t("snippets")} className="shrink-0">
         <Dropdown>
           <Tooltip>
-            <Button size="sm" variant="ghost" isIconOnly aria-label={t("snippets")}>
+            <Button size="sm" variant="ghost" aria-label={t("snippets")}>
               <Files aria-hidden="true" />
+              <span className="max-w-20 truncate max-[420px]:max-w-14">
+                {getSnippetLabel(file, t("untitled"))}
+              </span>
             </Button>
             <Tooltip.Content>{t("filesMenu")}</Tooltip.Content>
           </Tooltip>

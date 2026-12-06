@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Button,
   ColorArea,
@@ -50,19 +51,20 @@ const colorChannels: Record<ColorSpace, ColorChannel[]> = {
 };
 
 function HighlightColorFields() {
+  const t = useTranslations("EditorDraft.color");
   const [space, setSpace] = useState<ColorSpace>("hsl");
 
   return (
     <>
       <ColorSlider channel="hue" colorSpace="hsb" className="w-full">
-        <Label>Hue</Label>
+        <Label>{t("hue")}</Label>
         <ColorSlider.Output />
         <ColorSlider.Track>
           <ColorSlider.Thumb />
         </ColorSlider.Track>
       </ColorSlider>
       <Select
-        aria-label="Highlight color space"
+        aria-label={t("space")}
         fullWidth
         value={space}
         variant="secondary"
@@ -115,9 +117,10 @@ export function ColorFormattingPopover({
   onTextColorChange: (value: string) => void;
   onHighlightColorChange: (value: string) => void;
 }) {
+  const t = useTranslations("EditorDraft.color");
   const [target, setTarget] = useState<"text" | "highlight">("text");
   const isHighlight = target === "highlight";
-  const label = isHighlight ? "Highlight" : "Text color";
+  const label = t(isHighlight ? "highlight" : "textColor");
   const value = isHighlight ? highlightColor || "#ffffff" : textColor || "#000000";
   const presets = isHighlight ? highlightPresets : textPresets;
   const onChange = isHighlight ? onHighlightColorChange : onTextColorChange;
@@ -133,15 +136,15 @@ export function ColorFormattingPopover({
   return (
     <Popover>
       <Tooltip>
-        <Button isIconOnly size="sm" variant="ghost" aria-label="Color formatting">
+        <Button isIconOnly size="sm" variant="ghost" aria-label={t("heading")}>
           <Icon icon="gravity-ui:palette" aria-hidden="true" />
         </Button>
-        <Tooltip.Content>Color</Tooltip.Content>
+        <Tooltip.Content>{t("color")}</Tooltip.Content>
       </Tooltip>
       <Popover.Content placement="bottom end" className="w-64">
-        <Popover.Dialog aria-label="Color formatting" className="flex flex-col items-center gap-3">
+        <Popover.Dialog aria-label={t("heading")} className="flex flex-col items-center gap-3">
           <Segment
-            aria-label="Color target"
+            aria-label={t("target")}
             className="w-full"
             selectedKey={target}
             size="sm"
@@ -151,11 +154,11 @@ export function ColorFormattingPopover({
           >
             <Segment.Item id="text">
               <Icon icon="lucide:baseline" aria-hidden="true" />
-              Text
+              {t("text")}
             </Segment.Item>
             <Segment.Item id="highlight">
               <Icon icon="lucide:highlighter" aria-hidden="true" />
-              Highlight
+              {t("highlight")}
             </Segment.Item>
           </Segment>
 
@@ -164,7 +167,11 @@ export function ColorFormattingPopover({
             value={parseColor(value)}
             onChange={(color) => onChange(color.toString("hex"))}
           >
-            <ColorSwatchPicker aria-label={`${label} presets`} size="xs" className="justify-center">
+            <ColorSwatchPicker
+              aria-label={t("presets", { label })}
+              size="xs"
+              className="justify-center"
+            >
               {presets.map((color) => (
                 <ColorSwatchPicker.Item key={color} color={color}>
                   <ColorSwatchPicker.Swatch />
@@ -173,7 +180,7 @@ export function ColorFormattingPopover({
             </ColorSwatchPicker>
 
             <ColorArea
-              aria-label={`${label} area`}
+              aria-label={t("area", { label })}
               colorSpace="hsb"
               xChannel="saturation"
               yChannel="brightness"
@@ -187,7 +194,7 @@ export function ColorFormattingPopover({
               <>
                 <div className="flex w-full items-center gap-2">
                   <ColorSlider
-                    aria-label="Hue"
+                    aria-label={t("hue")}
                     channel="hue"
                     colorSpace="hsb"
                     className="min-w-0 flex-1"
@@ -199,18 +206,18 @@ export function ColorFormattingPopover({
                   <Tooltip>
                     <Button
                       isIconOnly
-                      aria-label="Shuffle color"
+                      aria-label={t("shuffle")}
                       size="sm"
                       variant="ghost"
                       onPress={shuffleTextColor}
                     >
                       <Icon icon="gravity-ui:shuffle" aria-hidden="true" />
                     </Button>
-                    <Tooltip.Content>Shuffle color</Tooltip.Content>
+                    <Tooltip.Content>{t("shuffle")}</Tooltip.Content>
                   </Tooltip>
                 </div>
 
-                <ColorField aria-label="Text color hex value" fullWidth>
+                <ColorField aria-label={t("hex")} fullWidth>
                   <ColorField.Group variant="secondary">
                     <ColorField.Prefix>
                       <ColorSwatch size="xs" />

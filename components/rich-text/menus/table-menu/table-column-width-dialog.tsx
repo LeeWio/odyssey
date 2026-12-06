@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Description, FieldError, Form, Label, Modal, NumberField } from "@heroui/react";
 import type { Editor, EditorEvents } from "@tiptap/core";
 import { TableMap } from "@tiptap/pm/tables";
@@ -34,6 +35,7 @@ export function TableColumnWidthDialog({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("EditorDraft.tableActions.widthDialog");
   const [info] = useState(() => selectedColumnWidth(editor, widthRect(target)));
   const [value, setValue] = useState(info.value ?? NaN);
   const [error, setError] = useState<string>();
@@ -41,7 +43,7 @@ export function TableColumnWidthDialog({
   const committed = useRef(value);
   const input = useRef<HTMLInputElement>(null);
   const valid = (width: number) => Number.isSafeInteger(width) && width >= info.minimum;
-  const message = `Enter a whole number of at least ${info.minimum} pixels.`;
+  const message = t("error", { minimum: info.minimum });
 
   const dismiss = useCallback(() => {
     onClose();
@@ -82,9 +84,7 @@ export function TableColumnWidthDialog({
         if (editor.isDestroyed) return;
         dismiss();
         editor.view.dispatch(
-          editor.state.tr
-            .setMeta(TABLE_ACTION_STATUS, "Column selection changed. Reopen column widths.")
-            .setMeta("addToHistory", false)
+          editor.state.tr.setMeta(TABLE_ACTION_STATUS, t("changed")).setMeta("addToHistory", false)
         );
       });
     };
@@ -99,7 +99,7 @@ export function TableColumnWidthDialog({
       editor.off("update", editable);
       editor.off("destroy", onClose);
     };
-  }, [editor, isOpen, info.count, dismiss, onClose]);
+  }, [editor, isOpen, info.count, dismiss, onClose, t]);
 
   return (
     <Modal>
@@ -110,9 +110,9 @@ export function TableColumnWidthDialog({
         }}
       >
         <Modal.Container size="xs">
-          <Modal.Dialog aria-label="Column width">
+          <Modal.Dialog aria-label={t("title")}>
             <Modal.Header>
-              <Modal.Heading>Column width</Modal.Heading>
+              <Modal.Heading>{t("title")}</Modal.Heading>
             </Modal.Header>
             <Form
               onSubmit={(event) => {
@@ -156,28 +156,27 @@ export function TableColumnWidthDialog({
                     setError(undefined);
                   }}
                 >
-                  <Label>Width (px)</Label>
+                  <Label>{t("field")}</Label>
                   <NumberField.Group>
                     <NumberField.DecrementButton />
                     <NumberField.Input
                       ref={input}
-                      placeholder={info.value === undefined ? "Mixed" : undefined}
+                      placeholder={info.value === undefined ? t("mixed") : undefined}
                     />
                     <NumberField.IncrementButton />
                   </NumberField.Group>
                   <Description>
-                    {info.value === undefined ? "Selected columns have different widths. " : ""}
-                    Applies to {info.count} selected {info.count === 1 ? "column" : "columns"}.
-                    Minimum {info.minimum} px. Arrow keys adjust by 1 px.
+                    {info.value === undefined && t("mixedHint") + " "}
+                    {t("hint", { count: info.count, minimum: info.minimum })}
                   </Description>
                   <FieldError>{error}</FieldError>
                 </NumberField>
               </Modal.Body>
               <Modal.Footer>
                 <Button variant="secondary" onPress={dismiss}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
-                <Button type="submit">Apply</Button>
+                <Button type="submit">{t("apply")}</Button>
               </Modal.Footer>
             </Form>
           </Modal.Dialog>

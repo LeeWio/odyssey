@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   ArrowDown,
   ArrowLeft,
@@ -62,7 +63,7 @@ const palette = [
 function colorOptions(attribute: "cellTextColor" | "cellBackgroundColor") {
   const isText = attribute === "cellTextColor";
   return palette.map(([name, text, background]) => ({
-    label: `${name} ${isText ? "text" : "background"}`,
+    label: name,
     value: isText ? text : background,
     icon: isText ? LetterAUnderline : BucketPaint,
   }));
@@ -130,6 +131,7 @@ export function TableActionList({
   onClose,
   onEditWidth,
 }: TableActionListProps) {
+  const t = useTranslations("EditorDraft.tableActions");
   const { common, allHeaders } = selectionFormat(editor);
   const narrow = useMediaQuery("(max-width: 600px)");
   const row = kind === "row";
@@ -137,8 +139,7 @@ export function TableActionList({
   const rect =
     axis && editor.state.selection instanceof CellSelection ? selectedRect(editor.state) : null;
   const count = rect ? (row ? rect.bottom - rect.top : rect.right - rect.left) : 1;
-  const noun = row ? "row" : "column";
-  const scope = count > 1 ? `${count} ${noun}s` : noun;
+  const scope = t(row ? "rowScope" : "columnScope", { count });
   const canSplit = !axis && applyTableAction(editor, kind, "split", false);
   const canMerge = !axis && applyTableAction(editor, kind, "merge", false);
   const atStart = rect && (row ? rect.top === 0 : rect.left === 0);
@@ -173,35 +174,44 @@ export function TableActionList({
       return (
         <Dropdown.Section
           key={attribute}
-          aria-label={title}
+          aria-label={t(`labels.${title}`)}
           selectionMode="single"
-          selectedKeys={current ? [current.label] : []}
+          selectedKeys={current ? [`${attribute}-${current.label}`] : []}
         >
-          <Header>{title}</Header>
-          {options.map(({ label, value, icon: Icon }) => (
-            <Dropdown.Item
-              key={label}
-              id={label}
-              textValue={label}
-              onAction={() => onAction({ attribute, value })}
-            >
-              {attribute === "cellBackgroundColor" && value ? (
-                <span
-                  aria-hidden="true"
-                  className="size-4 rounded-sm border border-current/15"
-                  style={{ backgroundColor: value }}
-                />
-              ) : (
-                <Icon
-                  aria-hidden="true"
-                  className="size-4"
-                  style={attribute === "cellTextColor" && value ? { color: value } : undefined}
-                />
-              )}
-              <Label>{label}</Label>
-              <Dropdown.ItemIndicator />
-            </Dropdown.Item>
-          ))}
+          <Header>{t(`labels.${title}`)}</Header>
+          {options.map(({ label, value, icon: Icon }) => {
+            const name = t(`labels.${label}`);
+            const text =
+              attribute === "cellTextColor"
+                ? t("textColorValue", { color: name })
+                : attribute === "cellBackgroundColor"
+                  ? t("backgroundValue", { color: name })
+                  : name;
+            return (
+              <Dropdown.Item
+                key={label}
+                id={`${attribute}-${label}`}
+                textValue={text}
+                onAction={() => onAction({ attribute, value })}
+              >
+                {attribute === "cellBackgroundColor" && value ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 rounded-sm border border-current/15"
+                    style={{ backgroundColor: value }}
+                  />
+                ) : (
+                  <Icon
+                    aria-hidden="true"
+                    className="size-4"
+                    style={attribute === "cellTextColor" && value ? { color: value } : undefined}
+                  />
+                )}
+                <Label>{text}</Label>
+                <Dropdown.ItemIndicator />
+              </Dropdown.Item>
+            );
+          })}
         </Dropdown.Section>
       );
     });
@@ -209,88 +219,91 @@ export function TableActionList({
 
   return (
     <div data-table-menu-owner={ownerId}>
+      {rect && (
+        <p className="text-muted px-3 pt-2 text-xs">
+          {count > 1
+            ? t("selected", { scope })
+            : t(row ? "rowIndex" : "columnIndex", { index: (row ? rect.top : rect.left) + 1 })}
+        </p>
+      )}
       <Dropdown.Menu
         key="actions"
         shouldCloseOnSelect
-        aria-label="Table actions"
+        aria-label={t("actions")}
         autoFocus="first"
         onClose={onClose}
         className="w-56 max-w-full"
       >
         {axis && (
           <Dropdown.Section
-            aria-label="Headers"
+            aria-label={t("headers")}
             selectionMode="multiple"
             selectedKeys={allHeaders ? ["header"] : []}
           >
-            <Header>{count > 1 ? `${scope} selected` : "Headers"}</Header>
+            <Header>{t("headers")}</Header>
             {item(
               "header",
-              count > 1 ? `Header ${noun}s` : `Header ${kind}`,
+              t(row ? "headerRow" : "headerColumn", { count }),
               row ? LayoutHeader : LayoutHeaderColumns
             )}
           </Dropdown.Section>
         )}
         {axis && (
-          <Dropdown.Section aria-label="Arrange">
-            <Header>Arrange</Header>
+          <Dropdown.Section aria-label={t("arrange")}>
+            <Header>{t("arrange")}</Header>
             {!atStart &&
               item(
                 "move-before",
-                row ? `Move ${scope} up` : `Move ${scope} left`,
+                row ? t("up", { scope }) : t("left", { scope }),
                 row ? ArrowUp : ArrowLeft
               )}
             {!atEnd &&
               item(
                 "move-after",
-                row ? `Move ${scope} down` : `Move ${scope} right`,
+                row ? t("down", { scope }) : t("right", { scope }),
                 row ? ArrowDown : ArrowRight
               )}
-            {item("insert-before", row ? "Insert row above" : "Insert column left", Plus)}
-            {item("insert-after", row ? "Insert row below" : "Insert column right", Plus)}
-            {item("duplicate", `Duplicate ${scope}`, Copy)}
+            {item("insert-before", row ? t("above") : t("before"), Plus)}
+            {item("insert-after", row ? t("below") : t("after"), Plus)}
+            {item("duplicate", t("duplicate", { scope }), Copy)}
           </Dropdown.Section>
         )}
         {kind === "column" && (
-          <Dropdown.Section aria-label="Sort rows">
-            <Header>Sort rows</Header>
-            {item("sort-asc", "Sort column A–Z", BarsAscendingAlignLeftArrowDown)}
-            {item("sort-desc", "Sort column Z–A", BarsDescendingAlignLeftArrowDown)}
+          <Dropdown.Section aria-label={t("sort")}>
+            <Header>{t("sort")}</Header>
+            {item("sort-asc", t("asc"), BarsAscendingAlignLeftArrowDown)}
+            {item("sort-desc", t("desc"), BarsDescendingAlignLeftArrowDown)}
           </Dropdown.Section>
         )}
         {kind === "column" && (
-          <Dropdown.Section aria-label="Column widths">
-            <Header>Column widths</Header>
-            <Dropdown.Item
-              id="set-column-width"
-              textValue="Set column width…"
-              onAction={onEditWidth}
-            >
+          <Dropdown.Section aria-label={t("widths")}>
+            <Header>{t("widths")}</Header>
+            <Dropdown.Item id="set-column-width" textValue={t("width")} onAction={onEditWidth}>
               <ArrowsExpandHorizontal aria-hidden="true" className="size-4 shrink-0" />
-              <Label>Set column width…</Label>
+              <Label>{t("width")}</Label>
             </Dropdown.Item>
-            {item("distribute-columns", "Distribute columns evenly", ArrowsExpandHorizontal)}
-            {item("fit-columns", "Fit to content", ArrowsExpandHorizontal)}
-            {item("reset-column-widths", "Reset column widths", Eraser)}
+            {item("distribute-columns", t("distribute"), ArrowsExpandHorizontal)}
+            {item("fit-columns", t("fit"), ArrowsExpandHorizontal)}
+            {item("reset-column-widths", t("reset"), Eraser)}
           </Dropdown.Section>
         )}
         {!axis && (canSplit || canMerge) && (
-          <Dropdown.Section aria-label="Cell structure">
-            <Header>Cell structure</Header>
+          <Dropdown.Section aria-label={t("structure")}>
+            <Header>{t("structure")}</Header>
             {canSplit
-              ? item("split", "Split cell", ArrowsExpandHorizontal)
-              : item("merge", "Merge cells", LayoutCellsLarge)}
+              ? item("split", t("split"), ArrowsExpandHorizontal)
+              : item("merge", t("merge"), LayoutCellsLarge)}
           </Dropdown.Section>
         )}
-        <Dropdown.Section aria-label="Formatting">
-          <Header>Formatting</Header>
+        <Dropdown.Section aria-label={t("format")}>
+          <Header>{t("format")}</Header>
           {(["Color", "Alignment"] as const).map((name) => {
             const TriggerIcon = name === "Color" ? BucketPaint : TextAlignLeft;
             return (
               <Dropdown.SubmenuTrigger key={name}>
-                <Dropdown.Item id={name} textValue={name}>
+                <Dropdown.Item id={name} textValue={t(`labels.${name}`)}>
                   <TriggerIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <Label>{name}</Label>
+                  <Label>{t(`labels.${name}`)}</Label>
                   <Dropdown.SubmenuIndicator />
                 </Dropdown.Item>
                 <Dropdown.Popover
@@ -298,7 +311,7 @@ export function TableActionList({
                   className="pointer-events-auto max-h-[min(24rem,75dvh)] w-56 overflow-y-auto data-[exiting=true]:pointer-events-none"
                 >
                   <Dropdown.Menu
-                    aria-label={name}
+                    aria-label={t(`labels.${name}`)}
                     className="max-h-[min(24rem,75dvh)] overflow-y-auto"
                   >
                     {formatSections(name)}
@@ -308,23 +321,23 @@ export function TableActionList({
             );
           })}
         </Dropdown.Section>
-        <Dropdown.Section aria-label="Contents">
-          <Header>Contents</Header>
+        <Dropdown.Section aria-label={t("contents")}>
+          <Header>{t("contents")}</Header>
           {item(
             "clear",
             axis
               ? count > 1
-                ? `Clear contents of ${scope}`
-                : `Clear ${scope} contents`
-              : "Clear contents",
+                ? t("clearMany", { scope })
+                : t("clearOne", { scope })
+              : t("clearCells"),
             Eraser
           )}
         </Dropdown.Section>
         {axis && (
-          <Dropdown.Section aria-label="Delete">
-            <Header>Delete</Header>
-            {item("delete", `Delete ${scope}`, TrashBin, true)}
-            {item("delete-table", "Delete table", TrashBin, true)}
+          <Dropdown.Section aria-label={t("deleteGroup")}>
+            <Header>{t("deleteGroup")}</Header>
+            {item("delete", t("delete", { scope }), TrashBin, true)}
+            {item("delete-table", t("deleteTable"), TrashBin, true)}
           </Dropdown.Section>
         )}
       </Dropdown.Menu>

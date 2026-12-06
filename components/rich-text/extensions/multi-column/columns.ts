@@ -1,6 +1,13 @@
 import type { JSONContent, MarkdownToken } from "@tiptap/core";
 import { Fragment, type Node as ProseMirrorNode, type NodeType } from "@tiptap/pm/model";
-import { NodeSelection, Selection, type EditorState, type Transaction } from "@tiptap/pm/state";
+import {
+  NodeSelection,
+  Plugin,
+  Selection,
+  TextSelection,
+  type EditorState,
+  type Transaction,
+} from "@tiptap/pm/state";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import {
   areEqualColumnWidths,
@@ -224,6 +231,27 @@ declare module "@tiptap/core" {
 export const Columns = ColumnsSchema.extend({
   addNodeView() {
     return ReactNodeViewRenderer(ColumnsNodeView);
+  },
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          handleClick(view, _pos, event) {
+            if (!view.editable || event.shiftKey || !(event.target instanceof Element))
+              return false;
+            const paragraph = event.target.closest("p");
+            if (!paragraph || paragraph.textContent || !paragraph.closest('[data-type="column"]'))
+              return false;
+            // An empty grid track has no text hit target for the native caret.
+            const pos = view.posAtDOM(paragraph, 0);
+            view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+            view.focus();
+            return true;
+          },
+        },
+      }),
+    ];
   },
 
   addKeyboardShortcuts() {

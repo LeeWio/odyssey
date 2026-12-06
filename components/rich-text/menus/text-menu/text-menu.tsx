@@ -1,5 +1,4 @@
-import { BroomMotion } from "@gravity-ui/icons";
-import { Button, Tooltip } from "@heroui/react";
+import { useTranslations } from "next-intl";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { Icon } from "@iconify/react";
 import { BlockTypeSelector } from "../../toolbar/block-type-selector";
@@ -16,6 +15,7 @@ const toolbarGroupClassName = "shrink-0 max-[380px]:gap-0";
 const toolbarDividerClassName = "max-[600px]:hidden";
 
 export function TextMenu() {
+  const t = useTranslations("EditorDraft");
   const states = useTextMenuStates();
   const commands = useRichTextCommands();
 
@@ -27,11 +27,11 @@ export function TextMenu() {
       toolbarProps={{
         // The bubble provides the Glass backdrop for its ghost toggle buttons.
         className:
-          "max-w-[calc(100dvw-1.25rem)] max-[600px]:grid! max-[600px]:grid-flow-row max-[600px]:grid-cols-2 max-[600px]:gap-x-2! [&_.toggle-button--ghost]:backdrop-filter-none!",
+          "max-w-[calc(100dvw-1.25rem)] flex-wrap! justify-center gap-0.5! [&_.toggle-button--ghost]:backdrop-filter-none!",
       }}
     >
       <RichTextEditor.ToolbarGroup
-        aria-label="Typography controls"
+        aria-label={t("formatting.typography")}
         className={toolbarGroupClassName}
       >
         <BlockTypeSelector compact />
@@ -49,48 +49,27 @@ export function TextMenu() {
 
       <RichTextEditor.ToolbarSeparator orientation="vertical" className={toolbarDividerClassName} />
 
-      <RichTextEditor.ToolbarGroup aria-label="Inline styles" className={toolbarGroupClassName}>
-        <RichTextEditor.ToggleButton command="bold" tooltip="Bold">
-          <Icon aria-hidden="true" icon="gravity-ui:bold" />
-        </RichTextEditor.ToggleButton>
-        <RichTextEditor.ToggleButton command="italic" tooltip="Italic">
-          <Icon aria-hidden="true" icon="gravity-ui:italic" />
-        </RichTextEditor.ToggleButton>
-        <RichTextEditor.ToggleButton command="underline" tooltip="Underline">
-          <Icon aria-hidden="true" icon="gravity-ui:underline" />
-        </RichTextEditor.ToggleButton>
-      </RichTextEditor.ToolbarGroup>
-
-      <RichTextEditor.ToolbarSeparator orientation="vertical" className={toolbarDividerClassName} />
-
       <RichTextEditor.ToolbarGroup
-        aria-label="Additional inline formatting"
+        aria-label={t("toolbar.format")}
         className={toolbarGroupClassName}
       >
-        <RichTextEditor.ToggleButton command="strike" tooltip="Strikethrough">
-          <Icon aria-hidden="true" icon="gravity-ui:strikethrough" />
+        <RichTextEditor.ToggleButton
+          command="bold"
+          aria-label={t("toolbar.bold")}
+          tooltip={t("toolbar.bold")}
+        >
+          <Icon aria-hidden="true" icon="gravity-ui:bold" />
         </RichTextEditor.ToggleButton>
-        <RichTextEditor.ToggleButton command="code" tooltip="Inline code">
-          <Icon aria-hidden="true" icon="gravity-ui:code" />
+        <RichTextEditor.ToggleButton
+          command="italic"
+          aria-label={t("toolbar.italic")}
+          tooltip={t("toolbar.italic")}
+        >
+          <Icon aria-hidden="true" icon="gravity-ui:italic" />
         </RichTextEditor.ToggleButton>
-        <Tooltip>
-          <Button
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            aria-label="Convert to formula"
-            onPress={commands.convertSelectionToInlineMath}
-          >
-            <Icon aria-hidden="true" icon="gravity-ui:function" />
-          </Button>
-          <Tooltip.Content>Convert to formula</Tooltip.Content>
-        </Tooltip>
       </RichTextEditor.ToolbarGroup>
-
-      <RichTextEditor.ToolbarSeparator orientation="vertical" className={toolbarDividerClassName} />
-
       <RichTextEditor.ToolbarGroup
-        aria-label="Link, color, and formatting actions"
+        aria-label={t("toolbar.moreFormat")}
         className={toolbarGroupClassName}
       >
         <LinkPopover />
@@ -100,13 +79,6 @@ export function TextMenu() {
           onTextColorChange={commands.setTextColor}
           onHighlightColorChange={commands.setBackgroundColor}
         />
-        <RichTextEditor.ActionButton
-          action="clearFormatting"
-          tooltip="Clear formatting"
-          variant="ghost"
-        >
-          <BroomMotion aria-hidden="true" />
-        </RichTextEditor.ActionButton>
         <MoreFormattingMenu states={states} commands={commands} />
       </RichTextEditor.ToolbarGroup>
     </BubbleMenu>

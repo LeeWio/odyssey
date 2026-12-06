@@ -192,7 +192,7 @@ export const Callout = Node.create({
           lang: language,
           contenteditable: "false",
           class:
-            "mb-2 flex items-center gap-2.5 text-base leading-6 font-semibold text-(--callout-tone) select-none",
+            "mb-2 flex w-fit items-center gap-2.5 text-base leading-6 font-semibold text-(--callout-tone) select-none",
         },
         [
           "span",

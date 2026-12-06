@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Button, Label, Popover, Surface, cn } from "@heroui/react";
-import { LayoutHeaderCellsLargeFill } from "@gravity-ui/icons";
+import { LayoutCellsLarge } from "@gravity-ui/icons";
 import { useReducedMotion } from "motion/react";
 import { useState, type KeyboardEvent } from "react";
 
@@ -89,7 +89,7 @@ export function TableSelector({ onSelect }: TableSelectorProps) {
   return (
     <Popover isOpen={isOpen} onOpenChange={handleOpenChange}>
       <Button aria-label={t("toolbar.table")} size="sm" variant="ghost">
-        <LayoutHeaderCellsLargeFill aria-hidden="true" className="h-4 w-4" />
+        <LayoutCellsLarge aria-hidden="true" className="h-4 w-4" />
         {t("slash.commands.table")}
       </Button>
 

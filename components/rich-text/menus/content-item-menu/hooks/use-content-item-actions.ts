@@ -175,20 +175,6 @@ export const useContentItemActions = (currentNode: Node | null, currentNodePos: 
     editor.view.dispatch(transaction.scrollIntoView());
   }, [editor, currentNode, currentNodePos]);
 
-  // Context-Aware Image actions
-  const updateImageAttributes = useCallback(
-    (attrs: Record<string, unknown>) => {
-      if (!editor || currentNodePos === -1) return;
-      editor
-        .chain()
-        .focus()
-        .setNodeSelection(currentNodePos)
-        .updateAttributes("image", attrs)
-        .run();
-    },
-    [editor, currentNodePos]
-  );
-
   // Context-Aware Task actions
   const toggleTaskChecked = useCallback(() => {
     if (!editor || currentNodePos === -1 || !currentNode) return;
@@ -213,7 +199,6 @@ export const useContentItemActions = (currentNode: Node | null, currentNodePos: 
     toggleNodeType,
     moveNodeUp,
     moveNodeDown,
-    updateImageAttributes,
     toggleTaskChecked,
   };
 };
