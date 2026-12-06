@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.288.3](https://github.com/LeeWio/odyssey/compare/v1.288.2...v1.288.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* **editor:** hide the writing prompt after content is inserted ([#303](https://github.com/LeeWio/odyssey/issues/303)) ([f5c0866](https://github.com/LeeWio/odyssey/commit/f5c0866afa155d61e5dcc3024bcc0103a684c9fe))
+
 ## [1.288.2](https://github.com/LeeWio/odyssey/compare/v1.288.1...v1.288.2) (2026-12-06)
 
 
