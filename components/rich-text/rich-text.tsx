@@ -55,17 +55,16 @@ export function RichText({
   // Fresh extension instances per editor mount — do not share configured extensions.
   const extensions = useMemo(
     () =>
-      createExtensionKit({
-        ...(showTableOfContents
+      createExtensionKit(
+        showTableOfContents
           ? {
               tableOfContents: {
                 scrollParent: () => document.getElementById(scrollContainerId) ?? window,
               },
             }
-          : {}),
-        placeholder: isReadOnly ? undefined : t("bodyPlaceholder"),
-      }),
-    [isReadOnly, scrollContainerId, showTableOfContents, t]
+          : undefined
+      ),
+    [scrollContainerId, showTableOfContents]
   );
 
   const defaultValue = useMemo(() => {
@@ -76,11 +75,17 @@ export function RichText({
   return (
     <RichTextEditor
       aria-label={t("articleBody")}
-      placeholder={undefined}
+      placeholder={t("bodyPlaceholder")}
       extensions={extensions}
       editorOptions={{
         editorProps: {
-          attributes: { class: RICH_TEXT_PROSE_CLASS_NAME },
+          attributes: {
+            // Tiptap also decorates empty blocks inside a document that already has content.
+            class: cn(
+              RICH_TEXT_PROSE_CLASS_NAME,
+              "[&_.is-empty:not(.ProseMirror>p:only-child)]:before:content-none!"
+            ),
+          },
           scrollThreshold: { top: 8, bottom: 24, left: 0, right: 0 },
           scrollMargin: { top: 16, bottom: 56, left: 5, right: 5 },
         },
