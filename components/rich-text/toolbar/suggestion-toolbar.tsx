@@ -16,7 +16,7 @@ import { useCallback, useEffect } from "react";
 import { UserAvatar } from "@/components/user-avatar";
 import { userApi, type UserMentionResponse } from "@/lib/features/user";
 import { useAppDispatch } from "@/lib/hooks";
-import { useSlashItems, type SlashCommandItem } from "./slash-commands";
+import { useInsertItems, type SlashCommandItem } from "./slash-commands";
 import { SlashMenuContent } from "./slash-menu-content";
 import { suggestionMenuStyle, useSuggestionList } from "./use-suggestion-list";
 
@@ -127,7 +127,7 @@ function toMentionItem(user: UserMentionResponse): MentionItem {
 }
 
 export function SuggestionToolbar() {
-  const getSlashItems = useSlashItems();
+  const getSlashItems = useInsertItems();
   const dispatch = useAppDispatch();
   const { editor } = useRichTextEditor();
   const dismissSuggestion = useCallback(

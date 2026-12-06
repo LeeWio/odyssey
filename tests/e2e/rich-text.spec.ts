@@ -163,9 +163,15 @@ test("opens block actions for a selected atom node with the keyboard", async ({ 
   const image = page.getByRole("img", { name: "Schema fixture" });
 
   await image.click();
+  const alignment = page.getByRole("radio", { name: "Align image center" });
+  await alignment.focus();
+  await alignment.press("Space");
+  await expect(alignment).toBeChecked();
+  await image.click();
   await page.keyboard.press("Shift+F10");
-  await expect(page.getByRole("menu", { name: "Block actions" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Align Center" })).toBeVisible();
+  const actions = page.getByRole("menu", { name: "Block actions" });
+  await expect(actions.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
+  await expect(actions.getByRole("menuitem", { name: /align/i })).toHaveCount(0);
 });
 
 test("filters and inserts blocks from the slash menu with the keyboard", async ({ page }) => {

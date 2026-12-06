@@ -178,7 +178,10 @@ test("writes and unwraps a callout after switching article settings on mobile", 
   await cover.click();
   await expect(cover).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "Back to editor" }).click();
-  await editor.getByText("Keep it dry.", { exact: true }).click();
+  await expect(editor).toBeFocused();
+  await expect
+    .poll(() => editor.evaluate((el) => el.ownerDocument.getSelection()?.anchorNode?.textContent))
+    .toBe("Keep it dry.");
   const menu = page.getByRole("toolbar", { name: "Callout", exact: true });
   await menu.getByRole("radio", { name: "Warning", exact: true }).click();
   await expect(editor.getByRole("note")).toHaveAttribute("data-kind", "warning");

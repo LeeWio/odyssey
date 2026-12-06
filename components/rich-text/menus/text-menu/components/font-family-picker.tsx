@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Label, ListBox, Select } from "@heroui/react";
 
 const fontFamilies = [
@@ -22,6 +23,13 @@ export function FontFamilyPicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const t = useTranslations("EditorDraft.formatting");
+  const familyLabels: Record<string, string> = {
+    default: t("default"),
+    "sans-serif": t("sans"),
+    monospace: t("mono"),
+    serif: t("serif"),
+  };
   const current = fontFamilies.find((family) => family.value.toLowerCase() === value.toLowerCase());
   const options = value && !current ? [...fontFamilies, { label: value, value }] : fontFamilies;
 
@@ -35,19 +43,24 @@ export function FontFamilyPicker({
         if (typeof key === "string") onChange(key === "default" ? "" : key);
       }}
     >
-      <Label>Font family</Label>
+      <Label>{t("family")}</Label>
       <Select.Trigger>
         <Select.Value className="truncate" />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>
         <ListBox>
-          {options.map(({ label, value }) => (
-            <ListBox.Item key={value} id={value} textValue={label}>
-              <Label style={{ fontFamily: value === "default" ? undefined : value }}>{label}</Label>
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          ))}
+          {options.map(({ label, value }) => {
+            const displayLabel = familyLabels[value] ?? label;
+            return (
+              <ListBox.Item key={value} id={value} textValue={displayLabel}>
+                <Label style={{ fontFamily: value === "default" ? undefined : value }}>
+                  {displayLabel}
+                </Label>
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            );
+          })}
         </ListBox>
       </Select.Popover>
     </Select>

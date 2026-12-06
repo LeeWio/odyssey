@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { Segment } from "@heroui-pro/react";
 import {
@@ -23,14 +24,8 @@ import type { ShouldShowProps } from "../types";
 import { BubbleMenu } from "../bubble-menu";
 
 const COLUMN_LAYOUT_OPTIONS: ReadonlyArray<{
-  label: string;
   preset: ColumnLayoutPreset;
-}> = [
-  { label: "Equal", preset: "equal" },
-  { label: "Left", preset: "left" },
-  { label: "Center", preset: "center" },
-  { label: "Right", preset: "right" },
-];
+}> = [{ preset: "equal" }, { preset: "left" }, { preset: "center" }, { preset: "right" }];
 
 function getColumnsElement(editor: Editor) {
   const { from } = editor.state.selection;
@@ -42,6 +37,7 @@ function getColumnsElement(editor: Editor) {
 }
 
 export function ColumnsMenu() {
+  const t = useTranslations("EditorDraft.columnMenu");
   const { editor, isReadOnly } = useRichTextEditor();
   const columnState = useRichTextEditorState(({ editor: currentEditor }) => {
     const count = getColumnCountAtSelection(currentEditor.state);
@@ -69,6 +65,9 @@ export function ColumnsMenu() {
       return (
         state.selection.empty &&
         (view.hasFocus() || menuHasFocus) &&
+        !["table", "callout", "codeBlock", "highlightedCodeBlock", "detailsSummary", "link"].some(
+          (type) => currentEditor.isActive(type)
+        ) &&
         getColumnCountAtSelection(state) !== null
       );
     },
@@ -104,14 +103,14 @@ export function ColumnsMenu() {
 
   return (
     <BubbleMenu
-      aria-label="Column layout actions"
+      aria-label={t("actions")}
       pluginKey="columns-menu"
       shouldShow={shouldShow}
       getReferencedVirtualElement={() => getColumnsElement(editor)}
     >
-      <RichTextEditor.ToolbarGroup aria-label="Column layout actions">
+      <RichTextEditor.ToolbarGroup aria-label={t("actions")}>
         <Segment
-          aria-label="Column count"
+          aria-label={t("count")}
           selectedKey={columnCount ? String(columnCount) : null}
           size="sm"
           onSelectionChange={(key) => {
@@ -120,34 +119,34 @@ export function ColumnsMenu() {
             if (count === 2 || count === 3) setColumnCount(count);
           }}
         >
-          <Segment.Item aria-label="Two columns" id="2">
+          <Segment.Item aria-label={t("two")} id="2">
             <Icon aria-hidden="true" icon="gravity-ui:layout-split-columns" />
           </Segment.Item>
-          <Segment.Item aria-label="Three columns" id="3">
+          <Segment.Item aria-label={t("three")} id="3">
             <Icon aria-hidden="true" icon="gravity-ui:layout-split-columns-3" />
           </Segment.Item>
         </Segment>
 
         <Segment
-          aria-label="Column width preset"
+          aria-label={t("width")}
           selectedKey={columnState?.activePreset}
           size="sm"
           onSelectionChange={(key) => setLayoutPreset(String(key) as ColumnLayoutPreset)}
         >
-          {availableLayoutOptions.map(({ label, preset }) => (
+          {availableLayoutOptions.map(({ preset }) => (
             <Segment.Item key={preset} id={preset}>
-              {label}
+              {t(preset)}
             </Segment.Item>
           ))}
         </Segment>
 
         <RichTextEditor.CommandButton
-          aria-label="Remove column layout"
-          tooltip="Remove column layout"
-          variant="danger"
+          aria-label={t("unwrap")}
+          tooltip={t("unwrap")}
+          variant="ghost"
           onCommand={(editor) => editor.chain().focus().unsetColumns().run()}
         >
-          <Icon aria-hidden="true" icon="gravity-ui:scissors" />
+          <Icon aria-hidden="true" icon="gravity-ui:text-outdent" />
         </RichTextEditor.CommandButton>
       </RichTextEditor.ToolbarGroup>
     </BubbleMenu>

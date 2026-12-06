@@ -77,6 +77,7 @@ function TableControls({
   const rowButton = useRef<HTMLButtonElement>(null);
   const columnButton = useRef<HTMLButtonElement>(null);
   const cellButton = useRef<HTMLButtonElement>(null);
+  const restoreFrame = useRef(0);
   const frame = useRef(0);
   const dragFrame = useRef(0);
   const portal =
@@ -92,7 +93,8 @@ function TableControls({
     close();
     // Restore the model selection after the native overlay restores DOM focus.
     // Touch dismissal can otherwise collapse the editor caret to the document start.
-    requestAnimationFrame(() => {
+    cancelAnimationFrame(restoreFrame.current);
+    restoreFrame.current = requestAnimationFrame(() => {
       if (editor.isDestroyed || !target || target.selected.$anchorCell.doc !== editor.state.doc)
         return;
       select(editor, target.selected);
@@ -300,6 +302,8 @@ function TableControls({
     };
     editor.on("update", editable);
     editor.on("transaction", transaction);
+    const cancelRestore = () => cancelAnimationFrame(restoreFrame.current);
+    view.dom.addEventListener("pointerdown", cancelRestore, true);
     view.dom.addEventListener("keydown", keys);
     document.addEventListener("keydown", dismissRoot, true);
     document.addEventListener("pointermove", scheduleHover, true);
@@ -315,6 +319,8 @@ function TableControls({
       frame.current = 0;
       editor.off("update", editable);
       editor.off("transaction", transaction);
+      cancelRestore();
+      view.dom.removeEventListener("pointerdown", cancelRestore, true);
       view.dom.removeEventListener("keydown", keys);
       document.removeEventListener("keydown", dismissRoot, true);
       document.removeEventListener("pointermove", scheduleHover, true);

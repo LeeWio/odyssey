@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { NumberStepper } from "@heroui-pro/react/number-stepper";
 import { memo } from "react";
 
@@ -12,6 +13,7 @@ export const FontSizePicker = memo(function FontSizePicker({
   value,
   onChange,
 }: FontSizePickerProps) {
+  const t = useTranslations("EditorDraft.formatting");
   const isDefault = value === "";
   const numericValue = isDefault ? 16 : parseInt(value, 10) || 16;
 
@@ -21,7 +23,7 @@ export const FontSizePicker = memo(function FontSizePicker({
 
   return (
     <NumberStepper
-      aria-label="Font size"
+      aria-label={t("size")}
       value={numericValue}
       onChange={handleStepChange}
       minValue={8}

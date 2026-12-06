@@ -110,6 +110,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const [titleMissing, setTitleMissing] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const editorRef = useRef<Editor | null>(null);
+  const editorScrollTop = useRef(0);
   const initialEditorDocumentRef = useRef<ProseMirrorNode | null>(null);
   const initialPostDataRef = useRef(serializePostData(EMPTY_POST_DATA));
   const [isContentDirty, setIsContentDirty] = useState(false);
@@ -516,6 +517,23 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     }
   };
 
+  const toggleSettings = () => {
+    const editor = editorRef.current;
+    const scroller =
+      editor && !editor.isDestroyed
+        ? editor.view.dom.closest<HTMLElement>('[data-slot="rich-text-editor-content"]')
+        : null;
+    if (!settingsOpen) editorScrollTop.current = scroller?.scrollTop ?? 0;
+    setSettingsOpen(!settingsOpen);
+    if (settingsOpen && editor) {
+      requestAnimationFrame(() => {
+        if (editor.isDestroyed || !editor.isEditable || !editor.view.dom.checkVisibility()) return;
+        editor.view.focus();
+        if (scroller) scroller.scrollTop = editorScrollTop.current;
+      });
+    }
+  };
+
   const locateMedia = (issue: MediaValidationIssue) => {
     setSettingsOpen(false);
     requestAnimationFrame(() => {
@@ -684,7 +702,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                     variant="secondary"
                     isDisabled={isPending}
                     aria-expanded={settingsOpen}
-                    onPress={() => setSettingsOpen((open) => !open)}
+                    onPress={toggleSettings}
                   >
                     {t(settingsOpen ? "backToEditor" : "openSettings")}
                   </Button>

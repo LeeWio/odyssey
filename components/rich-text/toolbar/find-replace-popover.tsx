@@ -28,7 +28,7 @@ const REGEX_EXAMPLES = [
   { label: "Uppercase or lowercase C", pattern: "[Cc]at" },
 ] as const;
 
-export function FindReplacePopover() {
+export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
   const t = useTranslations("EditorDraft.toolbar");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
@@ -64,18 +64,22 @@ export function FindReplacePopover() {
 
       const target = event.target;
 
-      if (!(target instanceof Element) || !target.closest('[data-slot="rich-text-editor"]')) {
+      if (
+        !(target instanceof Element) ||
+        !editor?.view.dom.closest('[data-slot="rich-text-editor"]')?.contains(target)
+      ) {
         return;
       }
 
       event.preventDefault();
+      onShortcut();
       setIsOpen(true);
     };
 
     document.addEventListener("keydown", handleKeyDown);
 
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [editor, onShortcut]);
 
   useEffect(() => {
     if (!isOpen) return;

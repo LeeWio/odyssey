@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Label, ListBox, Select } from "@heroui/react";
 
 const lineHeights = [
@@ -24,6 +25,7 @@ export function LineHeightPicker({
       ? [...lineHeights, { id: value, label: value }]
       : lineHeights;
 
+  const t = useTranslations("EditorDraft.formatting");
   return (
     <Select
       className="col-span-2 grid grid-cols-subgrid items-center gap-y-0"
@@ -34,19 +36,29 @@ export function LineHeightPicker({
         if (typeof key === "string") onChange(key === "default" ? "" : key);
       }}
     >
-      <Label>Line height</Label>
+      <Label>{t("height")}</Label>
       <Select.Trigger>
         <Select.Value className="tabular-nums" />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>
         <ListBox>
-          {options.map(({ id, label }) => (
-            <ListBox.Item key={id} id={id} textValue={label}>
-              <Label className="tabular-nums">{label}</Label>
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          ))}
+          {options.map(({ id, label }) => {
+            const displayLabel =
+              id === "default"
+                ? t("default")
+                : id === "1"
+                  ? t("single")
+                  : id === "2"
+                    ? t("double")
+                    : label;
+            return (
+              <ListBox.Item key={id} id={id} textValue={displayLabel}>
+                <Label className="tabular-nums">{displayLabel}</Label>
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            );
+          })}
         </ListBox>
       </Select.Popover>
     </Select>

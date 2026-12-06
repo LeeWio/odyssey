@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Dropdown, Header, Input, Label, Modal, TextField } from "@heroui/react";
+import { useTranslations } from "next-intl";
+import { Button, Dropdown, Header, Label } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { NestedOptions } from "@tiptap/extension-drag-handle";
 import DragHandle from "@tiptap/extension-drag-handle-react";
@@ -27,18 +28,14 @@ const NESTED_DRAG_OPTIONS: NestedOptions = {
 };
 
 export function ContentItemMenu() {
+  const names = useTranslations("EditorDraft.slash.commands");
+  const t = useTranslations("EditorDraft.blockMenu");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [announcement, setAnnouncement] = useState("");
-  const [isCaptionModalOpen, setIsCaptionModalOpen] = useState(false);
-  const [captionDraft, setCaptionDraft] = useState("");
-
   const { activeBlock, setActiveBlock, isMenuOpen, setIsMenuOpen, siblingAvailability } =
     useContentItemState();
 
   const actions = useContentItemActions(activeBlock?.node ?? null, activeBlock?.position ?? -1);
-
-  // Context-Aware Node Detection with defensive RangeError boundaries
-  const isImageNode = activeBlock?.node.type.name === "image";
 
   const isTaskNode = useMemo(() => {
     if (!editor || !activeBlock) return false;
@@ -129,53 +126,26 @@ export function ContentItemMenu() {
 
     if (action === "copy") {
       const copied = await actions.copyNodeToClipboard();
-      setAnnouncement(copied ? "Block copied" : "Unable to copy block");
+      setAnnouncement(copied ? t("copied") : t("failed"));
     } else if (action === "duplicate") {
       actions.duplicateNode();
-      setAnnouncement("Block duplicated");
+      setAnnouncement(t("duplicated"));
     } else if (action === "delete") {
       actions.deleteNode();
-      setAnnouncement("Block deleted");
+      setAnnouncement(t("deleted"));
       setActiveBlock(null);
     } else if (action === "move-up") {
       actions.moveNodeUp();
-      setAnnouncement("Block moved up");
+      setAnnouncement(t("movedUp"));
     } else if (action === "move-down") {
       actions.moveNodeDown();
-      setAnnouncement("Block moved down");
-    }
-
-    // Context Image Actions
-    else if (action === "image-align-left") {
-      actions.updateImageAttributes({ alignment: "left" });
-      setAnnouncement("Aligned image left");
-    } else if (action === "image-align-center") {
-      actions.updateImageAttributes({ alignment: "center" });
-      setAnnouncement("Aligned image center");
-    } else if (action === "image-align-right") {
-      actions.updateImageAttributes({ alignment: "right" });
-      setAnnouncement("Aligned image right");
-    } else if (action === "image-caption") {
-      setCaptionDraft(
-        typeof activeBlock.node.attrs.caption === "string" ? activeBlock.node.attrs.caption : ""
-      );
-      setIsCaptionModalOpen(true);
-    } else if (action === "image-download") {
-      const src = activeBlock.node.attrs.src;
-      const alt = activeBlock.node.attrs.alt;
-      if (src) {
-        const link = document.createElement("a");
-        link.href = src;
-        link.download = alt || "download";
-        link.click();
-        setAnnouncement("Downloading image");
-      }
+      setAnnouncement(t("movedDown"));
     }
 
     // Context Task Actions
     else if (action === "task-toggle") {
       actions.toggleTaskChecked();
-      setAnnouncement("Task checkbox toggled");
+      setAnnouncement(t("toggled"));
     }
 
     setIsMenuOpen(false);
@@ -187,28 +157,28 @@ export function ContentItemMenu() {
 
     if (key === "paragraph") {
       actions.toggleNodeType("paragraph");
-      setAnnouncement("Converted to Paragraph");
+      setAnnouncement(t("converted", { name: names("paragraph") }));
     } else if (key === "heading-1") {
       actions.toggleNodeType("heading", { level: 1 });
-      setAnnouncement("Converted to Heading 1");
+      setAnnouncement(t("converted", { name: names("heading-1") }));
     } else if (key === "heading-2") {
       actions.toggleNodeType("heading", { level: 2 });
-      setAnnouncement("Converted to Heading 2");
+      setAnnouncement(t("converted", { name: names("heading-2") }));
     } else if (key === "heading-3") {
       actions.toggleNodeType("heading", { level: 3 });
-      setAnnouncement("Converted to Heading 3");
+      setAnnouncement(t("converted", { name: names("heading-3") }));
     } else if (key === "bullet-list") {
       actions.toggleNodeType("bulletList");
-      setAnnouncement("Converted to Bullet list");
+      setAnnouncement(t("converted", { name: names("bullet-list") }));
     } else if (key === "ordered-list") {
       actions.toggleNodeType("orderedList");
-      setAnnouncement("Converted to Ordered list");
+      setAnnouncement(t("converted", { name: names("ordered-list") }));
     } else if (key === "blockquote") {
       actions.toggleNodeType("blockquote");
-      setAnnouncement("Converted to Blockquote");
+      setAnnouncement(t("converted", { name: names("blockquote") }));
     } else if (key === "code-block") {
       actions.toggleNodeType("codeBlock");
-      setAnnouncement("Converted to Code block");
+      setAnnouncement(t("converted", { name: names("code-block") }));
     }
 
     setIsMenuOpen(false);
@@ -233,7 +203,7 @@ export function ContentItemMenu() {
       >
         <Dropdown trigger="longPress" isOpen={isMenuOpen} onOpenChange={handleOpenChange}>
           <Button
-            aria-label="Block actions"
+            aria-label={t("actions")}
             aria-keyshortcuts="Shift+F10"
             className="cursor-grab active:cursor-grabbing"
             isIconOnly
@@ -244,136 +214,120 @@ export function ContentItemMenu() {
             <Icon icon="gravity-ui:grip" aria-hidden="true" className="size-4" />
           </Button>
           <Dropdown.Popover placement="bottom start">
-            <Dropdown.Menu aria-label="Block actions" onAction={(key) => runAction(String(key))}>
-              {/* Context-Aware Section: Image */}
-              {isImageNode && (
-                <Dropdown.Section>
-                  <Header>Image Actions</Header>
-                  <Dropdown.Item id="image-align-left" textValue="Align Left">
-                    <Icon icon="gravity-ui:align-left" className="text-muted size-4 shrink-0" />
-                    <Label>Align Left</Label>
-                  </Dropdown.Item>
-                  <Dropdown.Item id="image-align-center" textValue="Align Center">
-                    <Icon icon="gravity-ui:align-center" className="text-muted size-4 shrink-0" />
-                    <Label>Align Center</Label>
-                  </Dropdown.Item>
-                  <Dropdown.Item id="image-align-right" textValue="Align Right">
-                    <Icon icon="gravity-ui:align-right" className="text-muted size-4 shrink-0" />
-                    <Label>Align Right</Label>
-                  </Dropdown.Item>
-                  <Dropdown.Item id="image-caption" textValue="Edit Caption">
-                    <Icon icon="gravity-ui:quote-open" className="text-muted size-4 shrink-0" />
-                    <Label>Edit Caption</Label>
-                  </Dropdown.Item>
-                  <Dropdown.Item id="image-download" textValue="Download Image">
-                    <Icon
-                      icon="gravity-ui:arrow-down-to-line"
-                      className="text-muted size-4 shrink-0"
-                    />
-                    <Label>Download Image</Label>
-                  </Dropdown.Item>
-                </Dropdown.Section>
-              )}
-
+            <Dropdown.Menu aria-label={t("actions")} onAction={(key) => runAction(String(key))}>
               {/* Context-Aware Section: Task Item */}
               {isTaskNode && (
                 <Dropdown.Section>
-                  <Header>Task Actions</Header>
-                  <Dropdown.Item id="task-toggle" textValue="Toggle Completed">
+                  <Header>{t("tasks")}</Header>
+                  <Dropdown.Item id="task-toggle" textValue={t("toggle")}>
                     <Icon icon="gravity-ui:circle-check" className="text-muted size-4 shrink-0" />
-                    <Label>Toggle Completed</Label>
+                    <Label>{t("toggle")}</Label>
                   </Dropdown.Item>
                 </Dropdown.Section>
               )}
 
               {/* General Section */}
               <Dropdown.Section>
-                <Header>Block Actions</Header>
+                <Header>{t("actions")}</Header>
                 <Dropdown.Item
                   id="move-up"
                   isDisabled={!siblingAvailability.canMoveUp}
-                  textValue="Move up"
+                  textValue={t("up")}
                 >
                   <Icon icon="gravity-ui:arrow-up" aria-hidden="true" className="size-4" />
-                  <Label>Move up</Label>
+                  <Label>{t("up")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item
                   id="move-down"
                   isDisabled={!siblingAvailability.canMoveDown}
-                  textValue="Move down"
+                  textValue={t("down")}
                 >
                   <Icon icon="gravity-ui:arrow-down" aria-hidden="true" className="size-4" />
-                  <Label>Move down</Label>
+                  <Label>{t("down")}</Label>
                 </Dropdown.Item>
 
-                <Dropdown.SubmenuTrigger>
-                  <Dropdown.Item id="turn-into" textValue="Turn into">
-                    <Icon icon="gravity-ui:arrow-loop-right" className="size-4 shrink-0" />
-                    <Label>Turn into</Label>
-                    <Dropdown.SubmenuIndicator />
-                  </Dropdown.Item>
-                  <Dropdown.Popover>
-                    <Dropdown.Menu
-                      aria-label="Turn into options"
-                      onAction={(key) => handleTurnInto(String(key))}
-                    >
-                      <Dropdown.Item id="paragraph" textValue="Paragraph">
-                        <Icon icon="gravity-ui:text" className="text-muted size-4 shrink-0" />
-                        <Label>Paragraph</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="heading-1" textValue="Heading 1">
-                        <Icon icon="gravity-ui:heading-1" className="text-muted size-4 shrink-0" />
-                        <Label>Heading 1</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="heading-2" textValue="Heading 2">
-                        <Icon icon="gravity-ui:heading-2" className="text-muted size-4 shrink-0" />
-                        <Label>Heading 2</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="heading-3" textValue="Heading 3">
-                        <Icon icon="gravity-ui:heading-3" className="text-muted size-4 shrink-0" />
-                        <Label>Heading 3</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="bullet-list" textValue="Bullet list">
-                        <Icon
-                          icon="gravity-ui:list-bullet"
-                          className="text-muted size-4 shrink-0"
-                        />
-                        <Label>Bullet list</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="ordered-list" textValue="Ordered list">
-                        <Icon
-                          icon="gravity-ui:list-ordered"
-                          className="text-muted size-4 shrink-0"
-                        />
-                        <Label>Ordered list</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="blockquote" textValue="Blockquote">
-                        <Icon icon="gravity-ui:quote-open" className="text-muted size-4 shrink-0" />
-                        <Label>Blockquote</Label>
-                      </Dropdown.Item>
-                      <Dropdown.Item id="code-block" textValue="Code block">
-                        <Icon icon="gravity-ui:code" className="text-muted size-4 shrink-0" />
-                        <Label>Code block</Label>
-                      </Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown.Popover>
-                </Dropdown.SubmenuTrigger>
+                {activeBlock?.node.isTextblock && (
+                  <Dropdown.SubmenuTrigger>
+                    <Dropdown.Item id="turn-into" textValue={t("turn")}>
+                      <Icon icon="gravity-ui:arrow-loop-right" className="size-4 shrink-0" />
+                      <Label>{t("turn")}</Label>
+                      <Dropdown.SubmenuIndicator />
+                    </Dropdown.Item>
+                    <Dropdown.Popover>
+                      <Dropdown.Menu
+                        aria-label={t("options")}
+                        onAction={(key) => handleTurnInto(String(key))}
+                      >
+                        <Dropdown.Item id="paragraph" textValue={names("paragraph")}>
+                          <Icon icon="gravity-ui:text" className="text-muted size-4 shrink-0" />
+                          <Label>{names("paragraph")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="heading-1" textValue={names("heading-1")}>
+                          <Icon
+                            icon="gravity-ui:heading-1"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("heading-1")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="heading-2" textValue={names("heading-2")}>
+                          <Icon
+                            icon="gravity-ui:heading-2"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("heading-2")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="heading-3" textValue={names("heading-3")}>
+                          <Icon
+                            icon="gravity-ui:heading-3"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("heading-3")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="bullet-list" textValue={names("bullet-list")}>
+                          <Icon
+                            icon="gravity-ui:list-bullet"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("bullet-list")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="ordered-list" textValue={names("ordered-list")}>
+                          <Icon
+                            icon="gravity-ui:list-ordered"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("ordered-list")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="blockquote" textValue={names("blockquote")}>
+                          <Icon
+                            icon="gravity-ui:quote-open"
+                            className="text-muted size-4 shrink-0"
+                          />
+                          <Label>{names("blockquote")}</Label>
+                        </Dropdown.Item>
+                        <Dropdown.Item id="code-block" textValue={names("code-block")}>
+                          <Icon icon="gravity-ui:code" className="text-muted size-4 shrink-0" />
+                          <Label>{names("code-block")}</Label>
+                        </Dropdown.Item>
+                      </Dropdown.Menu>
+                    </Dropdown.Popover>
+                  </Dropdown.SubmenuTrigger>
+                )}
 
-                <Dropdown.Item id="copy" textValue="Copy block">
+                <Dropdown.Item id="copy" textValue={t("copyBlock")}>
                   <Icon icon="gravity-ui:copy" aria-hidden="true" className="size-4" />
-                  <Label>Copy</Label>
+                  <Label>{t("copy")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item
                   id="duplicate"
                   isDisabled={!actions.canDuplicate}
-                  textValue="Duplicate block"
+                  textValue={t("duplicateBlock")}
                 >
                   <Icon icon="gravity-ui:copy-plus" aria-hidden="true" className="size-4" />
-                  <Label>Duplicate</Label>
+                  <Label>{t("duplicate")}</Label>
                 </Dropdown.Item>
-                <Dropdown.Item id="delete" textValue="Delete block" variant="danger">
+                <Dropdown.Item id="delete" textValue={t("deleteBlock")} variant="danger">
                   <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
-                  <Label>Delete</Label>
+                  <Label>{t("delete")}</Label>
                 </Dropdown.Item>
               </Dropdown.Section>
             </Dropdown.Menu>
@@ -383,48 +337,6 @@ export function ContentItemMenu() {
       <span aria-live="polite" className="sr-only" role="status">
         {announcement}
       </span>
-
-      <Modal.Backdrop
-        isOpen={isCaptionModalOpen}
-        variant="blur"
-        onOpenChange={(open) => {
-          if (!open) setIsCaptionModalOpen(false);
-        }}
-      >
-        <Modal.Container size="sm">
-          <Modal.Dialog aria-label="Edit image caption">
-            <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>Image caption</Modal.Heading>
-            </Modal.Header>
-            <Modal.Body>
-              <TextField name="image-caption">
-                <Label>Caption</Label>
-                <Input
-                  autoFocus
-                  placeholder="Describe this image"
-                  value={captionDraft}
-                  onChange={(event) => setCaptionDraft(event.target.value)}
-                />
-              </TextField>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button slot="close" variant="secondary">
-                Cancel
-              </Button>
-              <Button
-                onPress={() => {
-                  actions.updateImageAttributes({ caption: captionDraft });
-                  setAnnouncement("Image caption updated");
-                  setIsCaptionModalOpen(false);
-                }}
-              >
-                Save
-              </Button>
-            </Modal.Footer>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
     </>
   );
 }

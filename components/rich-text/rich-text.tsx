@@ -14,6 +14,8 @@ import { createExtensionKit } from "./extensions/extension-kit";
 import { normalizeRichTextDocument } from "./utils/document-normalizer";
 import { CodeBlockMenu } from "./menus/code-block-menu/code-block-menu";
 import { CalloutMenu } from "./menus/callout-menu";
+import { DetailsMenu } from "./menus/details-menu";
+import { MediaFileMenu } from "./menus/media-file-menu";
 import { ColumnsMenu } from "./menus/columns-menu/columns-menu";
 import { YoutubeMenu } from "./menus/youtube-menu";
 import { ImageMenu } from "./menus/image-menu/image-menu";
@@ -105,6 +107,8 @@ export function RichText({
             <FixedToolbar />
             <TextMenu />
             <CalloutMenu />
+            <DetailsMenu />
+            <MediaFileMenu />
             <LinkMenu />
             <ImageMenu />
             <YoutubeMenu />

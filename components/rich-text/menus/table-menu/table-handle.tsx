@@ -1,18 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Ellipsis, EllipsisVertical, Grip, Plus } from "@gravity-ui/icons";
 import { Button, Dropdown, Tooltip } from "@heroui/react";
 import type { KeyboardEventHandler, PointerEventHandler, ReactNode, Ref } from "react";
 import type { TableTargetKind } from "../../extensions/table/actions";
 import type { Axis, Box } from "./table-geometry";
 
-const labels = { row: "Row actions", column: "Column actions", cell: "Cell actions" } as const;
 const icons = { row: EllipsisVertical, column: Ellipsis, cell: Grip };
-const hints = {
-  row: "Row actions. Drag to reorder; Shift-click or Shift-arrow to extend selection.",
-  column: "Column actions. Drag to reorder; Shift-click or Shift-arrow to extend selection.",
-  cell: "Cell actions. Drag to select a range.",
-};
 const hitArea = "before:absolute before:-inset-1 before:content-['']";
 
 /** Shared visual and accessible handle contract; selection and gestures stay in the controller. */
@@ -39,6 +34,7 @@ export function TableActionHandle({
   portal: HTMLElement;
   children: ReactNode;
 }) {
+  const t = useTranslations("EditorDraft.tableActions");
   const Icon = icons[kind];
   return (
     <div
@@ -51,7 +47,7 @@ export function TableActionHandle({
         <Dropdown isOpen={isOpen} onOpenChange={onOpenChange}>
           <Button
             ref={buttonRef}
-            aria-label={labels[kind]}
+            aria-label={t(`handles.${kind}`)}
             aria-keyshortcuts={
               kind === "row" ? "Alt+F10" : kind === "cell" ? "Shift+F10" : undefined
             }
@@ -72,7 +68,7 @@ export function TableActionHandle({
           </Dropdown.Popover>
         </Dropdown>
         <Tooltip.Content placement={kind === "row" ? "left" : kind === "column" ? "top" : "right"}>
-          {hints[kind]}
+          {t(`hints.${kind}`)}
         </Tooltip.Content>
       </Tooltip>
     </div>
@@ -88,7 +84,8 @@ export function TableAppendHandle({
   box: Box;
   onPress: () => void;
 }) {
-  const label = axis === "row" ? "Add row below table" : "Add column to right of table";
+  const t = useTranslations("EditorDraft.tableActions");
+  const label = t(axis === "row" ? "addRow" : "addColumn");
   return (
     <Tooltip>
       <Button

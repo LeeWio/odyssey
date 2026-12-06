@@ -20,6 +20,7 @@ import {
 } from "@heroui-pro/react/rich-text-editor";
 import {
   ArrowsExpand,
+  ArrowDownToLine,
   ArrowRotateRight,
   ArrowUpRightFromSquare,
   Copy,
@@ -190,6 +191,7 @@ export function ImageMenu() {
                     variant="secondary"
                     onChange={(event) => updateImageAttributes({ caption: event.target.value })}
                   />
+                  <Description>{t("captionHelp")}</Description>
                 </TextField>
               </Popover.Dialog>
             </Popover.Content>
@@ -215,7 +217,7 @@ export function ImageMenu() {
               className="bg-[var(--glass-pinned-surface,var(--overlay))]"
             >
               <Dropdown.Menu
-                disabledKeys={hasSource ? [] : ["preview", "original", "copy"]}
+                disabledKeys={hasSource ? [] : ["preview", "original", "copy", "download"]}
                 aria-label={t("more")}
                 onAction={async (key) => {
                   if (!editor) return;
@@ -229,6 +231,15 @@ export function ImageMenu() {
                     case "original":
                       window.open(src, "_blank", "noopener,noreferrer");
                       break;
+                    case "download": {
+                      const link = document.createElement("a");
+                      link.href = src;
+                      link.download = alt || "image";
+                      link.rel = "noopener noreferrer";
+                      link.target = "_blank";
+                      link.click();
+                      break;
+                    }
                     case "copy":
                       try {
                         await navigator.clipboard.writeText(src);
@@ -250,6 +261,10 @@ export function ImageMenu() {
                 <Dropdown.Item id="original" textValue={t("original")}>
                   <ArrowUpRightFromSquare aria-hidden="true" />
                   <Label>{t("original")}</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="download" textValue={t("download")}>
+                  <ArrowDownToLine aria-hidden="true" />
+                  <Label>{t("download")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item id="copy" textValue={t("copy")}>
                   <Copy aria-hidden="true" />

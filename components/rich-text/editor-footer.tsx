@@ -1,53 +1,56 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Keyboard } from "@gravity-ui/icons";
 
 import { Button, Kbd, Modal } from "@heroui/react";
-import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
+import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useEffect, useState } from "react";
 
 const SHORTCUT_GROUPS = [
   {
-    label: "Editing",
+    label: "shortcut.editing",
     shortcuts: [
-      { action: "Undo", keys: ["⌘/Ctrl", "Z"] },
-      { action: "Redo", keys: ["⌘/Ctrl", "Shift", "Z"] },
-      { action: "Find and replace", keys: ["⌘/Ctrl", "F"] },
+      { action: "toolbar.undo", keys: ["⌘/Ctrl", "Z"] },
+      { action: "toolbar.redo", keys: ["⌘/Ctrl", "Shift", "Z"] },
+      { action: "toolbar.find", keys: ["⌘/Ctrl", "F"] },
     ],
   },
   {
-    label: "Formatting",
+    label: "shortcut.formatting",
     shortcuts: [
-      { action: "Bold", keys: ["⌘/Ctrl", "B"] },
-      { action: "Italic", keys: ["⌘/Ctrl", "I"] },
-      { action: "Underline", keys: ["⌘/Ctrl", "U"] },
-      { action: "Inline code", keys: ["⌘/Ctrl", "E"] },
+      { action: "toolbar.bold", keys: ["⌘/Ctrl", "B"] },
+      { action: "toolbar.italic", keys: ["⌘/Ctrl", "I"] },
+      { action: "toolbar.underline", keys: ["⌘/Ctrl", "U"] },
+      { action: "toolbar.code", keys: ["⌘/Ctrl", "E"] },
     ],
   },
   {
-    label: "Blocks",
+    label: "toolbar.blocks",
     shortcuts: [
-      { action: "Heading 1", keys: ["⌘/Ctrl", "Alt", "1"] },
-      { action: "Code block", keys: ["⌘/Ctrl", "Alt", "0"] },
-      { action: "Task list", keys: ["⌘/Ctrl", "Shift", "9"] },
-      { action: "Block actions menu", keys: ["Shift", "F10"] },
-      { action: "Indent list item", keys: ["Tab"] },
+      { action: "slash.commands.heading-1", keys: ["⌘/Ctrl", "Alt", "1"] },
+      { action: "slash.commands.code-block", keys: ["⌘/Ctrl", "Alt", "C"] },
+      { action: "slash.commands.task-list", keys: ["⌘/Ctrl", "Shift", "9"] },
+      { action: "shortcut.blockMenu", keys: ["Shift", "F10"] },
+      { action: "shortcut.indent", keys: ["Tab"] },
     ],
   },
   {
-    label: "Tables",
+    label: "shortcut.tables",
     shortcuts: [
-      { action: "Cell actions menu", keys: ["Shift", "F10"] },
-      { action: "Focus row and column controls", keys: ["Alt", "F10"] },
-      { action: "Extend row or column selection on a handle", keys: ["Shift", "Arrow"] },
-      { action: "Leave cell selection", keys: ["Esc"] },
-      { action: "Exit after table", keys: ["⌘/Ctrl", "Enter"] },
-      { action: "Exit before table", keys: ["⌘/Ctrl", "Shift", "Enter"] },
+      { action: "shortcut.cellMenu", keys: ["Shift", "F10"] },
+      { action: "shortcut.focusTable", keys: ["Alt", "F10"] },
+      { action: "shortcut.extend", keys: ["Shift", "Arrow"] },
+      { action: "shortcut.leave", keys: ["Esc"] },
+      { action: "shortcut.after", keys: ["⌘/Ctrl", "Enter"] },
+      { action: "shortcut.before", keys: ["⌘/Ctrl", "Shift", "Enter"] },
     ],
   },
 ] as const;
 
 export function EditorFooter() {
+  const { editor } = useRichTextEditor();
+  const t = useTranslations("EditorDraft");
   const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -63,7 +66,10 @@ export function EditorFooter() {
 
       const target = event.target;
 
-      if (!(target instanceof Element) || !target.closest('[data-slot="rich-text-editor"]')) {
+      if (
+        !(target instanceof Element) ||
+        !editor?.view.dom.closest('[data-slot="rich-text-editor"]')?.contains(target)
+      ) {
         return;
       }
 
@@ -74,25 +80,27 @@ export function EditorFooter() {
     document.addEventListener("keydown", handleKeyDown);
 
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [editor]);
 
   return (
     <>
       <RichTextEditor.Footer className="flex shrink-0 items-center justify-between gap-3 select-none">
-        <RichTextEditor.CharacterCount showWords />
+        <RichTextEditor.CharacterCount>
+          {({ characters, words }) => t("shortcut.stats", { characters, words })}
+        </RichTextEditor.CharacterCount>
         <Button size="sm" variant="tertiary" onPress={() => setIsShortcutHelpOpen(true)}>
           <Keyboard aria-hidden="true" className="size-4" />
-          Shortcuts
+          {t("shortcut.short")}
         </Button>
       </RichTextEditor.Footer>
 
       <Modal>
         <Modal.Backdrop isOpen={isShortcutHelpOpen} onOpenChange={setIsShortcutHelpOpen}>
           <Modal.Container size="sm">
-            <Modal.Dialog aria-label="Keyboard shortcuts" className="sm:max-w-md">
+            <Modal.Dialog aria-label={t("shortcut.title")} className="sm:max-w-md">
               <Modal.CloseTrigger />
               <Modal.Header>
-                <Modal.Heading>Keyboard shortcuts</Modal.Heading>
+                <Modal.Heading>{t("shortcut.title")}</Modal.Heading>
               </Modal.Header>
               <Modal.Body className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto py-4">
                 {SHORTCUT_GROUPS.map((group) => (
@@ -101,7 +109,7 @@ export function EditorFooter() {
                       className="text-muted mb-2 text-xs font-medium"
                       id={`shortcut-group-${group.label}`}
                     >
-                      {group.label}
+                      {t(group.label)}
                     </h3>
                     <ul className="flex flex-col gap-2">
                       {group.shortcuts.map((shortcut) => (
@@ -109,7 +117,7 @@ export function EditorFooter() {
                           className="flex min-h-8 items-center justify-between gap-4 text-sm"
                           key={shortcut.action}
                         >
-                          <span>{shortcut.action}</span>
+                          <span>{t(shortcut.action)}</span>
                           <span
                             className="flex items-center gap-1"
                             aria-label={shortcut.keys.join(" plus ")}
@@ -128,7 +136,7 @@ export function EditorFooter() {
               </Modal.Body>
               <Modal.Footer>
                 <Button variant="secondary" onPress={() => setIsShortcutHelpOpen(false)}>
-                  Close
+                  {t("closeShort")}
                 </Button>
               </Modal.Footer>
             </Modal.Dialog>

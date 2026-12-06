@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { ArrowUturnCcwLeft, ArrowUturnCwRight, Bold, Italic } from "@gravity-ui/icons";
+import { ArrowUturnCcwLeft, ArrowUturnCwRight, Bold, Italic, Ellipsis } from "@gravity-ui/icons";
 import { LinkPopover } from "./link-popover";
 import { BlockTypeSelector } from "./block-type-selector";
 import { FindReplacePopover } from "./find-replace-popover";
@@ -13,6 +15,8 @@ import { ToolbarFormattingMenu } from "./toolbar-formatting-menu";
 export function FixedToolbar() {
   const t = useTranslations("EditorDraft.toolbar");
   const { editor, isReadOnly } = useRichTextEditor();
+  const [expanded, setExpanded] = useState(false);
+  const secondary = expanded ? "" : "hidden! @min-[36rem]:flex!";
   if (!editor || isReadOnly) return null;
 
   return (
@@ -29,7 +33,10 @@ export function FixedToolbar() {
           orientation="vertical"
           className="hidden @min-[36rem]:block"
         />
-        <RichTextEditor.ToolbarGroup aria-label={t("format")} className="col-start-1 row-start-2">
+        <RichTextEditor.ToolbarGroup
+          aria-label={t("format")}
+          className={`col-start-1 row-start-2 ${secondary}`}
+        >
           <RichTextEditor.ToggleButton command="bold" aria-label={t("bold")} tooltip={t("bold")}>
             <Bold aria-hidden="true" />
           </RichTextEditor.ToggleButton>
@@ -55,12 +62,24 @@ export function FixedToolbar() {
             <ArrowUturnCcwLeft aria-hidden="true" />
           </RichTextEditor.ActionButton>
           <RichTextEditor.ActionButton
+            className={expanded ? undefined : "disabled:hidden! @min-[36rem]:disabled:flex!"}
             aria-label={t("redoAction")}
             tooltip={t("redo")}
             action="redo"
           >
             <ArrowUturnCwRight aria-hidden="true" />
           </RichTextEditor.ActionButton>
+          <Button
+            size="sm"
+            variant={expanded ? "secondary" : "ghost"}
+            isIconOnly
+            className="@min-[36rem]:hidden!"
+            aria-label={t("moreTools")}
+            aria-expanded={expanded}
+            onPress={() => setExpanded((value) => !value)}
+          >
+            <Ellipsis aria-hidden="true" />
+          </Button>
         </RichTextEditor.ToolbarGroup>
         <RichTextEditor.ToolbarSeparator
           orientation="vertical"
@@ -68,9 +87,12 @@ export function FixedToolbar() {
         />
         <RichTextEditor.ToolbarGroup
           aria-label={t("document")}
-          className="col-start-2 row-start-2 justify-end"
+          className={`col-start-2 row-start-2 justify-end ${secondary}`}
         >
-          <FindReplacePopover />
+          <span aria-hidden="true" className="text-muted hidden text-xs @min-[45rem]:inline">
+            {t("document")}
+          </span>
+          <FindReplacePopover onShortcut={() => setExpanded(true)} />
           <ContentInteroperabilityDialog />
         </RichTextEditor.ToolbarGroup>
       </RichTextEditor.Toolbar>

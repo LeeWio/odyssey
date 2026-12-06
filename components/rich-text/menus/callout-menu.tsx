@@ -16,7 +16,7 @@ import {
   setCallout,
   unwrapCallout,
 } from "../extensions/callout";
-import { isCustomNodeSelected } from "../utils/is-custom-node-selected";
+import { HIGHLIGHTED_CODE_BLOCK } from "../code-block/code-block-schema";
 import { BubbleMenu } from "./bubble-menu";
 import type { ShouldShowProps } from "./types";
 
@@ -32,8 +32,9 @@ function shouldShow({ editor, element, state, view }: ShouldShowProps) {
   return (
     selection.empty &&
     Boolean(selectedCallout(selection)) &&
-    !isCustomNodeSelected(editor) &&
-    !editor.isActive("table")
+    !["link", "codeBlock", HIGHLIGHTED_CODE_BLOCK, "detailsSummary", "table"].some((type) =>
+      editor.isActive(type)
+    )
   );
 }
 
@@ -55,9 +56,16 @@ export function CalloutMenu() {
       getReferencedVirtualElement={() => {
         const target = selectedCallout(editor.state.selection);
         const dom = target && editor.view.nodeDOM(target.pos);
-        return dom instanceof HTMLElement ? dom : null;
+        return dom instanceof HTMLElement
+          ? dom.querySelector<HTMLElement>(":scope > [data-callout-label]")
+          : null;
       }}
-      options={{ placement: "top-start", shift: { padding: 8 } }}
+      options={{
+        placement: "right",
+        offset: 8,
+        flip: { fallbackPlacements: ["top-start", "bottom-start"] },
+        shift: { padding: 8 },
+      }}
     >
       <Segment
         aria-label={t("callout")}

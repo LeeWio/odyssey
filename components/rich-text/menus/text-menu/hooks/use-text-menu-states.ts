@@ -1,6 +1,6 @@
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import { useCallback } from "react";
-import { isCustomNodeSelected } from "@/components/rich-text/utils/is-custom-node-selected";
+import { HIGHLIGHTED_CODE_BLOCK } from "../../../code-block/code-block-schema";
 import { isTextSelected } from "@/components/rich-text/utils/is-text-selected";
 import type { ShouldShowProps } from "../../types";
 import { getSelectionTypography } from "../typography-presets";
@@ -61,7 +61,10 @@ export const useTextMenuStates = () => {
         return false;
       }
 
-      return isTextSelected({ editor }) && !isCustomNodeSelected(editor);
+      return (
+        isTextSelected({ editor }) &&
+        !["link", "codeBlock", HIGHLIGHTED_CODE_BLOCK].some((type) => editor.isActive(type))
+      );
     },
     [editor, isReadOnly]
   );

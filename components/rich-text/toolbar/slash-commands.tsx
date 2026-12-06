@@ -1,4 +1,6 @@
 import {
+  FaceSmile,
+  Comment,
   Bulb,
   CircleInfo,
   TriangleExclamation,
@@ -24,17 +26,20 @@ import {
 import {
   filterRichTextEditorSuggestionItems,
   type RichTextEditorSuggestionItem,
+  type RichTextEditorSuggestionItemsProps,
 } from "@heroui-pro/react/rich-text-editor";
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CALLOUT_KINDS, setCallout } from "../extensions/callout";
+import { CALLOUT_KINDS, selectedCallout, setCallout } from "../extensions/callout";
 import { OPEN_YOUTUBE_DIALOG_EVENT } from "../media-insert-dialog";
 
-export const slashGroups = ["text", "blocks", "callout", "media", "layout"] as const;
+export const slashGroups = ["text", "blocks", "media", "layout"] as const;
 
 export interface SlashCommandItem extends RichTextEditorSuggestionItem {
   group: (typeof slashGroups)[number];
   id: string;
+  searchOnly?: boolean;
+  available?: (editor: RichTextEditorSuggestionItemsProps["editor"]) => boolean;
 }
 
 const headingIcons = { 1: <Heading1 />, 2: <Heading2 />, 3: <Heading3 /> };
@@ -44,6 +49,9 @@ const calloutAliases = {
   warning: ["警告", "注意"],
 };
 const calloutIcons = { note: <CircleInfo />, tip: <Bulb />, warning: <TriangleExclamation /> };
+
+const canInsertCallout = (editor: RichTextEditorSuggestionItemsProps["editor"]) =>
+  !selectedCallout(editor.state.selection) && editor.can().wrapIn("callout");
 
 const commands: Omit<SlashCommandItem, "title">[] = [
   {
@@ -76,36 +84,40 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleBulletList().run();
     },
-    group: "blocks",
+    group: "text",
     icon: <ListUl />,
     id: "bullet-list",
+    available: (editor) => !editor.isActive("bulletList") && editor.can().toggleBulletList(),
     keywords: ["bullet", "list", "unordered", "无序列表", "项目符号", "bulleted list"],
   },
   {
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleOrderedList().run();
     },
-    group: "blocks",
+    group: "text",
     icon: <ListOl />,
     id: "ordered-list",
+    available: (editor) => !editor.isActive("orderedList") && editor.can().toggleOrderedList(),
     keywords: ["list", "number", "ordered", "有序列表", "编号", "numbered list"],
   },
   {
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleTaskList().run();
     },
-    group: "blocks",
+    group: "text",
     icon: <ListCheck />,
     id: "task-list",
+    available: (editor) => !editor.isActive("taskList") && editor.can().toggleTaskList(),
     keywords: ["check", "checklist", "task", "todo", "待办", "清单", "task list", "任务列表"],
   },
   {
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleBlockquote().run();
     },
-    group: "blocks",
+    group: "text",
     icon: <QuoteOpen />,
     id: "blockquote",
+    available: (editor) => !editor.isActive("blockquote") && editor.can().toggleBlockquote(),
     keywords: ["blockquote", "citation", "quote", "引文", "引用"],
   },
   {
@@ -115,6 +127,7 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     group: "blocks",
     icon: <CurlyBrackets />,
     id: "code-block",
+    available: (editor) => !editor.isActive("codeBlock") && editor.can().toggleCodeBlock(),
     keywords: ["code", "developer", "pre", "代码", "code block", "代码块"],
   },
   {
@@ -130,6 +143,7 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     group: "blocks",
     icon: <CircleChevronDown />,
     id: "details",
+    available: (editor) => !editor.isActive("details") && editor.can().setDetails(),
     keywords: ["accordion", "collapse", "details", "disclosure", "折叠", "展开", "折叠块"],
   },
   {
@@ -164,6 +178,7 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     group: "media",
     icon: <Picture />,
     id: "image",
+    available: (editor) => editor.can().setImageUpload(),
     keywords: ["image", "media", "photo", "picture", "upload", "图像", "照片", "图片"],
   },
   {
@@ -196,6 +211,15 @@ const commands: Omit<SlashCommandItem, "title">[] = [
   },
   {
     command: ({ editor, range }) => {
+      editor.chain().focus().insertContentAt(range, ":").run();
+    },
+    group: "media",
+    id: "emoji",
+    icon: <FaceSmile />,
+    keywords: ["emoji", "表情", "表情符号"],
+  },
+  {
+    command: ({ editor, range }) => {
       editor
         .chain()
         .focus()
@@ -215,6 +239,7 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     group: "layout",
     icon: <LayoutColumns />,
     id: "columns",
+    available: (editor) => !editor.isActive("columns") && editor.can().insertColumns(2),
     keywords: ["columns", "layout", "split", "two", "分栏", "两栏", "双栏"],
   },
   {
@@ -224,18 +249,21 @@ const commands: Omit<SlashCommandItem, "title">[] = [
     group: "layout",
     icon: <Minus />,
     id: "divider",
+    available: (editor) => editor.can().setHorizontalRule(),
     keywords: ["divider", "horizontal", "line", "rule", "separator", "分割线", "分隔线"],
   },
 ];
 
-export function useSlashItems() {
+export function useInsertItems() {
   const locale = useLocale();
   const t = useTranslations("EditorDraft");
   return useMemo(() => {
     const blocks = commands.map((item) => ({ ...item, title: t(`slash.commands.${item.id}`) }));
     const callouts = CALLOUT_KINDS.map((kind): SlashCommandItem => ({
       id: `callout-${kind}`,
-      group: "callout",
+      group: "blocks",
+      searchOnly: true,
+      available: canInsertCallout,
       title: t(kind),
       icon: calloutIcons[kind],
       keywords: ["callout", "提示块", kind, ...calloutAliases[kind]],
@@ -244,8 +272,27 @@ export function useSlashItems() {
       },
     }));
     // Tiptap moves by array index. Keep its order identical to the visible sections.
-    const all = [...blocks, ...callouts];
+    const all: SlashCommandItem[] = [
+      ...blocks,
+      {
+        ...callouts[0],
+        id: "callout",
+        title: t("callout"),
+        icon: <Comment />,
+        searchOnly: false,
+        keywords: ["callout", "提示块"],
+      },
+      ...callouts,
+    ];
     const ordered = slashGroups.flatMap((group) => all.filter((item) => item.group === group));
-    return ({ query }: { query: string }) => filterRichTextEditorSuggestionItems(ordered, query);
+    return ({ editor, query }: RichTextEditorSuggestionItemsProps) => {
+      const available = ordered.filter(
+        (item) =>
+          (!item.searchOnly || !!query.trim()) && (!item.available || item.available(editor))
+      );
+      return query.trim()
+        ? filterRichTextEditorSuggestionItems(available, query.trim())
+        : available;
+    };
   }, [locale, t]);
 }
