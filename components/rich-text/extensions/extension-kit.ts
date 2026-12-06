@@ -24,7 +24,6 @@ import {
   HighlightedCodeBlock,
 } from "../code-block/code-block-extension";
 
-import { EditorPlaceholder } from "./editor-placeholder";
 import { createDocumentExtensions, createDocumentStarterKit } from "./reading-schema";
 import { TaskItemNodeView } from "./task-list/task-item-node-view";
 
@@ -51,8 +50,6 @@ export interface ExtensionKitOptions {
   findAndReplace?: boolean;
   /** Markdown import/export extension. Default true for the editor. */
   markdown?: boolean;
-  /** Empty-document prompt. Reading surfaces leave this unset. */
-  placeholder?: string;
 }
 
 /**
@@ -66,7 +63,6 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
     fileHandler = true,
     findAndReplace = true,
     markdown = true,
-    placeholder,
   } = options;
 
   // The interactive replacements extend the same node definitions used by SSR.
@@ -103,7 +99,6 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
     ...(fileHandler ? [FileHandler.configure({})] : []),
     ...(findAndReplace ? [FindAndReplace.configure({ searchDebounceMs: 0 })] : []),
     ...(markdown ? [Markdown.configure({ markedOptions: { gfm: true } })] : []),
-    ...(placeholder ? [EditorPlaceholder.configure({ placeholder })] : []),
     ...createTableOfContents(tableOfContents),
   ];
 }
