@@ -74,8 +74,10 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   }
 
   function play(element: HTMLElement, tall: boolean) {
-    const { duration, keyframes } = tall
-      ? profiles.tall
+    // Focusing a file tab settles the entrance. Keep it under the pointer through release.
+    const fadeOnly = tall || element.matches("[data-reading-code], :has([data-reading-code])");
+    const { duration, keyframes } = fadeOnly
+      ? profiles.fade
       : element.matches("figure")
         ? profiles.image
         : profiles.text;

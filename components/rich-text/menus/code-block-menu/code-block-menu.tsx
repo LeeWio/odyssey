@@ -1,6 +1,5 @@
 "use client";
 
-import { codeMenuSurface } from "./code-menu-surface";
 import {
   Button,
   Dropdown,
@@ -55,7 +54,7 @@ import {
 } from "./code-presentation-form";
 
 type CodeMenuDialog = "add" | "rename" | CodeSettingsPage;
-const menuSize = `pointer-events-auto max-h-[min(26rem,75dvh)] overflow-y-auto ${codeMenuSurface}`;
+const menuSize = "max-h-[min(26rem,75dvh)] overflow-y-auto";
 
 function CodeBlockMenuActions({
   files,
@@ -370,25 +369,26 @@ function CodeBlockMenuActions({
         }}
       >
         <Modal.Backdrop>
-          <Modal.Container size={action === "typography" ? "md" : "sm"}>
-            <Modal.Dialog aria-label={title} className={codeMenuSurface}>
+          <Modal.Container size={action === "typography" ? "md" : "sm"} scroll="inside">
+            <Modal.Dialog aria-label={title}>
               <Modal.CloseTrigger />
               <Modal.Header>
                 <Modal.Heading>{title}</Modal.Heading>
               </Modal.Header>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  if (formPage === "snippetDetails")
-                    onMetadata({ fileName: fileDraft.fileName?.trim() || null });
-                  else if (formPage) onDisplay({ presentation: compactCodePresentation(draft) });
-                  else if (name.trim() && action === "add") onFile("add", name.trim());
-                  else if (name.trim()) onMetadata({ name: name.trim() });
-                  close();
-                }}
-              >
-                <Modal.Body>
+              <Modal.Body>
+                <form
+                  id="code-block-settings"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (formPage === "snippetDetails")
+                      onMetadata({ fileName: fileDraft.fileName?.trim() || null });
+                    else if (formPage) onDisplay({ presentation: compactCodePresentation(draft) });
+                    else if (name.trim() && action === "add") onFile("add", name.trim());
+                    else if (name.trim()) onMetadata({ name: name.trim() });
+                    close();
+                  }}
+                >
                   {formPage ? (
                     <CodePresentationForm
                       key={formPage}
@@ -404,16 +404,20 @@ function CodeBlockMenuActions({
                       <Input maxLength={80} placeholder={t("snippetNamePlaceholder")} />
                     </TextField>
                   )}
-                </Modal.Body>
-                <Modal.Footer>
-                  <Button variant="ghost" onPress={close}>
-                    {t("cancel")}
-                  </Button>
-                  <Button type="submit" isDisabled={!formPage && !name.trim()}>
-                    {t(action === "add" ? "confirmAdd" : "save")}
-                  </Button>
-                </Modal.Footer>
-              </form>
+                </form>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button variant="ghost" onPress={close}>
+                  {t("cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  form="code-block-settings"
+                  isDisabled={!formPage && !name.trim()}
+                >
+                  {t(action === "add" ? "confirmAdd" : "save")}
+                </Button>
+              </Modal.Footer>
             </Modal.Dialog>
           </Modal.Container>
         </Modal.Backdrop>

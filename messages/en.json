@@ -279,6 +279,7 @@
     "indexPagination": "Article pages"
   },
   "EditorDraft": {
+    "outline": "Outline",
     "articleBody": "Article body",
     "bodyPlaceholder": "Start writing, or type / to insert a block.",
     "titleRequired": "Enter an article title before saving.",

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const editorSelector = '.ProseMirror[contenteditable="true"]';
 
 async function clearEditor(page: Page) {
-  await page.locator(editorSelector).click();
+  await page.locator(editorSelector).focus();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
   await expect(page.locator(editorSelector)).toHaveText("");

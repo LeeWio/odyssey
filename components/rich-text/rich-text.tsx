@@ -25,7 +25,7 @@ import { TableResizeFeedback } from "./menus/table-menu/table-resize-feedback";
 import { TableFeedback } from "./menus/table-menu/table-feedback";
 import { TableMenu } from "./menus/table-menu/table-menu";
 import { TextMenu } from "./menus/text-menu/text-menu";
-import { RichTextTableOfContents } from "./table-of-contents";
+import { EditorOutlineMenu, RichTextTableOfContents } from "./table-of-contents";
 import { EditorFooter } from "./editor-footer";
 import { ContentItemMenu } from "./menus/content-item-menu";
 import { MediaInsertDialog } from "./media-insert-dialog";
@@ -78,7 +78,11 @@ export function RichText({
       placeholder={isReadOnly ? undefined : t("bodyPlaceholder")}
       extensions={extensions}
       editorOptions={{
-        editorProps: { attributes: { class: RICH_TEXT_PROSE_CLASS_NAME } },
+        editorProps: {
+          attributes: { class: RICH_TEXT_PROSE_CLASS_NAME },
+          scrollThreshold: { top: 8, bottom: 24, left: 0, right: 0 },
+          scrollMargin: { top: 16, bottom: 56, left: 5, right: 5 },
+        },
         // HeroUI RichTextEditor already forces immediatelyRender/shouldRerenderOnTransaction
         // to false for Next.js SSR (see @heroui-pro rich-text-editor + Tiptap React install guide).
         autofocus: !isReadOnly,
@@ -130,7 +134,7 @@ export function RichText({
             )}
           />
         </div>
-        {showTableOfContents && (
+        {showTableOfContents && isReadOnly && (
           <RichTextTableOfContents
             maxHeadingLevel={2}
             position="container"
@@ -144,7 +148,7 @@ export function RichText({
             <SuggestionToolbar />
             <TableFeedback />
             <TableResizeFeedback />
-            <EditorFooter />
+            <EditorFooter>{showTableOfContents && <EditorOutlineMenu />}</EditorFooter>
           </>
         ) : null}
       </RichTextEditor.Shell>

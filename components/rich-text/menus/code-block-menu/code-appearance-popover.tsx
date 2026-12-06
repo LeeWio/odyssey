@@ -1,6 +1,5 @@
 "use client";
 
-import { codeMenuSurface } from "./code-menu-surface";
 import { Button, Label, Popover, Switch, Tooltip } from "@heroui/react";
 import { Segment } from "@heroui-pro/react/segment";
 import { LayoutHeaderCells } from "@gravity-ui/icons";
@@ -71,10 +70,7 @@ export function CodeAppearancePopover({
         </Button>
         <Tooltip.Content>{t("chrome")}</Tooltip.Content>
       </Tooltip>
-      <Popover.Content
-        placement="bottom end"
-        className={`w-72 max-w-[calc(100dvw-1.5rem)] ${codeMenuSurface}`}
-      >
+      <Popover.Content placement="bottom end" className="w-72 max-w-[calc(100dvw-1.5rem)]">
         <Popover.Dialog
           aria-label={t("chrome")}
           className="flex max-h-[min(36rem,75dvh)] flex-col gap-3 overflow-y-auto"
