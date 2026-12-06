@@ -55,16 +55,17 @@ export function RichText({
   // Fresh extension instances per editor mount — do not share configured extensions.
   const extensions = useMemo(
     () =>
-      createExtensionKit(
-        showTableOfContents
+      createExtensionKit({
+        ...(showTableOfContents
           ? {
               tableOfContents: {
                 scrollParent: () => document.getElementById(scrollContainerId) ?? window,
               },
             }
-          : undefined
-      ),
-    [scrollContainerId, showTableOfContents]
+          : {}),
+        placeholder: isReadOnly ? undefined : t("bodyPlaceholder"),
+      }),
+    [isReadOnly, scrollContainerId, showTableOfContents, t]
   );
 
   const defaultValue = useMemo(() => {
@@ -75,7 +76,7 @@ export function RichText({
   return (
     <RichTextEditor
       aria-label={t("articleBody")}
-      placeholder={isReadOnly ? undefined : t("bodyPlaceholder")}
+      placeholder={undefined}
       extensions={extensions}
       editorOptions={{
         editorProps: {

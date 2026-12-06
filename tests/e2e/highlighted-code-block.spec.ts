@@ -486,11 +486,11 @@ for (const mode of ["light", "dark"] as const) {
     await toolbar.getByRole("button", { name: "Typography and theme", exact: true }).click();
     const typography = page.getByRole("dialog", { name: "Typography and theme", exact: true });
     await expectGlass(typography);
-    await typography.getByRole("button", { name: /^Code surface/ }).click();
-    const picker = typography.getByRole("group", { name: /^Code surface/ });
+    await typography.getByRole("button", { name: "Code surface", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Code surface", exact: true });
     await expect(picker.getByRole("textbox", { name: "Hex color", exact: true })).toBeVisible();
     await picker.getByRole("textbox", { name: "Hex color", exact: true }).fill("#456789");
-    await picker.getByRole("textbox", { name: "Hex color", exact: true }).press("Tab");
+    await picker.getByRole("textbox", { name: "Hex color", exact: true }).press("Escape");
     await typography.getByRole("button", { name: "Save", exact: true }).click();
     await expect(block.locator('[data-slot="widget-content"]')).toHaveCSS(
       "background-color",

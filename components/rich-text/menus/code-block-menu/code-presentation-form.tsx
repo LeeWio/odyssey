@@ -5,11 +5,7 @@ import {
   Button,
   ColorArea,
   ColorField,
-  ColorPicker,
   ColorSlider,
-  ColorSwatch,
-  Disclosure,
-  DisclosureGroup,
   Header,
   Input,
   Label,
@@ -17,10 +13,10 @@ import {
   Switch,
   TextField,
   Tooltip,
-  parseColor,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { CellColorPicker } from "@heroui-pro/react/cell-color-picker";
 import { Segment } from "@heroui-pro/react/segment";
 import { CODE_NUMBER_LIMITS, type CodePresentation } from "../../code-block/code-presentation";
 
@@ -135,71 +131,62 @@ export function CodePresentationForm({
       </div>
       <div className="grid gap-2">
         <Header>{t("customColors")}</Header>
-        <DisclosureGroup>
-          {(["accent", "surface", "foreground"] as const).map((key) => (
-            <Disclosure key={key} id={key}>
-              <Disclosure.Heading>
-                <Button slot="trigger" variant="secondary" fullWidth className="justify-between">
-                  <Label>{t(key)}</Label>
-                  <span className="text-muted flex min-w-0 items-center gap-2 text-sm font-normal">
-                    <span className="truncate">{settings[key] || t("options.inherit")}</span>
-                    <ColorSwatch color={settings[key] || "#00000000"} size="xs" />
-                  </span>
-                  <Disclosure.Indicator />
-                </Button>
-              </Disclosure.Heading>
-              <Disclosure.Content>
-                <Disclosure.Body>
-                  <ColorPicker
-                    aria-label={t(key)}
-                    className="w-full flex-col gap-2"
-                    value={parseColor(settings[key] || colorStartingPoints[colorMode][key])}
-                    onChange={(color) => update(key, color.toString("hex"))}
+        {(["accent", "surface", "foreground"] as const).map((key) => (
+          <CellColorPicker
+            key={key}
+            variant="secondary"
+            value={settings[key] || colorStartingPoints[colorMode][key]}
+            onChange={(color) => update(key, color.toString("hex"))}
+          >
+            <CellColorPicker.Trigger aria-label={t(key)}>
+              <CellColorPicker.Label>{t(key)}</CellColorPicker.Label>
+              <CellColorPicker.ValueDisplay>
+                {settings[key] ? undefined : t("options.inherit")}
+              </CellColorPicker.ValueDisplay>
+              <CellColorPicker.Swatch color={settings[key] || "#00000000"} />
+            </CellColorPicker.Trigger>
+            <CellColorPicker.Popover placement="bottom">
+              <ColorArea
+                className="self-center"
+                colorSpace="hsb"
+                xChannel="saturation"
+                yChannel="brightness"
+                aria-label={t(key)}
+              >
+                <ColorArea.Thumb />
+              </ColorArea>
+              <ColorSlider channel="hue" colorSpace="hsb">
+                <Label>{t("hue")}</Label>
+                <ColorSlider.Output />
+                <ColorSlider.Track>
+                  <ColorSlider.Thumb />
+                </ColorSlider.Track>
+              </ColorSlider>
+              <div className="flex items-center gap-2">
+                <ColorField aria-label={t("hexColor")} className="min-w-0 flex-1">
+                  <ColorField.Group variant="secondary" fullWidth>
+                    <ColorField.Input />
+                  </ColorField.Group>
+                </ColorField>
+                <Tooltip>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    isIconOnly
+                    aria-label={t("resetColor")}
+                    aria-disabled={!settings[key]}
+                    onPress={() => {
+                      if (settings[key]) update(key, "");
+                    }}
                   >
-                    <ColorArea
-                      className="self-center"
-                      colorSpace="hsb"
-                      xChannel="saturation"
-                      yChannel="brightness"
-                      aria-label={t(key)}
-                    >
-                      <ColorArea.Thumb />
-                    </ColorArea>
-                    <ColorSlider channel="hue" colorSpace="hsb">
-                      <Label>{t("hue")}</Label>
-                      <ColorSlider.Output />
-                      <ColorSlider.Track>
-                        <ColorSlider.Thumb />
-                      </ColorSlider.Track>
-                    </ColorSlider>
-                    <div className="flex items-center gap-2">
-                      <ColorField aria-label={t("hexColor")} className="min-w-0 flex-1">
-                        <ColorField.Group variant="secondary" fullWidth>
-                          <ColorField.Input />
-                        </ColorField.Group>
-                      </ColorField>
-                      <Tooltip>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          isIconOnly
-                          aria-label={t("resetColor")}
-                          aria-disabled={!settings[key]}
-                          onPress={() => {
-                            if (settings[key]) update(key, "");
-                          }}
-                        >
-                          <ArrowRotateLeft aria-hidden="true" />
-                        </Button>
-                        <Tooltip.Content>{t("resetColor")}</Tooltip.Content>
-                      </Tooltip>
-                    </div>
-                  </ColorPicker>
-                </Disclosure.Body>
-              </Disclosure.Content>
-            </Disclosure>
-          ))}
-        </DisclosureGroup>
+                    <ArrowRotateLeft aria-hidden="true" />
+                  </Button>
+                  <Tooltip.Content>{t("resetColor")}</Tooltip.Content>
+                </Tooltip>
+              </div>
+            </CellColorPicker.Popover>
+          </CellColorPicker>
+        ))}
       </div>
     </div>
   );
