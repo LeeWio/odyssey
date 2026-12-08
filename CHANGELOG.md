@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.289.0](https://github.com/LeeWio/odyssey/compare/v1.288.4...v1.289.0) (2026-12-08)
+
+
+### Features
+
+* **routing:** route HeroUI links through the App Router ([#307](https://github.com/LeeWio/odyssey/issues/307)) ([44ff37c](https://github.com/LeeWio/odyssey/commit/44ff37c8000f93e698a037c6b787b220a6b25290))
+
 ## [1.288.4](https://github.com/LeeWio/odyssey/compare/v1.288.3...v1.288.4) (2026-12-06)
 
 
