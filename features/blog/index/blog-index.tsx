@@ -21,7 +21,7 @@ import {
   TagGroup,
   Typography,
 } from "@heroui/react";
-import { RouterProvider, type Key } from "react-aria-components";
+import type { Key } from "react-aria-components";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDebouncedCallback } from "use-debounce";
@@ -179,7 +179,6 @@ export function BlogIndex({
 }) {
   const t = useTranslations("Journal");
   const locale = useLocale();
-  const router = useRouter();
   const { searchParams, updateQuery } = useQueryState();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const query = parseJournalQuery((key) => searchParams.get(key));
@@ -273,255 +272,249 @@ export function BlogIndex({
   const extraFeatured = featuredPosts.filter((post) => post.slug && !latestSlugs.has(post.slug));
 
   return (
-    <RouterProvider navigate={router.push}>
-      <PageContainer className="flex min-h-dvh flex-col gap-8 pt-19 pb-20 sm:gap-12 sm:pt-24 lg:pt-28">
-        <JournalMasthead>
-          <div
-            role="search"
-            aria-label={t("searchArticles")}
-            className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-[min(46%,32rem)] lg:shrink-0"
-          >
-            <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(7rem,32%)] items-center gap-2 sm:gap-3">
-              <SearchField
-                className="min-w-0"
-                name="article-search"
-                value={searchValue}
-                onChange={(value) => {
-                  setSearchDraft({ source: normalizedQuery, value });
-                  updateSearch(value);
-                }}
-              >
-                <Label className="sr-only">{t("searchArticles")}</Label>
-                <SearchField.Group>
-                  <SearchField.SearchIcon />
-                  <SearchField.Input className="min-w-0" placeholder={t("searchArticles")} />
-                  {searchValue ? <SearchField.ClearButton aria-label={t("clearSearch")} /> : null}
-                </SearchField.Group>
-              </SearchField>
-              <Select
-                className="min-w-0"
-                isDisabled={categories.length === 0}
-                placeholder={t("allTopics")}
-                value={selectedCategoryId ? String(selectedCategoryId) : "all"}
-                onChange={(key) => {
-                  updateSearch.cancel();
-                  updateArchiveSearch({
-                    q: searchValue.trim() || undefined,
-                    category: key && key !== "all" ? String(key) : undefined,
-                    page: undefined,
-                  });
-                }}
-              >
-                <Label className="sr-only">{t("filterTopics")}</Label>
-                <Select.Trigger>
-                  <Select.Value className="min-w-0 truncate" />
-                  <Select.Indicator />
-                </Select.Trigger>
-                <Select.Popover className="min-w-52" placement="bottom end">
-                  <ListBox>
-                    <ListBox.Item id="all" textValue={t("allTopics")}>
-                      <Label>{t("allTopics")}</Label>
-                    </ListBox.Item>
-                    {categories.map((category) => (
-                      <ListBox.Item
-                        key={category.id}
-                        id={String(category.id)}
-                        textValue={category.name}
-                      >
-                        <Label className="min-w-0 wrap-anywhere">{category.name}</Label>
-                        <Chip size="sm" variant="soft" className="ms-auto shrink-0">
-                          {category.count?.toLocaleString(locale)}
-                        </Chip>
-                      </ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
-            </div>
-            {hasArchiveFilters ? (
-              <Button
-                variant="ghost"
-                onPress={() => {
-                  updateSearch.cancel();
-                  setSearchDraft({ source: normalizedQuery, value: "" });
-                  updateArchiveSearch({ q: undefined, category: undefined, page: undefined });
-                }}
-              >
-                {t("clearFilters")}
-              </Button>
-            ) : null}
-          </div>
-        </JournalMasthead>
-
-        {!hasArchiveFilters && latestPage === 0 ? (
-          <Suspense
-            fallback={
-              <JournalTopics
-                topics={topics}
-                readingPicksPending
-                isLoading={facetsQuery.isLoading}
-              />
-            }
-          >
-            <JournalTopics
-              topics={topics}
-              readingPicks={readingPicks}
-              isLoading={facetsQuery.isLoading}
-            />
-          </Suspense>
-        ) : null}
-
-        <div className="flex min-w-0 flex-col gap-12 sm:gap-16">
-          <div className="flex min-w-0 flex-col gap-11 sm:gap-14">
-            <section
-              aria-labelledby="latest-title"
-              aria-busy={latestLoading || latestQuery.isFetching}
-              className="relative flex min-w-0 flex-col gap-4"
+    <PageContainer className="flex min-h-dvh flex-col gap-8 pt-19 pb-20 sm:gap-12 sm:pt-24 lg:pt-28">
+      <JournalMasthead>
+        <div
+          role="search"
+          aria-label={t("searchArticles")}
+          className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-[min(46%,32rem)] lg:shrink-0"
+        >
+          <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(7rem,32%)] items-center gap-2 sm:gap-3">
+            <SearchField
+              className="min-w-0"
+              name="article-search"
+              value={searchValue}
+              onChange={(value) => {
+                setSearchDraft({ source: normalizedQuery, value });
+                updateSearch(value);
+              }}
             >
-              <div className="flex items-baseline justify-between gap-4">
-                <Typography id="latest-title" type="h2" className="min-w-0 wrap-anywhere">
-                  {normalizedQuery
-                    ? t("searchResults")
-                    : selectedCategoryId
-                      ? (categories.find((category) => category.id === selectedCategoryId)?.name ??
-                        t("latest"))
-                      : t("latest")}
-                </Typography>
-                <div className="flex shrink-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
-                  {!latestLoading && !latestQuery.isError ? (
-                    <Typography aria-live="polite" type="body-xs">
-                      {t("indexArticleCount", { count: essayCount })}
-                    </Typography>
-                  ) : null}
-                  {!hasArchiveFilters ? <Link href="/archive">{t("viewArchive")}</Link> : null}
-                </div>
-              </div>
-              {latestLoading ? (
-                <JournalStoryListSkeleton />
-              ) : latestQuery.isError ? (
-                <Alert status="danger">
-                  <Alert.Indicator />
-                  <Alert.Content>
-                    <Alert.Title>{t("latestFailed")}</Alert.Title>
-                    <Alert.Description>{t("latestFailedHint")}</Alert.Description>
-                  </Alert.Content>
-                  <Button
-                    isDisabled={latestQuery.isFetching}
-                    variant="outline"
-                    onPress={() => void latestQuery.refetch()}
-                  >
-                    {t("tryAgain")}
-                  </Button>
-                  {latestPage > 0 ? (
-                    <Button
-                      variant="secondary"
-                      onPress={() =>
-                        updateArchiveSearch({
-                          page: latestPage === 1 ? undefined : String(latestPage),
-                        })
-                      }
+              <Label className="sr-only">{t("searchArticles")}</Label>
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input className="min-w-0" placeholder={t("searchArticles")} />
+                {searchValue ? <SearchField.ClearButton aria-label={t("clearSearch")} /> : null}
+              </SearchField.Group>
+            </SearchField>
+            <Select
+              className="min-w-0"
+              isDisabled={categories.length === 0}
+              placeholder={t("allTopics")}
+              value={selectedCategoryId ? String(selectedCategoryId) : "all"}
+              onChange={(key) => {
+                updateSearch.cancel();
+                updateArchiveSearch({
+                  q: searchValue.trim() || undefined,
+                  category: key && key !== "all" ? String(key) : undefined,
+                  page: undefined,
+                });
+              }}
+            >
+              <Label className="sr-only">{t("filterTopics")}</Label>
+              <Select.Trigger>
+                <Select.Value className="min-w-0 truncate" />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover className="min-w-52" placement="bottom end">
+                <ListBox>
+                  <ListBox.Item id="all" textValue={t("allTopics")}>
+                    <Label>{t("allTopics")}</Label>
+                  </ListBox.Item>
+                  {categories.map((category) => (
+                    <ListBox.Item
+                      key={category.id}
+                      id={String(category.id)}
+                      textValue={category.name}
                     >
-                      {t("previous")}
-                    </Button>
-                  ) : null}
-                </Alert>
-              ) : latestPool.length > 0 ? (
-                <div className="flex min-w-0 flex-col gap-4">
-                  <JournalStoryList posts={latestPool} />
-                  <LatestPagination
-                    page={latestPage + 1}
-                    pages={Math.max(1, latestData?.totalPages ?? 1)}
-                    isDisabled={latestQuery.isFetching}
-                    onPageChange={(page) => {
-                      updateQuery(
-                        { page: page <= 1 ? undefined : String(page) },
-                        { pathname: "/single", scroll: true }
-                      );
-                    }}
-                  />
-                </div>
-              ) : (
-                <EmptyState>
-                  <EmptyState.Header>
-                    <EmptyState.Title>
-                      {t(hasArchiveFilters ? "noResultsTitle" : "emptyTitle")}
-                    </EmptyState.Title>
-                    <EmptyState.Description>
-                      {t(hasArchiveFilters ? "noResultsDescription" : "emptyDescription")}
-                    </EmptyState.Description>
-                  </EmptyState.Header>
-                </EmptyState>
-              )}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
-                ref={discoveryRef}
-              />
-            </section>
-
-            <ContinueReading entries={libraryQuery.data?.continueReading ?? []} />
-
-            {!hasArchiveFilters ? (
-              <ColumnDecks
-                columns={(columnsQuery.data ?? []).filter((column) => column.isPublished)}
-              />
-            ) : null}
+                      <Label className="min-w-0 wrap-anywhere">{category.name}</Label>
+                      <Chip size="sm" variant="soft" className="ms-auto shrink-0">
+                        {category.count?.toLocaleString(locale)}
+                      </Chip>
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           </div>
-
-          {!hasArchiveFilters && hasDiscoveryRail ? (
-            <aside
-              aria-label={t("exploreWriting")}
-              className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]"
+          {hasArchiveFilters ? (
+            <Button
+              variant="ghost"
+              onPress={() => {
+                updateSearch.cancel();
+                setSearchDraft({ source: normalizedQuery, value: "" });
+                updateArchiveSearch({ q: undefined, category: undefined, page: undefined });
+              }}
             >
-              <Typography type="h2" className="sr-only">
-                {t("exploreWriting")}
+              {t("clearFilters")}
+            </Button>
+          ) : null}
+        </div>
+      </JournalMasthead>
+
+      {!hasArchiveFilters && latestPage === 0 ? (
+        <Suspense
+          fallback={
+            <JournalTopics topics={topics} readingPicksPending isLoading={facetsQuery.isLoading} />
+          }
+        >
+          <JournalTopics
+            topics={topics}
+            readingPicks={readingPicks}
+            isLoading={facetsQuery.isLoading}
+          />
+        </Suspense>
+      ) : null}
+
+      <div className="flex min-w-0 flex-col gap-12 sm:gap-16">
+        <div className="flex min-w-0 flex-col gap-11 sm:gap-14">
+          <section
+            aria-labelledby="latest-title"
+            aria-busy={latestLoading || latestQuery.isFetching}
+            className="relative flex min-w-0 flex-col gap-4"
+          >
+            <div className="flex items-baseline justify-between gap-4">
+              <Typography id="latest-title" type="h2" className="min-w-0 wrap-anywhere">
+                {normalizedQuery
+                  ? t("searchResults")
+                  : selectedCategoryId
+                    ? (categories.find((category) => category.id === selectedCategoryId)?.name ??
+                      t("latest"))
+                    : t("latest")}
               </Typography>
-              {mostRead.length + trending.length > 0 ? (
-                <div className="min-w-0">
-                  <AttentionCard mostRead={mostRead} trending={trending} />
-                </div>
-              ) : null}
-              {tags.length > 0 ? (
-                <div className="min-w-0">
-                  <TagList tags={tags} />
-                </div>
-              ) : null}
-              {archives.length > 0 ? (
-                <div className="min-w-0">
-                  <YearList archives={archives} />
-                </div>
-              ) : null}
-            </aside>
+              <div className="flex shrink-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
+                {!latestLoading && !latestQuery.isError ? (
+                  <Typography aria-live="polite" type="body-xs">
+                    {t("indexArticleCount", { count: essayCount })}
+                  </Typography>
+                ) : null}
+                {!hasArchiveFilters ? <Link href="/archive">{t("viewArchive")}</Link> : null}
+              </div>
+            </div>
+            {latestLoading ? (
+              <JournalStoryListSkeleton />
+            ) : latestQuery.isError ? (
+              <Alert status="danger">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Title>{t("latestFailed")}</Alert.Title>
+                  <Alert.Description>{t("latestFailedHint")}</Alert.Description>
+                </Alert.Content>
+                <Button
+                  isDisabled={latestQuery.isFetching}
+                  variant="outline"
+                  onPress={() => void latestQuery.refetch()}
+                >
+                  {t("tryAgain")}
+                </Button>
+                {latestPage > 0 ? (
+                  <Button
+                    variant="secondary"
+                    onPress={() =>
+                      updateArchiveSearch({
+                        page: latestPage === 1 ? undefined : String(latestPage),
+                      })
+                    }
+                  >
+                    {t("previous")}
+                  </Button>
+                ) : null}
+              </Alert>
+            ) : latestPool.length > 0 ? (
+              <div className="flex min-w-0 flex-col gap-4">
+                <JournalStoryList posts={latestPool} />
+                <LatestPagination
+                  page={latestPage + 1}
+                  pages={Math.max(1, latestData?.totalPages ?? 1)}
+                  isDisabled={latestQuery.isFetching}
+                  onPageChange={(page) => {
+                    updateQuery(
+                      { page: page <= 1 ? undefined : String(page) },
+                      { pathname: "/single", scroll: true }
+                    );
+                  }}
+                />
+              </div>
+            ) : (
+              <EmptyState>
+                <EmptyState.Header>
+                  <EmptyState.Title>
+                    {t(hasArchiveFilters ? "noResultsTitle" : "emptyTitle")}
+                  </EmptyState.Title>
+                  <EmptyState.Description>
+                    {t(hasArchiveFilters ? "noResultsDescription" : "emptyDescription")}
+                  </EmptyState.Description>
+                </EmptyState.Header>
+              </EmptyState>
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+              ref={discoveryRef}
+            />
+          </section>
+
+          <ContinueReading entries={libraryQuery.data?.continueReading ?? []} />
+
+          {!hasArchiveFilters ? (
+            <ColumnDecks
+              columns={(columnsQuery.data ?? []).filter((column) => column.isPublished)}
+            />
           ) : null}
         </div>
 
-        {!hasArchiveFilters && featuredQuery.isError ? (
-          <Alert status="danger">
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Title>{t("featuredUnavailable")}</Alert.Title>
-              <Alert.Description>{t("featuredUnavailableHint")}</Alert.Description>
-            </Alert.Content>
-            <Button variant="outline" onPress={() => void featuredQuery.refetch()}>
-              {t("tryAgain")}
-            </Button>
-          </Alert>
+        {!hasArchiveFilters && hasDiscoveryRail ? (
+          <aside
+            aria-label={t("exploreWriting")}
+            className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]"
+          >
+            <Typography type="h2" className="sr-only">
+              {t("exploreWriting")}
+            </Typography>
+            {mostRead.length + trending.length > 0 ? (
+              <div className="min-w-0">
+                <AttentionCard mostRead={mostRead} trending={trending} />
+              </div>
+            ) : null}
+            {tags.length > 0 ? (
+              <div className="min-w-0">
+                <TagList tags={tags} />
+              </div>
+            ) : null}
+            {archives.length > 0 ? (
+              <div className="min-w-0">
+                <YearList archives={archives} />
+              </div>
+            ) : null}
+          </aside>
         ) : null}
+      </div>
 
-        {!hasArchiveFilters && extraFeatured.length > 0 ? (
-          <MoreFeaturedStories posts={extraFeatured} />
-        ) : null}
+      {!hasArchiveFilters && featuredQuery.isError ? (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{t("featuredUnavailable")}</Alert.Title>
+            <Alert.Description>{t("featuredUnavailableHint")}</Alert.Description>
+          </Alert.Content>
+          <Button variant="outline" onPress={() => void featuredQuery.refetch()}>
+            {t("tryAgain")}
+          </Button>
+        </Alert>
+      ) : null}
 
-        <div className="flex flex-col gap-4">
-          <Separator />
-          <nav aria-label={t("browseArchive")} className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/single/categories">{t("topics")}</Link>
-            <Link href="/single/authors">{t("authors")}</Link>
-            <Link href="/library">{t("library")}</Link>
-          </nav>
-        </div>
-      </PageContainer>
-    </RouterProvider>
+      {!hasArchiveFilters && extraFeatured.length > 0 ? (
+        <MoreFeaturedStories posts={extraFeatured} />
+      ) : null}
+
+      <div className="flex flex-col gap-4">
+        <Separator />
+        <nav aria-label={t("browseArchive")} className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/single/categories">{t("topics")}</Link>
+          <Link href="/single/authors">{t("authors")}</Link>
+          <Link href="/library">{t("library")}</Link>
+        </nav>
+      </div>
+    </PageContainer>
   );
 }
 

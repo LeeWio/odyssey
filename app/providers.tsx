@@ -6,6 +6,7 @@ import * as React from "react";
 import { MediaProvider } from "@/features/media/context/media-provider";
 import {
   AppIntlProvider,
+  AppRouterProvider,
   AppStoreProvider,
   AppThemeProvider,
   ToastProvider,
@@ -21,12 +22,14 @@ export interface ProvidersProps {
 export function Providers({ children, lang, messages, themeProps }: ProvidersProps) {
   return (
     <AppIntlProvider lang={lang} messages={messages}>
-      <AppStoreProvider>
-        <AppThemeProvider {...themeProps}>
-          <MediaProvider>{children}</MediaProvider>
-          <ToastProvider />
-        </AppThemeProvider>
-      </AppStoreProvider>
+      <AppRouterProvider>
+        <AppStoreProvider>
+          <AppThemeProvider {...themeProps}>
+            <MediaProvider>{children}</MediaProvider>
+            <ToastProvider />
+          </AppThemeProvider>
+        </AppStoreProvider>
+      </AppRouterProvider>
     </AppIntlProvider>
   );
 }
