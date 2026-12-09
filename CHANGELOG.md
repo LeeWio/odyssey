@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.289.1](https://github.com/LeeWio/odyssey/compare/v1.289.0...v1.289.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **reader:** reveal rich-text extensions as complete blocks ([#311](https://github.com/LeeWio/odyssey/issues/311)) ([0f02430](https://github.com/LeeWio/odyssey/commit/0f0243003107ac1503784d87ea1ea4a19671370c))
+
 ## [1.289.0](https://github.com/LeeWio/odyssey/compare/v1.288.4...v1.289.0) (2026-12-08)
 
 
