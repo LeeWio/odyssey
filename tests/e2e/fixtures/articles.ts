@@ -213,6 +213,15 @@ const fixtures = [
     seriesOrder: 2,
   },
   entranceArticle("entrance-nested", [...paragraphs, ...nestedBlocks, ...paragraphs]),
+  entranceArticle("entrance-extensions", [
+    ...paragraphs.slice(0, 20),
+    ...(RICH_TEXT_DOCUMENT_FIXTURE.content ?? []).filter((node) =>
+      ["codeBlock", "table", "audio", "attachment", "youtube", "blockMath"].includes(
+        node.type ?? ""
+      )
+    ),
+    ...paragraphs.slice(0, 15),
+  ]),
   entranceArticle("entrance-tall", [
     ...paragraphs,
     {

@@ -13,7 +13,16 @@ const FADE: { duration: number; keyframes: Keyframe[] } = {
   keyframes: [{ opacity: 0.65, easing: CUBIC_OUT }, { opacity: 1 }],
 };
 
-function reveal({ duration, fade, focus, blur, y, scale }: typeof TEXT, linearEasing: boolean) {
+function focusFrames({ duration, fade, focus, blur }: typeof TEXT): Keyframe[] {
+  return [
+    { offset: 0, easing: CUBIC_OUT, opacity: 0, filter: `blur(${blur}px)` },
+    { offset: fade / duration, opacity: 1 },
+    { offset: focus / duration, filter: "blur(0px)" },
+  ];
+}
+
+function reveal(profile: typeof TEXT, linearEasing: boolean) {
+  const { duration, y, scale } = profile;
   const transformAt = (progress: number) =>
     `translate3d(0, ${y * (1 - progress)}px, 0) scale(${scale + (1 - scale) * progress})`;
 
@@ -27,9 +36,7 @@ function reveal({ duration, fade, focus, blur, y, scale }: typeof TEXT, linearEa
 
   // Each property has its own offsets and easing within one browser animation.
   const keyframes: Keyframe[] = [
-    { offset: 0, easing: CUBIC_OUT, opacity: 0, filter: `blur(${blur}px)` },
-    { offset: fade / duration, opacity: 1 },
-    { offset: focus / duration, filter: "blur(0px)" },
+    ...focusFrames(profile),
     ...travel,
     { offset: 1, opacity: 1, filter: "blur(0px)", transform: transformAt(1) },
   ];
@@ -39,5 +46,10 @@ function reveal({ duration, fade, focus, blur, y, scale }: typeof TEXT, linearEa
 
 export function readingRevealProfiles() {
   const linearEasing = CSS.supports("animation-timing-function", QUARTIC_OUT);
-  return { text: reveal(TEXT, linearEasing), image: reveal(IMAGE, linearEasing), fade: FADE };
+  return {
+    text: reveal(TEXT, linearEasing),
+    image: reveal(IMAGE, linearEasing),
+    fade: FADE,
+    stationary: { duration: TEXT.focus, keyframes: focusFrames({ ...TEXT, duration: TEXT.focus }) },
+  };
 }

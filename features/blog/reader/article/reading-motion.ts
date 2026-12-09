@@ -1,13 +1,18 @@
 import { READING_JUMP_EVENT, readingScrollOffset } from "@/lib/reading-scroll";
 import { readingRevealProfiles } from "./reading-reveal-keyframes";
 
-const READING_UNITS = [
-  "p:not(:empty)",
-  "h1, h2, h3, h4, h5, h6",
-  "li, blockquote, tr, details, [data-type='callout']",
-  "figure, audio, video, hr, a[download]",
-  "[data-reading-code], [data-type='block-math'], [data-type='columns']",
-].join(", ");
+// A rendered document block owns its whole surface, including extension chrome.
+// Lists keep their item-by-item rhythm and aligned images reveal the figure.
+function readingUnits(root: HTMLElement) {
+  const blocks = root.querySelectorAll<HTMLElement>(
+    ":scope > :not(script, style, link, template, [hidden], p:empty)"
+  );
+  return Array.from(blocks).flatMap((block) => {
+    if (block.matches("ul, ol"))
+      return Array.from(block.querySelectorAll<HTMLElement>(":scope > li"));
+    return [block.querySelector<HTMLElement>(":scope > figure:only-child") ?? block];
+  });
+}
 
 const PENDING = "data-reading-pending";
 const REVEAL_GAP_MS = 90;
@@ -20,10 +25,7 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (preference.matches) return;
 
-  const units = Array.from(root.querySelectorAll<HTMLElement>(READING_UNITS)).filter((element) => {
-    const parentUnit = element.parentElement?.closest(READING_UNITS);
-    return !parentUnit || !root.contains(parentUnit);
-  });
+  const units = readingUnits(root);
   if (!units.length) return;
 
   const profiles = readingRevealProfiles();
@@ -75,12 +77,14 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
 
   function play(element: HTMLElement, tall: boolean) {
     // Focusing a file tab settles the entrance. Keep it under the pointer through release.
-    const fadeOnly = tall || element.matches("[data-reading-code], :has([data-reading-code])");
-    const { duration, keyframes } = fadeOnly
+    const hasCode = element.matches("[data-reading-code], :has([data-reading-code])");
+    const { duration, keyframes } = tall
       ? profiles.fade
-      : element.matches("figure")
-        ? profiles.image
-        : profiles.text;
+      : hasCode
+        ? profiles.stationary
+        : element.matches("figure")
+          ? profiles.image
+          : profiles.text;
     const animation = element.animate(keyframes, { duration, fill: "both" });
     running.add(animation);
     animation.onfinish = () => {

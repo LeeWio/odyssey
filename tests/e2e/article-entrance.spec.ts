@@ -2,6 +2,12 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { designArticle } from "./fixtures/articles";
 
 async function openArticle(page: Page, slug = "entrance-regression") {
+  if (slug === "entrance-extensions") {
+    await page.route("https://www.youtube-nocookie.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "" })
+    );
+    await page.route("https://example.com/schema-fixture.mp3", (route) => route.abort());
+  }
   await page.goto(`/single/${slug}`);
   await expect(page.locator("[data-article-body]")).toBeVisible();
   await expect(page.getByRole("button", { name: "Share article", exact: true })).toBeVisible();
@@ -705,7 +711,7 @@ test.describe("touch reading motion", () => {
 
 for (const [unit, descendant] of [
   ["ul:not([data-type]) > li", "p"],
-  ["tr", "p"],
+  [".tableWrapper", "tr"],
   ['[data-type="columns"]', "p"],
   ["figure", "img"],
 ] as const) {
@@ -725,6 +731,36 @@ for (const [unit, descendant] of [
     await expect(target).toHaveCSS("opacity", "1");
   });
 }
+
+test("reveals code, embeds and media with their outer blocks", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await trackReadingMotion(page);
+  await openArticle(page, "entrance-extensions");
+  const body = page.locator("[data-article-body]");
+  const selectors = [
+    "[data-reading-code]",
+    ".tableWrapper",
+    "audio",
+    "a[download]",
+    "[data-youtube-video]",
+    '[data-type="block-math"]',
+  ];
+  for (const selector of selectors) {
+    await expect(body.locator(selector)).toHaveAttribute("data-reading-pending", "");
+  }
+  for (const selector of selectors) {
+    const target = body.locator(selector);
+    await target.scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await sampleFor(target)).length).toBe(1);
+  }
+  expect((await sampleFor(body.locator("[data-reading-code]")))[0]).toMatchObject({
+    opacity: 0,
+    blur: 7,
+    y: 0,
+  });
+  expect(await sampleFor(body.locator("[data-reading-code] code").first())).toEqual([]);
+  expect(await sampleFor(body.locator("[data-youtube-video] iframe"))).toEqual([]);
+});
 
 test("an active reveal cancels immediately on reduced motion and direct anchors stay visible", async ({
   page,
@@ -831,21 +867,21 @@ test("nested reading units wait for the viewport without animating parent and ch
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openArticle(page, "entrance-nested");
   const editor = page.locator("[data-article-body]");
-  const row = editor.locator("tr").first();
+  const table = editor.locator(".tableWrapper");
   const listItem = editor.locator("ul:not([data-type]) > li").first();
   const task = editor.locator('li[data-type="taskItem"]').first();
   const columns = editor.locator('[data-type="columns"]');
   const details = editor.locator(".odyssey-details");
   const image = editor.locator("figure");
 
-  for (const target of [listItem, task, row, columns, details, image]) {
+  for (const target of [listItem, task, table, columns, details, image]) {
     await expect(target).toHaveAttribute("data-reading-pending", "");
   }
-  await expect(editor.locator(".tableWrapper")).toHaveCSS("opacity", "1");
-  await expect(row.locator("p")).toHaveCSS("opacity", "1");
+  await expect(table.locator("tr").first()).not.toHaveAttribute("data-reading-pending");
+  await expect(table.locator("p").first()).toHaveCSS("opacity", "1");
   await expect(listItem.locator("p")).toHaveCSS("opacity", "1");
 
-  for (const target of [listItem, task, row, columns, details, image]) {
+  for (const target of [listItem, task, table, columns, details, image]) {
     await target.scrollIntoViewIfNeeded();
     await expect(target).toHaveCSS("opacity", "1");
     await expect(target).toHaveCSS("transform", /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
