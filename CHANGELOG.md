@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.289.2](https://github.com/LeeWio/odyssey/compare/v1.289.1...v1.289.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **reader:** apply attachment entrance movement to its visible bounds ([#313](https://github.com/LeeWio/odyssey/issues/313)) ([08a070e](https://github.com/LeeWio/odyssey/commit/08a070e195e51eb2c3faafcb02c912c24daa72fb))
+
 ## [1.289.1](https://github.com/LeeWio/odyssey/compare/v1.289.0...v1.289.1) (2026-12-09)
 
 
