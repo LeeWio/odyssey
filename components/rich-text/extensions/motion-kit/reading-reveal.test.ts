@@ -1,4 +1,6 @@
-import { Editor } from "@tiptap/core";
+import { Editor, type Extensions } from "@tiptap/core";
+import { TableKit } from "@tiptap/extension-table";
+import { CodeSnippetSchema, HighlightedCodeBlockSchema } from "../../code-block/code-block-schema";
 import { Callout } from "../callout";
 import StarterKit from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,7 +20,10 @@ class Observer {
 
 let editor: Editor;
 
-function setup(content = "<p>First paragraph</p><p>Second paragraph</p>") {
+function setup(
+  content = "<p>First paragraph</p><p>Second paragraph</p>",
+  extensions: Extensions = []
+) {
   Observer.instances = [];
   vi.stubGlobal("IntersectionObserver", Observer);
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -31,7 +36,7 @@ function setup(content = "<p>First paragraph</p><p>Second paragraph</p>") {
   document.body.append(element);
   editor = new Editor({
     element,
-    extensions: [StarterKit, Callout, MotionKit],
+    extensions: [StarterKit, Callout, MotionKit, ...extensions],
     content,
     editable: false,
   });
@@ -68,6 +73,25 @@ describe("reading reveal", () => {
     const root = setup('<div data-type="callout"><p>Look up.</p><p>Watch the ridge.</p></div>');
     expect(collectRevealTargets(editor.view).map(({ element }) => element)).toEqual([
       root.querySelector('[data-type="callout"]'),
+    ]);
+  });
+
+  it("reveals whole tables and code groups while keeping separate list items", () => {
+    const root = setup(
+      "<table><tbody><tr><td><p>Cell</p></td></tr></tbody></table>" +
+        "<div data-highlighted-code-block><pre><code>one</code></pre><pre><code>two</code></pre></div>" +
+        "<ol><li><p>First</p></li><li><p>Second</p></li></ol>",
+      [
+        TableKit.configure({ table: { renderWrapper: true } }),
+        HighlightedCodeBlockSchema,
+        CodeSnippetSchema,
+      ]
+    );
+    const [table, code, list] = root.children;
+    expect(collectRevealTargets(editor.view).map(({ element }) => element)).toEqual([
+      table,
+      code,
+      ...list!.children,
     ]);
   });
 

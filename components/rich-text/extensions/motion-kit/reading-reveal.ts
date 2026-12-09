@@ -10,19 +10,6 @@ const TEXT_CLASS = "reading-reveal-text";
 const IMAGE_CLASS = "reading-reveal-image";
 const PENDING_CLASS = "reading-reveal-pending";
 
-/**
- * Containers stay still. Their reading units reveal independently so a list
- * and its items do not fade as one slab.
- */
-const GROUPED_BLOCKS = new Set([
-  "listItem",
-  "taskItem",
-  "tableRow",
-  "blockquote",
-  "details",
-  "callout",
-]);
-
 type RevealPhase = "pending" | "playing" | "done";
 
 interface RevealUnit {
@@ -52,7 +39,8 @@ export function collectRevealTargets(view: EditorView): RevealUnit[] {
   const units: RevealUnit[] = [];
   view.state.doc.descendants((node, pos) => {
     if (!node.isBlock) return false;
-    if (!node.isTextblock && !node.isAtom && !GROUPED_BLOCKS.has(node.type.name)) return;
+    // Match the static reader: a block owns its descendants, except lists reveal by item.
+    if (node.type.isInGroup("list")) return true;
     if (node.isTextblock && node.content.size === 0) return false;
     const element = view.nodeDOM(pos);
     // A mounted, laid-out document can contain zero-height nodes. They would
