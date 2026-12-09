@@ -232,7 +232,7 @@ export function ArticleReadingDocument({
         ),
         attachment: ({ node }) =>
           isSafeLinkUrl(node.attrs.src) ? (
-            <a download href={node.attrs.src}>
+            <a className="block w-fit max-w-full wrap-anywhere" download href={node.attrs.src}>
               {node.attrs.fileName || node.attrs.src}
             </a>
           ) : null,

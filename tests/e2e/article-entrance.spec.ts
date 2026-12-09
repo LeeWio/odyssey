@@ -22,6 +22,7 @@ declare global {
       blur: number;
       y: number;
       scale: number;
+      paintedY: number;
       viewportOverlap: number;
       initialTime: number;
       playbackRate: number;
@@ -61,6 +62,7 @@ async function trackReadingMotion(page: Page) {
         blur: blurRadius(startFilter),
         y: start.m42,
         scale: start.m11,
+        paintedY: this.getBoundingClientRect().top - top,
         viewportOverlap: Math.min(bottom, innerHeight) - Math.max(top, 0),
         initialTime: -1,
         playbackRate: 0,
@@ -94,12 +96,23 @@ function sampleFor(target: Locator) {
     window.readingMotionSamples
       .filter((sample) => sample.target === element)
       .map(
-        ({ startedAt, opacity, blur, y, scale, viewportOverlap, initialTime, playbackRate }) => ({
+        ({
           startedAt,
           opacity,
           blur,
           y,
           scale,
+          paintedY,
+          viewportOverlap,
+          initialTime,
+          playbackRate,
+        }) => ({
+          startedAt,
+          opacity,
+          blur,
+          y,
+          scale,
+          paintedY,
           viewportOverlap,
           initialTime,
           playbackRate,
@@ -757,7 +770,11 @@ test("reveals code, embeds and media with their outer blocks", async ({ page }) 
     opacity: 0,
     blur: 7,
     y: 0,
+    paintedY: 0,
   });
+  for (const selector of [".tableWrapper", "a[download]"]) {
+    expect((await sampleFor(body.locator(selector)))[0]?.paintedY).toBeCloseTo(16, 1);
+  }
   expect(await sampleFor(body.locator("[data-reading-code] code").first())).toEqual([]);
   expect(await sampleFor(body.locator("[data-youtube-video] iframe"))).toEqual([]);
 });
