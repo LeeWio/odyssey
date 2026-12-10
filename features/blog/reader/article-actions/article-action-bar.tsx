@@ -1,11 +1,13 @@
 "use client";
 
 import { ActionBar as Bar } from "@heroui-pro/react";
-import { Separator } from "@heroui/react";
+import { Separator, ToggleButton, Tooltip } from "@heroui/react";
+import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import { useMounted } from "@mantine/hooks";
 import { useRef, useState, type RefObject } from "react";
 
+import { cn } from "@/lib/utils";
 import { useReadingProgress } from "../article/use-reading-progress";
 
 import { CollectionMenu } from "./collection-menu";
@@ -23,6 +25,8 @@ interface ArticleActionBarProps {
   articleEndRef: RefObject<HTMLElement | null>;
   isRefreshing?: boolean;
   trackProgress?: boolean;
+  wrapCode?: boolean;
+  onWrapCodeChange?: (enabled: boolean) => void;
 }
 
 export function ArticleActionBar(props: ArticleActionBarProps) {
@@ -35,6 +39,8 @@ function ReadingActions({
   articleEndRef,
   isRefreshing = false,
   trackProgress = false,
+  wrapCode = false,
+  onWrapCodeChange,
 }: ArticleActionBarProps) {
   const t = useTranslations("Article");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -57,13 +63,34 @@ function ReadingActions({
       }}
       onFocus={() => setIsFocusWithin(true)}
     >
-      <Bar aria-label={t("controls")} isOpen={isOpen}>
+      <Bar
+        aria-label={t("controls")}
+        isOpen={isOpen}
+        className={cn("max-w-[calc(100vw-1rem)]", onWrapCodeChange && "max-sm:gap-0.5")}
+      >
         <Bar.Prefix>
           <BackAction />
         </Bar.Prefix>
         <Separator orientation="vertical" />
-        <Bar.Content>
+        <Bar.Content
+          className={cn("min-w-0 flex-wrap justify-center", onWrapCodeChange && "max-sm:gap-x-0")}
+        >
           <OutlineAction report={report} />
+          {onWrapCodeChange && (
+            <Tooltip delay={100}>
+              <ToggleButton
+                aria-label={t("wrapCode")}
+                isIconOnly
+                isSelected={wrapCode}
+                onChange={onWrapCodeChange}
+                size="sm"
+                variant="ghost"
+              >
+                <Icon aria-hidden="true" className="size-4" icon="lucide:wrap-text" />
+              </ToggleButton>
+              <Tooltip.Content>{t("wrapCode")}</Tooltip.Content>
+            </Tooltip>
+          )}
           <LikeAction article={article} report={report} />
           <ShareAction article={article} report={report} />
           <LibraryAction />

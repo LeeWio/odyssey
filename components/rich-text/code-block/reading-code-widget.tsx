@@ -11,6 +11,7 @@ import { CodeWidget } from "./code-widget";
 import type { CodeSnippet } from "./code-snippets";
 import type { HighlightedLines } from "./highlight-code";
 import { ReadingCodeHighlighter } from "./reading-code-highlighter";
+import { ReadingCodeWrap } from "./reading-code-wrap";
 import { useCodeMorph } from "./use-code-morph";
 import { useCodePlayback } from "./use-code-playback";
 
@@ -38,6 +39,7 @@ export function ReadingCodeWidget({
   const settings = useMemo(() => readCodePresentation(presentation), [presentation]);
   const initial = Math.min(settings.defaultStep, Math.max(0, snippets.length - 1));
   const [index, setIndex] = useState(initial);
+  const [horizontalScrollable, setHorizontalScrollable] = useState(false);
   const [overflow, setOverflow] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -46,13 +48,14 @@ export function ReadingCodeWidget({
   const [loaded, setLoaded] = useState<{ key: string; tokens: HighlightedLines }>();
   const reduced = useReducedMotionPreference();
   const highlight = useContext(ReadingCodeHighlighter);
+  const wrap = useContext(ReadingCodeWrap);
   const selectedIndex = minimal ? initial : Math.min(index, snippets.length - 1);
   const snippet = snippets[selectedIndex];
   const key = snippet ? tokenKey(snippet) : "";
   const animateSwitch = !reduced && snippets.length > 1;
   const { capture, clear } = useCodeMorph(viewport, ghosts, {
     step: selectedIndex,
-    animateTokens: !minimal && settings.morph && animateSwitch,
+    animateTokens: !wrap && !minimal && settings.morph && animateSwitch,
     animateHeight: animateSwitch && appearance === "segment",
     milliseconds: settings.duration,
   });
@@ -80,18 +83,22 @@ export function ReadingCodeWidget({
 
   useEffect(() => {
     const pre = root.current?.querySelector("pre");
-    if (!pre || settings.longLines !== "fade") return;
-    const update = () => setOverflow(pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1);
-    const observer = new ResizeObserver(update);
+    if (!pre || wrap) return;
+    const updateFade = () => setOverflow(pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1);
+    const updateGeometry = () => {
+      setHorizontalScrollable(pre.scrollWidth > pre.clientWidth);
+      if (settings.longLines === "fade") updateFade();
+    };
+    const observer = new ResizeObserver(updateGeometry);
     observer.observe(pre);
     if (pre.firstElementChild) observer.observe(pre.firstElementChild);
-    pre.addEventListener("scroll", update);
-    update();
+    if (settings.longLines === "fade") pre.addEventListener("scroll", updateFade);
+    updateGeometry();
     return () => {
       observer.disconnect();
-      pre.removeEventListener("scroll", update);
+      pre.removeEventListener("scroll", updateFade);
     };
-  }, [key, settings.longLines, loaded]);
+  }, [key, settings.longLines, wrap]);
 
   useEffect(() => {
     if (!snippet || !inView) return;
@@ -141,7 +148,7 @@ export function ReadingCodeWidget({
     <div
       ref={root}
       data-reading-code=""
-      data-code-overflow={overflow ? "true" : undefined}
+      data-code-overflow={!wrap && settings.longLines === "fade" && overflow ? "true" : undefined}
       className="min-w-0"
       {...handlers}
     >
@@ -169,6 +176,8 @@ export function ReadingCodeWidget({
             highlight={snippet.highlight}
             morph={!minimal && settings.morph && snippets.length > 1}
             allowExpand={!minimal}
+            wrap={wrap}
+            horizontalScrollable={!wrap && horizontalScrollable}
             minHeight={
               groupHeight === undefined ? undefined : Math.min(groupHeight, settings.maxHeight)
             }

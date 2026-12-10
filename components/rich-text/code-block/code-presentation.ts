@@ -90,7 +90,7 @@ export function codePresentationStyle(settings: CodePresentation): CSSProperties
 export const CODE_TEXT_CLASSES =
   "font-mono text-[length:var(--code-size,14px)] leading-[var(--code-line,24px)] tracking-normal [font-variant-ligatures:none]";
 export const CODE_SOURCE_GEOMETRY =
-  "m-0! min-w-0 min-h-[1lh] overflow-x-auto rounded-none! bg-transparent! p-0! whitespace-pre! text-inherit! [overflow-wrap:normal] [tab-size:2]";
+  "scrollbar-none m-0! min-w-0 min-h-[1lh] overflow-x-auto rounded-none! bg-transparent! p-0! whitespace-pre! text-inherit! [overflow-wrap:normal] [tab-size:2]";
 export const CODE_SYNTAX_COLOR =
   "text-(--syntax-light) dark:text-(--syntax-dark) [[data-code-theme=light]_&]:text-(--syntax-light)! [[data-code-theme=dark]_&]:text-(--syntax-dark)!";
 

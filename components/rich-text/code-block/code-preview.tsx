@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { CodeLineNumbers, getCodeLineCount } from "./code-line-numbers";
 import { splitMorphTokens } from "./code-morph-tokens";
 import { CodeOverflow } from "./code-overflow";
@@ -11,6 +12,9 @@ import {
   type CodePresentation,
 } from "./code-presentation";
 import type { HighlightedLines } from "./highlight-code";
+
+const FOCUS_BAND =
+  "pointer-events-none absolute inset-x-0 rounded-sm border-s-2 border-[var(--code-accent,var(--accent))] bg-[color-mix(in_srgb,var(--code-accent,var(--accent))_13%,transparent)] transition-opacity duration-150 motion-reduce:transition-none starting:opacity-0";
 
 function renderColor(text: string, style: CSSProperties, key: number) {
   return (
@@ -25,11 +29,13 @@ export function CodeTokens({
   tokens,
   morph,
   highlight,
+  wrap,
 }: {
   code: string;
   tokens: HighlightedLines;
   morph?: boolean;
   highlight?: string;
+  wrap?: { lineNumbers: boolean };
 }) {
   const colors = (tokens?.flat() ?? []).filter(
     (token) =>
@@ -67,7 +73,7 @@ export function CodeTokens({
     if (offset < end) nodes.push(code.slice(offset, end));
     return nodes;
   };
-  const lexemes = morph ? splitMorphTokens(code) : null;
+  const lexemes = morph && !wrap ? splitMorphTokens(code) : null;
   let wordIndex = 0;
   const renderRange = (start: number, end: number) => {
     let offset = start;
@@ -91,7 +97,7 @@ export function CodeTokens({
     return nodes;
   };
   const active = codeFocusRanges(highlight ?? "", getCodeLineCount(code));
-  if (!active.length) return <>{renderRange(0, code.length)}</>;
+  if (!active.length && !wrap) return <>{renderRange(0, code.length)}</>;
   const lines: ReactNode[] = [];
   let offset = 0;
   for (const [index, text] of code.split(/(\r\n|\r|\n)/).entries()) {
@@ -103,14 +109,37 @@ export function CodeTokens({
     }
     const line = index / 2;
     const focused = active.some((range) => line >= range.from && line < range.from + range.count);
+    const dimmed = active.length > 0 && !focused;
     lines.push(
       <span
         key={index}
         data-code-line=""
-        data-code-line-focused={focused}
-        className={focused ? undefined : "opacity-65 forced-colors:opacity-100"}
+        data-code-line-focused={active.length ? focused : undefined}
+        className={
+          wrap
+            ? "relative isolate block min-h-[1lh] ps-(--code-gutter) wrap-anywhere whitespace-pre-wrap"
+            : undefined
+        }
       >
-        {renderRange(start, offset)}
+        {wrap && focused && (
+          <span
+            data-code-focus-band=""
+            aria-hidden="true"
+            className={`${FOCUS_BAND} inset-y-0 -z-10`}
+          />
+        )}
+        {wrap?.lineNumbers && (
+          <span
+            aria-hidden="true"
+            data-code-line-number={line + 1}
+            className="text-muted absolute start-0 top-0 w-(--code-gutter) pe-4 text-end tabular-nums select-none before:content-[attr(data-code-line-number)]"
+          />
+        )}
+        {dimmed ? (
+          <span className="opacity-65 forced-colors:opacity-100">{renderRange(start, offset)}</span>
+        ) : (
+          renderRange(start, offset)
+        )}
       </span>
     );
   }
@@ -123,7 +152,7 @@ export function CodeFocusBands({ highlight, count }: { highlight?: string; count
       key={from}
       data-code-focus-band=""
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 rounded-sm border-s-2 border-[var(--code-accent,var(--accent))] bg-[color-mix(in_srgb,var(--code-accent,var(--accent))_13%,transparent)] transition-opacity duration-150 motion-reduce:transition-none starting:opacity-0"
+      className={FOCUS_BAND}
       style={{
         top: `calc(var(--code-line, 24px) * ${from})`,
         height: `calc(var(--code-line, 24px) * ${count})`,
@@ -142,6 +171,8 @@ export function CodePreview({
   minHeight,
   stableHeight,
   allowExpand,
+  wrap = false,
+  horizontalScrollable = false,
 }: {
   code: string;
   tokens: HighlightedLines;
@@ -152,7 +183,10 @@ export function CodePreview({
   minHeight?: number;
   stableHeight?: boolean;
   allowExpand?: boolean;
+  wrap?: boolean;
+  horizontalScrollable?: boolean;
 }) {
+  const t = useTranslations("CodeBlock");
   const count = getCodeLineCount(code);
   return (
     <CodeOverflow
@@ -162,28 +196,47 @@ export function CodePreview({
       stableHeight={stableHeight}
       duration={presentation.duration}
       allowExpand={allowExpand}
+      measureHeight={wrap}
     >
       <div
         className={`relative isolate flex min-w-0 text-left ${CODE_TEXT_CLASSES}`}
         dir="ltr"
         style={{ minHeight }}
       >
-        {presentation.focus && <CodeFocusBands highlight={highlight} count={count} />}
-        {showLineNumbers && (
+        {presentation.focus && !wrap && <CodeFocusBands highlight={highlight} count={count} />}
+        {showLineNumbers && !wrap && (
           <div className="relative shrink-0 pe-4">
             <CodeLineNumbers count={count} />
           </div>
         )}
         <pre
           data-code-source=""
-          className={`relative flex-1 ${CODE_SOURCE_GEOMETRY} ${CODE_TEXT_CLASSES} [[data-code-overflow=true]_&]:[mask-image:linear-gradient(to_right,black_calc(100%_-_16px),transparent)]`}
+          data-code-wrap={wrap ? "" : undefined}
+          tabIndex={horizontalScrollable ? 0 : undefined}
+          role={horizontalScrollable ? "region" : undefined}
+          aria-label={horizontalScrollable ? t("source") : undefined}
+          className={`focus-visible:outline-focus relative flex-1 focus-visible:outline-2 focus-visible:-outline-offset-2 ${CODE_SOURCE_GEOMETRY} ${CODE_TEXT_CLASSES} [[data-code-overflow=true]_&]:[mask-image:linear-gradient(to_right,black_calc(100%_-_16px),transparent)]`}
         >
-          <code data-snippet-source="">
+          <code
+            data-snippet-source=""
+            // Keep the source's line separators in the DOM while each row lays out independently.
+            className={wrap ? "block whitespace-normal" : "block w-max min-w-full"}
+            style={
+              wrap
+                ? ({
+                    "--code-gutter": showLineNumbers
+                      ? `calc(${String(count).length}ch + 1rem)`
+                      : "0px",
+                  } as CSSProperties)
+                : undefined
+            }
+          >
             <CodeTokens
               code={code}
               tokens={tokens}
               morph={morph}
               highlight={presentation.focus ? highlight : undefined}
+              wrap={wrap ? { lineNumbers: showLineNumbers } : undefined}
             />
           </code>
         </pre>

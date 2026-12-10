@@ -199,6 +199,8 @@ const readingHeading = (id: string, text: string): JSONContent => ({
   content: [{ type: "text", text }],
 });
 
+export const codeWrapSource = 'const path = "' + "a".repeat(620) + '";\n\n  usePath(path);\n';
+
 const fieldNotesCode: JSONContent = {
   type: "highlightedCodeBlock",
   attrs: {
@@ -402,6 +404,24 @@ const fixtures = [
           },
         ],
       },
+    },
+  ]),
+  entranceArticle("code-wrap", [
+    readingHeading("example", "Code example"),
+    {
+      type: "highlightedCodeBlock",
+      attrs: {
+        chrome: "windows",
+        presentation: { maxHeight: 168, longLines: "fade" },
+        snippets: [
+          { name: "example.ts", language: "typescript", code: codeWrapSource, highlight: "1" },
+        ],
+      },
+    },
+    {
+      type: "codeBlock",
+      attrs: { showLineNumbers: false },
+      content: [{ type: "text", text: "x".repeat(180) + "\nsecond line" }],
     },
   ]),
 ];

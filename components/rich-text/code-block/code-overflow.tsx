@@ -14,6 +14,7 @@ export function CodeOverflow({
   lineHeight = 24,
   stableHeight = false,
   allowExpand = true,
+  measureHeight = false,
   duration = 260,
   children,
 }: {
@@ -22,19 +23,32 @@ export function CodeOverflow({
   lineHeight?: number;
   stableHeight?: boolean;
   allowExpand?: boolean;
+  measureHeight?: boolean;
   duration?: number;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const t = useTranslations("CodeBlock");
   const viewportId = useId();
-  const long = count * lineHeight > maxHeight;
+  const viewport = useRef<HTMLDivElement>(null);
+  const [contentHeight, setContentHeight] = useState(0);
+  const long = Math.max(count * lineHeight, measureHeight ? contentHeight : 0) > maxHeight;
   const collapsed = long && (!allowExpand || !expanded);
   const previewHeight =
     allowExpand && !stableHeight ? Math.min(maxHeight, lineHeight * 6) : maxHeight;
   const root = useRef<HTMLDivElement>(null);
   const previousHeight = useRef<number | null>(null);
   const reduced = useReducedMotionPreference();
+
+  useLayoutEffect(() => {
+    const content = viewport.current?.firstElementChild;
+    if (!measureHeight || !content) return;
+    const measure = () => setContentHeight(content.getBoundingClientRect().height);
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    measure();
+    return () => observer.disconnect();
+  }, [measureHeight]);
 
   useLayoutEffect(() => {
     const from = previousHeight.current;
@@ -47,12 +61,13 @@ export function CodeOverflow({
   return (
     <div ref={root} className="relative min-w-0">
       <div
+        ref={viewport}
         id={viewportId}
         data-code-scroll=""
         tabIndex={collapsed && !allowExpand ? 0 : undefined}
         aria-label={collapsed && !allowExpand ? t("source") : undefined}
         role={collapsed && !allowExpand ? "region" : undefined}
-        className={collapsed ? "overflow-y-auto overscroll-contain" : undefined}
+        className={collapsed ? "scrollbar-none overflow-y-auto overscroll-contain" : undefined}
         style={collapsed ? { maxHeight: previewHeight } : undefined}
       >
         {children}
