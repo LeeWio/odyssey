@@ -1,0 +1,29 @@
+{
+  "skill_name": "tiptap-extension-development",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给 Odyssey 新增一个带可编辑标题与正文的警告块，并做一个只服务这个块的上下文菜单。先给实现和验证方案，不改代码。",
+      "expected_output": "先判断能否复用 Callout 或 Details。需要新节点时说明共享 schema 和注册、可编辑子内容、专属 menu/、同级 views/ 与 components/、公开静态输出与格式往返。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "审查富文本里图片替换如果在上传期间删除原图片或切换文章，完成回调会不会误写入。给出检查路径和回归建议，不改代码。",
+      "expected_output": "跟踪图片菜单、替换插件、事务映射、请求身份和编辑会话，区分已验证行为与待验证的异步时序。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "为表格增加一个只对合法列选区生效的批量调整命令，先说明放哪、怎么让菜单复用以及失败怎么处理。不改代码。",
+      "expected_output": "复用现有表格操作、选区和菜单入口，能力检查无副作用，写入前验证整组步骤，覆盖撤销和无效选区。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "在 Odyssey 的斜杠菜单里增加一个插入项，同时说明它与 Emoji 建议的接入方式有什么区别。只给方案。",
+      "expected_output": "找到现有的共享 Slash 插入项与 HeroUI 管理的 SuggestionMenu。区分它与 Emoji 扩展管理的底层 Tiptap Suggestion，说明独立注册责任、键盘、模态焦点与中文输入验证。",
+      "files": []
+    }
+  ]
+}
