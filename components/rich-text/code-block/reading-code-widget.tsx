@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { readCodeBlockChrome } from "./code-block-chrome";
 import { readCodeBlockFrame } from "./code-block-frame";
@@ -10,6 +10,7 @@ import { CodePreview } from "./code-preview";
 import { CodeWidget } from "./code-widget";
 import type { CodeSnippet } from "./code-snippets";
 import type { HighlightedLines } from "./highlight-code";
+import { ReadingCodeHighlighter } from "./reading-code-highlighter";
 import { useCodeMorph } from "./use-code-morph";
 import { useCodePlayback } from "./use-code-playback";
 
@@ -44,6 +45,7 @@ export function ReadingCodeWidget({
   const cache = useRef(new Map<string, HighlightedLines>());
   const [loaded, setLoaded] = useState<{ key: string; tokens: HighlightedLines }>();
   const reduced = useReducedMotionPreference();
+  const highlight = useContext(ReadingCodeHighlighter);
   const selectedIndex = minimal ? initial : Math.min(index, snippets.length - 1);
   const snippet = snippets[selectedIndex];
   const key = snippet ? tokenKey(snippet) : "";
@@ -97,8 +99,9 @@ export function ReadingCodeWidget({
     const read = async (item: CodeSnippet) => {
       const cacheKey = tokenKey(item);
       if (cache.current.has(cacheKey)) return cache.current.get(cacheKey)!;
-      const { highlightCode } = await import("./highlight-code");
-      const tokens = await highlightCode(item);
+      const tokens = highlight
+        ? await highlight(item)
+        : await import("./highlight-code").then(({ highlightCode }) => highlightCode(item));
       if (active) {
         if (cache.current.size >= 4) cache.current.delete(cache.current.keys().next().value!);
         cache.current.set(cacheKey, tokens);
@@ -116,7 +119,7 @@ export function ReadingCodeWidget({
     return () => {
       active = false;
     };
-  }, [inView, initial, initialTokens, key, minimal, selectedIndex, snippet, snippets]);
+  }, [highlight, inView, initial, initialTokens, key, minimal, selectedIndex, snippet, snippets]);
 
   const groupHeight = useMemo(() => {
     if (appearance !== "windows" || settings.height !== "stable" || snippets.length < 2)

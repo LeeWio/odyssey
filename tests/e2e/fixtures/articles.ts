@@ -188,10 +188,140 @@ function entranceArticle(slug: string, content: JSONContent[]) {
   };
 }
 
-const nestedBlocks =
-  RICH_TEXT_DOCUMENT_FIXTURE.content?.filter((node) =>
+const readingParagraph = (text: string): JSONContent => ({
+  type: "paragraph",
+  content: [{ type: "text", text }],
+});
+
+const readingHeading = (id: string, text: string): JSONContent => ({
+  type: "heading",
+  attrs: { id, level: 2 },
+  content: [{ type: "text", text }],
+});
+
+const fieldNotesCode: JSONContent = {
+  type: "highlightedCodeBlock",
+  attrs: {
+    snippets: [
+      {
+        name: "Recorder",
+        fileName: "recorder.ts",
+        language: "typescript",
+        code: "export function summarize(samples: number[]) {\n  const peak = Math.max(...samples.map(Math.abs));\n  return { peak, count: samples.length };\n}",
+      },
+      {
+        name: "Report",
+        fileName: "report.py",
+        language: "python",
+        code: 'def report(peak, count):\n    return {"peak": round(peak, 2), "samples": count}',
+      },
+    ],
+  },
+};
+
+const nestedBlocks = (RICH_TEXT_DOCUMENT_FIXTURE.content ?? [])
+  .filter((node) =>
     ["bulletList", "taskList", "table", "columns", "details", "image"].includes(node.type ?? "")
-  ) ?? [];
+  )
+  .map((node) =>
+    node.type === "columns"
+      ? {
+          ...node,
+          content: node.content?.map((column, index) =>
+            index === 0
+              ? { ...column, content: [...(column.content ?? []), fieldNotesCode] }
+              : column
+          ),
+        }
+      : node
+  );
+
+const fieldNotesArticle = {
+  ...entranceArticle("entrance-field-notes", [
+    readingHeading("field-notes-opening", "Before the city wakes"),
+    readingParagraph(
+      "We brought a compact recorder to three spots along the river. The same 30-second take at each stop gave us a small, comparable record of how the morning opened."
+    ),
+    readingHeading("field-notes-route", "The route"),
+    readingParagraph(
+      "At the bridge we heard traffic first. Under the trees along the bank, footsteps and birds carried much farther. We took the final reading from the square after the market opened."
+    ),
+    {
+      type: "table",
+      content: [
+        ["Location", "Time", "Observed sound"],
+        ["Old bridge", "06:10", "Low traffic hum"],
+        ["River path", "06:35", "Birdsong and footsteps"],
+        ["Market square", "07:10", "Voices and bicycle bells"],
+      ].map((row, index) => ({
+        type: "tableRow",
+        content: row.map((cell) => ({
+          type: index === 0 ? "tableHeader" : "tableCell",
+          content: [readingParagraph(cell)],
+        })),
+      })),
+    },
+    readingHeading("field-notes-recording", "Reviewing the takes"),
+    readingParagraph(
+      "We kept the original clips and used a short script to record the peak level alongside the number of samples in each take."
+    ),
+    fieldNotesCode,
+    readingHeading("field-notes-comparison", "Two ways to listen"),
+    {
+      type: "columns",
+      attrs: { widths: [1, 1] },
+      content: [
+        {
+          type: "column",
+          content: [
+            readingParagraph("Listen for the background first."),
+            readingParagraph(
+              "Note the continuous hum, then replay the clip for individual sounds."
+            ),
+          ],
+        },
+        {
+          type: "column",
+          content: [
+            readingParagraph("Read the measurements beside your notes."),
+            readingParagraph(
+              "A high peak might be one passing bicycle. Compare the full take before judging the location."
+            ),
+          ],
+        },
+      ],
+    },
+    {
+      type: "details",
+      attrs: { open: false },
+      content: [
+        { type: "detailsSummary", content: [{ type: "text", text: "How we chose the stops" }] },
+        {
+          type: "detailsContent",
+          content: [readingParagraph("Each stop was a five-minute walk from the last.")],
+        },
+      ],
+    },
+    {
+      type: "image",
+      attrs: {
+        src: "/odyssey-hero.webp",
+        alt: "Odyssey landscape",
+        caption: "A quiet interval before the next take.",
+        alignment: "center",
+        widthPercent: 75,
+      },
+    },
+    readingHeading("field-notes-repeat", "Taking the route again"),
+    readingParagraph(
+      "Next time we will follow the route in reverse. That should make it easier to tell what belongs to a place and what changes as the city wakes up."
+    ),
+  ]),
+  id: 806,
+  title: "A morning on the river",
+  summary:
+    "Field notes from three listening stops, with a route table and a short recording script.",
+};
 
 const fixtures = [
   mobileArticle,
@@ -199,6 +329,7 @@ const fixtures = [
   readingListArticle,
   designArticle,
   resumeArticle,
+  fieldNotesArticle,
   entranceArticle("entrance-regression", paragraphs),
   {
     ...entranceArticle("entrance-series", paragraphs),

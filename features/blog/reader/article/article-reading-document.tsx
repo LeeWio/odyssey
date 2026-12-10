@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { readCodePresentation } from "@/components/rich-text/code-block/code-presentation";
 import { codeFiles } from "@/components/rich-text/code-block/code-model";
 import type { CodeSnippet } from "@/components/rich-text/code-block/code-snippets";
+import { ReadingCodeHighlighterProvider } from "@/components/rich-text/code-block/reading-code-highlighter";
 import { ReadingCodeWidget } from "@/components/rich-text/code-block/reading-code-widget";
 import { createReadingSchema } from "@/components/rich-text/extensions/reading-schema";
 import {
@@ -253,9 +254,11 @@ export function ArticleReadingDocument({
   });
 
   return (
-    <ReadingContent className={RICH_TEXT_PROSE_CLASS_NAME}>
-      <script dangerouslySetInnerHTML={{ __html: READING_OPENING_SCRIPT }} />
-      {content}
-    </ReadingContent>
+    <ReadingCodeHighlighterProvider>
+      <ReadingContent className={RICH_TEXT_PROSE_CLASS_NAME}>
+        <script dangerouslySetInnerHTML={{ __html: READING_OPENING_SCRIPT }} />
+        {content}
+      </ReadingContent>
+    </ReadingCodeHighlighterProvider>
   );
 }

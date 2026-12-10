@@ -1,7 +1,7 @@
 import type { CodeSnippet } from "./code-snippets";
 import type { HighlightedLines } from "./highlight-code";
 
-/** One disposable worker per editor; a stale request can never update a newer document. */
+/** One disposable worker per editor or reading document. */
 export function createClientHighlighter() {
   let worker: Worker | undefined,
     failed = false,
