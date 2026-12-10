@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.289.4](https://github.com/LeeWio/odyssey/compare/v1.289.3...v1.289.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* **reader:** hide code scrollbars and add line wrapping ([#317](https://github.com/LeeWio/odyssey/issues/317)) ([e111399](https://github.com/LeeWio/odyssey/commit/e1113990619df94018a2296ec368ea4596ea4a01))
+
 ## [1.289.3](https://github.com/LeeWio/odyssey/compare/v1.289.2...v1.289.3) (2026-12-10)
 
 
