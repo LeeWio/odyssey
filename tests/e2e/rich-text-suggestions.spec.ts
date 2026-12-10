@@ -279,13 +279,14 @@ test("browses slash categories and searches across them from a Chinese mobile ed
   await page.goto("/test/rich-text?preview=slash");
   const editor = page.locator(editorSelector);
   const list = page.getByRole("listbox", { name: "插入内容块" });
-  const categories = page.getByRole("group", { name: "内容分类" });
-  await categories.getByRole("button", { name: "媒体" }).click();
+  const categories = page.getByRole("tablist", { name: "内容分类" });
+  await categories.getByRole("tab", { name: "媒体" }).click();
   await expect(list.getByRole("option", { name: "图片", exact: true })).toBeVisible();
   await expect(editor).toBeFocused();
   await page.keyboard.press("ArrowDown");
   const audio = list.getByRole("option", { name: "音频" });
   await expect(audio).toHaveAttribute("aria-selected", "true");
+  await expect(audio).toHaveAttribute("data-hovered", "true");
   await expect(editor).toHaveAttribute("aria-activedescendant", (await audio.getAttribute("id"))!);
   await page.keyboard.insertText("表格");
   await expect(categories).toHaveCount(0);
