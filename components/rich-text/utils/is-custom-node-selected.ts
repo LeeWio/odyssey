@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import { HIGHLIGHTED_CODE_BLOCK } from "../code-block/code-block-schema";
+import { HIGHLIGHTED_CODE_BLOCK } from "../extensions/code-block/schema/code-block-schema";
 
 export const isCustomNodeSelected = (editor: Editor) => {
   const customNodes = [

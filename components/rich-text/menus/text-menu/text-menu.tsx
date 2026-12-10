@@ -2,11 +2,11 @@ import { useTranslations } from "next-intl";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { Icon } from "@iconify/react";
 import { BlockTypeSelector } from "../../toolbar/block-type-selector";
-import { LinkPopover } from "../../toolbar/link-popover";
+import { LinkPopover } from "../../extensions/link/menu/link-popover";
 import { BubbleMenu } from "../bubble-menu";
-import { ColorFormattingPopover } from "./components/color-formatting-popover";
+import { ColorFormattingPopover } from "../../extensions/text-style-kit/components/color-formatting-popover";
 import { MoreFormattingMenu } from "./components/more-formatting-menu";
-import { TypographyPopover } from "./components/typography-popover";
+import { TypographyPopover } from "../../extensions/text-style-kit/components/typography-popover";
 import { useRichTextCommands } from "./hooks/use-rich-text-commands";
 import { useTextMenuStates } from "./hooks/use-text-menu-states";
 

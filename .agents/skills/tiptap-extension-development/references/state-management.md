@@ -19,7 +19,7 @@
 
 ## 项目现状
 
-[图片替换插件](../../../../components/rich-text/extensions/Image/image-replacement.ts) 用装饰映射临时目标。[多栏 NodeView](../../../../components/rich-text/extensions/multi-column/columns-node-view.tsx) 将交互预览与写入属性分开。两个例子对应不同状态寿命。
+[图片替换插件](../../../../components/rich-text/extensions/image/plugins/image-replacement.ts) 用装饰映射临时目标。[多栏 NodeView](../../../../components/rich-text/extensions/multi-column/views/columns-node-view.tsx) 将交互预览与写入属性分开。两个例子对应不同状态寿命。
 
 ## 验收
 

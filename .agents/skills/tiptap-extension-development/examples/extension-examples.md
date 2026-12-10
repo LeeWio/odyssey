@@ -56,7 +56,7 @@ export const ColumnsSchema = Node.create<ColumnsOptions>({
 });
 ```
 
-父节点允许两或三个 `column`，每个 `column` 再约束其子内容。交互版本 `Columns` 由同名扩展替换，共享文档仍由 `ColumnsSchema` 表达。 [分栏 schema](../../../../components/rich-text/extensions/multi-column/columns-schema.ts) · [注册工厂](../../../../components/rich-text/extensions/extension-kit.ts)
+父节点允许两或三个 `column`，每个 `column` 再约束其子内容。交互版本 `Columns` 由同名扩展替换，共享文档仍由 `ColumnsSchema` 表达。 [分栏 schema](../../../../components/rich-text/extensions/multi-column/schema/columns-schema.ts) · [注册工厂](../../../../components/rich-text/extensions/extension-kit.ts)
 
 ## 带配置的扩展 · Heading
 

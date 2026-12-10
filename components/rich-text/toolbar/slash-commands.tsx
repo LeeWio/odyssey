@@ -30,8 +30,9 @@ import {
 } from "@heroui-pro/react/rich-text-editor";
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CALLOUT_KINDS, selectedCallout, setCallout } from "../extensions/callout";
-import { OPEN_YOUTUBE_DIALOG_EVENT } from "../media-insert-dialog";
+import { selectedCallout, setCallout } from "../extensions/callout/commands/callout-actions";
+import { CALLOUT_KINDS } from "../extensions/callout/utils/callout-attributes";
+import { OPEN_YOUTUBE_DIALOG_EVENT } from "../extensions/media/components/media-insert-dialog";
 
 export const slashGroups = ["text", "blocks", "media", "layout"] as const;
 

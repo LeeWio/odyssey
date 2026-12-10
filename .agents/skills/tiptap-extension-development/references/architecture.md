@@ -17,12 +17,15 @@
 
 ## 代码查阅地图
 
-| 草稿中的模块     | 当前仓库的对应实现                                                                                                                                            | 可以参考的职责                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ImageBlock       | [Image](../../../../components/rich-text/extensions/Image/Image.ts)                                                                                           | 共享图像 schema、同名交互扩展、NodeView 与目标映射                    |
-| ImageUpload      | [ImageUploadView](../../../../components/rich-text/extensions/ImageUpload/view/ImageUploadView.tsx)                                                           | 上传占位、运行时文件和异步替换                                        |
-| SlashCommand     | [SuggestionToolbar](../../../../components/rich-text/toolbar/suggestion-toolbar.tsx)                                                                          | HeroUI 挂载与 slash、mention 的独立建议会话                           |
-| Table            | [TableKit](../../../../components/rich-text/extensions/table/table.ts)                                                                                        | 表格套件、子扩展覆盖和选择交互                                        |
-| BlockquoteFigure | [Details](../../../../components/rich-text/extensions/details/details.ts)、[多栏](../../../../components/rich-text/extensions/multi-column/columns-schema.ts) | 现有的复合节点案例。草稿的 BlockquoteFigure 不是当前 Odyssey 独立扩展 |
+| 草稿中的模块     | 当前仓库的对应实现                                                                                                                                                   | 可以参考的职责                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ImageBlock       | [Image](../../../../components/rich-text/extensions/image/image.ts)                                                                                                  | 共享图像 schema、同名交互扩展、NodeView 与目标映射                    |
+| ImageUpload      | [ImageUploadView](../../../../components/rich-text/extensions/image-upload/views/image-upload-view.tsx)                                                              | 上传占位、运行时文件和异步替换                                        |
+| SlashCommand     | [SuggestionToolbar](../../../../components/rich-text/toolbar/suggestion-toolbar.tsx)                                                                                 | HeroUI 挂载与 slash、mention 的独立建议会话                           |
+| Table            | [TableKit](../../../../components/rich-text/extensions/table/table.ts)                                                                                               | 表格套件、子扩展覆盖和选择交互                                        |
+| CodeBlock        | [代码块](../../../../components/rich-text/extensions/code-block/index.ts)                                                                                            | 普通代码块和高亮代码块的编辑入口，静态阅读复用相同 schema             |
+| Callout          | [Callout](../../../../components/rich-text/extensions/callout/callout.ts)                                                                                            | 复用文档 schema，单独接入编辑态选中行为                               |
+| TextStyleKit     | [TextStyleKit](../../../../components/rich-text/extensions/text-style-kit/text-style-kit.ts)                                                                         | 组合 Tiptap 文本样式并添加段落行高                                    |
+| BlockquoteFigure | [Details](../../../../components/rich-text/extensions/details/details.ts)、[多栏](../../../../components/rich-text/extensions/multi-column/schema/columns-schema.ts) | 现有的复合节点案例。草稿的 BlockquoteFigure 不是当前 Odyssey 独立扩展 |
 
 编辑宿主、共享定义、交互替换和使用场景各有入口。组织新模块时使用 [目录规范](directory-structure.md)，扩展 API 的选择见 [扩展定义](extension-definition.md)。

@@ -8,5 +8,5 @@ export {
   getColumnGridTemplate,
   isValidColumnWidths,
   normalizeColumnWidths,
-} from "./column-widths";
-export type { ColumnLayoutPreset } from "./column-widths";
+} from "./utils/column-widths";
+export type { ColumnLayoutPreset } from "./utils/column-widths";

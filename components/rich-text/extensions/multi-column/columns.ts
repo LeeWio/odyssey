@@ -15,10 +15,10 @@ import {
   isValidColumnWidths,
   normalizeColumnWidths,
   serializeColumnWidths,
-} from "./column-widths";
-import { ColumnsNodeView } from "./columns-node-view";
-import { ColumnsSchema } from "./columns-schema";
-export type { ColumnsOptions } from "./columns-schema";
+} from "./utils/column-widths";
+import { ColumnsNodeView } from "./views/columns-node-view";
+import { ColumnsSchema } from "./schema/columns-schema";
+export type { ColumnsOptions } from "./schema/columns-schema";
 
 interface ColumnsContext {
   columnIndex: number;

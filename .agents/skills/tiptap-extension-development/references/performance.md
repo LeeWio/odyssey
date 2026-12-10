@@ -14,4 +14,4 @@
 
 ## 项目现状与验收
 
-[表格菜单](../../../../components/rich-text/menus/table-menu/table-menu.tsx) 有拖拽帧与监听器的清理路径。[代码块客户端高亮](../../../../components/rich-text/code-block/client-highlighter.ts) 提供异步高亮先例。用实际长文档对比改动前后输入、滚动或拖动行为，检查编辑器是否重建以及序列化和更新是否增加。记录实际度量，区分宿主自身开销和新增开销。
+[表格控件](../../../../components/rich-text/extensions/table/menu/table-controls.tsx) 有拖拽帧与监听器的清理路径。[代码块客户端高亮](../../../../components/rich-text/extensions/code-block/highlighting/client-highlighter.ts) 提供异步高亮先例。用实际长文档对比改动前后输入、滚动或拖动行为，检查编辑器是否重建以及序列化和更新是否增加。记录实际度量，区分宿主自身开销和新增开销。

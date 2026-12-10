@@ -1,6 +1,6 @@
 import { nodePasteRule } from "@tiptap/core";
 import { Youtube as TiptapYoutube } from "@tiptap/extension-youtube";
-import { canEmbedYoutubeUrl } from "../../utils/youtube-url";
+import { canEmbedYoutubeUrl } from "./utils/youtube-url";
 
 export const Youtube = TiptapYoutube.extend({
   addPasteRules() {

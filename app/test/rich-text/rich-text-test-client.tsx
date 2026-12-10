@@ -8,7 +8,7 @@ import { Button } from "@heroui/react";
 import type { Editor, JSONContent } from "@tiptap/react";
 import { useMemo, useRef, useState } from "react";
 
-import { HIGHLIGHTED_CODE_BLOCK } from "@/components/rich-text/code-block/code-block-schema";
+import { HIGHLIGHTED_CODE_BLOCK } from "@/components/rich-text/extensions/code-block/schema/code-block-schema";
 import { RichText } from "@/components/rich-text/rich-text";
 import { RichTextModalTestClient } from "./rich-text-modal-test-client";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "@/components/rich-text/testing/rich-text-document.fixture";

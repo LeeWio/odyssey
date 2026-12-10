@@ -1,9 +1,9 @@
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import { useCallback } from "react";
-import { HIGHLIGHTED_CODE_BLOCK } from "../../../code-block/code-block-schema";
+import { HIGHLIGHTED_CODE_BLOCK } from "../../../extensions/code-block/schema/code-block-schema";
 import { isTextSelected } from "@/components/rich-text/utils/is-text-selected";
 import type { ShouldShowProps } from "../../types";
-import { getSelectionTypography } from "../typography-presets";
+import { getSelectionTypography } from "../../../extensions/text-style-kit/utils/typography-presets";
 
 export const useTextMenuStates = () => {
   const { editor, isReadOnly } = useRichTextEditor();

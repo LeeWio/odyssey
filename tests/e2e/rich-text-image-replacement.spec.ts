@@ -120,3 +120,43 @@ test("repairs a restored draft's missing image on a narrow screen after an uploa
   await settings.click();
   await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeEnabled();
 });
+
+test("a pasted image replaces its upload placeholder while editing continues elsewhere", async ({
+  page,
+}) => {
+  let finish!: () => void;
+  const paused = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  await page.route("**/api/v1/admin/files/upload", async (route) => {
+    await paused;
+    await route.fulfill({ json: { code: 200, message: "OK", data: uploadedImage } });
+  });
+
+  await page.goto("/test/rich-text?preview=images");
+  const editor = page.locator(".ProseMirror[contenteditable=true]");
+  const intro = editor.locator("p").first();
+  await intro.click();
+  await page.keyboard.press("End");
+
+  const request = page.waitForRequest("**/api/v1/admin/files/upload");
+  await editor.evaluate((element) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File(["image fixture"], "pasted.png", { type: "image/png" }));
+    element.dispatchEvent(
+      new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData })
+    );
+  });
+  await request;
+
+  const selectedImage = editor.getByRole("img", { name: "Hyrule artwork" });
+  await selectedImage.click();
+  finish();
+
+  await expect(editor.locator('img[src="/odyssey-hero.webp"]')).toHaveCount(1);
+  await expect(editor.getByText("pasted.png")).toHaveCount(0);
+  await expect(editor.locator(".ProseMirror-selectednode img")).toHaveAttribute(
+    "alt",
+    "Hyrule artwork"
+  );
+});
