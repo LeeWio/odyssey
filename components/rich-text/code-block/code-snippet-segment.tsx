@@ -39,7 +39,7 @@ export function CodeSnippetSegment({
   }, [count, currentLabel, selectedIndex]);
 
   return (
-    <div ref={segmentScrollRef} className="min-w-0 overflow-x-auto">
+    <div ref={segmentScrollRef} className="min-w-0 scrollbar-none overflow-x-auto">
       <Segment
         aria-label={t("snippets")}
         size="sm"

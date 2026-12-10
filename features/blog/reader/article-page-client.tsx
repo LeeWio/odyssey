@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { ReadingCodeWrap } from "@/components/rich-text/code-block/reading-code-wrap";
 import {
   ArticleActionBar,
   ArticleContinue,
@@ -25,6 +26,7 @@ import { READING_SCROLL_KEY, readingScrollOffset } from "@/lib/reading-scroll";
 interface SinglePageProps {
   initialArticle: PostResponse;
   body: ReactNode;
+  hasCode: boolean;
   outline: ArticleOutline | null;
   readingMinutes: number | null;
   slug: string;
@@ -33,6 +35,7 @@ interface SinglePageProps {
 export function ArticlePageClient({
   initialArticle,
   body,
+  hasCode,
   outline,
   readingMinutes,
   slug,
@@ -40,6 +43,7 @@ export function ArticlePageClient({
   const t = useTranslations("Article");
   const articleEndRef = useRef<HTMLDivElement>(null);
   const [showContinue, setShowContinue] = useState(false);
+  const [wrapCode, setWrapCode] = useState(false);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -98,7 +102,7 @@ export function ArticlePageClient({
   return (
     <ArticleOutlineProvider initialOutline={outline} initialMinutes={readingMinutes}>
       <ArticleLayout
-        body={body}
+        body={<ReadingCodeWrap value={wrapCode}>{body}</ReadingCodeWrap>}
         continueAside={
           <ArticleContinue
             key={article.id}
@@ -121,6 +125,8 @@ export function ArticlePageClient({
         articleEndRef={articleEndRef}
         isRefreshing={isFetching}
         trackProgress={isAuthenticated}
+        wrapCode={wrapCode}
+        onWrapCodeChange={hasCode ? setWrapCode : undefined}
       />
     </ArticleOutlineProvider>
   );

@@ -65,9 +65,11 @@ async function HighlightedReadingCode({
 function describeDocument(document: JSONContent) {
   const headings: ArticleHeading[] = [];
   let characters = 0;
+  let hasCode = false;
 
   function visit(node: JSONContent) {
     if (node.text) characters += Array.from(node.text).length;
+    if (node.type === "codeBlock" || node.type === "highlightedCodeBlock") hasCode = true;
     if (node.type === "heading") {
       const title = textContent(node).trim();
       const id = node.attrs?.id;
@@ -82,6 +84,7 @@ function describeDocument(document: JSONContent) {
   const firstLevel = headings.length ? Math.min(...headings.map(({ level }) => level)) : 1;
   return {
     content: document,
+    hasCode,
     headings: headings.map((heading) => ({ ...heading, level: heading.level - firstLevel + 1 })),
     minutes: characters ? Math.max(1, Math.ceil(characters / 260)) : null,
   };

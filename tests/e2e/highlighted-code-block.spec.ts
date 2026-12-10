@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Locator } from "@playwright/test";
 
 import type { Editor } from "@tiptap/core";
+import { codeWrapSource } from "./fixtures/articles";
 
 const specimen = "/test/rich-text?preview=highlighted-code";
 const sourceOf = (block: Locator) =>
@@ -258,6 +259,7 @@ test("aligns source and line numbers in edit and reading modes across themes", a
     await expect(pre).toHaveCSS("line-height", "24px");
     await expect(numbers).toHaveCSS("line-height", "24px");
     await expect(pre).toHaveCSS("padding-top", "0px");
+    await expect(pre).toHaveCSS("scrollbar-width", "none");
     const p = await pre.boundingBox(),
       n = await numbers.boundingBox();
     expect(Math.abs(p!.y - n!.y)).toBeLessThan(1);
@@ -266,6 +268,65 @@ test("aligns source and line numbers in edit and reading modes across themes", a
     );
   }
 });
+
+for (const width of [1440, 390, 320]) {
+  test(`wraps all article code from the action bar at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await clipboard(page);
+    await page.goto("/single/code-wrap");
+
+    const bar = page.getByRole("toolbar", { name: "Article controls", exact: true });
+    const toggle = bar.getByRole("button", { name: "Wrap code", exact: true });
+    const sources = page.locator("[data-article-body] pre[data-code-source]");
+    const source = sources.first();
+    const widget = page.locator("[data-reading-code]").first();
+    const expand = widget.getByRole("button", { name: "Expand code", exact: true });
+    const isOverflowing = () =>
+      sources.evaluateAll((elements) =>
+        elements.map((element) => element.scrollWidth > element.clientWidth)
+      );
+
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    const barBounds = (await bar.boundingBox())!;
+    expect(barBounds.x).toBeGreaterThanOrEqual(0);
+    expect(barBounds.x + barBounds.width).toBeLessThanOrEqual(width);
+    if (width >= 390) expect(barBounds.height).toBeLessThan(60);
+    expect(await isOverflowing()).toEqual([true, true]);
+    await expect(source).toHaveCSS("scrollbar-width", "none");
+    await expect(source).toHaveAttribute("tabindex", "0");
+    await source.press("ArrowRight");
+    await expect.poll(() => source.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(expand).toHaveCount(0);
+
+    await page.evaluate(() => scrollTo(0, 0));
+    await toggle.press("Space");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(isOverflowing).toEqual([false, false]);
+    await expect(widget).not.toHaveAttribute("data-code-overflow");
+    await expect(expand).toBeVisible();
+    await expect(widget.locator("[data-code-scroll]")).toHaveCSS("scrollbar-width", "none");
+    const firstLine = source.locator("[data-code-line]").first();
+    await expect(firstLine.locator("[data-code-token]").first()).toHaveText("const");
+    const focusHeight = (await firstLine.locator("[data-code-focus-band]").boundingBox())!.height;
+    expect(focusHeight).toBeGreaterThan(24);
+    await expect(source.locator("[data-code-line-number]")).toHaveCount(4);
+    await expect(sources.last().locator("[data-code-line-number]")).toHaveCount(0);
+    expect(await source.textContent()).toBe(codeWrapSource);
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+    await expand.click();
+    await expect(widget.getByRole("button", { name: "Collapse code" })).toBeVisible();
+    await widget.getByRole("button", { name: "Copy code", exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("copied-snippet")))
+      .toBe(codeWrapSource);
+
+    await page.evaluate(() => scrollTo(0, 0));
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(isOverflowing).toEqual([true, true]);
+  });
+}
 
 test("keeps file cursor, selection and scroll while switching files and supports keyboard exit", async ({
   page,

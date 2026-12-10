@@ -26,6 +26,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <ArticlePageClient
       initialArticle={{ ...result.article, content: null }}
+      hasCode={document?.hasCode ?? false}
       outline={
         document?.headings.length ? { label: t("onThisPage"), items: document.headings } : null
       }
