@@ -17,6 +17,8 @@ function readingUnits(root: HTMLElement) {
 const PENDING = "data-reading-pending";
 const REVEAL_GAP_MS = 90;
 const VISIBLE_REVEAL_WINDOW_MS = 270;
+const SCROLL_REVEAL_GAP_MS = 34;
+const SCROLL_REVEAL_WINDOW_MS = 68;
 // Leave room for the first line to move up into view even if scrolling stops here.
 const REVEAL_INSET_PX = 16;
 
@@ -29,11 +31,14 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   if (!units.length) return;
 
   const profiles = readingRevealProfiles();
-  const running = new Set<Animation>();
+  const running = new Map<HTMLElement, Animation>();
+  let pressed: { id: number; element: HTMLElement; animation: Animation } | undefined;
+  let releaseFrame: number | undefined;
   const revealOpening = opening && !root.contains(document.activeElement);
   let openingTop = revealOpening ? readingScrollOffset() : undefined;
   let openingGap: number | undefined;
   let nextOpeningStart = 0;
+  let lastScrollStart = 0;
   let cursor = 0;
   let observed: HTMLElement | undefined;
   let frame: number | undefined;
@@ -67,6 +72,7 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   }
 
   function schedule() {
+    if (cursor === units.length) return;
     window.clearTimeout(staggerTimer);
     staggerTimer = undefined;
     frame ??= requestAnimationFrame(() => {
@@ -75,20 +81,17 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
     });
   }
 
-  function play(element: HTMLElement, tall: boolean) {
-    // Focusing a file tab settles the entrance. Keep it under the pointer through release.
-    const hasCode = element.matches("[data-reading-code], :has([data-reading-code])");
+  function play(element: HTMLElement, tall: boolean, delay: number, timelineTime?: number) {
     const { duration, keyframes } = tall
-      ? profiles.fade
-      : hasCode
-        ? profiles.stationary
-        : element.matches("figure")
-          ? profiles.image
-          : profiles.text;
-    const animation = element.animate(keyframes, { duration, fill: "both" });
-    running.add(animation);
+      ? profiles.tall
+      : element.matches("figure")
+        ? profiles.image
+        : profiles.text;
+    const animation = element.animate(keyframes, { duration, delay, fill: "both" });
+    if (timelineTime !== undefined) animation.startTime = timelineTime;
+    running.set(element, animation);
     animation.onfinish = () => {
-      running.delete(animation);
+      running.delete(element);
       animation.cancel();
     };
   }
@@ -117,8 +120,20 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
       nextOpeningStart = now;
     }
 
-    // Only the initial viewport uses a timed queue. Mark and start new scroll
-    // arrivals together, in document order, after all geometry reads are done.
+    // Anchor native delays to the same frame clock across batches. Letting each
+    // animation resolve its own start can reorder nearby reveals after a slow frame.
+    const timelineTime = document.timeline.currentTime;
+    const frameTime =
+      !staggerOpening && typeof timelineTime === "number" ? timelineTime : undefined;
+    const scrollNow = frameTime ?? now;
+    const scrollStart = Math.max(scrollNow, lastScrollStart);
+    const joinsPendingBatch = scrollStart > scrollNow;
+    const scrollGap = Math.min(
+      SCROLL_REVEAL_GAP_MS,
+      (scrollNow + SCROLL_REVEAL_WINDOW_MS - scrollStart) /
+        Math.max(1, ready.length - (joinsPendingBatch ? 0 : 1))
+    );
+    let nextScrollStart = scrollStart + (joinsPendingBatch ? scrollGap : 0);
     for (const { index, tall } of ready) {
       if (staggerOpening && now < nextOpeningStart) {
         showThrough(index);
@@ -126,9 +141,12 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
         return;
       }
       showThrough(index + 1);
-      play(units[index]!, tall);
+      play(units[index]!, tall, staggerOpening ? 0 : nextScrollStart - scrollNow, frameTime);
       if (staggerOpening) {
         nextOpeningStart = (openingTop === 0 ? now : nextOpeningStart) + openingGap!;
+      } else {
+        lastScrollStart = nextScrollStart;
+        nextScrollStart += scrollGap;
       }
     }
     showThrough(end);
@@ -136,16 +154,20 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
     watch(units[cursor]);
   }
 
-  function cancelRunning() {
-    for (const animation of running) animation.cancel();
-    running.clear();
+  function cancelRunning(except?: HTMLElement) {
+    for (const [element, animation] of running) {
+      if (element === except) continue;
+      animation.cancel();
+      running.delete(element);
+    }
   }
 
-  function settleThrough(limit: number) {
+  function settleThrough(limit: number, except?: HTMLElement) {
     window.clearTimeout(staggerTimer);
     staggerTimer = undefined;
     openingTop = undefined;
-    cancelRunning();
+    lastScrollStart = 0;
+    cancelRunning(except);
     showThrough(firstBeyond(limit));
     watch(units[cursor]);
   }
@@ -155,8 +177,37 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   }
 
   function onFocus(event: FocusEvent) {
-    const unit = event.target instanceof Element ? event.target.closest(`[${PENDING}]`) : null;
-    settleThrough(Math.max(window.innerHeight, unit?.getBoundingClientRect().top ?? 0));
+    if (!(event.target instanceof Element)) return;
+    const unit = event.target.closest(`[${PENDING}]`);
+    const held = pressed?.element.contains(event.target) ? pressed.element : undefined;
+    settleThrough(Math.max(window.innerHeight, unit?.getBoundingClientRect().top ?? 0), held);
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Node)) return;
+    releasePointer();
+    for (const [element, animation] of running) {
+      const time = animation.currentTime;
+      if (!element.contains(event.target) || time === null) continue;
+      // Seeking pins the current frame immediately; pause alone can take effect
+      // on the next frame. Focus from this press must keep the control in place.
+      animation.pause();
+      animation.currentTime = time;
+      pressed = { id: event.pointerId, element, animation };
+      break;
+    }
+  }
+
+  function releasePointer() {
+    if (releaseFrame !== undefined) cancelAnimationFrame(releaseFrame);
+    releaseFrame = undefined;
+    if (pressed?.animation.playState === "paused") pressed.animation.play();
+    pressed = undefined;
+  }
+
+  function onPointerEnd(event: PointerEvent) {
+    // Click follows pointerup. Leave the target stationary through its dispatch.
+    if (event.pointerId === pressed?.id) releaseFrame = requestAnimationFrame(releasePointer);
   }
 
   function onReadingJump(event: CustomEvent<number>) {
@@ -165,12 +216,18 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
 
   function dispose() {
     if (frame !== undefined) cancelAnimationFrame(frame);
+    if (releaseFrame !== undefined) cancelAnimationFrame(releaseFrame);
     window.clearTimeout(staggerTimer);
     watch();
     observer.disconnect();
     cancelRunning();
+    pressed = undefined;
     showThrough(units.length);
     root.removeEventListener("focusin", onFocus);
+    root.removeEventListener("pointerdown", onPointerDown, true);
+    window.removeEventListener("pointerup", onPointerEnd, true);
+    window.removeEventListener("pointercancel", onPointerEnd, true);
+    window.removeEventListener("blur", releasePointer);
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("hashchange", onHashChange);
     window.removeEventListener(READING_JUMP_EVENT, onReadingJump);
@@ -195,6 +252,10 @@ export function bindReadingMotion(root: HTMLElement, opening: boolean) {
   else watch(units[cursor]);
 
   root.addEventListener("focusin", onFocus);
+  root.addEventListener("pointerdown", onPointerDown, { capture: true, passive: true });
+  window.addEventListener("pointerup", onPointerEnd, { capture: true, passive: true });
+  window.addEventListener("pointercancel", onPointerEnd, { capture: true, passive: true });
+  window.addEventListener("blur", releasePointer);
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("hashchange", onHashChange);
   window.addEventListener(READING_JUMP_EVENT, onReadingJump);

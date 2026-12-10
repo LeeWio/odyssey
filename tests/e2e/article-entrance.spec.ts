@@ -18,6 +18,8 @@ declare global {
     readingMotionSamples: Array<{
       target: HTMLElement;
       startedAt: number;
+      delay: number;
+      timelineStart: number | null;
       opacity: number;
       blur: number;
       y: number;
@@ -58,6 +60,8 @@ async function trackReadingMotion(page: Page) {
       const sample = {
         target: this,
         startedAt: performance.now(),
+        delay: animation.effect.getTiming().delay ?? 0,
+        timelineStart: null as number | null,
         opacity: Number(startOpacity),
         blur: blurRadius(startFilter),
         y: start.m42,
@@ -73,6 +77,7 @@ async function trackReadingMotion(page: Page) {
       queueMicrotask(() => {
         sample.initialTime = Number(animation.currentTime ?? 0);
         sample.playbackRate = animation.playbackRate;
+        sample.timelineStart = typeof animation.startTime === "number" ? animation.startTime : null;
       });
 
       function checkReadability() {
@@ -98,6 +103,8 @@ function sampleFor(target: Locator) {
       .map(
         ({
           startedAt,
+          delay,
+          timelineStart,
           opacity,
           blur,
           y,
@@ -108,6 +115,8 @@ function sampleFor(target: Locator) {
           playbackRate,
         }) => ({
           startedAt,
+          delay,
+          timelineStart,
           opacity,
           blur,
           y,
@@ -735,6 +744,11 @@ for (const [unit, descendant] of [
     const target = page.locator("[data-article-body]").locator(unit).first();
     await approachReadingUnit(target);
     await expect.poll(async () => (await sampleFor(target)).length).toBe(1);
+    if (unit === '[data-type="columns"]') {
+      // A code widget nested in the columns must not change the parent's travel profile.
+      expect((await sampleFor(target))[0]).toMatchObject({ opacity: 0, blur: 7, y: 16 });
+      expect(await sampleFor(target.locator("[data-reading-code]"))).toEqual([]);
+    }
     if (unit === "figure") {
       const [figureReveal] = await sampleFor(target);
       expect(figureReveal).toMatchObject({ opacity: 0, blur: 6, y: 8 });
@@ -769,14 +783,99 @@ test("reveals code, embeds and media with their outer blocks", async ({ page }) 
   expect((await sampleFor(body.locator("[data-reading-code]")))[0]).toMatchObject({
     opacity: 0,
     blur: 7,
-    y: 0,
-    paintedY: 0,
+    y: 16,
   });
-  for (const selector of [".tableWrapper", "a[download]"]) {
+  for (const selector of ["[data-reading-code]", ".tableWrapper", "a[download]"]) {
     expect((await sampleFor(body.locator(selector)))[0]?.paintedY).toBeCloseTo(16, 1);
   }
   expect(await sampleFor(body.locator("[data-reading-code] code").first())).toEqual([]);
   expect(await sampleFor(body.locator("[data-youtube-video] iframe"))).toEqual([]);
+});
+
+test("a burst into a structured article gives arriving blocks a bounded document-order stagger", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await trackReadingMotion(page);
+  await openArticle(page, "entrance-field-notes");
+  const body = page.locator("[data-article-body]");
+  const code = body.locator("[data-reading-code]");
+  const columns = body.locator('[data-type="columns"]');
+  const heading = body.locator("#field-notes-comparison");
+  const details = body.locator("details");
+
+  await expect(code).toHaveAttribute("data-reading-pending", "");
+  await code.evaluate((element) => {
+    window.scrollTo(0, scrollY + element.getBoundingClientRect().top - innerHeight - 40);
+  });
+  const priorParagraph = body.locator("#field-notes-recording + p");
+  await expect.poll(async () => (await sampleFor(priorParagraph)).length).toBe(1);
+  await expect(priorParagraph).toHaveCSS("transform", "none");
+  await expect(code).toHaveAttribute("data-reading-pending", "");
+  await details.evaluate((element) => {
+    window.scrollTo(0, scrollY + element.getBoundingClientRect().top - innerHeight + 35);
+  });
+  await expect.poll(async () => (await sampleFor(details)).length).toBe(1);
+
+  const samples = await Promise.all([code, heading, columns, details].map(sampleFor));
+  await testInfo.attach("structured-reading-timing", {
+    body: JSON.stringify(samples, null, 2),
+    contentType: "application/json",
+  });
+  for (const sample of samples) {
+    expect(sample).toHaveLength(1);
+    expect(sample[0]).toMatchObject({ y: 16, blur: 7, opacity: 0 });
+    expect(sample[0]!.viewportOverlap).toBeGreaterThanOrEqual(16);
+    expect(sample[0]!.timelineStart).toEqual(expect.any(Number));
+    expect(sample[0]!.timelineStart).toBe(samples[0]![0]!.timelineStart);
+  }
+  const starts = samples.map(([sample]) => sample!.timelineStart! + sample!.delay);
+  expect(starts[1]! - starts[0]!).toBeGreaterThan(10);
+  expect(starts[2]! - starts[1]!).toBeGreaterThan(10);
+  expect(starts[3]! - starts[2]!).toBeGreaterThan(10);
+  expect(starts[3]! - starts[0]!).toBeLessThan(90);
+  await expect(columns).toHaveCSS("transform", "none");
+  await expect(columns).toHaveCSS("opacity", "1");
+  expect(await sampleFor(columns.locator("p").first())).toEqual([]);
+});
+
+test("a press on the edge of a file tab survives the code block entrance", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await trackReadingMotion(page);
+  const highlighting = page.waitForEvent("worker");
+  await openArticle(page, "entrance-field-notes");
+  const code = page.locator("[data-reading-code]");
+  const tab = code.getByRole("radio", { name: "Report", exact: true });
+  await expect(code).toHaveAttribute("data-reading-pending", "");
+  await code.evaluate((element) => {
+    window.scrollTo(0, scrollY + element.getBoundingClientRect().top - innerHeight + 330);
+  });
+  await page.waitForFunction(() => {
+    const element = document.querySelector("[data-reading-code]")!;
+    const style = getComputedStyle(element);
+    return style.transform !== "none" && Number(style.opacity) > 0.2;
+  });
+  const active = await tab.evaluate((element) => {
+    const code = element.closest("[data-reading-code]")!;
+    const travel = new DOMMatrixReadOnly(getComputedStyle(code).transform).m42;
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.bottom - 6, travel };
+  });
+  expect(active.travel).toBeGreaterThan(6);
+  await page.mouse.move(active.x, active.y);
+  await page.mouse.down();
+  await expect
+    .poll(() => code.evaluate((element) => element.getAnimations()[0]?.playState))
+    .toBe("paused");
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await expect(tab).toBeChecked();
+  await expect(code.locator("code")).toContainText("def report");
+  await expect(code.locator("code [data-code-token]").first()).toHaveText("def");
+  expect(await (await highlighting).evaluate(() => self.name)).toBe("code-highlighter");
+  await expect(code).toHaveCSS("transform", "none");
 });
 
 test("an active reveal cancels immediately on reduced motion and direct anchors stay visible", async ({
@@ -926,7 +1025,7 @@ test("reduced motion reveals pending content immediately and never re-hides it",
   await expect(page.locator("[data-article-body] > p").last()).toHaveCSS("opacity", "1");
 });
 
-test("a tall block fades in without blurring the entire surface", async ({ page }) => {
+test("a tall block moves and fades without blurring the entire surface", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await trackReadingMotion(page);
   await openArticle(page, "entrance-tall");
@@ -938,7 +1037,7 @@ test("a tall block fades in without blurring the entire surface", async ({ page 
   await approachReadingUnit(block);
   await expect.poll(async () => (await sampleFor(block)).length).toBe(1);
   const [reveal] = await sampleFor(block);
-  expect(reveal).toMatchObject({ opacity: 0.65, blur: 0, y: 0, scale: 1 });
+  expect(reveal).toMatchObject({ opacity: 0.65, blur: 0, y: 16, scale: 1 });
   await expect(block).toHaveCSS("opacity", "1");
   await expect(block).toHaveCSS("filter", "none");
   await expect(block).toHaveCSS("transform", "none");
@@ -998,7 +1097,7 @@ test("the document and stored anchors are readable without browser JavaScript", 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, locale: "en-US" });
   try {
     const page = await context.newPage();
-    await page.goto("/single/mobile-reading");
+    await page.goto("/single/mobile-reading", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Chapter one", exact: true })).toHaveAttribute(
       "id",
       "chapter-one"
