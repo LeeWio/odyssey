@@ -4,25 +4,25 @@ import {
   HighlightedCodeBlockSchema,
   CodeSnippetSchema,
   CodeBlockTextSchema,
-} from "../code-block/code-block-schema";
-import { Callout } from "./callout";
+} from "./code-block/schema/code-block-schema";
+import { CalloutSchema } from "./callout/schema/callout-schema";
 import { Heading } from "./heading";
-import { ImageSchema } from "./Image/image-schema";
-import { ImageUploadSchema } from "./ImageUpload/image-upload-schema";
-import { AudioSchema } from "./media/audio-schema";
-import { AttachmentSchema } from "./media/attachment-schema";
+import { ImageSchema } from "./image/schema/image-schema";
+import { ImageUploadSchema } from "./image-upload/schema/image-upload-schema";
+import { AudioSchema } from "./media/schema/audio-schema";
+import { AttachmentSchema } from "./media/schema/attachment-schema";
 import { Youtube } from "./media/youtube";
 import { Mathematics } from "./mathematics";
 import { Details, DetailsContent, DetailsSummary } from "./details";
-import { EmojiBase } from "./emoji/emoji-base";
-import { ColumnsSchema } from "./multi-column/columns-schema";
+import { EmojiBase } from "./emoji/schema/emoji-base";
+import { ColumnsSchema } from "./multi-column/schema/columns-schema";
 import { Column } from "./multi-column/column";
 import { Indent } from "./indent";
 import { Mention } from "./mention";
 import { Subscript } from "./subscript";
 import { Superscript } from "./superscript";
 import { TextAlign } from "./text-align";
-import { TableSchemaKit } from "./table/table-schema";
+import { TableSchemaKit } from "./table/schema/table-schema";
 import { TextStyleKit } from "./text-style-kit";
 import { Typography } from "./typography";
 
@@ -38,7 +38,7 @@ export function createDocumentStarterKit() {
 
 export function createDocumentExtensions() {
   return [
-    Callout,
+    CalloutSchema,
     HighlightedCodeBlockSchema,
     CodeSnippetSchema,
     CodeBlockTextSchema,

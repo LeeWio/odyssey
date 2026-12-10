@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { ReadingCodeWrap } from "@/components/rich-text/code-block/reading-code-wrap";
+import { ReadingCodeWrap } from "@/components/rich-text/extensions/code-block/reading/reading-code-wrap";
 import {
   ArticleActionBar,
   ArticleContinue,

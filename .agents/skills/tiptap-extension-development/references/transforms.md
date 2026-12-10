@@ -14,7 +14,7 @@
 
 ## 项目接入
 
-- **现有分栏属性转换。** HTML 读取和分栏命令都复用宽度归一化，缺省或非法的旧值按等宽显示。编辑宽度命令先校验输入，再归一化并写入。此处的属性回退有明确语义，导入整篇文档仍按内容契约处理。 [宽度函数](../../../../components/rich-text/extensions/multi-column/column-widths.ts) · [分栏命令](../../../../components/rich-text/extensions/multi-column/columns.ts)
+- **现有分栏属性转换。** HTML 读取和分栏命令都复用宽度归一化，缺省或非法的旧值按等宽显示。编辑宽度命令先校验输入，再归一化并写入。此处的属性回退有明确语义，导入整篇文档仍按内容契约处理。 [宽度函数](../../../../components/rich-text/extensions/multi-column/utils/column-widths.ts) · [分栏命令](../../../../components/rich-text/extensions/multi-column/columns.ts)
 - **现有分栏结构转换。** 插入分栏时先验证当前位置能容纳容器，再验证选区的 `Fragment` 可作为列内容，最后验证完整的分栏结构。保留这一验证顺序。更多入口需要该算法时，再从命令提取纯转换。 [分栏定义](../../../../components/rich-text/extensions/multi-column/columns.ts)
 - **现有导入入口。** 整篇导入、替换和导出有项目级流程，扩展提供自己的结构或属性转换能力，并从原入口接入。 [导入导出](../../../../components/rich-text/utils/content-interoperability.ts) · [序列化](serialization.md)
 

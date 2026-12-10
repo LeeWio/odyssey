@@ -1,7 +1,7 @@
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { SingleCommands } from "@tiptap/core";
-import { LINE_HEIGHT_BLOCKS } from "../../../extensions/text-style-kit";
-import type { TypographyPreset } from "../typography-presets";
+import { LINE_HEIGHT_BLOCKS } from "../../../extensions/text-style-kit/schema/document-line-height";
+import type { TypographyPreset } from "../../../extensions/text-style-kit/utils/typography-presets";
 
 function setBlockLineHeight(commands: SingleCommands, lineHeight: string | null) {
   const blocksUpdated = LINE_HEIGHT_BLOCKS.map((type) =>

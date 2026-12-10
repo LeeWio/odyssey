@@ -3,11 +3,11 @@ import { Button, Input, Popover } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { EmojiToolbarPicker } from "./emoji-picker";
-import { MathInsertPopover } from "./math-insert-popover";
-import { MultiColumnMenu } from "./multi-column-menu";
+import { EmojiToolbarPicker } from "../extensions/emoji/components/emoji-toolbar-picker";
+import { MathInsertPopover } from "../extensions/mathematics/components/math-insert-popover";
+import { MultiColumnMenu } from "../extensions/multi-column/components/multi-column-menu";
 import { slashGroups, useInsertItems, type SlashCommandItem } from "./slash-commands";
-import { TableSelector } from "./table-selector";
+import { TableSelector } from "../extensions/table/components/table-selector";
 
 export function InsertToolsPopover() {
   const t = useTranslations("EditorDraft");

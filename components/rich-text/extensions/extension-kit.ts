@@ -10,38 +10,17 @@ import {
   TableKit,
   createTableOfContents,
 } from ".";
-import { FileHandler } from "./FileHandler";
+import { Callout } from "./callout";
+import { FileHandler } from "./file-handler";
 import type { AnyExtension } from "@tiptap/core";
-import type { TableOfContentsOptions } from "@tiptap/extension-table-of-contents";
-import { TaskItem } from "@tiptap/extension-list";
-import { ReactNodeViewRenderer } from "@tiptap/react";
 import { FindAndReplace } from "@tiptap/extension-find-and-replace";
 import { Markdown } from "@tiptap/markdown";
-import { CodeEditing } from "../code-block/code-editing";
-import {
-  NativeCodeBlock,
-  CodeSnippet,
-  HighlightedCodeBlock,
-} from "../code-block/code-block-extension";
+import { CodeEditing, CodeSnippet, HighlightedCodeBlock, NativeCodeBlock } from "./code-block";
 
 import { createDocumentExtensions, createDocumentStarterKit } from "./reading-schema";
-import { TaskItemNodeView } from "./task-list/task-item-node-view";
-
-const HeroUITaskItem = TaskItem.extend({
-  addNodeView() {
-    return ReactNodeViewRenderer(TaskItemNodeView, {
-      as: "li",
-      className: "flex items-start gap-2",
-      attrs: ({ node }) => ({
-        "data-type": "taskItem",
-        "data-checked": String(Boolean(node.attrs.checked)),
-      }),
-    });
-  },
-});
+import { HeroUITaskItem } from "./task-list/task-item";
 
 export interface ExtensionKitOptions {
-  tableOfContents?: Partial<TableOfContentsOptions>;
   /** Inline emoji suggestion picker. Default true for the editor. */
   emojiSuggestion?: boolean;
   /** Drag/drop and paste file handler. Default true for the editor. */
@@ -58,15 +37,15 @@ export interface ExtensionKitOptions {
  */
 export function createExtensionKit(options: ExtensionKitOptions = {}) {
   const {
-    tableOfContents,
     emojiSuggestion = true,
     fileHandler = true,
     findAndReplace = true,
     markdown = true,
   } = options;
 
-  // The interactive replacements extend the same node definitions used by SSR.
-  const nodeViews: AnyExtension[] = [
+  // Interactive extensions extend the same node definitions used by SSR.
+  const interactiveExtensions: AnyExtension[] = [
+    Callout,
     HighlightedCodeBlock,
     NativeCodeBlock,
     CodeSnippet,
@@ -85,7 +64,9 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
     }),
     ...(emojiSuggestion ? [Emoji] : []),
   ];
-  const replacements = new Map(nodeViews.map((extension) => [extension.name, extension]));
+  const replacements = new Map(
+    interactiveExtensions.map((extension) => [extension.name, extension])
+  );
   const schema = createDocumentExtensions().map((extension) =>
     (replacements.get(extension.name) ?? extension).configure({})
   );
@@ -99,7 +80,7 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
     ...(fileHandler ? [FileHandler.configure({})] : []),
     ...(findAndReplace ? [FindAndReplace.configure({ searchDebounceMs: 0 })] : []),
     ...(markdown ? [Markdown.configure({ markedOptions: { gfm: true } })] : []),
-    ...createTableOfContents(tableOfContents),
+    createTableOfContents(),
   ];
 }
 

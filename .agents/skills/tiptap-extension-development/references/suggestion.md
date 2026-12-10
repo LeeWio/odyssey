@@ -6,11 +6,11 @@
 
 ## 项目接入
 
-| 能力         | 当前的注册方                                             | 修改入口                                                                                                                                                         |
-| ------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/` 插入命令 | HeroUI `RichTextEditor.SuggestionMenu`                   | [共享菜单装配](../../../../components/rich-text/toolbar/suggestion-toolbar.tsx)与[插入项](../../../../components/rich-text/toolbar/slash-commands.tsx)           |
-| `@` 用户提及 | 同一共享入口下的另一个 HeroUI SuggestionMenu，插件键独立 | [提及查找及命令](../../../../components/rich-text/toolbar/suggestion-toolbar.tsx)                                                                                |
-| Emoji 短码   | Tiptap Emoji 扩展的 `suggestion` 配置                    | [Emoji 配置](../../../../components/rich-text/extensions/emoji/emoji.ts)与[渲染生命周期](../../../../components/rich-text/extensions/emoji/emoji-suggestion.tsx) |
+| 能力         | 当前的注册方                                             | 修改入口                                                                                                                                                                     |
+| ------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` 插入命令 | HeroUI `RichTextEditor.SuggestionMenu`                   | [共享菜单装配](../../../../components/rich-text/toolbar/suggestion-toolbar.tsx)与[插入项](../../../../components/rich-text/toolbar/slash-commands.tsx)                       |
+| `@` 用户提及 | 同一共享入口下的另一个 HeroUI SuggestionMenu，插件键独立 | [提及查找及命令](../../../../components/rich-text/extensions/mention/menu/mention-suggestion-menu.tsx)                                                                       |
+| Emoji 短码   | Tiptap Emoji 扩展的 `suggestion` 配置                    | [Emoji 配置](../../../../components/rich-text/extensions/emoji/emoji.ts)与[渲染生命周期](../../../../components/rich-text/extensions/emoji/suggestions/emoji-suggestion.tsx) |
 
 新增共享斜杠动作时扩展现有选项。新增扩展独有的建议菜单时，将 UI 放入其 `menu/`，保持每个触发能力由单一入口注册。明确区分 HeroUI 包装层和底层 Tiptap 的公开参数。
 

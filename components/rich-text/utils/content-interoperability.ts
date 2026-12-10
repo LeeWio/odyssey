@@ -4,7 +4,7 @@ import { marked } from "marked";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 import { createConversionExtensions } from "../extensions/extension-kit";
-import { normalizeCodeDocument } from "../code-block/code-model";
+import { normalizeCodeDocument } from "../extensions/code-block/utils/code-model";
 import { parseJSONContent } from "./document-normalizer";
 
 export type ContentInteroperabilityFormat = "markdown" | "html" | "json";

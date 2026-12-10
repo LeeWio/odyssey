@@ -21,9 +21,9 @@
 
 ## 项目接入
 
-- 表格扩展给原生快捷键补充 Escape 与退出表格的快捷键。参考父键合并、表格选区守卫和只读状态处理。 [表格定义](../../../../components/rich-text/extensions/table/table.ts) · [表格键盘动作](../../../../components/rich-text/extensions/table/keyboard.ts)
+- 表格扩展给原生快捷键补充 Escape 与退出表格的快捷键。参考父键合并、表格选区守卫和只读状态处理。 [表格定义](../../../../components/rich-text/extensions/table/table.ts) · [表格键盘动作](../../../../components/rich-text/extensions/table/commands/keyboard.ts)
 - 分栏按目标上下文处理 Tab 与 Enter。新增同键行为前应确认分栏、列表、表格和菜单间的事件交接。 [分栏快捷键](../../../../components/rich-text/extensions/multi-column/columns.ts)
-- 代码块插件的键盘处理保护只读与输入法合成。表格调整宽度插件示范了 DOM 事件接管和视图销毁时清理。 [代码编辑](../../../../components/rich-text/code-block/code-editing.ts) · [表格宽度交互](../../../../components/rich-text/extensions/table/resize.ts)
+- 代码块插件的键盘处理保护只读与输入法合成。表格调整宽度插件示范了 DOM 事件接管和视图销毁时清理。 [代码编辑](../../../../components/rich-text/extensions/code-block/code-editing.ts) · [表格宽度交互](../../../../components/rich-text/extensions/table/plugins/resize.ts)
 
 ## 验收
 

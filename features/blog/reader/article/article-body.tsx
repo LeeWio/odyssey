@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { createReaderExtensionKit } from "@/components/rich-text/extensions/extension-kit";
 
-import { RichTextTableOfContents } from "@/components/rich-text/table-of-contents";
+import { RichTextTableOfContents } from "@/components/rich-text/extensions/table-of-contents/components/floating-outline";
 import {
   ArticleOutlineSource,
   ArticleReadingTimeSource,

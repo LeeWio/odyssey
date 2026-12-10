@@ -9,6 +9,8 @@ ImageBlock/
 ├── image-block.ts
 ├── index.ts
 ├── types.ts
+├── schema/
+│   └── image-block-schema.ts
 ├── menu/
 │   ├── image-menu.tsx
 │   └── index.ts
@@ -26,6 +28,10 @@ ImageBlock/
 │   └── index.ts
 ├── transforms/
 │   └── unwrap.ts
+├── plugins/
+│   └── image-replacement.ts
+├── tests/
+│   └── image-block-schema.test.ts
 └── utils/
     └── normalize-width.ts
 ```
@@ -35,6 +41,10 @@ ImageBlock/
 - 根部定义文件声明 Node、Mark 或 Extension，并连接配置、属性、命令、插件、快捷键和 NodeView。大段 React UI 与复杂编辑操作按职责移出定义文件。
 - 根部 `index.ts` 导出扩展定义及调用方实际需要的类型或入口。子目录确实需要统一入口时再建 `index.ts`。内部模块直接引用具体文件，避免通过自身的导出入口产生循环依赖。
 - 多个模块共享的类型可放在 `types.ts`。只服务单个函数或组件的类型就近定义。
+
+### schema/
+
+存放与交互扩展分离的文档定义，例如编辑、阅读和转换共享的节点属性、解析与序列化。只有单一扩展定义的小模块可以直接在根部声明 schema。
 
 ### menu/
 
@@ -63,6 +73,12 @@ ImageBlock/
 ### utils/
 
 存放可独立测试的纯辅助函数，例如宽度规范化或值比较。依赖 React 状态的逻辑归入 Hook，修改编辑器的逻辑归入命令。先检查是否已有通用工具可复用。
+
+### plugins/、storage/ 与 tests/
+
+- `plugins/` 存放独立的 ProseMirror 插件与事务状态逻辑，由所属扩展接入。
+- `storage/` 存放由编辑器实例持有的运行时资源，例如待上传文件。
+- `tests/` 存放扩展专属测试。跨模块与浏览器测试沿用项目对应的测试入口。
 
 ### 依赖方向
 

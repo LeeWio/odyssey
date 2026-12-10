@@ -1,5 +1,5 @@
 import TiptapEmoji from "@tiptap/extension-emoji";
-import { renderEmojiSuggestion } from "./emoji-suggestion";
+import { renderEmojiSuggestion } from "./suggestions/emoji-suggestion";
 
 /** Editable emoji extension with inline suggestion picker. */
 export const Emoji = TiptapEmoji.configure({

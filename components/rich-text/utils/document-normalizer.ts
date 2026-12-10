@@ -1,7 +1,7 @@
-import { canEmbedYoutubeUrl } from "./youtube-url";
+import { canEmbedYoutubeUrl } from "../extensions/media/utils/youtube-url";
 import type { JSONContent } from "@tiptap/react";
 
-import { normalizeCodeDocument } from "@/components/rich-text/code-block/code-model";
+import { normalizeCodeDocument } from "@/components/rich-text/extensions/code-block/utils/code-model";
 import { clampHeadingLevel } from "@/components/rich-text/extensions/heading";
 
 import { normalizeLinkUrl } from "./link-utils";

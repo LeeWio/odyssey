@@ -73,7 +73,7 @@ const setLayoutPreset = useCallback(
 );
 ```
 
-回调保留在 UI 侧。若多个入口都接受同一种布局预设，可继续复用纯转换函数。 [分栏菜单](../../../../components/rich-text/menus/columns-menu/columns-menu.tsx) · [布局预设转换](../../../../components/rich-text/extensions/multi-column/column-widths.ts)
+回调保留在 UI 侧。若多个入口都接受同一种布局预设，可继续复用纯转换函数。 [分栏菜单](../../../../components/rich-text/extensions/multi-column/menu/columns-menu.tsx) · [布局预设转换](../../../../components/rich-text/extensions/multi-column/utils/column-widths.ts)
 
 ## 命令链 · 工具栏插入分栏
 
@@ -88,4 +88,4 @@ const handleAction = (key: string) =>
     .run();
 ```
 
-该摘录将原有 `onAction` 内联回调展开为命名函数。项目的 Slash 菜单另有 `deleteRange(range)` 后再调用 `insertColumns(2)` 的链，菜单可用性检查基于调用前选区。新建会先修改文档的组合操作时，应预检删除后的实际结构，并验证插入失败时触发文本仍保留。 [分栏工具栏](../../../../components/rich-text/toolbar/multi-column-menu.tsx) · [Slash 分栏入口](../../../../components/rich-text/toolbar/slash-commands.tsx)
+该摘录将原有 `onAction` 内联回调展开为命名函数。项目的 Slash 菜单另有 `deleteRange(range)` 后再调用 `insertColumns(2)` 的链，菜单可用性检查基于调用前选区。新建会先修改文档的组合操作时，应预检删除后的实际结构，并验证插入失败时触发文本仍保留。 [分栏工具栏](../../../../components/rich-text/extensions/multi-column/components/multi-column-menu.tsx) · [Slash 分栏入口](../../../../components/rich-text/toolbar/slash-commands.tsx)

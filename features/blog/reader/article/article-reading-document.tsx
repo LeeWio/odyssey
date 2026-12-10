@@ -3,22 +3,22 @@ import type { JSONContent } from "@tiptap/core";
 import { Typography } from "@heroui/react";
 import katex from "katex";
 import type { CSSProperties, ReactNode } from "react";
-import { readCodePresentation } from "@/components/rich-text/code-block/code-presentation";
-import { codeFiles } from "@/components/rich-text/code-block/code-model";
-import type { CodeSnippet } from "@/components/rich-text/code-block/code-snippets";
-import { ReadingCodeHighlighterProvider } from "@/components/rich-text/code-block/reading-code-highlighter";
-import { ReadingCodeWidget } from "@/components/rich-text/code-block/reading-code-widget";
+import { readCodePresentation } from "@/components/rich-text/extensions/code-block/utils/code-presentation";
+import { codeFiles } from "@/components/rich-text/extensions/code-block/utils/code-model";
+import type { CodeSnippet } from "@/components/rich-text/extensions/code-block/utils/code-snippets";
+import { ReadingCodeHighlighterProvider } from "@/components/rich-text/extensions/code-block/reading/reading-code-highlighter";
+import { ReadingCodeWidget } from "@/components/rich-text/extensions/code-block/reading/reading-code-widget";
 import { createReadingSchema } from "@/components/rich-text/extensions/reading-schema";
 import {
   getColumnGridTemplate,
   normalizeColumnWidths,
-} from "@/components/rich-text/extensions/multi-column/column-widths";
+} from "@/components/rich-text/extensions/multi-column/utils/column-widths";
 import { Mathematics } from "@/components/rich-text/extensions/mathematics/mathematics";
 import {
   IMAGE_ALIGNMENT_CLASS_NAMES,
   normalizeImageAlignment,
   normalizeImageWidthPercent,
-} from "@/components/rich-text/extensions/Image/attributes";
+} from "@/components/rich-text/extensions/image/utils/attributes";
 import { RICH_TEXT_PROSE_CLASS_NAME } from "@/components/rich-text/prose";
 import {
   normalizeRichTextDocument,
@@ -47,7 +47,8 @@ async function HighlightedReadingCode({
   showLineNumbers: boolean;
   presentation: unknown;
 }) {
-  const { highlightCode } = await import("@/components/rich-text/code-block/highlight-code");
+  const { highlightCode } =
+    await import("@/components/rich-text/extensions/code-block/highlighting/highlight-code");
   const initial =
     snippets[Math.min(readCodePresentation(presentation).defaultStep, snippets.length - 1)];
   return (

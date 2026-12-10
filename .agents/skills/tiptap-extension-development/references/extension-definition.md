@@ -25,7 +25,7 @@
 ## 项目接入
 
 - **共享 schema。** 持久化定义接入共享 schema。编辑器工厂按扩展名以对应交互版本替换 schema 定义。注册前检查宿主配置以及静态阅读、转换入口。 [共享 schema](../../../../components/rich-text/extensions/reading-schema.ts) · [编辑器扩展工厂](../../../../components/rich-text/extensions/extension-kit.ts)
-- **单一职责。** 参考 ColumnsSchema 与 Columns 的分工构建新定义。纯 schema 包含属性与 HTML 行为，交互版本复用 schema 并加入 NodeView、快捷键和命令。 [分栏 schema](../../../../components/rich-text/extensions/multi-column/columns-schema.ts) · [分栏交互定义](../../../../components/rich-text/extensions/multi-column/columns.ts)
+- **单一职责。** 参考 ColumnsSchema 与 Columns 的分工构建新定义。纯 schema 包含属性与 HTML 行为，交互版本复用 schema 并加入 NodeView、快捷键和命令。 [分栏 schema](../../../../components/rich-text/extensions/multi-column/schema/columns-schema.ts) · [分栏交互定义](../../../../components/rich-text/extensions/multi-column/columns.ts)
 - **保留有效默认行为。** 表格套件映射父扩展，只替换内部 table 扩展的相关行为。 [表格套件](../../../../components/rich-text/extensions/table/table.ts)
 
 ## 验收

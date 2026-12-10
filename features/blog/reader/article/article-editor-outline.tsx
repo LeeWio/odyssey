@@ -1,20 +1,9 @@
 "use client";
 
-import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
-import type { TableOfContentData } from "@tiptap/extension-table-of-contents";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
+import { useEffect } from "react";
+import { useOutlineItems } from "@/components/rich-text/extensions/table-of-contents/hooks/use-outline-items";
 import { useArticleOutlinePublisher, useArticleReadingMinutesPublisher } from "./article-outline";
-
-const EMPTY_OUTLINE: TableOfContentData = [];
-
-function outlineSignature(items: TableOfContentData) {
-  return items.map((item) => `${item.id}:${item.isActive ? 1 : 0}`).join("|");
-}
-
-function subscribeToReadingPosition(onChange: () => void) {
-  window.addEventListener("odyssey-outline-scroll", onChange);
-  return () => window.removeEventListener("odyssey-outline-scroll", onChange);
-}
 
 const CHARACTERS_PER_MINUTE = 260;
 
@@ -34,10 +23,7 @@ export function ArticleReadingTimeSource() {
   return null;
 }
 
-/**
- * The heading list lives in the editor. This publishes it when the headings
- * or the active section change, so the action bar can open the list.
- */
+/** Publishes the editor's heading list to the reading action bar. */
 export function ArticleOutlineSource({
   label,
   maxHeadingLevel = 3,
@@ -46,36 +32,13 @@ export function ArticleOutlineSource({
   maxHeadingLevel?: number;
 }) {
   const publish = useArticleOutlinePublisher();
-  const { editor } = useRichTextEditor();
-  const items =
-    useRichTextEditorState((state) => {
-      const content =
-        (state.editor.storage.tableOfContents?.content as TableOfContentData | undefined) ??
-        EMPTY_OUTLINE;
-
-      return !editor || content.length === 0
-        ? EMPTY_OUTLINE
-        : content.filter((item) => item.originalLevel <= maxHeadingLevel);
-    }) ?? EMPTY_OUTLINE;
-  const activeSignature = useSyncExternalStore(
-    subscribeToReadingPosition,
-    () => outlineSignature(items),
-    () => ""
-  );
-  const published = useRef<string | null>(null);
+  const items = useOutlineItems(maxHeadingLevel);
 
   useEffect(() => {
-    if (published.current === activeSignature) return;
-    published.current = activeSignature;
-    publish(!editor || !activeSignature ? null : { items, label });
-  }, [activeSignature, editor, items, label, publish]);
+    publish(items.length ? { items, label } : null);
+  }, [items, label, publish]);
 
-  useEffect(() => {
-    return () => {
-      published.current = null;
-      publish(null);
-    };
-  }, [publish]);
+  useEffect(() => () => publish(null), [publish]);
 
   return null;
 }

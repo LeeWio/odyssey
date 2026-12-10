@@ -1,1 +1,1 @@
-export * from "./table-of-contents";
+export { createTableOfContents } from "./table-of-contents";

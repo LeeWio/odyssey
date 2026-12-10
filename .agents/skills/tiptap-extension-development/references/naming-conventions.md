@@ -2,7 +2,7 @@
 
 ## 目录名称
 
-当前项目同时存在 PascalCase 的 `Image`、`ImageUpload`、`FileHandler`，以及小写或 kebab-case 的 `table`、`multi-column` 等目录。已有模块保留路径。新建独立扩展目录时可以沿同类模块的命名，目录树中的 PascalCase 示例用于说明职责，不触发全局改名。
+扩展目录使用小写或 kebab-case，例如 `image`、`file-handler`、`table`、`code-block`。存量模块在明确的目录整理任务中迁移。
 
 ## 新建文件
 

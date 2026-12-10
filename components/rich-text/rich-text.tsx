@@ -4,7 +4,7 @@ import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { Editor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import { selectRichTextState } from "@/lib/features";
 import { useAppSelector } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -12,23 +12,24 @@ import { FixedToolbar } from "./toolbar/fixed-toolbar";
 import { SuggestionToolbar } from "./toolbar/suggestion-toolbar";
 import { createExtensionKit } from "./extensions/extension-kit";
 import { normalizeRichTextDocument } from "./utils/document-normalizer";
-import { CodeBlockMenu } from "./menus/code-block-menu/code-block-menu";
-import { CalloutMenu } from "./menus/callout-menu";
-import { DetailsMenu } from "./menus/details-menu";
-import { MediaFileMenu } from "./menus/media-file-menu";
-import { ColumnsMenu } from "./menus/columns-menu/columns-menu";
-import { YoutubeMenu } from "./menus/youtube-menu";
-import { ImageMenu } from "./menus/image-menu/image-menu";
-import { LinkMenu } from "./menus/link-menu/link-menu";
-import { MathMenu } from "./menus/math-menu";
-import { TableResizeFeedback } from "./menus/table-menu/table-resize-feedback";
-import { TableFeedback } from "./menus/table-menu/table-feedback";
-import { TableMenu } from "./menus/table-menu/table-menu";
+import { CodeBlockMenu } from "./extensions/code-block/menu/code-block-menu";
+import { CalloutMenu } from "./extensions/callout/menu/callout-menu";
+import { DetailsMenu } from "./extensions/details/menu/details-menu";
+import { MediaFileMenu } from "./extensions/media/menu/media-file-menu";
+import { ColumnsMenu } from "./extensions/multi-column/menu/columns-menu";
+import { YoutubeMenu } from "./extensions/media/menu/youtube-menu";
+import { ImageMenu } from "./extensions/image/menu/image-menu";
+import { LinkMenu } from "./extensions/link/menu/link-menu";
+import { MathMenu } from "./extensions/mathematics/menu";
+import { TableResizeFeedback } from "./extensions/table/components/table-resize-feedback";
+import { TableFeedback } from "./extensions/table/components/table-feedback";
+import { TableMenu } from "./extensions/table/menu/table-menu";
 import { TextMenu } from "./menus/text-menu/text-menu";
-import { EditorOutlineMenu, RichTextTableOfContents } from "./table-of-contents";
+import { RichTextTableOfContents } from "./extensions/table-of-contents/components/floating-outline";
+import { EditorOutlineMenu } from "./extensions/table-of-contents/menu/editor-outline-menu";
 import { EditorFooter } from "./editor-footer";
 import { ContentItemMenu } from "./menus/content-item-menu";
-import { MediaInsertDialog } from "./media-insert-dialog";
+import { MediaInsertDialog } from "./extensions/media/components/media-insert-dialog";
 import { clearMediaUploads } from "./extensions/media";
 import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
 
@@ -50,22 +51,9 @@ export function RichText({
   showTableOfContents = false,
 }: RichTextProps) {
   const { initialValue, isReadOnly } = useAppSelector(selectRichTextState);
-  const scrollContainerId = useId();
   const t = useTranslations("EditorDraft");
   // Fresh extension instances per editor mount — do not share configured extensions.
-  const extensions = useMemo(
-    () =>
-      createExtensionKit(
-        showTableOfContents
-          ? {
-              tableOfContents: {
-                scrollParent: () => document.getElementById(scrollContainerId) ?? window,
-              },
-            }
-          : undefined
-      ),
-    [scrollContainerId, showTableOfContents]
-  );
+  const extensions = useMemo(() => createExtensionKit(), []);
 
   const defaultValue = useMemo(() => {
     const value = content || initialValue;
@@ -132,7 +120,6 @@ export function RichText({
         ) : null}
         <div className="flex min-h-0 flex-1 flex-col">
           <RichTextEditor.Content
-            id={scrollContainerId}
             className={cn(
               "[&_.ProseMirror-selectednode]:outline-accent/40 min-h-0 flex-1 scrollbar-none overflow-y-auto outline-none focus:outline-none [&_.ProseMirror-selectednode]:rounded-md [&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror.resize-cursor]:cursor-col-resize",
               !isReadOnly &&
