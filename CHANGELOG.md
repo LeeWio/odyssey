@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.289.5](https://github.com/LeeWio/odyssey/compare/v1.289.4...v1.289.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **rich-text:** follow slash navigation with HeroUI highlight ([#321](https://github.com/LeeWio/odyssey/issues/321)) ([5370b30](https://github.com/LeeWio/odyssey/commit/5370b30696d959686cd56515ffc1cc6b75ce1cf8))
+
 ## [1.289.4](https://github.com/LeeWio/odyssey/compare/v1.289.3...v1.289.4) (2026-12-10)
 
 
