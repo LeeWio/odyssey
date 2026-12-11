@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.292.0](https://github.com/LeeWio/odyssey/compare/v1.291.0...v1.292.0) (2026-12-11)
+
+
+### Features
+
+* **moments:** improve responsive comment experience ([#327](https://github.com/LeeWio/odyssey/issues/327)) ([c9a2e9d](https://github.com/LeeWio/odyssey/commit/c9a2e9dc66dfdcc389b42839e17ee38aeba1bf91))
+
 ## [1.291.0](https://github.com/LeeWio/odyssey/compare/v1.290.0...v1.291.0) (2026-12-11)
 
 
