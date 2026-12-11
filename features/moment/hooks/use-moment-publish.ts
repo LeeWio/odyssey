@@ -1,3 +1,7 @@
+import {
+  cleanEntryContext,
+  type EntryContextData,
+} from "@/lib/features/entry-context/entry-context-contract";
 import { useEffect, useRef, useState } from "react";
 import type { JSONContent } from "@tiptap/core";
 import { toast } from "@heroui/react";
@@ -94,7 +98,12 @@ export const useMomentPublish = (
     initialMoment?.stockSymbol ?? null
   );
 
+  const [entryContext, setEntryContext] = useState<EntryContextData | undefined>(
+    initialMoment?.entryContext ?? undefined
+  );
+
   const snapshot = JSON.stringify({
+    entryContext: cleanEntryContext(entryContext),
     content: editorValue ?? null,
     images: mediaItems.map((item) => ({
       id: item.kind === "existing" ? item.fileId : item.id,
@@ -329,6 +338,7 @@ export const useMomentPublish = (
     setMediaItems([]);
     setTopics([]);
     setAttachedStockSymbol(null);
+    setEntryContext(undefined);
     setVisibility("public");
     setIsSubmitting(false);
   };
@@ -396,6 +406,7 @@ export const useMomentPublish = (
         images,
         topicSlugs: topics,
         stockSymbol: attachedStockSymbol,
+        entryContext: cleanEntryContext(entryContext),
       };
       const saved = initialMoment
         ? await updateMoment({
@@ -451,5 +462,7 @@ export const useMomentPublish = (
     handleReset,
     attachedStockSymbol,
     setAttachedStockSymbol,
+    entryContext,
+    setEntryContext,
   };
 };

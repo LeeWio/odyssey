@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 
+import { entryContextSchema } from "@/lib/features/entry-context/entry-context-contract";
 import type { PostRequest, PostStatus } from "@/lib/features/post";
 import { parseJSONContent } from "./document-normalizer";
 
@@ -67,6 +68,9 @@ export function sanitizePostData(value: unknown): DraftPostData | null {
   if (Array.isArray(value.tagIds) && value.tagIds.every((id) => typeof id === "number")) {
     data.tagIds = value.tagIds.filter(Number.isFinite);
   }
+
+  const context = entryContextSchema.safeParse(value.entryContext);
+  if (context.success) data.entryContext = context.data;
 
   if (isRecord(value.translations)) data.translations = value.translations;
 

@@ -3,6 +3,11 @@
 import { Calendar, Clock } from "@gravity-ui/icons";
 import { Avatar, Chip, Link, Typography } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
+import {
+  EntryContextChips,
+  useEntryContextDisplay,
+  type EntryContext,
+} from "@/components/ui/entry-context";
 import { ArticleAmbientBackground } from "@/features/blog/reader/article-ambient-background";
 import { type PostResponse } from "@/lib/features/post";
 import { getPostPublishedAt } from "@/lib/features/post/post-dates";
@@ -30,8 +35,16 @@ function getAuthorInitials(value: string) {
     .toUpperCase();
 }
 
-export function ArticleHero({ article }: { article: PostResponse }) {
+export function ArticleHero({
+  article,
+  entryContext: previewContext,
+}: {
+  article: PostResponse;
+  entryContext?: EntryContext;
+}) {
   const locale = useLocale();
+  const storedContext = useEntryContextDisplay(article.entryContext);
+  const entryContext = previewContext ?? storedContext;
   const t = useTranslations("Article");
   const authorName = article.authorName?.trim() || "Odyssey";
   const publishedAt = getPostPublishedAt(article);
@@ -90,7 +103,7 @@ export function ArticleHero({ article }: { article: PostResponse }) {
                 </Typography>
               </div>
             )}
-            <div className="text-muted flex items-center gap-2 text-sm">
+            <div className="text-muted flex flex-wrap items-center justify-center gap-2 text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="size-3.5" />
                 <time dateTime={publishedAt ?? undefined}>{publishedLabel}</time>
@@ -105,6 +118,7 @@ export function ArticleHero({ article }: { article: PostResponse }) {
                 </span>
               )}
             </div>
+            <EntryContextChips context={entryContext} centered />
           </div>
         </div>
       </div>

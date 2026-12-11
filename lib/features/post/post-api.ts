@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { EntryContextData } from "@/lib/features/entry-context/entry-context-contract";
 import type { ApiResponse, Pageable, PageResult } from "@/lib/api";
 import { apiResponseSchema, baseApi, pageResultSchema, transformApiError } from "@/lib/api";
 import { notifyMutation } from "@/lib/toast";
@@ -104,6 +105,24 @@ export const postApi = baseApi.injectEndpoints({
         { type: "Post", id },
         { type: "Post", id: "LIST" },
       ],
+    }),
+
+    updatePostEntryContext: builder.mutation<PostResponse, { id: number; body: EntryContextData }>({
+      query: ({ id, body }) => ({
+        url: `/api/v1/admin/posts/${id}/entry-context`,
+        method: "PATCH",
+        body,
+      }),
+      rawResponseSchema: apiResponseSchema(PostResponseSchema),
+      transformResponse: (response: ApiResponse<PostResponse>) => response.data,
+      transformErrorResponse: transformApiError,
+      invalidatesTags: (result, _error, { id }) =>
+        result
+          ? [
+              { type: "Post", id },
+              { type: "Post", id: "LIST" },
+            ]
+          : [],
     }),
 
     /**
@@ -471,6 +490,7 @@ export const {
   useGetAdminPostByIdQuery,
   useCreatePostMutation,
   useUpdatePostMutation,
+  useUpdatePostEntryContextMutation,
   useDeletePostMutation,
   useGetPublicPostDigestsQuery,
   useGetPublicPostsQuery,

@@ -1,5 +1,5 @@
 {
-  "nexusRevision": "c2fbaa2c10487cafdb8eb77b8ee967c76ea83227",
+  "nexusRevision": "07765fc399dca6f496c3ee0d18bc5ce3b040a61c",
   "paths": {
     "/api/v1/admin/analytics/content-funnel": {
       "get": {
@@ -207,6 +207,18 @@
       "get": {
         "operationId": "getStatistics",
         "tags": ["Admin Dashboard"]
+      }
+    },
+    "/api/v1/admin/entry-context/places": {
+      "get": {
+        "operationId": "search",
+        "tags": ["admin-entry-context-controller"]
+      }
+    },
+    "/api/v1/admin/entry-context/weather": {
+      "get": {
+        "operationId": "weather",
+        "tags": ["admin-entry-context-controller"]
       }
     },
     "/api/v1/admin/files": {
@@ -700,6 +712,12 @@
     "/api/v1/admin/posts/{id}/copy": {
       "post": {
         "operationId": "copyPost",
+        "tags": ["Admin Post Management"]
+      }
+    },
+    "/api/v1/admin/posts/{id}/entry-context": {
+      "patch": {
+        "operationId": "updateEntryContext",
         "tags": ["Admin Post Management"]
       }
     },

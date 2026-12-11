@@ -15,7 +15,6 @@ vi.mock("../feed-motion", () => ({
   useMomentMotion: () => ({ enabled: mocks.enabled, reduced: mocks.reduced }),
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("@iconify/react", () => ({ Icon: () => null }));
 vi.mock("@/components/ui/reaction-button", () => ({
   ReactionButton: (props: ReactionButtonProps) => {
     mocks.reactions.push(props);
@@ -25,21 +24,44 @@ vi.mock("@/components/ui/reaction-button", () => ({
     });
   },
 }));
-vi.mock("@heroui/react", () => ({
-  Button: ({
-    children,
-    onPress,
-    "aria-label": label,
-  }: {
-    children: ReactNode;
-    onPress: () => void;
-    "aria-label": string;
-  }) => createElement("button", { onClick: onPress, "aria-label": label }, children),
-  Tooltip: Object.assign(
-    ({ children }: { children: ReactNode }) => createElement(Fragment, null, children),
-    { Content: () => null }
-  ),
-}));
+vi.mock("@heroui/react", () => {
+  const Wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(Fragment, null, children);
+  return {
+    Button: ({
+      children,
+      onPress,
+      "aria-label": label,
+    }: {
+      children: ReactNode;
+      onPress: () => void;
+      "aria-label": string;
+    }) => createElement("button", { onClick: onPress, "aria-label": label }, children),
+    Dropdown: Object.assign(Wrapper, {
+      Popover: Wrapper,
+      Menu: Wrapper,
+      Item: ({
+        children,
+        onPress,
+        isDisabled,
+      }: {
+        children: ReactNode;
+        onPress: () => void;
+        isDisabled?: boolean;
+      }) =>
+        createElement(
+          "button",
+          { role: "menuitem", onClick: onPress, disabled: isDisabled },
+          children
+        ),
+    }),
+    Label: Wrapper,
+    Tooltip: Object.assign(
+      ({ children }: { children: ReactNode }) => createElement(Fragment, null, children),
+      { Content: () => null }
+    ),
+  };
+});
 
 let root: Root;
 let container: HTMLDivElement;
@@ -69,8 +91,15 @@ async function render(next: Partial<typeof props> = {}) {
   await act(async () => root.render(createElement(CardFooter, props)));
 }
 
-it("configures a counted danger heart and an icon-only warning star", async () => {
+function menuItem(label: string) {
+  return Array.from(container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')).find(
+    (item) => item.textContent === label
+  );
+}
+
+it("keeps the counted heart and moves the bookmark state into the menu", async () => {
   await render({ isLiked: true, likesCount: 12, isBookmarked: true });
+  expect(mocks.reactions).toHaveLength(1);
   expect(mocks.reactions[0]).toMatchObject({
     selected: true,
     count: 12,
@@ -83,46 +112,52 @@ it("configures a counted danger heart and an icon-only warning star", async () =
     selectedColor: "danger",
     label: "unlike",
   });
-  expect(mocks.reactions[1]).toMatchObject({
-    selected: true,
-    size: "sm",
-    icon: "star",
-    showCount: false,
-    idleVariant: "ghost",
-    idleColor: "inherit",
-    selectedVariant: "secondary",
-    selectedColor: "warning",
-    label: "unsaveMoment",
-  });
+  expect(menuItem("unsaveMoment")).toBeDefined();
+  expect(menuItem("saveMoment")).toBeUndefined();
 });
-it("delegates actions without owning business state", async () => {
+
+it("delegates like and bookmark actions without owning business state", async () => {
   await render();
   await act(async () => {
     container.querySelector<HTMLButtonElement>('[aria-label="like"]')!.click();
-    container.querySelector<HTMLButtonElement>('[aria-label="saveMoment"]')!.click();
+    menuItem("saveMoment")!.click();
   });
   expect(props.onLikeToggle).toHaveBeenCalledTimes(1);
-  expect(props.onBookmarkToggle).toHaveBeenCalledTimes(1);
-  expect(mocks.reactions[0].selected).toBe(false);
-  expect(mocks.reactions[1].selected).toBe(false);
+  expect(props.onBookmarkToggle).toHaveBeenCalledWith(true);
+
+  await render({ isBookmarked: true });
+  await act(async () => menuItem("unsaveMoment")!.click());
+  expect(props.onBookmarkToggle).toHaveBeenLastCalledWith(false);
 });
+
 it("passes pending and motion preferences through", async () => {
   mocks.reduced = true;
-  await render({ isLiking: true });
+  await render({ isLiking: true, isBookmarkPending: true });
   expect(mocks.reactions[0].isPending).toBe(true);
-  expect(mocks.reactions.every((props) => !props.animationEnabled)).toBe(true);
+  expect(mocks.reactions[0].animationEnabled).toBe(false);
+  expect(menuItem("saveMoment")?.disabled).toBe(true);
+
   mocks.reduced = false;
   mocks.enabled = false;
   await render();
-  expect(mocks.reactions.every((props) => !props.animationEnabled)).toBe(true);
+  expect(mocks.reactions[0].animationEnabled).toBe(false);
 });
-it("preserves comments and disables an unavailable bookmark action", async () => {
+
+it("keeps comments and exposes management actions only when supplied", async () => {
   const onCommentToggle = vi.fn();
-  await render({ onBookmarkToggle: undefined, onCommentToggle, commentsCount: 2 });
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>('[aria-label="openComments"]')!.click()
-  );
+  const onEdit = vi.fn();
+  const onDelete = vi.fn();
+  await render({ onCommentToggle, commentsCount: 2 });
+  expect(menuItem("editMoment")).toBeUndefined();
+  expect(menuItem("deleteMoment")).toBeUndefined();
+
+  await render({ onEdit, onDelete });
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>('[aria-label="openComments"]')!.click();
+    menuItem("editMoment")!.click();
+    menuItem("deleteMoment")!.click();
+  });
   expect(onCommentToggle).toHaveBeenCalledTimes(1);
-  expect(mocks.reactions[1].isDisabled).toBe(true);
-  expect(mocks.reactions[1].onSelectedChange(true)).toBe(false);
+  expect(onEdit).toHaveBeenCalledTimes(1);
+  expect(onDelete).toHaveBeenCalledTimes(1);
 });

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
 import { ShaderBackgroundPreview } from "@/components/shader-background/shader-background-preview";
+import { EntryContextFields } from "@/components/ui/entry-context-fields";
 import type { PostRequest } from "@/lib/features/post";
 
 import { PublishingWorkflow } from "./publishing-workflow";
@@ -60,6 +61,7 @@ function SettingsMotion({
   scheduledAt,
   validatePublication,
 }: SettingsProps) {
+  const [weatherPending, setWeatherPending] = useState(false);
   const [organizing, setOrganizing] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const present = useIsPresent();
@@ -87,6 +89,13 @@ function SettingsMotion({
               slugInput={slugInput}
               slugMissing={slugMissing}
               onChange={onChange}
+            />
+          </SettingsSection>
+          <SettingsSection className="order-2 xl:order-none">
+            <EntryContextFields
+              value={data.entryContext}
+              onWeatherPendingChange={setWeatherPending}
+              onChange={(entryContext) => onChange({ ...data, entryContext })}
             />
           </SettingsSection>
           <SettingsSection className="order-2 xl:order-none">
@@ -183,7 +192,9 @@ function SettingsMotion({
         <div className="flex items-center justify-end gap-2">
           <Button
             className="flex-1 sm:flex-none"
-            isDisabled={isDisabled || Boolean(mediaIssue && blocksArticleSave(mediaIssue))}
+            isDisabled={
+              isDisabled || weatherPending || Boolean(mediaIssue && blocksArticleSave(mediaIssue))
+            }
             isPending={isPending}
             variant="secondary"
             onPress={() => onSave("DRAFT")}
@@ -197,7 +208,7 @@ function SettingsMotion({
           </Button>
           <Button
             className="flex-1 sm:flex-none"
-            isDisabled={isDisabled || Boolean(mediaIssue)}
+            isDisabled={isDisabled || weatherPending || Boolean(mediaIssue)}
             isPending={isPending}
             variant="primary"
             onPress={() => onSave("PUBLISHED")}

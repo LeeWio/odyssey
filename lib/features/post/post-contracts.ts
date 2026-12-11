@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  entryContextSchema,
+  type EntryContextData,
+} from "@/lib/features/entry-context/entry-context-contract";
 import type { Pageable } from "@/lib/api";
 import { CategoryResponseSchema } from "@/lib/features/category";
 import { TagResponseSchema } from "@/lib/features/tag";
@@ -53,6 +57,7 @@ export const PostNavigationSchema = z.object({
 
 // Detailed Post Response
 export const PostResponseSchema = z.object({
+  entryContext: entryContextSchema.nullish(),
   id: z.number(),
   title: z.string(),
   slug: z.string(),
@@ -171,6 +176,7 @@ export type UnifiedSearchGroup = z.infer<typeof UnifiedSearchGroupSchema>;
 export type UnifiedSearchResponse = z.infer<typeof UnifiedSearchResponseSchema>;
 
 export interface PostRequest {
+  entryContext?: EntryContextData;
   title: string;
   slug: string;
   coverImage?: string;

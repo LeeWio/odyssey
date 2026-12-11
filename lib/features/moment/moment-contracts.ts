@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  entryContextSchema,
+  type EntryContextData,
+} from "@/lib/features/entry-context/entry-context-contract";
 
 export const MomentImageResponseSchema = z.object({
   id: z.number(),
@@ -37,6 +41,7 @@ export const MomentXSyncResponseSchema = z
   .optional();
 
 export const MomentResponseSchema = z.object({
+  entryContext: entryContextSchema.nullish(),
   id: z.number(),
   content: z.string(),
   stockSymbol: z.string().nullable().optional(),
@@ -101,6 +106,7 @@ export const MomentCadenceResponseSchema = z
 export type MomentCadenceResponse = z.infer<typeof MomentCadenceResponseSchema>;
 
 export interface MomentRequest {
+  entryContext?: EntryContextData;
   content: string;
   visibility: "public" | "followers" | "private";
   images: MomentImageRequest[];

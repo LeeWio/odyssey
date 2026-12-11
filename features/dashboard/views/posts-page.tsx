@@ -51,6 +51,7 @@ import { openRichText } from "@/lib/features/ui";
 import { useAppDispatch } from "@/lib/hooks";
 
 import { downloadCsv } from "@/lib/features/dashboard/csv";
+import { PostEntryContextDialog } from "./post-entry-context-dialog";
 import { usePortalContainer } from "../use-portal-container";
 
 const ALL_COLUMN_IDS = [
@@ -126,6 +127,7 @@ export function PostsPage() {
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<PostResponse | null>(null);
   const [archivePost, { isLoading: isArchiving }] = useArchivePostMutation();
+  const [postToEditContext, setPostToEditContext] = useState<PostResponse | null>(null);
   const [postToArchive, setPostToArchive] = useState<PostResponse | null>(null);
   const [archiveReason, setArchiveReason] = useState("");
   const [archiveError, setArchiveError] = useState<string | null>(null);
@@ -303,6 +305,9 @@ export function PostsPage() {
                 : undefined
             }
             onEdit={() => openEditor(post)}
+            onEditContext={
+              post.status === "PUBLISHED" ? () => setPostToEditContext(post) : undefined
+            }
             t={t}
           />
         ),
@@ -649,6 +654,17 @@ export function PostsPage() {
         </div>
       </main>
 
+      {postToEditContext && (
+        <PostEntryContextDialog
+          key={postToEditContext.id}
+          id={postToEditContext.id}
+          onClose={() => setPostToEditContext(null)}
+          onSaved={(saved) =>
+            setPosts((current) => current.map((post) => (post.id === saved.id ? saved : post)))
+          }
+        />
+      )}
+
       <ActionBar aria-label={t("posts.bulkActions")} isOpen={selectedCount > 0}>
         <ActionBar.Prefix>
           <Chip className="shrink-0 tabular-nums" size="sm">
@@ -893,6 +909,7 @@ function PostRowMenu({
   onCopy,
   onDelete,
   onEdit,
+  onEditContext,
   portalContainer,
   t,
 }: {
@@ -900,9 +917,11 @@ function PostRowMenu({
   onCopy: () => void;
   onDelete?: () => void;
   onEdit: () => void;
+  onEditContext?: () => void;
   portalContainer: HTMLElement | null;
   t: ReturnType<typeof useTranslations>;
 }) {
+  const entryContext = useTranslations("EntryContext");
   return (
     <Dropdown>
       <Button isIconOnly aria-label={t("posts.articleActions")} size="sm" variant="ghost">
@@ -918,6 +937,15 @@ function PostRowMenu({
             <Pencil className="size-4" />
             <Label>{t("posts.editArticle")}</Label>
           </Dropdown.Item>
+          {onEditContext && (
+            <Dropdown.Item
+              id="entry-context"
+              textValue={entryContext("edit")}
+              onAction={onEditContext}
+            >
+              <Label>{entryContext("edit")}</Label>
+            </Dropdown.Item>
+          )}
           <Dropdown.Item id="copy" textValue={t("posts.copySlug")} onAction={onCopy}>
             <Copy className="size-4" />
             <Label>{t("posts.copySlug")}</Label>

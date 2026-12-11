@@ -1,8 +1,7 @@
 "use client";
 
-import { Avatar, Button, Dropdown, Label, Spinner, Typography } from "@heroui/react";
-import { Icon } from "@iconify/react";
-import { useTranslations } from "next-intl";
+import { Avatar, Typography } from "@heroui/react";
+import { type ReactNode } from "react";
 import { motion } from "motion/react";
 import { momentLayoutTransition, useMomentMotion } from "../feed-motion";
 
@@ -11,10 +10,7 @@ interface CardHeaderProps {
   authorAvatar: string | null;
   fallbackInitial: string;
   timeLabel: string;
-  isAdmin: boolean;
-  isDeleting: boolean;
-  onDelete?: () => void;
-  onEdit?: () => void;
+  mood?: ReactNode;
 }
 
 export const CardHeader = ({
@@ -22,17 +18,13 @@ export const CardHeader = ({
   authorAvatar,
   fallbackInitial,
   timeLabel,
-  isAdmin,
-  isDeleting,
-  onDelete,
-  onEdit,
+  mood,
 }: CardHeaderProps) => {
-  const t = useTranslations("Moments");
   const { enabled, reduced } = useMomentMotion();
 
   return (
     <motion.div
-      className="flex w-full flex-row items-center justify-between"
+      className="flex w-full flex-row items-center justify-between gap-3"
       layout={enabled ? "position" : undefined}
       transition={{ layout: reduced ? { duration: 0 } : momentLayoutTransition }}
     >
@@ -52,47 +44,7 @@ export const CardHeader = ({
         </div>
       </div>
 
-      {isAdmin && onDelete ? (
-        <Dropdown>
-          <Button
-            size="sm"
-            isIconOnly
-            variant="ghost"
-            aria-label={t("moreOptions")}
-            data-moment-menu
-            isDisabled={isDeleting}
-          >
-            {isDeleting ? (
-              <Spinner size="sm" color="current" />
-            ) : (
-              <Icon icon="gravity-ui:ellipsis" className="size-4.5" />
-            )}
-          </Button>
-          <Dropdown.Popover>
-            <Dropdown.Menu>
-              {onEdit ? (
-                <Dropdown.Item id="edit" textValue={t("editMoment")} onPress={onEdit}>
-                  <Icon icon="lucide:pencil" className="size-4" aria-hidden="true" />
-                  <Label>{t("editMoment")}</Label>
-                </Dropdown.Item>
-              ) : null}
-              <Dropdown.Item
-                id="delete"
-                textValue={t("deleteMoment")}
-                variant="danger"
-                onPress={onDelete}
-              >
-                <Icon icon="gravity-ui:trash-bin" className="text-danger size-4" />
-                <Label>{t("deleteMoment")}</Label>
-              </Dropdown.Item>
-            </Dropdown.Menu>
-          </Dropdown.Popover>
-        </Dropdown>
-      ) : (
-        <Button size="sm" isIconOnly variant="ghost" aria-label={t("moreOptions")}>
-          <Icon icon="gravity-ui:ellipsis" className="size-4.5" />
-        </Button>
-      )}
+      {mood}
     </motion.div>
   );
 };

@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Tooltip } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { Comment, Ellipsis, Pencil, Star, StarFill, TrashBin } from "@gravity-ui/icons";
+import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 
@@ -19,6 +19,9 @@ interface CardFooterProps {
   isBookmarked?: boolean;
   isBookmarkPending?: boolean;
   onBookmarkToggle?: (selected: boolean) => boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  isDeleting?: boolean;
 }
 
 export const CardFooter = ({
@@ -32,9 +35,14 @@ export const CardFooter = ({
   isBookmarked = false,
   isBookmarkPending = false,
   onBookmarkToggle,
+  onEdit,
+  onDelete,
+  isDeleting = false,
 }: CardFooterProps) => {
   const t = useTranslations("Moments");
   const { enabled, reduced } = useMomentMotion();
+  const bookmarkLabel = isBookmarked ? t("unsaveMoment") : t("saveMoment");
+  const BookmarkIcon = isBookmarked ? StarFill : Star;
 
   return (
     <motion.div
@@ -69,7 +77,7 @@ export const CardFooter = ({
             onPress={onCommentToggle}
             aria-label={t("openComments", { count: commentsCount })}
           >
-            <Icon icon="gravity-ui:comment" className="m-0 size-4" />
+            <Comment aria-hidden="true" className="m-0 size-4" />
             {commentsCount > 0 ? (
               <span className="text-xs tabular-nums">{commentsCount}</span>
             ) : null}
@@ -77,24 +85,52 @@ export const CardFooter = ({
         ) : null}
       </div>
 
-      <Tooltip delay={300}>
-        <ReactionButton
-          size="sm"
-          icon="star"
-          selected={isBookmarked}
-          showCount={false}
-          idleVariant="ghost"
-          idleColor="inherit"
-          selectedVariant="secondary"
-          selectedColor="warning"
-          onSelectedChange={(selected) => onBookmarkToggle?.(selected) ?? false}
-          isPending={isBookmarkPending}
-          isDisabled={!onBookmarkToggle}
-          animationEnabled={enabled && !reduced}
-          label={isBookmarked ? t("unsaveMoment") : t("saveMoment")}
-        />
-        <Tooltip.Content>{isBookmarked ? t("unsaveMoment") : t("saveMoment")}</Tooltip.Content>
-      </Tooltip>
+      {onEdit || onDelete || onBookmarkToggle ? (
+        <Dropdown>
+          <Button
+            size="sm"
+            variant="ghost"
+            isIconOnly
+            aria-label={t("moreOptions")}
+            data-moment-menu
+          >
+            <Ellipsis aria-hidden="true" className="m-0 size-4" />
+          </Button>
+          <Dropdown.Popover placement="bottom end">
+            <Dropdown.Menu aria-label={t("moreOptions")}>
+              {onEdit ? (
+                <Dropdown.Item id="edit" textValue={t("editMoment")} onPress={onEdit}>
+                  <Pencil aria-hidden="true" className="size-4" />
+                  <Label>{t("editMoment")}</Label>
+                </Dropdown.Item>
+              ) : null}
+              {onBookmarkToggle ? (
+                <Dropdown.Item
+                  id="bookmark"
+                  textValue={bookmarkLabel}
+                  isDisabled={isBookmarkPending}
+                  onPress={() => onBookmarkToggle(!isBookmarked)}
+                >
+                  <BookmarkIcon aria-hidden="true" className="size-4" />
+                  <Label>{bookmarkLabel}</Label>
+                </Dropdown.Item>
+              ) : null}
+              {onDelete ? (
+                <Dropdown.Item
+                  id="delete"
+                  variant="danger"
+                  textValue={t("deleteMoment")}
+                  isDisabled={isDeleting}
+                  onPress={onDelete}
+                >
+                  <TrashBin aria-hidden="true" className="size-4" />
+                  <Label>{t("deleteMoment")}</Label>
+                </Dropdown.Item>
+              ) : null}
+            </Dropdown.Menu>
+          </Dropdown.Popover>
+        </Dropdown>
+      ) : null}
     </motion.div>
   );
 };

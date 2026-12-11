@@ -22,4 +22,15 @@ describe("article draft metadata", () => {
       translations,
     });
   });
+
+  it("preserves a saved check-in and an explicit weather removal", () => {
+    const entryContext = {
+      mood: "CALM",
+      place: { precision: "VENUE", label: "南街咖啡" },
+      weather: null,
+    };
+    expect(sanitizePostData({ entryContext })?.entryContext).toEqual(entryContext);
+    expect(sanitizePostData({ entryContext: {} })?.entryContext).toEqual({});
+    expect(sanitizePostData({})?.entryContext).toBeUndefined();
+  });
 });

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
 const test = base.extend<{ browserErrors: string[] }>({
   browserErrors: [
@@ -22,6 +22,16 @@ async function expectFixtureFeed(page: Page) {
     "aria-busy",
     "false"
   );
+}
+
+async function bookmarkItem(page: Page, card: Locator, name = "Save moment") {
+  const trigger = card.locator("[data-moment-menu]");
+  if ((await trigger.getAttribute("aria-expanded")) !== "true") {
+    await trigger.press("Enter");
+  }
+  const item = page.getByRole("menuitem", { name, exact: true });
+  await expect(item).toBeVisible();
+  return item;
 }
 
 const savedPath = "/api/v1/user/moments/saved";
@@ -211,11 +221,10 @@ test("uses controlled native buttons, locks only the pending like, and preserves
     await expect(pending).toHaveAttribute("data-running", "");
     await pending.press("Enter");
     await expect(pending).toHaveClass(/button--danger-soft/);
-    const save = card.getByRole("button", { name: "Save moment", exact: true });
+    const save = await bookmarkItem(page, card);
     await expect(save).toBeEnabled();
     await save.click();
-    const saved = card.getByRole("button", { name: "Remove from saved", exact: true });
-    await expect(saved).toHaveClass(/button--secondary/);
+    await expect(page.getByRole("menu")).toBeHidden();
     expect(attempts).toBe(1);
     response.resolve();
     await expect(pending).toBeEnabled();
@@ -225,7 +234,7 @@ test("uses controlled native buttons, locks only the pending like, and preserves
     await grid.click();
     await expect(grid).toBeChecked();
     await expect(pending).toHaveAttribute("aria-pressed", "true");
-    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await expect(await bookmarkItem(page, card, "Remove from saved")).toBeEnabled();
     expect(await contentNode?.evaluate((node) => node.isConnected)).toBe(true);
     expect(writes).toEqual([]);
   } finally {
@@ -272,15 +281,19 @@ test("cancels the pulse on failed likes and restores liked state after failed un
 test("guest actions only open login without mutating counts or storage", async ({ page }) => {
   const { writes, savedRequests } = await prepare(page, { guest: true });
   const card = page.locator("#moment-100");
-  for (const label of ["Like moment, 8", "Save moment"]) {
-    const button = card.getByRole("button", { name: label, exact: true });
-    await button.click();
-    await expect(page.getByRole("dialog").getByRole("heading", { name: "Log In" })).toBeVisible();
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await expect(button).not.toHaveAttribute("data-running");
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  }
+  const like = card.getByRole("button", { name: "Like moment, 8", exact: true });
+  const dialog = page.getByRole("dialog");
+  await like.click();
+  await expect(dialog.getByRole("heading", { name: "Log In" })).toBeVisible();
+  await expect(like).toHaveAttribute("aria-pressed", "false");
+  await expect(like).not.toHaveAttribute("data-running");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await (await bookmarkItem(page, card)).click();
+  await expect(dialog.getByRole("heading", { name: "Log In" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
   expect(writes).toEqual([]);
   expect(savedRequests).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem("moments_bookmarks:reader"))).toBeNull();
@@ -293,27 +306,24 @@ test("persists bookmarks and hydrates both reactions without replaying feedback"
   const card = page.locator("#moment-100");
   await card.getByRole("button", { name: "Like moment, 8", exact: true }).press("Enter");
   await expect(card.getByRole("button", { name: "Unlike moment, 9", exact: true })).toBeEnabled();
-  const save = card.getByRole("button", { name: "Save moment", exact: true });
+  const save = await bookmarkItem(page, card);
   await expect(save).toBeEnabled();
   await save.press("Space");
   await expect.poll(savedIds).toEqual([100]);
-  await expect(card.getByRole("button", { name: "Remove from saved", exact: true })).toBeEnabled();
+  await expect(page.getByRole("menu")).toBeHidden();
   await page.reload();
   await expectFixtureFeed(page);
-  for (const label of ["Unlike moment, 9", "Remove from saved"]) {
-    const button = card.getByRole("button", { name: label, exact: true });
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(button).not.toHaveAttribute("data-running");
-  }
-  const remove = card.getByRole("button", { name: "Remove from saved", exact: true });
+  const unlike = card.getByRole("button", { name: "Unlike moment, 9", exact: true });
+  await expect(unlike).toHaveAttribute("aria-pressed", "true");
+  await expect(unlike).not.toHaveAttribute("data-running");
+
+  const remove = await bookmarkItem(page, card, "Remove from saved");
   await expect(remove).toBeEnabled();
   await remove.press("Enter");
   await expect.poll(savedIds).toEqual([]);
 });
 
-test("handles zero counts and interrupts bookmark feedback on a rapid reversal", async ({
-  page,
-}) => {
+test("handles zero counts and reverses a saved bookmark through the menu", async ({ page }) => {
   const { savedIds } = await prepare(page);
   const card = page.locator("#moment-99");
   const like = card.getByRole("button", { name: "Like moment", exact: true });
@@ -326,16 +336,13 @@ test("handles zero counts and interrupts bookmark feedback on a rapid reversal",
   await expect(like).toBeEnabled();
   await expect(like).toHaveClass(/button--icon-only/);
 
-  await card.getByRole("button", { name: "Save moment", exact: true }).click();
-  const saved = card.getByRole("button", { name: "Remove from saved", exact: true });
-  await expect(saved).toHaveAttribute("data-running", "");
-  // Once the write completes, keyboard reversal can interrupt the pointer pulse.
+  await (await bookmarkItem(page, card)).click();
+  await expect(page.getByRole("menu")).toBeHidden();
+  const saved = await bookmarkItem(page, card, "Remove from saved");
   await expect(saved).toBeEnabled();
   await saved.press("Enter");
-  const save = card.getByRole("button", { name: "Save moment", exact: true });
-  await expect(save).toHaveAttribute("aria-pressed", "false");
-  await expect(save).not.toHaveAttribute("data-running");
-  await expect(save).toHaveClass(/button--ghost/);
+  await expect(page.getByRole("menu")).toBeHidden();
+  await expect(await bookmarkItem(page, card)).toBeEnabled();
   await expect.poll(savedIds).toEqual([]);
 });
 
@@ -374,7 +381,8 @@ test("retries legacy import and syncs the account across fresh browser contexts"
     await prepare(otherAccount, { accounts, path, username: "other" });
     await expect(otherAccount.getByText("No saved moments yet")).toBeVisible();
 
-    await secondDevice.getByRole("button", { name: "Remove from saved", exact: true }).click();
+    const savedCard = secondDevice.locator(".card").filter({ hasText: "Reaction test moment 100" });
+    await (await bookmarkItem(secondDevice, savedCard, "Remove from saved")).click();
     await expect(secondDevice.getByText("No saved moments yet")).toBeVisible();
     await expect.poll(savedIds).toEqual([]);
     await page.reload();
@@ -393,15 +401,15 @@ test("reverts a failed bookmark write while keeping the card interactive", async
     route.fulfill({ status: 503, json: { message: "Temporary write failure" } })
   );
   const card = page.locator("#moment-100");
-  const save = card.getByRole("button", { name: "Save moment", exact: true });
-  await save.click();
+  await (await bookmarkItem(page, card)).click();
   await expect(
     page.getByText("The bookmark could not be updated. Please try again.")
   ).toBeVisible();
-  await expect(save).toBeEnabled();
-  await expect(save).toHaveAttribute("aria-pressed", "false");
   expect(savedIds()).toEqual([]);
   await page.unroute(`**${savedPath}/100`);
+  await expect(page.getByRole("menu")).toBeHidden();
+  const save = await bookmarkItem(page, card);
+  await expect(save).toBeEnabled();
   await save.click();
   await expect.poll(savedIds).toEqual([100]);
 });
@@ -412,17 +420,17 @@ for (const width of [360, 768, 1440]) {
     await prepare(page, { reduced: true });
     const card = page.locator("#moment-100");
     const like = card.getByRole("button", { name: "Like moment, 8", exact: true });
-    const save = card.getByRole("button", { name: "Save moment", exact: true });
+    const menu = card.locator("[data-moment-menu]");
     const comment = card.getByRole("button", { name: "Open 0 comments", exact: true });
     await expect(like.locator("svg")).toBeVisible();
     const height = width >= 768 ? 32 : 36;
     await expect(like).toHaveCSS("height", `${height}px`);
-    await expect(save).toHaveCSS("height", `${height}px`);
-    await expect(save).toHaveCSS("width", `${height}px`);
+    await expect(menu).toHaveCSS("height", `${height}px`);
+    await expect(menu).toHaveCSS("width", `${height}px`);
     const ghostForeground = await like
       .locator("svg")
       .evaluate((icon) => getComputedStyle(icon).color);
-    for (const button of [like, comment, save]) {
+    for (const button of [like, comment, menu]) {
       const icon = button.locator("svg");
       await expect(icon).toBeVisible();
       await expect(icon).toHaveCSS("width", "16px");
@@ -439,28 +447,24 @@ for (const width of [360, 768, 1440]) {
     }
     await expect(like.locator("span[aria-hidden=true]").nth(1)).toHaveCSS("font-size", "14px");
     const bounds = await like.boundingBox();
-    const savedBounds = await save.boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThan(savedBounds!.x);
-    expect(Math.abs(bounds!.y - savedBounds!.y)).toBeLessThan(1);
+    const menuBounds = await menu.boundingBox();
+    expect(bounds!.x + bounds!.width).toBeLessThan(menuBounds!.x);
+    expect(Math.abs(bounds!.y - menuBounds!.y)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width
     );
     await like.press("Enter");
-    await expect(save).toBeEnabled();
-    await save.press("Enter");
-    const selectedColors: string[] = [];
-    for (const button of [
-      card.getByRole("button", { name: "Unlike moment, 9", exact: true }),
-      card.getByRole("button", { name: "Remove from saved", exact: true }),
-    ]) {
-      const color = await button.locator("svg").evaluate((icon) => getComputedStyle(icon).color);
-      expect(color).not.toBe(ghostForeground);
-      selectedColors.push(color);
-    }
-    expect(selectedColors[0]).not.toBe(selectedColors[1]);
-    await expect(
-      card.getByRole("button", { name: "Unlike moment, 9", exact: true })
-    ).not.toHaveAttribute("data-running");
+    const unlike = card.getByRole("button", { name: "Unlike moment, 9", exact: true });
+    await expect(unlike).not.toHaveAttribute("data-running");
+    const color = await unlike.locator("svg").evaluate((icon) => getComputedStyle(icon).color);
+    expect(color).not.toBe(ghostForeground);
+
+    await (await bookmarkItem(page, card)).press("Enter");
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(await bookmarkItem(page, card, "Remove from saved")).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(menu).toBeFocused();
     await page.screenshot({
       path: testInfo.outputPath(`moment-reactions-${width}.png`),
       fullPage: true,
