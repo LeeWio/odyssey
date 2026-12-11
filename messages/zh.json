@@ -1341,6 +1341,8 @@
     "chooseSort": "选择评论排序",
     "newComments": "{count, plural, other {# 条新评论}}",
     "newEntries": "{count, plural, other {# 条新留言}}",
+    "anchorUnavailable": "这条评论已删除或暂时无法查看。",
+    "submitRetryHint": "评论发送失败，草稿已保留，请重试。",
     "failedToSend": "发送失败",
     "sending": "发送中…",
     "awaitingReview": "审核中",

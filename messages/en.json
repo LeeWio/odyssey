@@ -1341,6 +1341,8 @@
     "chooseSort": "Choose comment sort",
     "newComments": "{count, plural, one {# new comment} other {# new comments}}",
     "newEntries": "{count, plural, one {# new entry} other {# new entries}}",
+    "anchorUnavailable": "This comment is unavailable.",
+    "submitRetryHint": "Could not send your comment. Your draft is still here. Please try again.",
     "failedToSend": "Failed to send",
     "sending": "Sending…",
     "awaitingReview": "Pending review",

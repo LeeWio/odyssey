@@ -184,6 +184,14 @@ export const momentApi = baseApi.injectEndpoints({
           : [{ type: "Moment", id: "LIST" }],
     }),
 
+    getPublicMomentById: builder.query<MomentResponse, number>({
+      query: (id) => `/api/v1/public/moments/${id}`,
+      rawResponseSchema: apiResponseSchema(MomentResponseSchema),
+      transformResponse: (response: ApiResponse<MomentResponse>) => response.data,
+      transformErrorResponse: transformApiError,
+      providesTags: (_result, _error, id) => [{ type: "Moment", id }],
+    }),
+
     getMomentById: builder.query<MomentResponse, number>({
       query: (id) => `/api/v1/admin/moments/${id}`,
       rawResponseSchema: apiResponseSchema(MomentResponseSchema),
@@ -330,6 +338,7 @@ export const {
   useUnlikeMomentMutation,
   useGetAllMomentsQuery,
   useGetMomentByIdQuery,
+  useGetPublicMomentByIdQuery,
   useCreateMomentMutation,
   useUpdateMomentMutation,
   useDeleteMomentMutation,

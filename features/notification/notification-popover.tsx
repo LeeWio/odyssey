@@ -27,7 +27,11 @@ import {
 } from "@/lib/features/notification";
 import { NotificationCategoryFilter } from "./notification-category-filter";
 import { RegistrationDecision, reviewTarget } from "./notification-category-list";
-import { getNotificationDestination, getNotificationIcon } from "@/lib/notification-presentation";
+import {
+  getNotificationDestination,
+  getNotificationIcon,
+  navigateToNotificationReader,
+} from "@/lib/notification-presentation";
 import { useRelativeTime } from "@/lib/relative-time";
 import { useDashboardNavigation } from "@/lib/hooks/use-dashboard-navigation";
 import { useNotificationActions } from "./use-notification-actions";
@@ -214,7 +218,7 @@ export function NotificationPopover() {
     if (destination.kind === "dashboard") {
       openDashboard(destination.path);
     } else if (destination.kind === "reader") {
-      router.push(destination.href);
+      navigateToNotificationReader(destination.href, router.push);
     } else {
       window.open(destination.href, "_blank", "noopener,noreferrer");
     }
@@ -247,16 +251,14 @@ export function NotificationPopover() {
     <Badge.Anchor>
       <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
         <Tooltip delay={500} closeDelay={100}>
-          <Popover.Trigger>
-            <Button
-              isIconOnly
-              aria-label={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("title")}
-              size="sm"
-              variant="ghost"
-            >
-              <Icon icon="gravity-ui:bell" aria-hidden="true" />
-            </Button>
-          </Popover.Trigger>
+          <Button
+            isIconOnly
+            aria-label={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("title")}
+            size="sm"
+            variant="ghost"
+          >
+            <Icon icon="gravity-ui:bell" aria-hidden="true" />
+          </Button>
           <Tooltip.Content placement="bottom" offset={8}>
             {t("title")}
           </Tooltip.Content>
@@ -314,13 +316,8 @@ export function NotificationPopover() {
                 />
               ) : null}
               {!isLoadingList && !notifications.isError && notificationEntries.length > 0 ? (
-                <ListView
-                  aria-label={t("activityFeed")}
-                  items={notificationEntries}
-                  selectionMode="none"
-                  variant="secondary"
-                >
-                  {(notification) => (
+                <ListView aria-label={t("activityFeed")} selectionMode="none" variant="secondary">
+                  {notificationEntries.map((notification) => (
                     <NotificationFeedItem
                       key={notification.id}
                       deciding={pendingActions.has(notification.id)}
@@ -328,7 +325,7 @@ export function NotificationPopover() {
                       notification={notification}
                       onOpen={(entry) => void handleNotificationPress(entry)}
                     />
-                  )}
+                  ))}
                 </ListView>
               ) : null}
             </ScrollShadow>

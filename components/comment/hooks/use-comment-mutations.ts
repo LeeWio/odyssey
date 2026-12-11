@@ -70,7 +70,17 @@ export function useCommentMutations({
   const [likeCommentApi] = useLikeCommentMutation();
   const [unlikeCommentApi] = useUnlikeCommentMutation();
   const [reportCommentApi] = useReportCommentMutation();
-  const idempotencyKeys = useRef(new Map<number, string>());
+  const submissions = useRef(
+    new Map<
+      number,
+      {
+        signature: string;
+        key: string;
+        guestFields: Omit<GuestCommentIdentity, "guestName"> & { guestName?: string };
+        inFlight: boolean;
+      }
+    >()
+  );
   const tempIdSequence = useRef(0);
   const pendingLikes = useRef(new Set<number>());
   const [pendingLikeIds, setPendingLikeIds] = useState<ReadonlySet<number>>(new Set());
@@ -161,9 +171,30 @@ export function useCommentMutations({
       return false;
     }
 
-    const tempId = existingTempId ?? -(Date.now() * 1000 + (tempIdSequence.current++ % 1000));
-    const idempotencyKey = idempotencyKeys.current.get(tempId) ?? createIdempotencyKey();
-    idempotencyKeys.current.set(tempId, idempotencyKey);
+    const guestFields = guestName ? { guestName, guestEmail, guestWebsite } : {};
+    const signature = JSON.stringify([
+      postId,
+      momentId,
+      parentId,
+      currentUserId,
+      content,
+      guestFields,
+    ]);
+    const matchingAttempt = [...submissions.current].find(
+      ([, attempt]) => attempt.signature === signature
+    );
+    const previousId = existingTempId ?? matchingAttempt?.[0];
+    const tempId = previousId ?? -(Date.now() * 1000 + (tempIdSequence.current++ % 1000));
+    const attempt = submissions.current.get(tempId) ?? {
+      signature,
+      key: createIdempotencyKey(),
+      guestFields,
+      inFlight: false,
+    };
+    if (attempt.inFlight) return false;
+    attempt.inFlight = true;
+    submissions.current.set(tempId, attempt);
+    const { key: idempotencyKey } = attempt;
     commentDebug("mutation:publish-start", {
       postId,
       momentId,
@@ -173,20 +204,18 @@ export function useCommentMutations({
       isMoment,
     });
 
-    if (existingTempId) {
+    if (previousId !== undefined) {
       markPendingCommentRetrying(tempId);
     } else {
       addPendingComment(createOptimisticComment(tempId, content, parentId, guest));
     }
-
-    const guestFields = guestName ? { guestName, guestEmail, guestWebsite } : {};
 
     try {
       if (isGuestbook) {
         const submission = await postGuestbookEntryApi({
           content,
           parentId: parentId || undefined,
-          ...guestFields,
+          ...attempt.guestFields,
           idempotencyKey,
           deferInvalidation: true,
         }).unwrap();
@@ -196,7 +225,7 @@ export function useCommentMutations({
           content,
           momentId,
           parentId: parentId || undefined,
-          ...guestFields,
+          ...attempt.guestFields,
           idempotencyKey,
           deferInvalidation: true,
         }).unwrap();
@@ -206,7 +235,7 @@ export function useCommentMutations({
           content,
           postId,
           parentId: parentId || undefined,
-          ...guestFields,
+          ...attempt.guestFields,
           idempotencyKey,
           deferInvalidation: true,
         }).unwrap();
@@ -214,7 +243,7 @@ export function useCommentMutations({
       }
 
       invalidateAfterReconciliation(parentId);
-      idempotencyKeys.current.delete(tempId);
+      submissions.current.delete(tempId);
       commentDebug("mutation:publish-marked-submitted", { postId, parentId, tempId });
       return true;
     } catch (err) {
@@ -225,6 +254,7 @@ export function useCommentMutations({
         error: err instanceof Error ? err.message : String(err),
       });
       console.error("Comment submission failed, keeping in local failed list:", err);
+      attempt.inFlight = false;
       markPendingCommentFailed(tempId);
       return false;
     }

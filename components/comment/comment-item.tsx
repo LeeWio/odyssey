@@ -11,6 +11,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useReducedMotion } from "motion/react";
 import { microEaseOut, pageFadeExitDuration } from "@/lib/motion";
 import { useRelativeTime } from "@/lib/relative-time";
+import { momentCommentHref } from "@/lib/comment-permalink";
 import { publicWebsiteHref } from "./comment-website";
 import { CommentActions } from "./comment-actions";
 import { CommentContent } from "./comment-content";
@@ -126,9 +127,9 @@ export function CommentItem(props: CommentItemProps) {
       <CommentRow {...props} comment={comment} depth={1} />
 
       {(previewReplies.length > 0 || replyTotal > 0) && (
-        <div className="mt-3 ml-10 sm:ml-12">
+        <div className="mt-3 ml-5 sm:ml-10">
           {previewReplies.length > 0 ? (
-            <div className="border-border/80 space-y-4 border-l pl-4 sm:pl-5">
+            <div className="border-border/80 space-y-4 border-l pl-3 sm:pl-4">
               {previewReplies.map(({ comment: reply, replyTo, replyToId }) => (
                 <ReplyRow
                   key={reply.id}
@@ -193,7 +194,7 @@ export function CommentItem(props: CommentItemProps) {
                 }}
                 className="overflow-hidden"
               >
-                <div className="border-border/80 mt-3 space-y-4 border-l pl-4 sm:pl-5">
+                <div className="border-border/80 mt-3 space-y-4 border-l pl-3 sm:pl-4">
                   {replies.slice(previewCount).map(({ comment: reply, replyTo, replyToId }) => (
                     <ReplyRow
                       key={reply.id}
@@ -265,6 +266,7 @@ function CommentRow({
     highlightedCommentId,
     setHighlightedCommentId,
     useNestedComposer,
+    momentId,
   } = useCommentContext();
   const [isEditing, setIsEditing] = useState(false);
   const isReplying = activeReplyId === comment.id;
@@ -292,7 +294,10 @@ function CommentRow({
 
   const copyCommentLink = async () => {
     try {
-      const url = new URL(window.location.href);
+      const url = new URL(
+        momentId > 0 ? momentCommentHref(momentId, comment.id) : window.location.href,
+        window.location.origin
+      );
       url.hash = `comment-${comment.id}`;
       await navigator.clipboard.writeText(url.toString());
       toast.success(t("linkCopied"));
@@ -306,7 +311,7 @@ function CommentRow({
       {websiteHref ? (
         <a href={websiteHref} target="_blank" rel="noopener noreferrer" aria-label={displayName}>
           <UserAvatar
-            size="md"
+            size={depth > 1 ? "sm" : "md"}
             variant="soft"
             className="shrink-0"
             name={displayName}
@@ -315,7 +320,7 @@ function CommentRow({
         </a>
       ) : (
         <UserAvatar
-          size="md"
+          size={depth > 1 ? "sm" : "md"}
           variant="soft"
           className="shrink-0"
           name={displayName}
@@ -327,24 +332,12 @@ function CommentRow({
         <header className="flex min-w-0 flex-col gap-0.5">
           {websiteHref ? (
             <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="min-w-0">
-              <Typography
-                className="leading-none"
-                truncate
-                align="start"
-                type="body-sm"
-                weight="semibold"
-              >
+              <Typography truncate align="start" type="body-sm" weight="semibold">
                 {displayName}
               </Typography>
             </a>
           ) : (
-            <Typography
-              className="leading-none"
-              truncate
-              align="start"
-              type="body-sm"
-              weight="semibold"
-            >
+            <Typography truncate align="start" type="body-sm" weight="semibold">
               {displayName}
             </Typography>
           )}
@@ -364,14 +357,16 @@ function CommentRow({
               </time>
             </Typography>
             {replyTo && replyToId !== undefined ? (
-              <button
+              <Button
+                size="sm"
+                variant="ghost"
                 type="button"
                 aria-label={t("jumpTo", { name: replyTo })}
-                onClick={() => setHighlightedCommentId(replyToId)}
+                onPress={() => setHighlightedCommentId(replyToId)}
               >
                 <span aria-hidden="true">{t("repliedTo")}</span>
                 <span className="font-medium">{replyTo}</span>
-              </button>
+              </Button>
             ) : null}
             <StatusHint comment={comment} />
           </div>

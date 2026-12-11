@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Form, Sheet } from "@heroui/react";
+import { useMediaQuery } from "@mantine/hooks";
 import { useTranslations } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";
 import { CommentEditFields, CommentEditSession, useCommentEditSession } from "./comment-content";
@@ -17,21 +18,38 @@ const SHEET_CONTENT_SIZE = "mx-auto w-full max-h-[95dvh] sm:max-w-xl md:max-w-2x
 interface CommentSheetProps {
   postId?: number;
   momentId?: number;
+  visibleCount?: number;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-export function CommentSheet({ postId, momentId, isOpen, onOpenChange }: CommentSheetProps) {
+export function CommentSheet({
+  postId,
+  momentId,
+  isOpen,
+  visibleCount,
+  onOpenChange,
+}: CommentSheetProps) {
+  const sidePanel = useMediaQuery("(min-width: 64rem)") && Boolean(momentId);
   const handleRequestClose = useCallback(() => onOpenChange(false), [onOpenChange]);
   const renderContent = useCallback(
-    (parts: CommentSystemRenderParts) => <CommentSheetContent {...parts} />,
-    []
+    (parts: CommentSystemRenderParts) => (
+      <CommentSheetContent {...parts} visibleCount={visibleCount} />
+    ),
+    [visibleCount]
   );
 
   return (
-    <Sheet isDetached isOpen={isOpen} placement="bottom" onOpenChange={onOpenChange}>
-      <Sheet.Backdrop isExiting variant="blur">
-        <Sheet.Content className={SHEET_CONTENT_SIZE}>
+    <Sheet
+      isDetached
+      isOpen={isOpen}
+      placement={sidePanel ? "right" : "bottom"}
+      onOpenChange={onOpenChange}
+    >
+      <Sheet.Backdrop isExiting variant={sidePanel ? "transparent" : "blur"}>
+        <Sheet.Content
+          className={sidePanel ? "h-[calc(100dvh-2rem)] w-[min(32rem,45vw)]" : SHEET_CONTENT_SIZE}
+        >
           <Sheet.Dialog>
             {/* Preserve HeroUI's pointer drag when the shared styles enable vertical panning. */}
             <Sheet.Handle className="touch-none!" />
@@ -52,6 +70,7 @@ export function CommentSheet({ postId, momentId, isOpen, onOpenChange }: Comment
 
 function CommentSheetContent({
   totalCount,
+  visibleCount,
   isInitialCountLoading,
   newCount,
   isLoadingNew,
@@ -60,7 +79,7 @@ function CommentSheetContent({
   commentList,
   publishComment,
   editComment,
-}: CommentSystemRenderParts) {
+}: CommentSystemRenderParts & { visibleCount?: number }) {
   const t = useTranslations("Comments");
   const composerFormId = useId();
   const { editTarget, replyTarget, setActiveReplyId, setEditTarget, setReplyTarget } =
@@ -83,15 +102,17 @@ function CommentSheetContent({
           inSheet
           isCountLoading={isInitialCountLoading}
           totalCount={totalCount}
+          visibleCount={visibleCount}
           newCount={newCount}
           isLoadingNew={isLoadingNew}
           onLoadNew={onLoadNew}
         />
         <Sheet.CloseTrigger aria-label={t("close")} />
       </Sheet.Header>
-      <Sheet.Body>{commentList}</Sheet.Body>
+      <Sheet.Body className="min-w-0">{commentList}</Sheet.Body>
       <Sheet.Footer>
         <Sheet.NestedRoot
+          placement="bottom"
           isOpen={composerOpen || replyTarget !== null}
           onOpenChange={(open) => {
             setComposerOpen(open);
@@ -119,7 +140,14 @@ function CommentSheetContent({
                   }
                   renderEmbedded={({ editor, signature, canSubmit, isSubmitting }) => (
                     <>
-                      <Sheet.Header>{signature}</Sheet.Header>
+                      <Sheet.Header className="flex flex-wrap items-center justify-between gap-3">
+                        <Sheet.Heading>
+                          {replyTarget
+                            ? t("replyTo", { name: replyTarget.name })
+                            : t("writeComment")}
+                        </Sheet.Heading>
+                        {signature}
+                      </Sheet.Header>
                       <Sheet.Body>{editor}</Sheet.Body>
                       <Sheet.Footer>
                         <Sheet.Close>
@@ -129,7 +157,7 @@ function CommentSheetContent({
                           data-comment-composer-submit=""
                           isDisabled={!canSubmit || isSubmitting}
                           isPending={isSubmitting}
-                          variant="secondary"
+                          variant="primary"
                           onPress={() => {
                             const form = document.getElementById(composerFormId);
                             if (form instanceof HTMLFormElement) form.requestSubmit();
@@ -186,7 +214,7 @@ function CommentEditSheet({
       onEditCancel={() => onOpenChange(false)}
       onEditSave={(content) => onEditSave(comment.id, content)}
     >
-      <Sheet.NestedRoot isOpen onOpenChange={onOpenChange}>
+      <Sheet.NestedRoot isOpen placement="bottom" onOpenChange={onOpenChange}>
         <Sheet.Backdrop>
           <Sheet.Content className={SHEET_CONTENT_SIZE}>
             <Sheet.Dialog className={NESTED_DIALOG_HEIGHT}>
@@ -236,7 +264,7 @@ function CommentEditSheetFooter() {
       <Button
         form={formId}
         type="submit"
-        variant="secondary"
+        variant="primary"
         isDisabled={!canSave || isSaving}
         isPending={isSaving}
       >

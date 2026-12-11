@@ -4,6 +4,7 @@ import { ArrowUp, Paperclip } from "@gravity-ui/icons";
 import { Icon } from "@iconify/react";
 
 import {
+  Alert,
   Avatar,
   Button,
   Description,
@@ -33,7 +34,7 @@ import { useGetCurrentUserQuery } from "@/lib/features/user";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { commentDebug } from "@/lib/comment-debug";
 import { CommentComposerEditor } from "./comment-composer-editor";
-import { serializeCommentDocument } from "./comment-document";
+import { parseCommentDocument, serializeCommentDocument } from "./comment-document";
 import { useCommentContext } from "./context/comment-context";
 import { useCommentDraft } from "./hooks/use-comment-draft";
 import { emailAvatarUrl, resolveStoredAvatar } from "@/lib/features/user/user-avatar";
@@ -176,11 +177,12 @@ export function CommentInput({
     : isMoment
       ? `moment:${momentId}`
       : `post:${postId}`;
-  const [content, setDraft, clearDraft] = useCommentDraft(draftThreadKey, replyId);
+  const [content, setDraft, clearDraft, draftHydrated] = useCommentDraft(draftThreadKey, replyId);
   const [documentJson, setDocumentJson] = useState("");
-  const [editorEmpty, setEditorEmpty] = useState(true);
+  const [editorEmpty, setEditorEmpty] = useState<boolean | null>(null);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const documentJsonRef = useRef("");
-  const editorEmptyRef = useRef(true);
+  const editorEmptyRef = useRef<boolean | null>(null);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
   const attachmentsRef = useRef<PendingAttachment[]>([]);
   const [preferGuest, setPreferGuest] = useState(false);
@@ -210,9 +212,10 @@ export function CommentInput({
     if (previousDraftScope.current !== draftScope) {
       previousDraftScope.current = draftScope;
       documentJsonRef.current = "";
-      editorEmptyRef.current = true;
+      editorEmptyRef.current = null;
       setDocumentJson("");
-      setEditorEmpty(true);
+      setEditorEmpty(null);
+      setSubmitFailed(false);
     }
     return () => {
       // A previous thread's request may finish, but must not close this composer.
@@ -265,9 +268,9 @@ export function CommentInput({
   };
 
   const submitComment = async (): Promise<boolean> => {
-    const submittedDraft = embedded ? documentJsonRef.current || documentJson : content;
+    const submittedDraft = embedded ? documentJsonRef.current || documentJson || content : content;
     const submissionContent = embedded ? submittedDraft : submittedDraft.trim();
-    const empty = !submissionContent || (embedded && editorEmptyRef.current);
+    const empty = !submissionContent || (embedded && editorEmptyRef.current === true);
     commentDebug("input:submit-called", {
       replyId,
       isAuthenticated,
@@ -295,6 +298,7 @@ export function CommentInput({
 
     const submission = { scope: draftScope };
     activeSubmission.current = submission;
+    setSubmitFailed(false);
     setPendingSubmission(submission);
     commentDebug("input:submit-start", { replyId, contentLength: submissionContent.length });
     try {
@@ -304,6 +308,7 @@ export function CommentInput({
       }
       const submitted = await onSubmit(submissionContent, guest);
       if (!submitted) {
+        if (activeSubmission.current === submission) setSubmitFailed(true);
         commentDebug("input:submit-not-accepted", { replyId });
         return false;
       }
@@ -315,6 +320,7 @@ export function CommentInput({
       }
       return true;
     } catch (error) {
+      if (activeSubmission.current === submission) setSubmitFailed(true);
       commentDebug("input:submit-rejected", {
         replyId,
         error: error instanceof Error ? error.message : String(error),
@@ -344,7 +350,11 @@ export function CommentInput({
 
   const heading = isReply && replyTo ? t("replyTo", { name: replyTo }) : t("writeComment");
   const description = isReply ? t("replyDescription") : t("writeDescription");
-  const canSubmit = embedded ? !editorEmpty : content.trim().length > 0;
+  const canSubmit = embedded
+    ? editorEmpty === null
+      ? Boolean(content.trim())
+      : !editorEmpty
+    : content.trim().length > 0;
 
   const signatureName = postAsGuest ? guestName.trim() || t("anonymous") : composerName;
   const signatureAvatar = postAsGuest ? undefined : currentUserProfile?.avatar;
@@ -363,11 +373,6 @@ export function CommentInput({
           </Avatar>
           <span className="flex min-w-0 flex-col items-start">
             <Typography type="body-sm">{signatureName}</Typography>
-            {isReply && replyTo ? (
-              <Typography color="muted" type="body-xs">
-                {t("replyTo", { name: replyTo })}
-              </Typography>
-            ) : null}
           </span>
         </span>
       </Popover.Trigger>
@@ -519,18 +524,31 @@ export function CommentInput({
   if (embedded) {
     const editor = (
       <Form id={formId} onSubmit={handleFormSubmit}>
-        <CommentComposerEditor
-          placeholder={resolvedPlaceholder}
-          resetKey={draftScope}
-          onDocumentChange={(document, isEmpty) => {
-            const serialized = serializeCommentDocument(document);
-            documentJsonRef.current = serialized;
-            editorEmptyRef.current = isEmpty;
-            setDocumentJson(serialized);
-            setEditorEmpty(isEmpty);
-            setDraft(serialized);
-          }}
-        />
+        {submitFailed ? (
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>{t("submitRetryHint")}</Alert.Title>
+            </Alert.Content>
+          </Alert>
+        ) : null}
+        {draftHydrated ? (
+          <CommentComposerEditor
+            key={draftScope}
+            defaultValue={content ? parseCommentDocument(content) : undefined}
+            placeholder={resolvedPlaceholder}
+            resetKey={draftScope}
+            onDocumentChange={(document, isEmpty) => {
+              const serialized = serializeCommentDocument(document);
+              documentJsonRef.current = serialized;
+              editorEmptyRef.current = isEmpty;
+              setDocumentJson(serialized);
+              setEditorEmpty(isEmpty);
+              setDraft(isEmpty ? "" : serialized);
+              setSubmitFailed(false);
+            }}
+          />
+        ) : null}
       </Form>
     );
     return renderEmbedded ? renderEmbedded({ signature, editor, canSubmit, isSubmitting }) : editor;

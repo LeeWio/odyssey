@@ -2,15 +2,28 @@
 
 import { Link, Typography } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
+import {
+  currentCommentAnchor,
+  noCommentAnchor,
+  subscribeToCommentAnchor,
+} from "@/lib/comment-permalink";
 import { useRouter } from "next/navigation";
 
 import { PageFrame } from "@/components/layout/page-frame";
-import type { MomentResponse } from "@/lib/features/moment";
+import { type MomentResponse, useGetPublicMomentByIdQuery } from "@/lib/features/moment";
 import { MomentCard } from "../components/card";
 
-export function MomentEntry({ moment }: { moment: MomentResponse }) {
+export function MomentEntry({ moment: initialMoment }: { moment: MomentResponse }) {
+  const { currentData } = useGetPublicMomentByIdQuery(initialMoment.id);
+  const moment = currentData ?? initialMoment;
   const t = useTranslations("Moments");
   const router = useRouter();
+  const commentAnchor = useSyncExternalStore(
+    subscribeToCommentAnchor,
+    currentCommentAnchor,
+    noCommentAnchor
+  );
 
   return (
     <PageFrame className="bg-background">
@@ -26,6 +39,7 @@ export function MomentEntry({ moment }: { moment: MomentResponse }) {
         <article id={`moment-${moment.id}`}>
           <MomentCard
             moment={moment}
+            commentAnchor={commentAnchor}
             mediaLayout="natural"
             onDeleted={() => router.replace("/moments")}
           />
