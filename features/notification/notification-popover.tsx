@@ -251,16 +251,14 @@ export function NotificationPopover() {
     <Badge.Anchor>
       <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
         <Tooltip delay={500} closeDelay={100}>
-          <Popover.Trigger>
-            <Button
-              isIconOnly
-              aria-label={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("title")}
-              size="sm"
-              variant="ghost"
-            >
-              <Icon icon="gravity-ui:bell" aria-hidden="true" />
-            </Button>
-          </Popover.Trigger>
+          <Button
+            isIconOnly
+            aria-label={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("title")}
+            size="sm"
+            variant="ghost"
+          >
+            <Icon icon="gravity-ui:bell" aria-hidden="true" />
+          </Button>
           <Tooltip.Content placement="bottom" offset={8}>
             {t("title")}
           </Tooltip.Content>
@@ -318,13 +316,8 @@ export function NotificationPopover() {
                 />
               ) : null}
               {!isLoadingList && !notifications.isError && notificationEntries.length > 0 ? (
-                <ListView
-                  aria-label={t("activityFeed")}
-                  items={notificationEntries}
-                  selectionMode="none"
-                  variant="secondary"
-                >
-                  {(notification) => (
+                <ListView aria-label={t("activityFeed")} selectionMode="none" variant="secondary">
+                  {notificationEntries.map((notification) => (
                     <NotificationFeedItem
                       key={notification.id}
                       deciding={pendingActions.has(notification.id)}
@@ -332,7 +325,7 @@ export function NotificationPopover() {
                       notification={notification}
                       onOpen={(entry) => void handleNotificationPress(entry)}
                     />
-                  )}
+                  ))}
                 </ListView>
               ) : null}
             </ScrollShadow>

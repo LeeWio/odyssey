@@ -174,9 +174,10 @@ test("the popover unread filter hides read messages and previous totals until it
   try {
     await page.goto("/notifications");
     await page.getByRole("button", { name: "1 unread notifications", exact: true }).press("Enter");
-    const dialog = page.getByRole("dialog", { name: "Not Seen Yet", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Activity", exact: true });
+    await dialog.getByRole("radio", { name: "All", exact: true }).click();
     await expect(dialog.getByText("Read message", { exact: true })).toBeVisible();
-    await dialog.getByRole("button", { name: "Unread", exact: true }).press("Enter");
+    await dialog.getByRole("radio", { name: "Unread", exact: true }).click();
     await expect(dialog.getByText("Read message", { exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("status", { name: "Loading notifications" })).toBeVisible();
     await expect(dialog.getByText("21 total updates", { exact: true })).toHaveCount(0);
@@ -563,21 +564,21 @@ test("the popover preserves another pending read when one read fails", async ({ 
   try {
     await page.goto("/notifications");
     await page.getByRole("button", { name: "1 unread notifications", exact: true }).press("Enter");
-    const dialog = page.getByRole("dialog", { name: "Not Seen Yet", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Activity", exact: true });
     const firstButton = dialog.getByRole("button", { name: /First message/ });
     const secondButton = dialog.getByRole("button", { name: /Second message/ });
     await firstButton.press("Enter");
     await secondButton.press("Enter");
-    await expect(firstButton).toBeDisabled();
-    await expect(secondButton).toBeDisabled();
+    await expect(firstButton).toHaveAttribute("data-pending", "true");
+    await expect(secondButton).toHaveAttribute("data-pending", "true");
     await expect(
       dialog.getByRole("button", { name: "Mark all notifications as read" })
     ).toBeDisabled();
     first.resolve();
     await expect(page.getByText("Read temporarily unavailable", { exact: true })).toBeVisible();
     await expect(dialog).toBeVisible();
-    await expect(firstButton).toBeEnabled();
-    await expect(secondButton).toBeDisabled();
+    await expect(firstButton).not.toHaveAttribute("data-pending", "true");
+    await expect(secondButton).toHaveAttribute("data-pending", "true");
     second.resolve();
     await expect(dialog).toHaveCount(0);
   } finally {
@@ -671,13 +672,15 @@ for (const surface of ["center", "popover"] as const) {
       }
       const container =
         surface === "popover"
-          ? page.getByRole("dialog", { name: "Not Seen Yet", exact: true })
+          ? page.getByRole("dialog", { name: "Activity", exact: true })
           : page.locator("main");
       const markAll = container.getByRole("button", {
         name: surface === "popover" ? "Mark all notifications as read" : "Mark all read",
         exact: true,
       });
-      const row = container.getByRole("button", { name: /Unread message.*Details/ });
+      const row = container.getByRole("button", {
+        name: surface === "popover" ? /^Unread message$/ : /Unread message.*Details/,
+      });
       await expect(row).toBeEnabled();
       await markAll.press("Enter");
       await expect.poll(() => attempts).toBe(1);
