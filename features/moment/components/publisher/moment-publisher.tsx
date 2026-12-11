@@ -15,6 +15,7 @@ import { MOMENT_IMAGE_ACCEPT } from "../../utils/media-limits";
 import { PublisherHeader } from "./publisher-header";
 import { PublisherEditor } from "./publisher-editor";
 import { PublisherGallery } from "./publisher-gallery";
+import { EntryContextFields } from "@/components/ui/entry-context-fields";
 import { PublisherToolbar } from "./publisher-toolbar";
 
 import type { MomentResponse } from "@/lib/features/moment";
@@ -35,6 +36,7 @@ export const MomentPublisher = ({
   protectUnsavedChanges = false,
 }: MomentPublisherProps) => {
   const t = useTranslations("Moments");
+  const [weatherPending, setWeatherPending] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const username = useAppSelector(selectCurrentUser);
@@ -81,6 +83,8 @@ export const MomentPublisher = ({
     publishMoment,
     attachedStockSymbol,
     setAttachedStockSymbol,
+    entryContext,
+    setEntryContext,
   } = useMomentPublish(
     (saved) => {
       onSaved?.(saved);
@@ -105,6 +109,7 @@ export const MomentPublisher = ({
     (isEmpty && mediaItems.length === 0 && !attachedStockSymbol) ||
     charCount > MOMENT_CHARACTER_LIMIT ||
     isSubmitting ||
+    weatherPending ||
     hasIncompleteUploads ||
     hasMissingAlt;
 
@@ -117,7 +122,7 @@ export const MomentPublisher = ({
           isDismissable={!protectUnsavedChanges || !isSubmitting}
           isKeyboardDismissDisabled={protectUnsavedChanges && isSubmitting}
         >
-          <Modal.Container size="lg">
+          <Modal.Container size="lg" scroll="outside">
             <Modal.Dialog aria-label={initialMoment ? t("editMoment") : "Moment Publisher"}>
               <DropZone className="w-full border-none bg-transparent p-0 shadow-none">
                 <PublisherHeader
@@ -161,6 +166,12 @@ export const MomentPublisher = ({
                       onRetry={retryMedia}
                     />
                   </DropZone.Area>
+
+                  <EntryContextFields
+                    value={entryContext}
+                    onChange={setEntryContext}
+                    onWeatherPendingChange={setWeatherPending}
+                  />
 
                   <PublisherToolbar
                     charCount={charCount}

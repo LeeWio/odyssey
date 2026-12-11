@@ -9,6 +9,10 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
+import {
+  cleanEntryContext,
+  entryContextChanged,
+} from "@/lib/features/entry-context/entry-context-contract";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getArticlePublicationProblems } from "./utils/publication-validation";
 import { RichText } from "@/components/rich-text/rich-text";
@@ -59,6 +63,7 @@ function toPostData(post: PostResponse): Partial<PostRequest> {
     status: post.status,
     coverImage: post.coverImage || "",
     shaderPreset: post.shaderPreset,
+    entryContext: post.entryContext ?? undefined,
     isFeatured: post.isFeatured,
     categoryId: post.category?.id,
     seriesId: post.series?.id,
@@ -76,6 +81,7 @@ function serializePostData(data: Partial<PostRequest>): string {
     status: data.status || "DRAFT",
     coverImage: data.coverImage || "",
     shaderPreset: data.shaderPreset || null,
+    entryContext: cleanEntryContext(data.entryContext ?? {}),
     isFeatured: Boolean(data.isFeatured),
     categoryId: data.categoryId ?? null,
     seriesId: data.seriesId ?? null,
@@ -115,6 +121,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const editorRef = useRef<Editor | null>(null);
   const editorScrollTop = useRef(0);
   const initialEditorDocumentRef = useRef<ProseMirrorNode | null>(null);
+  const initialContextRef = useRef<Partial<PostRequest>["entryContext"]>(undefined);
   const initialPostDataRef = useRef(serializePostData(EMPTY_POST_DATA));
   const [isContentDirty, setIsContentDirty] = useState(false);
   const [isMetadataDirty, setIsMetadataDirty] = useState(false);
@@ -227,6 +234,9 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
       return true;
     }
 
+    if (!entryContextChanged(postData.entryContext, initialContextRef.current)) {
+      delete postData.entryContext;
+    }
     setDraftState("saving");
     const request = saveEditorDraft({
       identifier: activeId,
@@ -306,10 +316,11 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
         setContentSchemaError({ activeId, message: t("unreadable") });
         return false;
       }
-      latestPostDataRef.current = data;
-      setPostData(data);
+      const restoredData = { entryContext: initialContextRef.current, ...data };
+      latestPostDataRef.current = restoredData;
+      setPostData(restoredData);
       setIsContentDirty(!initialEditorDocumentRef.current?.eq(editor.state.doc));
-      setIsMetadataDirty(serializePostData(data) !== initialPostDataRef.current);
+      setIsMetadataDirty(serializePostData(restoredData) !== initialPostDataRef.current);
       setMediaIssues(getMediaValidationIssues(editor.getJSON()));
       return true;
     },
@@ -381,6 +392,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
         : null;
     if (!nextPostData) return;
 
+    initialContextRef.current = nextPostData.entryContext;
     initialPostDataRef.current = serializePostData(nextPostData);
     const timer = window.setTimeout(() => {
       latestPostDataRef.current = nextPostData;
@@ -628,6 +640,9 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     delete draftData.translations;
     const payload: PostRequest = {
       ...draftData,
+      entryContext: entryContextChanged(draftData.entryContext, initialContextRef.current)
+        ? cleanEntryContext(draftData.entryContext)
+        : undefined,
       title,
       slug,
       contentType: "JSON",

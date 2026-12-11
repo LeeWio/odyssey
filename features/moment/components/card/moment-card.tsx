@@ -7,6 +7,12 @@ import dynamic from "next/dynamic";
 import { Icon } from "@iconify/react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
+import {
+  EntryContextChips,
+  useEntryContextDisplay,
+  MoodChip,
+  type EntryContext,
+} from "@/components/ui/entry-context";
 import { useAppSelector } from "@/lib/hooks";
 import { selectIsAuthenticated, selectIsAdmin } from "@/lib/features/auth";
 import { useGetCurrentUserQuery } from "@/lib/features/user/user-api";
@@ -57,6 +63,7 @@ const defaultContent: JSONContent = {
 
 interface MomentCardProps {
   moment?: MomentResponse;
+  entryContext?: EntryContext;
   isLoading?: boolean;
   enableComments?: boolean;
   interactive?: boolean;
@@ -68,6 +75,7 @@ interface MomentCardProps {
 
 export const MomentCard = ({
   moment: propMoment,
+  entryContext: previewContext,
   isLoading: propIsLoading,
   enableComments = true,
   interactive = true,
@@ -90,6 +98,8 @@ export const MomentCard = ({
 
   const isLoading = propMoment ? propIsLoading : isQueryLoading;
   const moment = propMoment || data?.list?.[0];
+  const storedContext = useEntryContextDisplay(moment?.entryContext);
+  const entryContext = previewContext ?? storedContext;
 
   // User details for fallback / current logged-in user
   const { data: currentUser } = useGetCurrentUserQuery(undefined, {
@@ -198,10 +208,7 @@ export const MomentCard = ({
         authorAvatar={authorAvatar}
         fallbackInitial={fallbackInitial}
         timeLabel={timeLabel}
-        isAdmin={isAdmin}
-        isDeleting={isDeleting}
-        onEdit={isAdmin && moment && onEdit ? () => onEdit(moment) : undefined}
-        onDelete={moment?.id ? () => setIsDeleteDialogOpen(true) : undefined}
+        mood={entryContext?.mood ? <MoodChip mood={entryContext.mood} /> : undefined}
       />
 
       {/* 2. Card Content */}
@@ -214,6 +221,8 @@ export const MomentCard = ({
         onCardClick={interactive ? setActiveIndex : undefined}
         stockSymbol={stockSymbol}
       />
+
+      <EntryContextChips context={{ place: entryContext?.place, weather: entryContext?.weather }} />
 
       {interactive ? (
         <CardFooter
@@ -228,7 +237,10 @@ export const MomentCard = ({
           }
           isBookmarked={isBookmarked}
           isBookmarkPending={isBookmarkPending}
-          onBookmarkToggle={toggleBookmark}
+          onBookmarkToggle={moment ? toggleBookmark : undefined}
+          onEdit={isAdmin && moment && onEdit ? () => onEdit(moment) : undefined}
+          onDelete={isAdmin && moment?.id ? () => setIsDeleteDialogOpen(true) : undefined}
+          isDeleting={isDeleting}
         />
       ) : null}
 
@@ -309,7 +321,6 @@ export const MomentCardSkeleton = ({
             <Skeleton animationType={animationType} className="h-3 w-12 rounded-lg" />
           </div>
         </div>
-        <Skeleton animationType={animationType} className="size-8 rounded-lg" />
       </Card.Header>
       <Card.Content>
         <Skeleton animationType={animationType} className="h-4.5 w-full rounded-lg" />
@@ -321,6 +332,7 @@ export const MomentCardSkeleton = ({
           <Skeleton animationType={animationType} className="h-8 w-14 rounded-lg" />
           <Skeleton animationType={animationType} className="size-8 rounded-lg" />
         </div>
+        <Skeleton animationType={animationType} className="size-8 rounded-lg" />
       </Card.Footer>
     </Card>
   );
