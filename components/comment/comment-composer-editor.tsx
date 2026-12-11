@@ -6,7 +6,12 @@ import type { JSONContent } from "@tiptap/core";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
+
+import { EmojiToolbarPicker } from "@/components/rich-text/extensions/emoji/components/emoji-toolbar-picker";
+import { Emoji } from "@/components/rich-text/extensions/emoji/emoji";
 import { COMMENT_MAX_LENGTH, emptyCommentDocument } from "./comment-document";
+
+const commentEditorExtensions = [Emoji];
 
 interface CommentComposerEditorProps {
   defaultValue?: JSONContent;
@@ -35,6 +40,7 @@ export function CommentComposerEditor({
       key={resetKey}
       aria-label={placeholder}
       className="w-full"
+      extensions={commentEditorExtensions}
       isReadOnly={isReadOnly}
       maxLength={maxLength}
       placeholder={placeholder}
@@ -76,6 +82,7 @@ export function CommentComposerEditor({
                     </RichTextEditor.LinkPopover.Actions>
                   </RichTextEditor.LinkPopover.Content>
                 </RichTextEditor.LinkPopover>
+                <EmojiToolbarPicker isIconOnly />
               </RichTextEditor.ToolbarGroup>
             </RichTextEditor.Toolbar>
             <RichTextEditor.CharacterCount />

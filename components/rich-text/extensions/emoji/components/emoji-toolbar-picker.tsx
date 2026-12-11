@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Button, Popover } from "@heroui/react";
+import { Button, Popover, Tooltip } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { FaceSmile } from "@gravity-ui/icons";
 import { emojiToShortcode } from "@tiptap/extension-emoji";
@@ -21,7 +21,7 @@ function insertEmoji(editor: Editor, unicode: string) {
   return editor.chain().focus().insertContent(unicode).run();
 }
 
-export function EmojiToolbarPicker() {
+export function EmojiToolbarPicker({ isIconOnly = false }: { isIconOnly?: boolean }) {
   const t = useTranslations("EditorDraft");
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
@@ -30,21 +30,34 @@ export function EmojiToolbarPicker() {
     setIsOpen(false);
 
     window.requestAnimationFrame(() => {
-      if (editor) insertEmoji(editor, unicode);
+      if (editor?.isEditable && !editor.isDestroyed) insertEmoji(editor, unicode);
     });
   };
 
+  const label = t("toolbar.emoji");
+  const trigger = (
+    <Button
+      aria-label={label}
+      isDisabled={!editor || isDisabled || isReadOnly}
+      isIconOnly={isIconOnly}
+      size="sm"
+      variant="ghost"
+    >
+      <FaceSmile aria-hidden="true" />
+      {!isIconOnly && label}
+    </Button>
+  );
+
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button
-        aria-label={t("toolbar.emoji")}
-        isDisabled={!editor || isDisabled || isReadOnly}
-        size="sm"
-        variant="ghost"
-      >
-        <FaceSmile aria-hidden="true" />
-        {t("toolbar.emoji")}
-      </Button>
+      {isIconOnly ? (
+        <Tooltip>
+          {trigger}
+          <Tooltip.Content>{label}</Tooltip.Content>
+        </Tooltip>
+      ) : (
+        trigger
+      )}
 
       <Popover.Content
         isNonModal

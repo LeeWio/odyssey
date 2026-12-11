@@ -48,16 +48,19 @@ export function renderEmojiSuggestion() {
       component = new ReactRenderer(EmojiSuggestionPicker, {
         editor: props.editor,
         props,
-        className: "z-[100]",
+        className: "pointer-events-auto z-[100]",
       });
 
-      const modalContainer = props.editor.view.dom.closest<HTMLElement>(
-        '[data-slot="modal-container"]'
+      const overlayContainer = props.editor.view.dom.closest<HTMLElement>(
+        '[data-slot="modal-container"], [data-slot="sheet-overlay"]'
       );
 
-      // Keep the picker inside HeroUI Modal's focus scope. Tiptap otherwise mounts
-      // it under document.body, where the modal correctly prevents it from focusing.
-      modalContainer?.appendChild(component.element);
+      // Mount outside the sheet's clipped scrolling surface, while keeping the
+      // picker in the active overlay for focus and pointer interactions.
+      if (overlayContainer?.dataset.slot === "sheet-overlay") {
+        component.element.setAttribute("data-react-aria-top-layer", "");
+      }
+      overlayContainer?.appendChild(component.element);
       unmount = props.mount(component.element);
 
       window.requestAnimationFrame(() => component?.ref?.focusSearch());
