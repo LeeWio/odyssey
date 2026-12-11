@@ -1,3 +1,5 @@
+import { momentCommentHref, parseCommentAnchor } from "./comment-permalink";
+
 const READER_LINK_PREFIXES = ["/single/", "/moments", "/guestbook", "/notifications"];
 
 const REVIEW_DESTINATION_PATHS = {
@@ -93,6 +95,15 @@ export function getNotificationDestination(
 
   const link = getNotificationReaderHref(notification.link);
   if (!link) return null;
+  const momentEntry = /^\/moments\/entry\/(\d+)(?:[?#]|$)/.exec(link);
+  if (
+    momentEntry &&
+    context?.objectType === "COMMENT" &&
+    context.action === "VIEW" &&
+    !parseCommentAnchor(link.includes("#") ? link.slice(link.indexOf("#")) : "")
+  ) {
+    return { kind: "reader", href: momentCommentHref(Number(momentEntry[1]), context.objectId) };
+  }
   if (/^https?:\/\//i.test(link)) return { kind: "external", href: link };
   return { kind: "reader", href: link };
 }
@@ -112,4 +123,18 @@ export function formatNotificationDate(value: string, locale: string) {
   return Number.isFinite(timestamp)
     ? notificationDateFormatter(locale).format(new Date(timestamp))
     : "";
+}
+
+/** Next client navigation does not emit hashchange for fragment-only updates. */
+export function navigateToNotificationReader(href: string, push: (href: string) => void) {
+  const url = new URL(href, window.location.origin);
+  if (
+    parseCommentAnchor(url.hash) &&
+    url.pathname === window.location.pathname &&
+    url.search === window.location.search
+  ) {
+    window.location.assign(url.href);
+  } else {
+    push(href);
+  }
 }

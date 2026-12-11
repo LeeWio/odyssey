@@ -9,9 +9,11 @@ import { useState } from "react";
 
 import { EmojiToolbarPicker } from "@/components/rich-text/extensions/emoji/components/emoji-toolbar-picker";
 import { Emoji } from "@/components/rich-text/extensions/emoji/emoji";
+import { commentProseClass } from "./comment-prose";
 import { COMMENT_MAX_LENGTH, emptyCommentDocument } from "./comment-document";
 
 const commentEditorExtensions = [Emoji];
+const commentEditorOptions = { editorProps: { attributes: { class: commentProseClass } } };
 
 interface CommentComposerEditorProps {
   defaultValue?: JSONContent;
@@ -40,6 +42,7 @@ export function CommentComposerEditor({
       key={resetKey}
       aria-label={placeholder}
       className="w-full"
+      editorOptions={commentEditorOptions}
       extensions={commentEditorExtensions}
       isReadOnly={isReadOnly}
       maxLength={maxLength}

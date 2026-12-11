@@ -66,6 +66,7 @@ interface MomentCardProps {
   entryContext?: EntryContext;
   isLoading?: boolean;
   enableComments?: boolean;
+  commentAnchor?: number | null;
   interactive?: boolean;
   knownLikedMomentIds?: number[];
   mediaLayout?: "stacked" | "natural";
@@ -78,6 +79,7 @@ export const MomentCard = ({
   entryContext: previewContext,
   isLoading: propIsLoading,
   enableComments = true,
+  commentAnchor = null,
   interactive = true,
   knownLikedMomentIds,
   mediaLayout = "stacked",
@@ -134,7 +136,14 @@ export const MomentCard = ({
   const [activeImageIndex, setActiveIndex] = useState<number | null>(null);
   const [hasOpenedCarousel, setHasOpenedCarousel] = useState(false);
 
-  const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [commentsOpenedManually, setCommentsOpenedManually] = useState(false);
+  const [dismissedAnchor, setDismissedAnchor] = useState<number | null>(null);
+  const isCommentsOpen =
+    commentsOpenedManually || (commentAnchor !== null && commentAnchor !== dismissedAnchor);
+  const setIsCommentsOpen = (open: boolean) => {
+    setCommentsOpenedManually(open);
+    if (!open) setDismissedAnchor(commentAnchor);
+  };
 
   if (activeImageIndex !== null && !hasOpenedCarousel) {
     setHasOpenedCarousel(true);
@@ -233,7 +242,7 @@ export const MomentCard = ({
           onLikeToggle={toggleLike}
           isCommentsOpen={isCommentsOpen}
           onCommentToggle={
-            enableComments && moment?.id ? () => setIsCommentsOpen((open) => !open) : undefined
+            enableComments && moment?.id ? () => setIsCommentsOpen(!isCommentsOpen) : undefined
           }
           isBookmarked={isBookmarked}
           isBookmarkPending={isBookmarkPending}
@@ -248,6 +257,7 @@ export const MomentCard = ({
         <CommentSheet
           isOpen={isCommentsOpen}
           momentId={moment.id}
+          visibleCount={moment.commentsCount ?? 0}
           onOpenChange={setIsCommentsOpen}
         />
       ) : null}

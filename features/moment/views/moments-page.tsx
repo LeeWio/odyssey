@@ -11,6 +11,7 @@ import { MomentCadenceCard } from "@/features/moment/components/cadence-card";
 import { MomentSubscriptionDialog } from "@/features/moment/components/moment-subscription-dialog";
 import { MomentTopicWidget, SelectedMomentTopic } from "@/features/moment/components/topic-widget";
 import { MomentFeedLayout } from "@/features/moment/components/feed-layout";
+import { LegacyMomentCommentLocation } from "@/features/moment/components/legacy-comment-location";
 import { MomentFeedList } from "@/features/moment/components/feed-list";
 import { MomentFeedLoading } from "@/features/moment/components/feed-loading";
 import { MomentsPagination } from "@/features/moment/components/moments-pagination";
@@ -45,13 +46,16 @@ export function MomentsPage({
   const pageParam = searchParams.get("page");
   const page = parsePageParam(pageParam);
   return (
-    <MomentsContent
-      initialPage={topic === initialTopic ? initialPage : null}
-      page={page}
-      pageParam={pageParam}
-      topic={topic}
-      updateQuery={updateQuery}
-    />
+    <>
+      <LegacyMomentCommentLocation />
+      <MomentsContent
+        initialPage={topic === initialTopic ? initialPage : null}
+        page={page}
+        pageParam={pageParam}
+        topic={topic}
+        updateQuery={updateQuery}
+      />
+    </>
   );
 }
 

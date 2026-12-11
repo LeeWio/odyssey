@@ -23,7 +23,10 @@ import {
   useReopenNotificationMutation,
   useSetNotificationSavedMutation,
 } from "@/lib/features/notification";
-import { getNotificationDestination } from "@/lib/notification-presentation";
+import {
+  getNotificationDestination,
+  navigateToNotificationReader,
+} from "@/lib/notification-presentation";
 import { setLoginOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useDashboardNavigation } from "@/lib/hooks/use-dashboard-navigation";
@@ -209,7 +212,7 @@ export function NotificationCenterPage() {
     if (destination.kind === "dashboard") {
       openDashboard(destination.path);
     } else if (destination.kind === "reader") {
-      router.push(destination.href);
+      navigateToNotificationReader(destination.href, router.push);
     } else {
       window.open(destination.href, "_blank", "noopener,noreferrer");
     }

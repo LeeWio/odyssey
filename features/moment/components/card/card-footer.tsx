@@ -75,6 +75,8 @@ export const CardFooter = ({
             size="sm"
             variant={isCommentsOpen ? "secondary" : "ghost"}
             onPress={onCommentToggle}
+            aria-expanded={isCommentsOpen}
+            aria-haspopup="dialog"
             aria-label={t("openComments", { count: commentsCount })}
           >
             <Comment aria-hidden="true" className="m-0 size-4" />

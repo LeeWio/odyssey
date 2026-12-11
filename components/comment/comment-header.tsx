@@ -13,6 +13,7 @@ import {
 
 interface CommentHeaderProps {
   totalCount: number;
+  visibleCount?: number;
   isCountLoading?: boolean;
   inSheet?: boolean;
   newCount?: number;
@@ -28,6 +29,7 @@ function isSortOrder(value: Key | undefined): value is SortOrder {
 
 export const CommentHeader = memo(function CommentHeader({
   totalCount,
+  visibleCount = totalCount,
   isCountLoading = false,
   inSheet = false,
   newCount = 0,
@@ -55,7 +57,7 @@ export const CommentHeader = memo(function CommentHeader({
             : "text-muted text-sm font-normal tabular-nums"
         }
       >
-        {isCountLoading ? 0 : totalCount}
+        {isCountLoading ? 0 : visibleCount}
       </span>
     </span>
   );
