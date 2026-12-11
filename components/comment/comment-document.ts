@@ -1,10 +1,13 @@
 import type { Extensions, JSONContent } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 
+import { EmojiBase } from "@/components/rich-text/extensions/emoji/schema/emoji-base";
+
 export const COMMENT_MAX_LENGTH = 1000;
 
 export const commentExtensions: Extensions = [
   StarterKit.configure({ link: { openOnClick: false } }),
+  EmojiBase,
 ];
 
 export const emptyCommentDocument = (): JSONContent => ({

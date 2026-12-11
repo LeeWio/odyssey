@@ -5,6 +5,7 @@
     "": {
       "name": "odyssey",
       "dependencies": {
+        "@floating-ui/dom": "1.8.0",
         "@gravity-ui/icons": "2.18.0",
         "@gsap/react": "^2.1.2",
         "@heroui-pro/react": "^1.0.1",

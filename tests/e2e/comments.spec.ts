@@ -164,3 +164,92 @@ test.describe("Moment comments on touch screens", () => {
     });
   }
 });
+
+test("inserts an emoji from the toolbar and colon picker inside the Moment comment sheet", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 664 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "odyssey_auth",
+      JSON.stringify({
+        accessToken: "comment-emoji-test",
+        username: "reader",
+        roles: ["ROLE_USER"],
+        permissions: [],
+        isAuthenticated: true,
+      })
+    );
+  });
+  const rootsPath = "/api/v1/public/comments/moment/809/roots";
+  const envelope = (data: unknown) => ({ code: 200, message: "OK", data });
+  let saved = "";
+  await page.route(
+    (url) => [rootsPath, `${rootsPath}/cursor`, `${rootsPath}/hot`].includes(url.pathname),
+    (route) =>
+      route.fulfill({
+        json: envelope({
+          list: saved
+            ? [{ id: 101, username: "reader", content: saved, createdAt: "2026-10-01T12:00:00Z" }]
+            : [],
+          total: saved ? 1 : 0,
+          page: 0,
+          size: 20,
+          totalPages: saved ? 1 : 0,
+          nextCursor: null,
+          hasMore: false,
+        }),
+      })
+  );
+  await page.route("**/api/v1/public/comments/moment", (route) => {
+    saved = route.request().postDataJSON().content;
+    return route.fulfill({ json: envelope({ id: 101, status: "APPROVED" }) });
+  });
+
+  await page.goto("/moments/entry/809");
+  await page.getByRole("button", { name: "Open 0 comments" }).click();
+  const sheet = page.getByRole("dialog", { name: /^Comments\b/ });
+  await sheet.getByRole("button", { name: "Write a comment" }).click();
+  const editor = page.locator('[contenteditable="true"]');
+  const emojiSearch = page.getByRole("searchbox", { name: "Search emoji" });
+
+  await page.getByRole("button", { name: "Emoji", exact: true }).click();
+  await expect(emojiSearch).toBeVisible();
+  await emojiSearch.fill("grinning face");
+  await page.getByRole("option", { name: "😀", exact: true }).click();
+  await expect(editor).toHaveText("😀");
+  await expect(editor).toBeFocused();
+
+  await editor.press("End");
+  await editor.press("Space");
+  await editor.press("Shift+Semicolon");
+  await expect(emojiSearch).toBeFocused();
+  await emojiSearch.press("Escape");
+  await expect(emojiSearch).toBeHidden();
+  await expect(editor).toBeFocused();
+  await editor.press("Backspace");
+  await editor.press("Shift+Semicolon");
+  await expect(emojiSearch).toBeFocused();
+  const picker = page.locator(".emoji-picker__popover").filter({ has: emojiSearch });
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  await emojiSearch.fill("rocket");
+  await page.getByRole("option", { name: "🚀", exact: true }).click();
+  await expect(editor).toHaveText(/😀\s🚀/);
+  await expect(editor).not.toContainText(":");
+
+  await page.getByRole("button", { name: "Post comment", exact: true }).click();
+  await expect(editor).toBeHidden();
+  const comment = sheet.locator("#comment-101");
+  await expect(comment).toContainText(/😀\s🚀/);
+  expect(
+    JSON.parse(saved).content[0].content.filter(({ type }: { type: string }) => type === "emoji")
+  ).toHaveLength(2);
+
+  await comment.getByRole("button", { name: "Reply", exact: true }).click();
+  await editor.press("Shift+Semicolon");
+  await expect(emojiSearch).toBeFocused();
+  await emojiSearch.fill("rocket");
+  await page.getByRole("option", { name: "🚀", exact: true }).click();
+  await expect(editor).toHaveText(/🚀/);
+});
