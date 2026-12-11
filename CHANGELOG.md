@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.291.0](https://github.com/LeeWio/odyssey/compare/v1.290.0...v1.291.0) (2026-12-11)
+
+
+### Features
+
+* **comments:** support emoji in rich text comments ([#325](https://github.com/LeeWio/odyssey/issues/325)) ([96b52b7](https://github.com/LeeWio/odyssey/commit/96b52b711ef52b924e14a431d64287d98a64e0ed))
+
 ## [1.290.0](https://github.com/LeeWio/odyssey/compare/v1.289.5...v1.290.0) (2026-12-11)
 
 
