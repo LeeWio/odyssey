@@ -12,7 +12,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
     const value = params[key];
     return (Array.isArray(value) ? value[0] : value) ?? null;
   });
-  const initialData = getPublicJournalInitialData({ query });
+  const initialData = getPublicJournalInitialData({ featuredSize: 0, query });
   const readingPicks =
     !query.keyword && !query.categoryId && query.page === 0 ? getJournalReadingPicks() : null;
 

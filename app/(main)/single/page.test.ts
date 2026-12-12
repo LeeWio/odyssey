@@ -24,6 +24,10 @@ it("returns the journal while the reading recommendations are pending", async ()
     const page = await BlogIndexPage({ searchParams: Promise.resolve({}) });
     expect(page.props.initialData).toBe(initialData);
     expect(page.props.readingPicks).toBe(pending.promise);
+    expect(getPublicJournalInitialData).toHaveBeenCalledWith({
+      featuredSize: 0,
+      query: expect.objectContaining({ page: 0, size: 12 }),
+    });
   } finally {
     pending.resolve([]);
   }
