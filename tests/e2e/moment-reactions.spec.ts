@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
 const test = base.extend<{ browserErrors: string[] }>({
@@ -82,39 +80,8 @@ async function prepare(
       { username, ids: legacyIds }
     );
   }
-  await page.route(
-    /https:\/\/api\.(iconify\.design|simplesvg\.com|unisvg\.com)\//,
-    async (route) => {
-      const url = new URL(route.request().url());
-      if (url.pathname !== "/gravity-ui.json") return route.abort();
-      const icons: Record<string, { body: string }> = {};
-      for (const name of (url.searchParams.get("icons") ?? "").split(",")) {
-        if (!/^[a-z-]+$/.test(name)) continue;
-        const svg = await readFile(
-          join(process.cwd(), "node_modules/@gravity-ui/icons/svgs", `${name}.svg`),
-          "utf8"
-        );
-        try {
-          icons[name] = {
-            body: await page.evaluate(
-              (source) =>
-                new DOMParser().parseFromString(source, "image/svg+xml").documentElement.innerHTML,
-              svg
-            ),
-          };
-        } catch (error) {
-          // Reloads can cancel an icon request while its document is being replaced.
-          if (
-            page.isClosed() ||
-            (error instanceof Error && error.message.includes("Execution context was destroyed"))
-          ) {
-            return route.abort();
-          }
-          throw error;
-        }
-      }
-      await route.fulfill({ json: { prefix: "gravity-ui", width: 16, height: 16, icons } });
-    }
+  await page.route(/https:\/\/api\.(iconify\.design|simplesvg\.com|unisvg\.com)\//, (route) =>
+    route.abort()
   );
   const liked = new Set<number>();
   const writes: string[] = [];

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Button, Label, Popover, Surface, cn } from "@heroui/react";
-import { LayoutCellsLarge } from "@gravity-ui/icons";
+import { LayoutCellsLarge } from "@/components/icons/gravity";
 import { useReducedMotion } from "motion/react";
 import { useState, type KeyboardEvent } from "react";
 

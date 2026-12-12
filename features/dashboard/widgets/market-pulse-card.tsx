@@ -1,5 +1,6 @@
 "use client";
 
+import chartLineIcon from "@iconify-icons/gravity-ui/chart-line";
 import { Card, Spinner } from "@heroui/react";
 import { NumberValue, TrendChip } from "@heroui-pro/react";
 import { AreaChart } from "@heroui-pro/react/area-chart";
@@ -13,7 +14,7 @@ export function MarketPulseCard() {
     <Card>
       <Card.Header className="flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-          <Icon icon="gravity-ui:chart-line" className="text-accent size-5" />
+          <Icon icon={chartLineIcon} className="text-accent size-5" />
           <Card.Title className="text-base">Market Pulse</Card.Title>
         </div>
         <TrendChip trend="up">Real-time</TrendChip>

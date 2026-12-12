@@ -1,5 +1,7 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import trainFrontIcon from "@iconify-icons/lucide/train-front";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 
 import { Button, Dropdown, Kbd, Label, Link as HeroLink, Tooltip } from "@heroui/react";
@@ -607,7 +609,7 @@ export const Navbar = () => {
               rel="noopener noreferrer"
               aria-label={t("travellingsAria")}
             >
-              <Icon aria-hidden="true" icon="lucide:train-front" className="size-4" />
+              <Icon aria-hidden="true" icon={trainFrontIcon} className="size-4" />
               <span>{t("travellings")}</span>
             </HeroLink>
           </motion.div>
@@ -804,11 +806,7 @@ export const Navbar = () => {
                             }}
                           >
                             {activeItem.cta}
-                            <Icon
-                              aria-hidden="true"
-                              icon="lucide:arrow-up-right"
-                              className="size-4"
-                            />
+                            <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-4" />
                           </Button>
                         </motion.div>
                       </div>

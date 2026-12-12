@@ -119,6 +119,7 @@ for (const viewport of [
     await expect(lately.locator("[data-slot=empty-state]")).toHaveCSS("text-align", "center");
     await expect(lately.getByRole("button")).toHaveCount(0);
     const activity = lately.getByRole("region", { name: "What's Being Built" });
+    await activity.scrollIntoViewIfNeeded();
     await expect(activity.getByRole("heading", { name: "December 2026" })).toBeVisible();
     const entries = activity.getByRole("listitem");
     await expect(entries).toHaveCount(4);

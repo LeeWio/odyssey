@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRotateRight } from "@gravity-ui/icons";
+import { ArrowRotateRight } from "@/components/icons/gravity";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { isNodeSelection } from "@tiptap/core";
 import { useTranslations } from "next-intl";

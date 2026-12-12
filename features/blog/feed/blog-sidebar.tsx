@@ -1,5 +1,7 @@
 "use client";
 
+import bellIcon from "@iconify-icons/gravity-ui/bell";
+import circleChevronRightIcon from "@iconify-icons/gravity-ui/circle-chevron-right";
 import { Icon } from "@iconify/react";
 
 import { Card, Chip, Typography, cn } from "@heroui/react";
@@ -73,7 +75,7 @@ export function BlogSidebar() {
             Categories
           </Typography>
           <Link href="/categories" className="text-primary flex items-center gap-1 text-xs">
-            View all <Icon icon="gravity-ui:circle-chevron-right" className="size-3" />
+            View all <Icon icon={circleChevronRightIcon} className="size-3" />
           </Link>
         </div>
         <div className="flex flex-col gap-2">
@@ -121,7 +123,7 @@ export function BlogSidebar() {
       {/* Newsletter Widget */}
       <Card variant="secondary" className="relative overflow-hidden">
         <div className="bg-primary absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-white">
-          <Icon icon="gravity-ui:bell" className="size-4" />
+          <Icon icon={bellIcon} className="size-4" />
         </div>
         <Typography type="h5" weight="semibold" className="leading-tight">
           Newsletter

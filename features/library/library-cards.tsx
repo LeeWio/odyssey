@@ -1,5 +1,11 @@
 "use client";
 
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import heartIcon from "@iconify-icons/gravity-ui/heart";
+import pencilIcon from "@iconify-icons/gravity-ui/pencil";
+import playIcon from "@iconify-icons/gravity-ui/play";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
+import xIcon from "@iconify-icons/lucide/x";
 import {
   Button,
   Card,
@@ -75,7 +81,7 @@ export function RecommendedCard({
               variant="ghost"
               onPress={() => onHide(post.id)}
             >
-              <Icon aria-hidden="true" className="size-4" icon="lucide:x" />
+              <Icon aria-hidden="true" className="size-4" icon={xIcon} />
             </Button>
             <Tooltip.Content>{t("notInterested")}</Tooltip.Content>
           </Tooltip>
@@ -146,7 +152,7 @@ export function ReadingCard({ entry }: { entry: ReadingHistoryResponse }) {
             </Typography>
             <span className="text-accent inline-flex shrink-0 items-center gap-1.5 text-sm font-medium">
               {t("continue")}
-              <Icon icon="gravity-ui:play" aria-hidden="true" className="size-3.5" />
+              <Icon icon={playIcon} aria-hidden="true" className="size-3.5" />
             </span>
           </div>
         </Card.Footer>
@@ -173,11 +179,7 @@ export function FavoriteCard({ entry }: { entry: FavoritePostResponse }) {
             ) : (
               <span />
             )}
-            <Icon
-              icon="gravity-ui:heart"
-              aria-hidden="true"
-              className="text-danger size-4 shrink-0"
-            />
+            <Icon icon={heartIcon} aria-hidden="true" className="text-danger size-4 shrink-0" />
           </div>
           <Card.Title className="line-clamp-2 text-lg">{post.title}</Card.Title>
           {post.summary ? (
@@ -232,7 +234,7 @@ export function ReadingListCard({
               variant="ghost"
               onPress={() => onRemove(post.id)}
             >
-              <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+              <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
             </Button>
             <Tooltip.Content>{t("removeFromReadingListLabel")}</Tooltip.Content>
           </Tooltip>
@@ -289,7 +291,7 @@ export function FollowingCard({ post }: { post: PostDigestResponse }) {
             type="body-xs"
             className="flex shrink-0 items-center gap-1.5 tabular-nums"
           >
-            <Icon icon="gravity-ui:eye" aria-hidden="true" className="size-3.5" />
+            <Icon icon={eyeIcon} aria-hidden="true" className="size-3.5" />
             {post.views.toLocaleString(locale)}
           </Typography>
         </Card.Footer>
@@ -376,7 +378,7 @@ export function CollectionCard({
                 variant="ghost"
                 onPress={() => onEdit(collection)}
               >
-                <Icon icon="gravity-ui:pencil" aria-hidden="true" className="size-3.5" />
+                <Icon icon={pencilIcon} aria-hidden="true" className="size-3.5" />
               </Button>
               <Tooltip.Content>{t("editCollection")}</Tooltip.Content>
             </Tooltip>
@@ -388,7 +390,7 @@ export function CollectionCard({
                 variant="ghost"
                 onPress={() => onDelete(collection)}
               >
-                <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-3.5" />
+                <Icon icon={trashBinIcon} aria-hidden="true" className="size-3.5" />
               </Button>
               <Tooltip.Content>{t("deleteCollection")}</Tooltip.Content>
             </Tooltip>

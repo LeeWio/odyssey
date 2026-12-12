@@ -21,9 +21,15 @@ interface MomentPhotosProps {
   images: MomentImagePreview[];
   onOpen?: (index: number) => void;
   preferDetail?: boolean;
+  prioritizePhoto?: boolean;
 }
 
-export function MomentPhotos({ images, onOpen, preferDetail = false }: MomentPhotosProps) {
+export function MomentPhotos({
+  images,
+  onOpen,
+  preferDetail = false,
+  prioritizePhoto = false,
+}: MomentPhotosProps) {
   const t = useTranslations("Moments");
   const [galleryUnavailable, setGalleryUnavailable] = useState(false);
   const count = images.length;
@@ -71,6 +77,7 @@ export function MomentPhotos({ images, onOpen, preferDetail = false }: MomentPho
             height={height}
             interactive={Boolean(onOpen)}
             bounded={count === 1}
+            priority={prioritizePhoto && index === 0}
           />
         </div>
       ))}

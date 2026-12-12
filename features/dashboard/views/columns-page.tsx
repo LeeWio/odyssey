@@ -1,5 +1,12 @@
 "use client";
 
+import circlePlusIcon from "@iconify-icons/gravity-ui/circle-plus";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import folderIcon from "@iconify-icons/gravity-ui/folder";
+import folderOpenIcon from "@iconify-icons/gravity-ui/folder-open";
+import pencilIcon from "@iconify-icons/gravity-ui/pencil";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Icon } from "@iconify/react";
 
 import {
@@ -205,9 +212,9 @@ export function ColumnsPage() {
           const iconName =
             row.kind === "column"
               ? expandedKeys instanceof Set && expandedKeys.has(row.id)
-                ? "gravity-ui:folder-open"
-                : "gravity-ui:folder"
-              : "gravity-ui:file-text";
+                ? folderOpenIcon
+                : folderIcon
+              : fileTextIcon;
 
           return (
             <div className="flex min-w-0 items-center gap-2">
@@ -283,7 +290,7 @@ export function ColumnsPage() {
                   size="sm"
                   variant="tertiary"
                 >
-                  <Icon icon="gravity-ui:eye" className="size-4" />
+                  <Icon icon={eyeIcon} className="size-4" />
                 </Button>
                 <Tooltip.Content>
                   {row.source.isPublished ? t("columns.preview") : t("columns.publishToPreview")}
@@ -297,7 +304,7 @@ export function ColumnsPage() {
                   size="sm"
                   variant="tertiary"
                 >
-                  <Icon icon="gravity-ui:pencil" className="size-4" />
+                  <Icon icon={pencilIcon} className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("columns.edit")}</Tooltip.Content>
               </Tooltip>
@@ -309,7 +316,7 @@ export function ColumnsPage() {
                   size="sm"
                   variant="danger-soft"
                 >
-                  <Icon icon="gravity-ui:trash-bin" className="size-4" />
+                  <Icon icon={trashBinIcon} className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("columns.delete")}</Tooltip.Content>
               </Tooltip>
@@ -339,7 +346,7 @@ export function ColumnsPage() {
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <Button onPress={openCreate} size="sm">
-          <Icon icon="gravity-ui:circle-plus" className="size-4" />
+          <Icon icon={circlePlusIcon} className="size-4" />
           {t("columns.new")}
         </Button>
         <SearchField

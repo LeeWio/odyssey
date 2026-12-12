@@ -44,7 +44,11 @@ import { useAppSelector } from "@/lib/hooks";
 import { getReadingPositionHref } from "@/lib/reading-position";
 import { useRelativeTime } from "@/lib/relative-time";
 import { PageContainer } from "@/components/layout/page-container";
-import type { JournalReadingPick, PublicJournalInitialData } from "@/lib/features/post/server";
+import type {
+  JournalReadingPick,
+  JournalTopicStories,
+  PublicJournalInitialData,
+} from "@/lib/features/post/server";
 import { JournalMasthead, JournalStoryList, JournalStoryListSkeleton } from "./journal-editorial";
 import { JournalTopics, type JournalTopic } from "./journal-topics";
 import {
@@ -173,9 +177,11 @@ function ContinueReading({ entries }: { entries: ReadingHistoryResponse[] }) {
 export function BlogIndex({
   initialData,
   readingPicks,
+  topicStories,
 }: {
   initialData: PublicJournalInitialData;
   readingPicks: Promise<JournalReadingPick[]> | null;
+  topicStories: Promise<JournalTopicStories> | null;
 }) {
   const t = useTranslations("Journal");
   const locale = useLocale();
@@ -360,6 +366,7 @@ export function BlogIndex({
           <JournalTopics
             topics={topics}
             readingPicks={readingPicks}
+            topicStories={topicStories}
             isLoading={facetsQuery.isLoading}
           />
         </Suspense>

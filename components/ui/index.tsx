@@ -4,8 +4,6 @@ export {
   MotionButton,
   MotionCard,
   MotionChip,
-  MotionItemCard,
-  MotionKPI,
   MotionSeparator,
   MotionSurface,
   MotionTypography,

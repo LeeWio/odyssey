@@ -5,8 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { use } from "react";
 
-import { useGetPublicPostDigestsQuery } from "@/lib/features/post";
-import type { JournalReadingPick } from "@/lib/features/post/server";
+import type { JournalReadingPick, JournalTopicStories } from "@/lib/features/post/server";
 
 import { JournalReadingCard } from "./journal-reading-card";
 
@@ -36,13 +35,18 @@ export function journalTopicArtwork(slug?: string | null) {
   return "/journal/topic-design.webp";
 }
 
-function TopicCard({ topic, inReadingGrid }: { topic: JournalTopic; inReadingGrid: boolean }) {
+function TopicCard({
+  topic,
+  inReadingGrid,
+  posts,
+  isLoading,
+}: {
+  topic: JournalTopic;
+  inReadingGrid: boolean;
+  posts: JournalTopicStories[number];
+  isLoading: boolean;
+}) {
   const t = useTranslations("Journal");
-  const { currentData, isLoading } = useGetPublicPostDigestsQuery({
-    categoryId: topic.id,
-    size: 2,
-  });
-  const posts = currentData?.list.filter((post) => post.slug) ?? [];
   const href = `/single/categories/${encodeURIComponent(topic.slug)}`;
   const browse = (
     <Link href={href} aria-label={t("browseCategory", { name: topic.name })}>
@@ -124,16 +128,19 @@ function TopicCard({ topic, inReadingGrid }: { topic: JournalTopic; inReadingGri
 export function JournalTopics({
   topics,
   readingPicks,
+  topicStories,
   readingPicksPending = false,
   isLoading,
 }: {
   topics: JournalTopic[];
   readingPicks?: Promise<JournalReadingPick[]> | null;
+  topicStories?: Promise<JournalTopicStories> | null;
   readingPicksPending?: boolean;
   isLoading: boolean;
 }) {
   const t = useTranslations("Journal");
   const picks = readingPicks ? use(readingPicks) : [];
+  const stories = topicStories ? use(topicStories) : {};
   const showReadingPicks = readingPicksPending || picks.length > 0;
   if (!showReadingPicks && !isLoading && topics.length === 0) return null;
 
@@ -165,7 +172,13 @@ export function JournalTopics({
               />
             ))
           : topics.map((topic) => (
-              <TopicCard key={topic.id} topic={topic} inReadingGrid={useReadingGrid} />
+              <TopicCard
+                key={topic.id}
+                topic={topic}
+                inReadingGrid={useReadingGrid}
+                posts={stories[topic.id] ?? []}
+                isLoading={readingPicksPending}
+              />
             ))}
       </div>
     </section>

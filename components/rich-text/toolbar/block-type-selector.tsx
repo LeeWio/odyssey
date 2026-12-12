@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { ChevronDown, Heading1, Heading2, Heading3, Text } from "@gravity-ui/icons";
+import { ChevronDown, Heading1, Heading2, Heading3, Text } from "@/components/icons/gravity";
 import { Button, Dropdown, Label } from "@heroui/react";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 

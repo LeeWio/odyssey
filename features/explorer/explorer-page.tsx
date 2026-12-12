@@ -1,5 +1,13 @@
 "use client";
 
+import codeIcon from "@iconify-icons/gravity-ui/code";
+import compassIcon from "@iconify-icons/gravity-ui/compass";
+import cpuIcon from "@iconify-icons/gravity-ui/cpu";
+import databaseIcon from "@iconify-icons/gravity-ui/database";
+import fileCodeIcon from "@iconify-icons/gravity-ui/file-code";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import gravityuiFolderIcon from "@iconify-icons/gravity-ui/folder";
+import folderOpenIcon from "@iconify-icons/gravity-ui/folder-open";
 import { pageEaseOut } from "@/lib/motion";
 
 import { useState } from "react";
@@ -12,9 +20,9 @@ import { createWorkspaceTree, WORKSPACE_FILES, type WorkspaceEntry } from "./wor
 
 const folderIcon = ({ isExpanded }: { isExpanded: boolean }) =>
   isExpanded ? (
-    <Icon icon="gravity-ui:folder-open" className="text-accent size-4" />
+    <Icon icon={folderOpenIcon} className="text-accent size-4" />
   ) : (
-    <Icon icon="gravity-ui:folder" className="text-accent/80 size-4" />
+    <Icon icon={gravityuiFolderIcon} className="text-accent/80 size-4" />
   );
 
 const workspaceTree = createWorkspaceTree(WORKSPACE_FILES);
@@ -24,7 +32,7 @@ function renderItem({ path, label, children }: WorkspaceEntry) {
     folderIcon
   ) : (
     <Icon
-      icon={path.endsWith(".md") ? "gravity-ui:file-text" : "gravity-ui:code"}
+      icon={path.endsWith(".md") ? fileTextIcon : codeIcon}
       className="text-default-500 size-4"
     />
   );
@@ -100,7 +108,7 @@ export function ExplorerPage() {
                   {/* Title & Badge */}
                   <div>
                     <div className="text-muted/60 mb-2 flex items-center gap-2 font-mono text-[10px] font-bold tracking-wider uppercase">
-                      <Icon icon="gravity-ui:file-code" className="text-accent size-3.5" />
+                      <Icon icon={fileCodeIcon} className="text-accent size-3.5" />
                       这个文件
                     </div>
                     <Typography type="h3" weight="bold" className="text-foreground tracking-tight">
@@ -157,7 +165,7 @@ export function ExplorerPage() {
                       导出
                     </Typography>
                     <div className="border-default-100/50 flex flex-wrap items-center gap-2 rounded-xl border bg-black/40 p-3 font-mono text-xs text-cyan-400">
-                      <Icon icon="gravity-ui:cpu" className="size-3 shrink-0 text-cyan-500" />
+                      <Icon icon={cpuIcon} className="size-3 shrink-0 text-cyan-500" />
                       {activeFile.exports.map((exp, idx) => (
                         <span key={exp}>
                           {exp}
@@ -176,7 +184,7 @@ export function ExplorerPage() {
                       type="body-sm"
                       className="text-accent mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase"
                     >
-                      <Icon icon="gravity-ui:compass" className="size-3.5" />
+                      <Icon icon={compassIcon} className="size-3.5" />
                       Did you know?
                     </Typography>
                     <Typography color="muted" type="body-sm" className="leading-relaxed italic">
@@ -187,7 +195,7 @@ export function ExplorerPage() {
               ) : (
                 <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
                   <Icon
-                    icon="gravity-ui:database"
+                    icon={databaseIcon}
                     className="text-default-300 mb-4 size-10 animate-pulse"
                   />
                   <Typography type="h4" weight="bold">

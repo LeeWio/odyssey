@@ -72,13 +72,15 @@ it.each([true, false])(
   }
 );
 
-it("schedules initial cards at 160ms intervals with 400ms entrances", async () => {
+it("paints the leading card immediately and staggers the following cards", async () => {
   preference.reduced = false;
   await act(async () =>
     root.render(createElement(MomentFeedList, { moments: moments([3, 2, 1]) }))
   );
   expect(animationStarts).toHaveLength(3);
+  expect(animationStarts[0]).not.toHaveBeenCalled();
   for (const [index, start] of animationStarts.entries()) {
+    if (index === 0) continue;
     expect(start).toHaveBeenCalledWith(
       expect.objectContaining({
         opacity: 1,
@@ -87,8 +89,11 @@ it("schedules initial cards at 160ms intervals with 400ms entrances", async () =
       })
     );
   }
-  expect(container.querySelector("li")?.style.opacity).toBe("0");
-  expect(container.querySelector("li")?.style.transform).toBe("translateY(16px)");
+  expect(container.querySelector<HTMLElement>("#moment-3")?.style.opacity).toBe("1");
+  expect(container.querySelector<HTMLElement>("#moment-2")?.style.opacity).toBe("0");
+  expect(container.querySelector<HTMLElement>("#moment-2")?.style.transform).toBe(
+    "translateY(16px)"
+  );
 });
 
 it("only schedules genuinely new IDs after refresh and across feed remounts", async () => {
@@ -97,7 +102,7 @@ it("only schedules genuinely new IDs after refresh and across feed remounts", as
     root.render(createElement(MomentFeedList, { key, moments: moments(ids) }));
   await act(async () => render([3, 2]));
   await act(async () => render([3, 2]));
-  expect(animationStarts[0]).toHaveBeenCalledTimes(1);
+  expect(animationStarts[0]).not.toHaveBeenCalled();
   expect(animationStarts[1]).toHaveBeenCalledTimes(1);
   await act(async () => render([3, 2, 1, 0]));
   expect(animationStarts[2]).toHaveBeenCalledWith(

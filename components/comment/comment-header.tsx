@@ -1,5 +1,7 @@
 "use client";
 
+import arrowUpIcon from "@iconify-icons/gravity-ui/arrow-up";
+import chevronDownIcon from "@iconify-icons/gravity-ui/chevron-down";
 import { Icon } from "@iconify/react";
 
 import { Button, Dropdown, Label, Sheet, Typography, type Key } from "@heroui/react";
@@ -81,7 +83,7 @@ export const CommentHeader = memo(function CommentHeader({
             aria-label={t("chooseSort")}
           >
             {sortLabels[sortOrder]}
-            <Icon icon="gravity-ui:chevron-down" aria-hidden="true" className="size-3.5" />
+            <Icon icon={chevronDownIcon} aria-hidden="true" className="size-3.5" />
           </Button>
           <Dropdown.Popover placement="bottom end">
             <Dropdown.Menu
@@ -115,7 +117,7 @@ export const CommentHeader = memo(function CommentHeader({
             aria-live="polite"
             onPress={onLoadNew}
           >
-            <Icon icon="gravity-ui:arrow-up" aria-hidden="true" className="size-3.5" />
+            <Icon icon={arrowUpIcon} aria-hidden="true" className="size-3.5" />
             {isGuestbook
               ? t("newEntries", { count: newCount })
               : t("newComments", { count: newCount })}

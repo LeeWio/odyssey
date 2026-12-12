@@ -1,5 +1,11 @@
 "use client";
 
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
+import cpuIcon from "@iconify-icons/gravity-ui/cpu";
+import fileCheckIcon from "@iconify-icons/gravity-ui/file-check";
+import layoutCellsLargeIcon from "@iconify-icons/gravity-ui/layout-cells-large";
+import sparklesIcon from "@iconify-icons/gravity-ui/sparkles";
+import userCheckIcon from "@iconify-icons/lucide/user-check";
 import { pageEaseOut } from "@/lib/motion";
 
 import { useState, useMemo } from "react";
@@ -259,7 +265,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
           className="border-default-200/50 mb-12 flex flex-col items-center border-b pb-8 text-center"
         >
           <Chip color="accent" size="sm" variant="soft">
-            <Icon icon="gravity-ui:person-check" className="text-accent size-3" />
+            <Icon icon={userCheckIcon} className="text-accent size-3" />
             Demo · Recruiter sandbox
           </Chip>
           <Typography
@@ -283,7 +289,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
             onPress={() => setProfile("systems")}
             className="shrink-0"
           >
-            <Icon icon="gravity-ui:cpu" className="size-4" />
+            <Icon icon={cpuIcon} className="size-4" />
             Systems & Kernel Engineer
           </Button>
           <Button
@@ -292,7 +298,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
             onPress={() => setProfile("frontend")}
             className="shrink-0"
           >
-            <Icon icon="gravity-ui:layout-cells-large" className="size-4" />
+            <Icon icon={layoutCellsLargeIcon} className="size-4" />
             UI & Design Systems Engineer
           </Button>
           <Button
@@ -301,7 +307,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
             onPress={() => setProfile("creative")}
             className="shrink-0"
           >
-            <Icon icon="gravity-ui:sparkles" className="size-4" />
+            <Icon icon={sparklesIcon} className="size-4" />
             Creative Tech Polymath
           </Button>
         </div>
@@ -328,7 +334,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
                 weight="semibold"
                 className="text-foreground flex items-center gap-1.5 text-xs"
               >
-                <Icon icon="gravity-ui:file-check" className="text-accent size-4" />
+                <Icon icon={fileCheckIcon} className="text-accent size-4" />
                 Scenario Highlights:
               </Typography>
               <Typography color="muted" type="body-xs" className="mt-2 leading-relaxed">
@@ -356,7 +362,7 @@ export function RecruiterPage({ compact = false }: RecruiterPageProps) {
             </div>
 
             <div className="border-default-100/60 text-muted/50 mt-5 flex items-center gap-2 border-t pt-4 font-mono text-[11px] font-semibold uppercase">
-              <Icon icon="gravity-ui:circle-check" className="text-success size-3.5 shrink-0" />
+              <Icon icon={circleCheckIcon} className="text-success size-3.5 shrink-0" />
               Pre-Vetted Experience verified via Local Code commits
             </div>
           </Card>

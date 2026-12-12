@@ -1,6 +1,6 @@
 "use client";
 
-import { ListUl } from "@gravity-ui/icons";
+import { ListUl } from "@/components/icons/gravity";
 import { Button, Dropdown, Label } from "@heroui/react";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import type { TableOfContentDataItem } from "@tiptap/extension-table-of-contents";

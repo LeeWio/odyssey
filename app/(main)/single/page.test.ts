@@ -1,11 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import BlogIndexPage from "./page";
-import { getJournalReadingPicks, getPublicJournalInitialData } from "@/lib/features/post/server";
+import {
+  getJournalReadingPicks,
+  getJournalTopicStories,
+  getPublicJournalInitialData,
+} from "@/lib/features/post/server";
 
 vi.mock("@/features/blog/index/blog-index", () => ({ BlogIndex: () => null }));
 vi.mock("@/lib/features/post/server", () => ({
   getJournalReadingPicks: vi.fn(),
+  getJournalTopicStories: vi.fn(),
   getPublicJournalInitialData: vi.fn(),
 }));
 
@@ -14,6 +19,7 @@ const initialData = { featured: null, latest: null };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getPublicJournalInitialData).mockResolvedValue(initialData);
+  vi.mocked(getJournalTopicStories).mockResolvedValue({});
 });
 
 it("returns the journal while the reading recommendations are pending", async () => {

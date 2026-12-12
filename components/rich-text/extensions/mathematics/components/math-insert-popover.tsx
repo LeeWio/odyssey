@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Function } from "@gravity-ui/icons";
+import { Function } from "@/components/icons/gravity";
 import { Button } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { MathEditorPopover } from "./math-editor-popover";

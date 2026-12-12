@@ -1,4 +1,7 @@
 "use client";
+import layoutSplitColumnsIcon from "@iconify-icons/gravity-ui/layout-split-columns";
+import layoutSplitColumns3Icon from "@iconify-icons/gravity-ui/layout-split-columns-3";
+import textOutdentIcon from "@iconify-icons/gravity-ui/text-outdent";
 import { useTranslations } from "next-intl";
 
 import { Segment } from "@heroui-pro/react";
@@ -117,10 +120,10 @@ export function ColumnsMenu() {
           }}
         >
           <Segment.Item aria-label={t("two")} id="2">
-            <Icon aria-hidden="true" icon="gravity-ui:layout-split-columns" />
+            <Icon aria-hidden="true" icon={layoutSplitColumnsIcon} />
           </Segment.Item>
           <Segment.Item aria-label={t("three")} id="3">
-            <Icon aria-hidden="true" icon="gravity-ui:layout-split-columns-3" />
+            <Icon aria-hidden="true" icon={layoutSplitColumns3Icon} />
           </Segment.Item>
         </Segment>
 
@@ -143,7 +146,7 @@ export function ColumnsMenu() {
           variant="ghost"
           onCommand={(editor) => editor.chain().focus().unsetColumns().run()}
         >
-          <Icon aria-hidden="true" icon="gravity-ui:text-outdent" />
+          <Icon aria-hidden="true" icon={textOutdentIcon} />
         </RichTextEditor.CommandButton>
       </RichTextEditor.ToolbarGroup>
     </BubbleMenu>

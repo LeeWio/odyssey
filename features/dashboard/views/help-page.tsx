@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import { useMemo, useState } from "react";
 
-import { ArrowRightFromSquare, Book, Comment, LifeRing } from "@gravity-ui/icons";
+import { ArrowRightFromSquare, Book, Comment, LifeRing } from "@/components/icons/gravity";
 import { Accordion, Button, Card, Link, SearchField } from "@heroui/react";
 
 type HelpLink = {

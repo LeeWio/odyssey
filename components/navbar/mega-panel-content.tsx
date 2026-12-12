@@ -1,5 +1,16 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/lucide/arrow-right";
+import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import blocksIcon from "@iconify-icons/lucide/blocks";
+import briefcaseIcon from "@iconify-icons/lucide/briefcase";
+import calendarRangeIcon from "@iconify-icons/lucide/calendar-range";
+import checkIcon from "@iconify-icons/lucide/check";
+import dumbbellIcon from "@iconify-icons/lucide/dumbbell";
+import musicIcon from "@iconify-icons/lucide/music";
+import notebookPenIcon from "@iconify-icons/lucide/notebook-pen";
+import terminalIcon from "@iconify-icons/lucide/terminal";
+import trendingUpIcon from "@iconify-icons/lucide/trending-up";
 import { Button, Card, Chip, Description, Label, ListBox, ProgressBar } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { motion } from "motion/react";
@@ -109,7 +120,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group relative h-full justify-between overflow-hidden">
             <Card.Header className="flex flex-row items-start justify-between pb-2">
               <div className="bg-default flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:music" className="size-5" />
+                <Icon aria-hidden="true" icon={musicIcon} className="size-5" />
               </div>
               <div className="bg-background/50 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-md">
                 <span className="relative flex h-1.5 w-1.5">
@@ -141,7 +152,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
             </Card.Content>
             <Card.Footer className="border-default/30 mt-4 flex items-center justify-between border-t pt-3">
               <span className="text-muted flex items-center gap-1.5 text-[11px] font-medium tracking-tight">
-                <Icon icon="lucide:arrow-right" className="size-3 opacity-60" />
+                <Icon icon={arrowRightIcon} className="size-3 opacity-60" />
                 An Ending (Ascent)
               </span>
               <Button
@@ -151,7 +162,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 aria-label={t("mega.orbit.openSoulSoothe")}
                 onPress={() => onNavigate("/persona")}
               >
-                <Icon aria-hidden="true" icon="lucide:arrow-up-right" className="size-3.5" />
+                <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-3.5" />
               </Button>
             </Card.Footer>
           </Card>
@@ -162,7 +173,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group relative h-full justify-between overflow-hidden">
             <Card.Header className="flex flex-row items-start justify-between pb-2">
               <div className="bg-default flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:trending-up" className="size-5" />
+                <Icon aria-hidden="true" icon={trendingUpIcon} className="size-5" />
               </div>
               <div className="bg-background/50 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-md">
                 <span className="relative flex h-1.5 w-1.5">
@@ -196,7 +207,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
             </Card.Content>
             <Card.Footer className="border-default/30 mt-4 flex items-center justify-between border-t pt-3">
               <span className="text-muted flex items-center gap-1.5 text-[11px] font-medium tracking-tight">
-                <Icon icon="lucide:arrow-right" className="size-3 opacity-60" />
+                <Icon icon={arrowRightIcon} className="size-3 opacity-60" />
                 {t("mega.orbit.longPosture")}
               </span>
               <Button
@@ -206,7 +217,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 aria-label={t("mega.orbit.openPatience")}
                 onPress={() => onNavigate("/persona")}
               >
-                <Icon aria-hidden="true" icon="lucide:arrow-up-right" className="size-3.5" />
+                <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-3.5" />
               </Button>
             </Card.Footer>
           </Card>
@@ -217,7 +228,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group relative h-full justify-between overflow-hidden">
             <Card.Header className="flex flex-row items-start justify-between pb-2">
               <div className="bg-default flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:dumbbell" className="size-5" />
+                <Icon aria-hidden="true" icon={dumbbellIcon} className="size-5" />
               </div>
               <div className="bg-background/50 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-md">
                 <span className="relative flex h-1.5 w-1.5">
@@ -238,7 +249,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 <div className="flex flex-col items-center gap-1.5">
                   <span className="text-muted text-[8px] font-bold uppercase">M</span>
                   <div className="flex size-5 items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/25">
-                    <Icon icon="lucide:check" className="size-2.5" />
+                    <Icon icon={checkIcon} className="size-2.5" />
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
@@ -250,7 +261,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 <div className="flex flex-col items-center gap-1.5">
                   <span className="text-muted text-[8px] font-bold uppercase">W</span>
                   <div className="flex size-5 items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/25">
-                    <Icon icon="lucide:check" className="size-2.5" />
+                    <Icon icon={checkIcon} className="size-2.5" />
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
@@ -262,11 +273,11 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 <div className="flex flex-col items-center gap-1.5">
                   <span className="text-muted text-[8px] font-bold uppercase">F</span>
                   <div className="flex size-5 items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/25">
-                    <Icon icon="lucide:check" className="size-2.5" />
+                    <Icon icon={checkIcon} className="size-2.5" />
                   </div>
                 </div>
                 <div className="flex size-5 items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/25">
-                  <Icon icon="lucide:check" className="size-2.5" />
+                  <Icon icon={checkIcon} className="size-2.5" />
                 </div>
                 <div className="bg-default/50 text-muted flex size-5 items-center justify-center rounded-full">
                   <span className="text-[10px] font-bold">·</span>
@@ -275,7 +286,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
             </Card.Content>
             <Card.Footer className="border-default/30 mt-4 flex items-center justify-between border-t pt-3">
               <span className="text-muted flex items-center gap-1.5 text-[11px] font-medium tracking-tight">
-                <Icon icon="lucide:arrow-right" className="size-3 opacity-60" />
+                <Icon icon={arrowRightIcon} className="size-3 opacity-60" />
                 {t("mega.orbit.coldPlunge")}
               </span>
               <Button
@@ -285,7 +296,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 aria-label={t("mega.orbit.openSweat")}
                 onPress={() => onNavigate("/persona")}
               >
-                <Icon aria-hidden="true" icon="lucide:arrow-up-right" className="size-3.5" />
+                <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-3.5" />
               </Button>
             </Card.Footer>
           </Card>
@@ -296,7 +307,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group relative h-full justify-between overflow-hidden">
             <Card.Header className="flex flex-row items-start justify-between pb-2">
               <div className="bg-default flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:terminal" className="size-5" />
+                <Icon aria-hidden="true" icon={terminalIcon} className="size-5" />
               </div>
               <div className="bg-background/50 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-md">
                 <span className="relative flex h-1.5 w-1.5">
@@ -325,7 +336,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
             </Card.Content>
             <Card.Footer className="border-default/30 mt-4 flex items-center justify-between border-t pt-3">
               <span className="text-muted flex items-center gap-1.5 text-[11px] font-medium tracking-tight">
-                <Icon icon="lucide:arrow-right" className="size-3 opacity-60" />
+                <Icon icon={arrowRightIcon} className="size-3 opacity-60" />
                 {t("mega.orbit.hydrationAudits")}
               </span>
               <Button
@@ -335,7 +346,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
                 aria-label={t("mega.orbit.openCode")}
                 onPress={() => onNavigate("/persona")}
               >
-                <Icon aria-hidden="true" icon="lucide:arrow-up-right" className="size-3.5" />
+                <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-3.5" />
               </Button>
             </Card.Footer>
           </Card>
@@ -352,7 +363,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group h-full" variant="tertiary">
             <Card.Header>
               <div className="bg-default mb-4 flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:notebook-pen" className="size-5" />
+                <Icon aria-hidden="true" icon={notebookPenIcon} className="size-5" />
               </div>
               <Card.Title>{t("mega.archive.moments")}</Card.Title>
               <Card.Description>{t("mega.archive.momentsDescription")}</Card.Description>
@@ -373,7 +384,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group h-full">
             <Card.Header>
               <div className="bg-default mb-4 flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:blocks" className="size-5" />
+                <Icon aria-hidden="true" icon={blocksIcon} className="size-5" />
               </div>
               <Card.Title>{t("mega.archive.columns")}</Card.Title>
               <Card.Description>{t("mega.archive.columnsDescription")}</Card.Description>
@@ -394,7 +405,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group h-full">
             <Card.Header>
               <div className="bg-default mb-4 flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:calendar-range" className="size-5" />
+                <Icon aria-hidden="true" icon={calendarRangeIcon} className="size-5" />
               </div>
               <Card.Title>{t("mega.archive.readByDate")}</Card.Title>
               <Card.Description>{t("mega.archive.readByDateDescription")}</Card.Description>
@@ -415,7 +426,7 @@ export function MegaPanelContent({ id, onNavigate, reduceMotion }: MegaPanelCont
           <Card className="group h-full">
             <Card.Header>
               <div className="bg-default mb-4 flex size-10 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
-                <Icon aria-hidden="true" icon="lucide:briefcase" className="size-5" />
+                <Icon aria-hidden="true" icon={briefcaseIcon} className="size-5" />
               </div>
               <Card.Title>{t("mega.archive.uses")}</Card.Title>
               <Card.Description>{t("mega.archive.usesDescription")}</Card.Description>

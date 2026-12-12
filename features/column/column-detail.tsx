@@ -1,5 +1,9 @@
 "use client";
 
+import arrowLeftIcon from "@iconify-icons/gravity-ui/arrow-left";
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
 import { Icon } from "@iconify/react";
 
 import {
@@ -61,7 +65,7 @@ export function ColumnDetail({ slug }: { slug: string }) {
             className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "no-underline")}
             href="/columns"
           >
-            <Icon icon="gravity-ui:arrow-left" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowLeftIcon} aria-hidden="true" className="size-4" />
             {t("allColumnsLink")}
           </HeroLink>
         </Card>
@@ -93,7 +97,7 @@ export function ColumnDetail({ slug }: { slug: string }) {
           className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "mb-8 no-underline")}
           href="/columns"
         >
-          <Icon icon="gravity-ui:arrow-left" aria-hidden="true" className="size-4" />
+          <Icon icon={arrowLeftIcon} aria-hidden="true" className="size-4" />
           {t("allColumnsLink")}
         </HeroLink>
 
@@ -117,7 +121,7 @@ export function ColumnDetail({ slug }: { slug: string }) {
               </Typography>
             ) : null}
             <div className="flex items-center gap-2 text-sm text-white/72">
-              <Icon icon="gravity-ui:book-open" aria-hidden="true" className="size-4" />
+              <Icon icon={bookOpenIcon} aria-hidden="true" className="size-4" />
               {t("essays", { count: column.postsCount })}
             </div>
           </div>
@@ -157,13 +161,13 @@ export function ColumnDetail({ slug }: { slug: string }) {
                     <div className="text-muted mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                       <span>{formatDate(post.publishedAt || "", locale, t("recently"))}</span>
                       <span className="flex items-center gap-1">
-                        <Icon icon="gravity-ui:eye" aria-hidden="true" className="size-3.5" />
+                        <Icon icon={eyeIcon} aria-hidden="true" className="size-3.5" />
                         {post.views.toLocaleString(locale)}
                       </span>
                     </div>
                   </div>
                   <Icon
-                    icon="gravity-ui:arrow-right"
+                    icon={arrowRightIcon}
                     aria-hidden="true"
                     className="text-muted mt-1 size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                   />

@@ -1,4 +1,4 @@
-import { ChevronRight } from "@gravity-ui/icons";
+import { ChevronRight } from "@/components/icons/gravity";
 import { ItemCard } from "@heroui-pro/react";
 import NextLink from "next/link";
 import type { ReactNode } from "react";

@@ -1,3 +1,16 @@
+import codeIcon from "@iconify-icons/gravity-ui/code";
+import strikethroughIcon from "@iconify-icons/gravity-ui/strikethrough";
+import subscriptIcon from "@iconify-icons/gravity-ui/subscript";
+import superscriptIcon from "@iconify-icons/gravity-ui/superscript";
+import textAlignCenterIcon from "@iconify-icons/gravity-ui/text-align-center";
+import textAlignJustifyIcon from "@iconify-icons/gravity-ui/text-align-justify";
+import textAlignLeftIcon from "@iconify-icons/gravity-ui/text-align-left";
+import textAlignRightIcon from "@iconify-icons/gravity-ui/text-align-right";
+import textIndentIcon from "@iconify-icons/gravity-ui/text-indent";
+import textOutdentIcon from "@iconify-icons/gravity-ui/text-outdent";
+import underlineIcon from "@iconify-icons/gravity-ui/underline";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import ellipsisIcon from "@iconify-icons/gravity-ui/ellipsis";
 import { useTranslations } from "next-intl";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
@@ -6,20 +19,20 @@ import type { useRichTextCommands } from "../hooks/use-rich-text-commands";
 import type { useTextMenuStates } from "../hooks/use-text-menu-states";
 
 const scripts = [
-  { id: "subscript", icon: "subscript" },
-  { id: "superscript", icon: "superscript" },
+  { id: "subscript", icon: subscriptIcon },
+  { id: "superscript", icon: superscriptIcon },
 ] as const;
 
 const alignment = [
-  { id: "alignLeft", icon: "text-align-left" },
-  { id: "alignCenter", icon: "text-align-center" },
-  { id: "alignRight", icon: "text-align-right" },
-  { id: "alignJustify", icon: "text-align-justify" },
+  { id: "alignLeft", icon: textAlignLeftIcon },
+  { id: "alignCenter", icon: textAlignCenterIcon },
+  { id: "alignRight", icon: textAlignRightIcon },
+  { id: "alignJustify", icon: textAlignJustifyIcon },
 ] as const;
 
 const indentation = [
-  { id: "outdent", icon: "text-outdent", availability: "canOutdent" },
-  { id: "indent", icon: "text-indent", availability: "canIndent" },
+  { id: "outdent", icon: textOutdentIcon, availability: "canOutdent" },
+  { id: "indent", icon: textIndentIcon, availability: "canIndent" },
 ] as const;
 
 export function MoreFormattingMenu({
@@ -37,27 +50,27 @@ export function MoreFormattingMenu({
   const inline = [
     {
       id: "underline",
-      icon: "underline",
+      icon: underlineIcon,
       run: () => editor?.chain().focus().toggleUnderline().run(),
     },
     {
       id: "strike",
-      icon: "strikethrough",
+      icon: strikethroughIcon,
       run: () => editor?.chain().focus().toggleStrike().run(),
     },
-    { id: "code", icon: "code", run: () => editor?.chain().focus().toggleCode().run() },
+    { id: "code", icon: codeIcon, run: () => editor?.chain().focus().toggleCode().run() },
   ] as const;
   const submenus = [
-    { id: "script", icon: "superscript", items: scripts },
-    { id: "alignment", icon: "text-align-left", items: alignment },
-    { id: "indentation", icon: "text-indent", items: indentation },
+    { id: "script", icon: superscriptIcon, items: scripts },
+    { id: "alignment", icon: textAlignLeftIcon, items: alignment },
+    { id: "indentation", icon: textIndentIcon, items: indentation },
   ] as const;
 
   return (
     <Dropdown>
       <Tooltip>
         <Button isIconOnly size="sm" variant="ghost" aria-label={t("formatting.more")}>
-          <Icon icon="gravity-ui:ellipsis" aria-hidden="true" />
+          <Icon icon={ellipsisIcon} aria-hidden="true" />
         </Button>
         <Tooltip.Content>{t("toolbar.moreFormat")}</Tooltip.Content>
       </Tooltip>
@@ -66,7 +79,7 @@ export function MoreFormattingMenu({
           <Dropdown.Section selectionMode="multiple" selectedKeys={marks ?? []}>
             {inline.map(({ id, icon, run }) => (
               <Dropdown.Item key={id} id={id} textValue={t(`toolbar.${id}`)} onAction={run}>
-                <Icon icon={`gravity-ui:${icon}`} aria-hidden="true" />
+                <Icon icon={icon} aria-hidden="true" />
                 <Label>{t(`toolbar.${id}`)}</Label>
                 <Dropdown.ItemIndicator />
               </Dropdown.Item>
@@ -84,7 +97,7 @@ export function MoreFormattingMenu({
           {submenus.map(({ id, icon, items }) => (
             <Dropdown.SubmenuTrigger key={id}>
               <Dropdown.Item id={id} textValue={t(`formatting.${id}`)}>
-                <Icon icon={`gravity-ui:${icon}`} aria-hidden="true" />
+                <Icon icon={icon} aria-hidden="true" />
                 <Label>{t(`formatting.${id}`)}</Label>
                 <Dropdown.SubmenuIndicator />
               </Dropdown.Item>
@@ -103,11 +116,9 @@ export function MoreFormattingMenu({
                         isDisabled={isDisabled}
                         onAction={commands[id]}
                       >
-                        <Icon icon={`gravity-ui:${icon}`} aria-hidden="true" />
+                        <Icon icon={icon} aria-hidden="true" />
                         <Label>{t(`formatting.${id}`)}</Label>
-                        {isActive && (
-                          <Icon icon="gravity-ui:check" aria-label={t("formatting.active")} />
-                        )}
+                        {isActive && <Icon icon={checkIcon} aria-label={t("formatting.active")} />}
                       </Dropdown.Item>
                     );
                   })}

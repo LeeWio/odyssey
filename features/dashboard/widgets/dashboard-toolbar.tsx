@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowsRotateLeft, Calendar, ChevronDown } from "@gravity-ui/icons";
+import { ArrowsRotateLeft, Calendar, ChevronDown } from "@/components/icons/gravity";
 import { Button, ButtonGroup, Dropdown, Label, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { baseApi } from "@/lib/api";

@@ -23,3 +23,9 @@ export const story = (id: number) => ({
 });
 export const stories = Array.from({ length: 12 }, (_, index) => story(index + 1));
 export const featured = [story(22), story(23), story(24), story(25)];
+
+export const journalCategories = [
+  { id: 1, name: "Engineering", slug: "engineering", count: 12 },
+  { id: 2, name: "Design", slug: "design", count: 9 },
+  { id: 3, name: "Loose Thoughts", slug: "loose-thoughts", count: 4 },
+];

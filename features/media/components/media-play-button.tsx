@@ -1,5 +1,7 @@
 "use client";
 
+import pauseFillIcon from "@iconify-icons/gravity-ui/pause-fill";
+import playFillIcon from "@iconify-icons/gravity-ui/play-fill";
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@heroui/react";
@@ -95,7 +97,7 @@ export const MediaPlayButton: React.FC<MediaPlayButtonProps> = ({
                 ease: microEaseOut,
               }}
             >
-              <Icon icon="gravity-ui:pause-fill" />
+              <Icon icon={pauseFillIcon} />
             </motion.div>
           ) : (
             <motion.div
@@ -120,7 +122,7 @@ export const MediaPlayButton: React.FC<MediaPlayButtonProps> = ({
                 ease: microEaseOut,
               }}
             >
-              <Icon icon="gravity-ui:play-fill" />
+              <Icon icon={playFillIcon} />
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRotateLeft } from "@gravity-ui/icons";
+import { ArrowRotateLeft } from "@/components/icons/gravity";
 import {
   Button,
   ColorArea,

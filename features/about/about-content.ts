@@ -1,3 +1,9 @@
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
+import compassIcon from "@iconify-icons/gravity-ui/compass";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import layoutCellsLargeIcon from "@iconify-icons/gravity-ui/layout-cells-large";
+import sparklesIcon from "@iconify-icons/gravity-ui/sparkles";
+import thunderboltIcon from "@iconify-icons/gravity-ui/thunderbolt";
 export const aboutPerson = {
   name: "Lee",
   handle: "LeeWio",
@@ -73,42 +79,42 @@ export const tasteTrail = [
     id: "early",
     label: "Early",
     description: "First, collapse the tools into one stack. Variety can wait.",
-    icon: "gravity-ui:layout-cells-large",
+    icon: layoutCellsLargeIcon,
     status: "default",
   },
   {
     id: "habit",
     label: "Habit",
     description: "Fewer meetings. Finish one thing alone, then talk.",
-    icon: "gravity-ui:file-text",
+    icon: fileTextIcon,
     status: "default",
   },
   {
     id: "play",
     label: "Play",
     description: "Play is rest, and a way to keep intuition for systems.",
-    icon: "gravity-ui:sparkles",
+    icon: sparklesIcon,
     status: "default",
   },
   {
     id: "wire",
     label: "Wire",
     description: "Fewer lines. A harder spine.",
-    icon: "gravity-ui:compass",
+    icon: compassIcon,
     status: "default",
   },
   {
     id: "build",
     label: "Build",
     description: "This site is the experiment, not a brochure for one.",
-    icon: "gravity-ui:thunderbolt",
+    icon: thunderboltIcon,
     status: "default",
   },
   {
     id: "now",
     label: "Now",
     description: "Still becoming.",
-    icon: "gravity-ui:circle-check",
+    icon: circleCheckIcon,
     status: "current",
   },
 ] as const;

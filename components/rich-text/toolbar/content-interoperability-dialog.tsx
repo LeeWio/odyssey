@@ -15,7 +15,7 @@ import {
   toast,
 } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { ArrowUpArrowDown } from "@gravity-ui/icons";
+import { ArrowUpArrowDown } from "@/components/icons/gravity";
 import { useMemo, useState } from "react";
 
 import {

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUp, Paperclip } from "@gravity-ui/icons";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
+import { ArrowUp, Paperclip } from "@/components/icons/gravity";
 import { Icon } from "@iconify/react";
 
 import {
@@ -33,7 +34,7 @@ import { setLoginOpen } from "@/lib/features/ui";
 import { useGetCurrentUserQuery } from "@/lib/features/user";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { commentDebug } from "@/lib/comment-debug";
-import { CommentComposerEditor } from "./comment-composer-editor";
+import { CommentComposerEditor } from "./lazy-comment-composer-editor";
 import { parseCommentDocument, serializeCommentDocument } from "./comment-document";
 import { useCommentContext } from "./context/comment-context";
 import { useCommentDraft } from "./hooks/use-comment-draft";
@@ -568,7 +569,7 @@ export function CommentInput({
             aria-label={t("cancelReply")}
             onPress={() => onOpenChange?.(false)}
           >
-            <Icon icon="gravity-ui:xmark" aria-hidden="true" className="size-3.5" />
+            <Icon icon={xmarkIcon} aria-hidden="true" className="size-3.5" />
           </Button>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "@gravity-ui/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons/gravity";
 import { Card, Skeleton } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
 

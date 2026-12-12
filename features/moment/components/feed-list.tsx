@@ -12,12 +12,14 @@ import { momentLayoutTransition, useMomentMotion } from "./feed-motion";
 function MomentFeedItem({
   id,
   targeted,
+  isLeading,
   entranceOrder,
   enteredMomentIds,
   children,
 }: {
   id: number;
   targeted: boolean;
+  isLeading: boolean;
   entranceOrder: number;
   enteredMomentIds: Set<number>;
   children: ReactNode;
@@ -25,7 +27,10 @@ function MomentFeedItem({
   const { reduced } = useMomentMotion();
   const present = useIsPresent();
   const controls = useAnimationControls();
-  const [entrance] = useState(() => ({ play: !enteredMomentIds.has(id), order: entranceOrder }));
+  const [entrance] = useState(() => ({
+    play: !isLeading && !enteredMomentIds.has(id),
+    order: entranceOrder,
+  }));
 
   useLayoutEffect(() => {
     // Read the live preference before paint; the shared SSR-safe hook starts reduced.
@@ -98,12 +103,14 @@ function MomentFeedItem({
 export function MomentFeedList({
   moments,
   knownLikedMomentIds,
+  initialContent,
   targetId,
   onDeleted,
   onEdit,
 }: {
   moments: MomentResponse[];
   knownLikedMomentIds?: number[];
+  initialContent?: ReadonlyMap<number, { source: string; element: ReactNode }>;
   targetId?: number | null;
   onDeleted?: (id: number) => void;
   onEdit?: (moment: MomentResponse) => void;
@@ -116,23 +123,32 @@ export function MomentFeedList({
   return (
     <ol className="mx-auto w-full max-w-2xl gap-4 @min-[41rem]/moment-feed:group-data-[view=grid]/moment-feed:max-w-none @min-[41rem]/moment-feed:group-data-[view=grid]/moment-feed:columns-[20rem_4]">
       <AnimatePresence initial={false}>
-        {moments.map((moment) => (
-          <MomentFeedItem
-            key={moment.id}
-            id={moment.id}
-            targeted={targetId === moment.id}
-            entranceOrder={enteredMomentIds.has(moment.id) ? 0 : entranceOrder++}
-            enteredMomentIds={enteredMomentIds}
-          >
-            <MomentCard
-              moment={moment}
-              knownLikedMomentIds={knownLikedMomentIds}
-              mediaLayout="natural"
-              onDeleted={onDeleted}
-              onEdit={onEdit}
-            />
-          </MomentFeedItem>
-        ))}
+        {moments.map((moment, index) => {
+          const rendered = initialContent?.get(moment.id);
+
+          return (
+            <MomentFeedItem
+              key={moment.id}
+              id={moment.id}
+              targeted={targetId === moment.id}
+              isLeading={index === 0}
+              entranceOrder={enteredMomentIds.has(moment.id) ? 0 : entranceOrder++}
+              enteredMomentIds={enteredMomentIds}
+            >
+              <MomentCard
+                moment={moment}
+                renderedContent={
+                  rendered && rendered.source === moment.content ? rendered.element : undefined
+                }
+                knownLikedMomentIds={knownLikedMomentIds}
+                mediaLayout="natural"
+                prioritizePhoto={index === 0}
+                onDeleted={onDeleted}
+                onEdit={onEdit}
+              />
+            </MomentFeedItem>
+          );
+        })}
       </AnimatePresence>
     </ol>
   );

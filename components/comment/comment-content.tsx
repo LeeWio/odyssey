@@ -5,7 +5,7 @@ import type { JSONContent } from "@tiptap/core";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, useRef, useState } from "react";
 import { CommentBody } from "./comment-body";
-import { CommentComposerEditor } from "./comment-composer-editor";
+import { CommentComposerEditor } from "./lazy-comment-composer-editor";
 import { parseCommentDocument, serializeCommentDocument } from "./comment-document";
 
 interface CommentContentProps {

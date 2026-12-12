@@ -1,5 +1,10 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import playIcon from "@iconify-icons/gravity-ui/play";
 import { pageEaseOut } from "@/lib/motion";
 
 import { Icon } from "@iconify/react";
@@ -106,7 +111,7 @@ function BlogPostCard({
               ) : null}
               {series ? (
                 <Chip size="sm" variant="tertiary">
-                  <Icon icon="gravity-ui:book-open" aria-hidden="true" className="size-3.5" />
+                  <Icon icon={bookOpenIcon} aria-hidden="true" className="size-3.5" />
                   {series}
                 </Chip>
               ) : null}
@@ -131,7 +136,7 @@ function BlogPostCard({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <span className="flex items-center gap-1.5 tabular-nums">
-              <Icon icon="gravity-ui:eye" aria-hidden="true" className="size-3.5" />
+              <Icon icon={eyeIcon} aria-hidden="true" className="size-3.5" />
               {post.views.toLocaleString(locale)}
             </span>
             <ReadingListButton
@@ -309,7 +314,7 @@ function ContinueReading({
                     }}
                   >
                     {t("continue")}
-                    <Icon icon="gravity-ui:play" aria-hidden="true" className="size-3.5" />
+                    <Icon icon={playIcon} aria-hidden="true" className="size-3.5" />
                   </MotionLink>
                 </Card.Footer>
               </Card>
@@ -395,7 +400,7 @@ function ArchiveRail({
             }}
           >
             {t("browseColumns")}
-            <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
           </MotionLink>
         </Card.Footer>
       </Card>
@@ -702,7 +707,7 @@ export default function BlogFeed({ embedded = false }: { embedded?: boolean }) {
               }}
             >
               {t("browseColumns")}
-              <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+              <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
             </MotionLink>
           </header>
 
@@ -866,14 +871,14 @@ export default function BlogFeed({ embedded = false }: { embedded?: boolean }) {
                       <EmptyState size="lg">
                         <EmptyState.Header>
                           <EmptyState.Media variant="icon">
-                            <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                            <Icon icon={bookOpenIcon} aria-hidden="true" />
                           </EmptyState.Media>
                           <EmptyState.Title>{t("unavailableTitle")}</EmptyState.Title>
                           <EmptyState.Description>{t("unavailableHint")}</EmptyState.Description>
                         </EmptyState.Header>
                         <EmptyState.Content>
                           <Button variant="outline" onPress={() => refetch()}>
-                            <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" />
+                            <Icon icon={arrowRotateLeftIcon} aria-hidden="true" />
                             {t("tryAgain")}
                           </Button>
                         </EmptyState.Content>
@@ -894,7 +899,7 @@ export default function BlogFeed({ embedded = false }: { embedded?: boolean }) {
                       <EmptyState size="lg">
                         <EmptyState.Header>
                           <EmptyState.Media variant="icon">
-                            <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                            <Icon icon={bookOpenIcon} aria-hidden="true" />
                           </EmptyState.Media>
                           <EmptyState.Title>
                             {normalizedKeyword

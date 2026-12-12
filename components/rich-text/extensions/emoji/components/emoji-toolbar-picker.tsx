@@ -1,10 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
 import { Button, Popover, Tooltip } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { FaceSmile } from "@gravity-ui/icons";
+import { FaceSmile } from "@/components/icons/gravity";
 import { emojiToShortcode } from "@tiptap/extension-emoji";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
@@ -21,8 +19,13 @@ function insertEmoji(editor: Editor, unicode: string) {
   return editor.chain().focus().insertContent(unicode).run();
 }
 
-export function EmojiToolbarPicker({ isIconOnly = false }: { isIconOnly?: boolean }) {
-  const t = useTranslations("EditorDraft");
+export function EmojiToolbarPicker({
+  label,
+  isIconOnly = false,
+}: {
+  label: string;
+  isIconOnly?: boolean;
+}) {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -34,7 +37,6 @@ export function EmojiToolbarPicker({ isIconOnly = false }: { isIconOnly?: boolea
     });
   };
 
-  const label = t("toolbar.emoji");
   const trigger = (
     <Button
       aria-label={label}

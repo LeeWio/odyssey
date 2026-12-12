@@ -1,5 +1,6 @@
 "use client";
 
+import commentIcon from "@iconify-icons/gravity-ui/comment";
 import { Button, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import dynamic from "next/dynamic";
@@ -28,7 +29,7 @@ export function CommentAction({ postId, report }: { postId: number; report: Repo
           variant="ghost"
           onPress={() => setIsOpen(true)}
         >
-          <Icon icon="gravity-ui:comment" />
+          <Icon icon={commentIcon} />
         </Button>
         <Tooltip.Content>{t("comments")}</Tooltip.Content>
       </Tooltip>

@@ -1,5 +1,6 @@
 "use client";
 
+import clockArrowRotateLeftIcon from "@iconify-icons/gravity-ui/clock-arrow-rotate-left";
 import {
   Alert,
   AlertDialog,
@@ -212,7 +213,7 @@ export function RevisionHistoryDialog({
           onPress={openDialog}
           className="justify-start"
         >
-          <Icon aria-hidden="true" className="size-4" icon="gravity-ui:clock-arrow-rotate-left" />
+          <Icon aria-hidden="true" className="size-4" icon={clockArrowRotateLeftIcon} />
           Version history
         </Button>
         <Modal.Backdrop

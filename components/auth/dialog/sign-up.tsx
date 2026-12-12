@@ -1,5 +1,9 @@
 "use client";
 
+import arrowShapeTurnUpLeftIcon from "@iconify-icons/gravity-ui/arrow-shape-turn-up-left";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import eyeSlashIcon from "@iconify-icons/gravity-ui/eye-slash";
 import {
   Alert,
   Button,
@@ -164,9 +168,9 @@ export const SignupContent = ({ isActive = true, onDone, onSwitchToLogIn }: Sign
                       onPress={() => setIsVisible(!isVisible)}
                     >
                       {isVisible ? (
-                        <Icon icon="gravity-ui:eye" className="size-4" aria-hidden="true" />
+                        <Icon icon={eyeIcon} className="size-4" aria-hidden="true" />
                       ) : (
-                        <Icon icon="gravity-ui:eye-slash" className="size-4" aria-hidden="true" />
+                        <Icon icon={eyeSlashIcon} className="size-4" aria-hidden="true" />
                       )}
                     </Button>
                     <Tooltip.Content>
@@ -204,14 +208,14 @@ export const SignupContent = ({ isActive = true, onDone, onSwitchToLogIn }: Sign
           </Form>
           <AuthDivider />
           <Button fullWidth variant="tertiary" onPress={() => switchView(false)}>
-            <Icon icon="gravity-ui:arrow-shape-turn-up-left" aria-hidden="true" />
+            <Icon icon={arrowShapeTurnUpLeftIcon} aria-hidden="true" />
             {t("otherOptions")}
           </Button>
         </AuthStep>
       ) : (
         <AuthStep stepKey="options" className="gap-y-2">
           <Button autoFocus fullWidth variant="secondary" onPress={() => switchView(true)}>
-            <Icon icon="gravity-ui:envelope" aria-hidden="true" />
+            <Icon icon={envelopeIcon} aria-hidden="true" />
             {t("continueWithEmail")}
           </Button>
           <AuthDivider />

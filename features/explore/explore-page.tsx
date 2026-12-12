@@ -1,5 +1,14 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
+import calendarIcon from "@iconify-icons/gravity-ui/calendar";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import hashtagIcon from "@iconify-icons/gravity-ui/hashtag";
+import listUlIcon from "@iconify-icons/gravity-ui/list-ul";
+import rectangles4Icon from "@iconify-icons/gravity-ui/rectangles-4";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import { createPageReveal, pageEaseOut } from "@/lib/motion";
 
 import { Icon } from "@iconify/react";
@@ -139,7 +148,7 @@ function ExplorePostCard({ post, view }: { post: PostResponse; view: ExploreView
               type="body-xs"
               className="flex shrink-0 items-center gap-1.5 tabular-nums"
             >
-              <Icon icon="gravity-ui:eye" aria-hidden="true" className="size-3.5" />
+              <Icon icon={eyeIcon} aria-hidden="true" className="size-3.5" />
               {post.views.toLocaleString(locale)}
             </Typography>
           </Card.Footer>
@@ -338,7 +347,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
             </motion.div>
           </div>
           <div className="flex items-center gap-3 lg:pb-1">
-            <Icon icon="gravity-ui:book-open" aria-hidden="true" className="text-muted size-5" />
+            <Icon icon={bookOpenIcon} aria-hidden="true" className="text-muted size-5" />
             <div>
               <Typography className="font-mono text-3xl tabular-nums" type="body">
                 {(facetsQuery.data?.totalPublishedCount ?? 0).toLocaleString(locale)}
@@ -366,11 +375,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
           <div className="mt-7 grid gap-7">
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2">
-                <Icon
-                  icon="gravity-ui:book-open"
-                  aria-hidden="true"
-                  className="text-muted size-4"
-                />
+                <Icon icon={bookOpenIcon} aria-hidden="true" className="text-muted size-4" />
                 <Typography type="body-sm" weight="semibold">
                   {t("topics")}
                 </Typography>
@@ -413,7 +418,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
                 </TagGroup>
               ) : facetsQuery.isError ? (
                 <Button size="sm" variant="secondary" onPress={() => facetsQuery.refetch()}>
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" className="size-4" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" className="size-4" />
                   {t("reloadTopics")}
                 </Button>
               ) : null}
@@ -421,7 +426,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
 
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2">
-                <Icon icon="gravity-ui:hashtag" aria-hidden="true" className="text-muted size-4" />
+                <Icon icon={hashtagIcon} aria-hidden="true" className="text-muted size-4" />
                 <Typography type="body-sm" weight="semibold">
                   {t("tags")}
                 </Typography>
@@ -458,7 +463,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
 
             <div className="border-default-200 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-muted flex items-center gap-2 text-sm">
-                <Icon icon="gravity-ui:calendar" aria-hidden="true" className="size-4" />
+                <Icon icon={calendarIcon} aria-hidden="true" className="size-4" />
                 {t("preferDate")}
               </div>
               <Link
@@ -466,7 +471,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
                 href="/archive"
               >
                 {t("browseByDate")}
-                <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+                <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
               </Link>
             </div>
           </div>
@@ -498,17 +503,17 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
                 onSelectionChange={handleViewChange}
               >
                 <Segment.Item id="grid">
-                  <Icon icon="gravity-ui:rectangles-4" aria-hidden="true" />
+                  <Icon icon={rectangles4Icon} aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">{t("gridView")}</span>
                 </Segment.Item>
                 <Segment.Item id="list">
-                  <Icon icon="gravity-ui:list-ul" aria-hidden="true" />
+                  <Icon icon={listUlIcon} aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">{t("listView")}</span>
                 </Segment.Item>
               </Segment>
               {hasActiveFilters ? (
                 <Button size="sm" variant="ghost" onPress={clearFilters}>
-                  <Icon icon="gravity-ui:xmark" aria-hidden="true" className="size-4" />
+                  <Icon icon={xmarkIcon} aria-hidden="true" className="size-4" />
                   {t("clearFilters")}
                 </Button>
               ) : null}
@@ -521,14 +526,14 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                  <Icon icon={bookOpenIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("unavailable")}</EmptyState.Title>
                 <EmptyState.Description>{t("unavailableHint")}</EmptyState.Description>
               </EmptyState.Header>
               <EmptyState.Content>
                 <Button variant="outline" onPress={() => postsQuery.refetch()}>
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" />
                   {t("tryAgain")}
                 </Button>
               </EmptyState.Content>
@@ -539,7 +544,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                  <Icon icon={bookOpenIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("emptyTitle")}</EmptyState.Title>
                 <EmptyState.Description>{t("emptyHint")}</EmptyState.Description>
@@ -636,7 +641,7 @@ export function ExplorePage({ embedded = false }: { embedded?: boolean }) {
             href="/columns"
           >
             {t("browseColumns")}
-            <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
           </Link>
         </div>
       </div>

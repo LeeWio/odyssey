@@ -9,7 +9,14 @@ import {
   HOME_SECTION_TITLE,
 } from "./layout";
 
-import { ArrowUpRight, BookOpen, Comment, Hammer, MapPin, Bookmark } from "@gravity-ui/icons";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Comment,
+  Hammer,
+  MapPin,
+  Bookmark,
+} from "@/components/icons/gravity";
 import { Chip, Link, Typography } from "@heroui/react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";

@@ -1,5 +1,12 @@
 "use client";
 
+import arrowLeftIcon from "@iconify-icons/gravity-ui/arrow-left";
+import chartLineIcon from "@iconify-icons/gravity-ui/chart-line";
+import chartMixedIcon from "@iconify-icons/gravity-ui/chart-mixed";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import circleInfoIcon from "@iconify-icons/gravity-ui/circle-info";
+import magnifierIcon from "@iconify-icons/gravity-ui/magnifier";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { useState, useEffect, useMemo } from "react";
 import {
   Popover,
@@ -126,7 +133,7 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
         variant={attachedStockSymbol ? "secondary" : "tertiary"}
         aria-label="Attach Stock"
       >
-        <Icon aria-hidden="true" icon="gravity-ui:chart-line" className="size-5" />
+        <Icon aria-hidden="true" icon={chartLineIcon} className="size-5" />
         <span>{attachedStockSymbol ? "Stock Attached" : "Stock"}</span>
       </Button>
 
@@ -160,7 +167,7 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
                   >
                     <SearchField.Group>
                       <SearchField.SearchIcon>
-                        {isFetching ? <Spinner size="sm" /> : <Icon icon="gravity-ui:magnifier" />}
+                        {isFetching ? <Spinner size="sm" /> : <Icon icon={magnifierIcon} />}
                       </SearchField.SearchIcon>
                       <SearchField.Input
                         placeholder="Search by name or code (e.g. 茅台)..."
@@ -175,7 +182,7 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
                       <EmptyState>
                         <EmptyState.Header>
                           <EmptyState.Media variant="icon">
-                            <Icon icon="gravity-ui:magnifier" />
+                            <Icon icon={magnifierIcon} />
                           </EmptyState.Media>
                           <EmptyState.Title>Type to search</EmptyState.Title>
                           <EmptyState.Description>Enter stock name or code</EmptyState.Description>
@@ -206,7 +213,7 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
                       <EmptyState>
                         <EmptyState.Header>
                           <EmptyState.Media variant="icon">
-                            <Icon icon="gravity-ui:circle-info" />
+                            <Icon icon={circleInfoIcon} />
                           </EmptyState.Media>
                           <EmptyState.Title>No stocks matched</EmptyState.Title>
                           <EmptyState.Description>
@@ -228,7 +235,7 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
                   className="flex h-full w-full flex-col gap-3.5"
                 >
                   <Popover.Heading className="flex-row items-center gap-2">
-                    <Icon icon="gravity-ui:chart-mixed" />
+                    <Icon icon={chartMixedIcon} />
                     <span>Interactive Preview</span>
                   </Popover.Heading>
 
@@ -242,20 +249,20 @@ export function StockSelector({ onSelect, attachedStockSymbol }: StockSelectorPr
 
                   <div className="flex items-center justify-between">
                     <Button size="sm" variant="ghost" onPress={handleGoBackToSearch}>
-                      <Icon icon="gravity-ui:arrow-left" className="size-3.5" />
+                      <Icon icon={arrowLeftIcon} className="size-3.5" />
                       <span>Search</span>
                     </Button>
 
                     <div className="flex items-center gap-1.5">
                       {attachedStockSymbol === tempSelectedSymbol && (
                         <Button size="sm" variant="danger-soft" onPress={handleDetachCommit}>
-                          <Icon icon="gravity-ui:trash-bin" className="size-3.5" />
+                          <Icon icon={trashBinIcon} className="size-3.5" />
                           <span>Detach</span>
                         </Button>
                       )}
                       {hasChanges && (
                         <Button size="sm" variant="primary" onPress={handleAttachCommit}>
-                          <Icon icon="gravity-ui:check" className="size-3.5" />
+                          <Icon icon={checkIcon} className="size-3.5" />
                           <span>Attach</span>
                         </Button>
                       )}

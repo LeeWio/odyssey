@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Ellipsis, EllipsisVertical, Grip, Plus } from "@gravity-ui/icons";
+import { Ellipsis, EllipsisVertical, Grip, Plus } from "@/components/icons/gravity";
 import { Button, Dropdown, Tooltip } from "@heroui/react";
 import type { KeyboardEventHandler, PointerEventHandler, ReactNode, Ref } from "react";
 import type { TableTargetKind } from "../commands/actions";

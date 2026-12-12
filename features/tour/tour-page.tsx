@@ -1,5 +1,12 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import chevronLeftIcon from "@iconify-icons/gravity-ui/chevron-left";
+import chevronRightIcon from "@iconify-icons/gravity-ui/chevron-right";
+import commentIcon from "@iconify-icons/gravity-ui/comment";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import layersIcon from "@iconify-icons/gravity-ui/layers";
+import mapPinIcon from "@iconify-icons/gravity-ui/map-pin";
 import { pageEaseOut } from "@/lib/motion";
 
 import { useState } from "react";
@@ -13,7 +20,7 @@ const TOUR_STEPS = [
   {
     title: "先读一篇",
     description: "东鳞西爪",
-    icon: "gravity-ui:file-text",
+    icon: fileTextIcon,
     heading: "从一篇文章开始",
     body: "长的、短的、还没写完的，都在东鳞西爪。点开一篇，读完再决定要不要继续。",
     badge: "读",
@@ -23,7 +30,7 @@ const TOUR_STEPS = [
   {
     title: "看足迹",
     description: "路线笔记",
-    icon: "gravity-ui:location-pin",
+    icon: mapPinIcon,
     heading: "落过脚的地方",
     body: "从湖北老家出去，陕西、广州、深圳、重庆、安徽、河南。点一个点，看那一程。",
     badge: "看",
@@ -33,7 +40,7 @@ const TOUR_STEPS = [
   {
     title: "看桌上",
     description: "还在用的东西",
-    icon: "gravity-ui:layers",
+    icon: layersIcon,
     heading: "桌上这些",
     body: "硬件和软件还在用的那一份。少一点，就够了。已经交出去的项目在旁边。",
     badge: "用",
@@ -43,7 +50,7 @@ const TOUR_STEPS = [
   {
     title: "留一句",
     description: "墙上",
-    icon: "gravity-ui:comment",
+    icon: commentIcon,
     heading: "留一句也行",
     body: "问题、一句观察、一个有用的链接。写完会先看过，再出现在墙上。",
     badge: "写",
@@ -170,7 +177,7 @@ export function TourPage() {
                     )}
                   >
                     {activeContent.action}
-                    <Icon icon="gravity-ui:arrow-right" className="size-3.5" />
+                    <Icon icon={arrowRightIcon} className="size-3.5" />
                   </Link>
                 </div>
               </motion.div>
@@ -184,7 +191,7 @@ export function TourPage() {
                 isDisabled={activeStep === 0}
                 onPress={handleBack}
               >
-                <Icon icon="gravity-ui:chevron-left" aria-hidden="true" />
+                <Icon icon={chevronLeftIcon} aria-hidden="true" />
                 上一步
               </Button>
 
@@ -195,7 +202,7 @@ export function TourPage() {
                 onPress={handleNext}
               >
                 下一步
-                <Icon icon="gravity-ui:chevron-right" aria-hidden="true" />
+                <Icon icon={chevronRightIcon} aria-hidden="true" />
               </Button>
             </div>
           </Card>

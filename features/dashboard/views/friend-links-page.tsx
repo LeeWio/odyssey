@@ -1,5 +1,12 @@
 "use client";
 
+import circlePlusIcon from "@iconify-icons/gravity-ui/circle-plus";
+import globeIcon from "@iconify-icons/gravity-ui/globe";
+import pencilIcon from "@iconify-icons/gravity-ui/pencil";
+import thumbsDownIcon from "@iconify-icons/gravity-ui/thumbs-down";
+import thumbsUpIcon from "@iconify-icons/gravity-ui/thumbs-up";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import { Icon } from "@iconify/react";
 
 import {
@@ -309,7 +316,7 @@ export function FriendLinksPage() {
             rel="noopener noreferrer"
             className="text-accent flex items-center gap-1.5 font-mono text-xs hover:underline"
           >
-            <Icon icon="gravity-ui:globe" className="size-3" />
+            <Icon icon={globeIcon} className="size-3" />
             <span className="max-w-[140px] truncate">{item.url}</span>
           </a>
         ),
@@ -377,7 +384,7 @@ export function FriendLinksPage() {
                     variant="outline"
                     onPress={() => handleModerate(item.id, "APPROVED")}
                   >
-                    <Icon icon="gravity-ui:thumbs-up" className="text-success size-3.5" />
+                    <Icon icon={thumbsUpIcon} className="text-success size-3.5" />
                   </Button>
                   <Tooltip.Content>Approve</Tooltip.Content>
                 </Tooltip>
@@ -388,7 +395,7 @@ export function FriendLinksPage() {
                     variant="danger-soft"
                     onPress={() => handleModerate(item.id, "REJECTED")}
                   >
-                    <Icon icon="gravity-ui:thumbs-down" className="text-danger size-3.5" />
+                    <Icon icon={thumbsDownIcon} className="text-danger size-3.5" />
                   </Button>
                   <Tooltip.Content>Reject</Tooltip.Content>
                 </Tooltip>
@@ -401,7 +408,7 @@ export function FriendLinksPage() {
                   variant="danger-soft"
                   onPress={() => handleModerate(item.id, "REJECTED")}
                 >
-                  <Icon icon="gravity-ui:thumbs-down" className="text-danger size-3.5" />
+                  <Icon icon={thumbsDownIcon} className="text-danger size-3.5" />
                 </Button>
                 <Tooltip.Content>Revoke Approval</Tooltip.Content>
               </Tooltip>
@@ -413,14 +420,14 @@ export function FriendLinksPage() {
                   variant="outline"
                   onPress={() => handleModerate(item.id, "APPROVED")}
                 >
-                  <Icon icon="gravity-ui:thumbs-up" className="text-success size-3.5" />
+                  <Icon icon={thumbsUpIcon} className="text-success size-3.5" />
                 </Button>
                 <Tooltip.Content>Re-approve</Tooltip.Content>
               </Tooltip>
             )}
 
             <Button isIconOnly size="sm" variant="tertiary" onPress={() => handleEditClick(item)}>
-              <Icon icon="gravity-ui:pencil" className="size-3.5" />
+              <Icon icon={pencilIcon} className="size-3.5" />
             </Button>
             <Button
               isIconOnly
@@ -431,7 +438,7 @@ export function FriendLinksPage() {
                 setIsDeleteAlertOpen(true);
               }}
             >
-              <Icon icon="gravity-ui:trash-bin" className="size-3.5" />
+              <Icon icon={trashBinIcon} className="size-3.5" />
             </Button>
           </div>
         ),
@@ -460,7 +467,7 @@ export function FriendLinksPage() {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <Button size="sm" onPress={handleCreateOpen}>
-          <Icon icon="gravity-ui:circle-plus" className="size-4" />
+          <Icon icon={circlePlusIcon} className="size-4" />
           Add Link
         </Button>
 
@@ -478,7 +485,7 @@ export function FriendLinksPage() {
                 variant="tertiary"
                 onPress={() => setReorderedLinks(null)}
               >
-                <Icon icon="gravity-ui:xmark" className="size-4" />
+                <Icon icon={xmarkIcon} className="size-4" />
               </Button>
             </>
           ) : null}

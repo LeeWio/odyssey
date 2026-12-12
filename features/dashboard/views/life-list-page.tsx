@@ -2,7 +2,7 @@
 
 import type { UseKanbanReturn } from "@heroui-pro/react";
 
-import { CirclePlus, ListCheck, Pencil, Plus, TrashBin } from "@gravity-ui/icons";
+import { CirclePlus, ListCheck, Pencil, Plus, TrashBin } from "@/components/icons/gravity";
 import {
   AlertDialog,
   Button,

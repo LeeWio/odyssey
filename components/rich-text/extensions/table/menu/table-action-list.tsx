@@ -24,7 +24,7 @@ import {
   TextAlignLeft,
   TextAlignRight,
   TrashBin,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import { Dropdown, Header, Label } from "@heroui/react";
 import type { Editor } from "@tiptap/core";
 import { useMediaQuery } from "@mantine/hooks";

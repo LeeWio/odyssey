@@ -2,7 +2,7 @@
 
 import { Button, Label, Popover, Switch, Tooltip } from "@heroui/react";
 import { Segment } from "@heroui-pro/react/segment";
-import { LayoutHeaderCells } from "@gravity-ui/icons";
+import { LayoutHeaderCells } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { CODE_BLOCK_CHROMES, type CodeBlockChrome } from "../utils/code-block-chrome";
 import { CODE_BLOCK_FRAMES, type CodeBlockFrame } from "../utils/code-block-frame";

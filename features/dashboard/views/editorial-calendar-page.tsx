@@ -1,5 +1,10 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import calendarIcon from "@iconify-icons/gravity-ui/calendar";
+import circleExclamationIcon from "@iconify-icons/gravity-ui/circle-exclamation";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import sparklesIcon from "@iconify-icons/gravity-ui/sparkles";
 import { Icon } from "@iconify/react";
 
 import { CalendarDate, getLocalTimeZone, startOfMonth, today } from "@internationalized/date";
@@ -46,7 +51,7 @@ function formatDate(date: string) {
 }
 
 function entryIcon(type: EditorialCalendarResponse["entries"][number]["type"]) {
-  return type === "MOMENT" ? "gravity-ui:sparkles" : "gravity-ui:file-text";
+  return type === "MOMENT" ? sparklesIcon : fileTextIcon;
 }
 
 function entryLabel(type: EditorialCalendarResponse["entries"][number]["type"]) {
@@ -88,7 +93,7 @@ export function EditorialCalendarPage() {
           </div>
         </div>
         <Button onPress={handleToday} variant="tertiary">
-          <Icon icon="gravity-ui:calendar" className="size-4" />
+          <Icon icon={calendarIcon} className="size-4" />
           Today
         </Button>
       </header>
@@ -97,7 +102,7 @@ export function EditorialCalendarPage() {
         <EmptyState className="w-full">
           <EmptyState.Header>
             <EmptyState.Media variant="icon">
-              <Icon icon="gravity-ui:circle-exclamation" />
+              <Icon icon={circleExclamationIcon} />
             </EmptyState.Media>
             <EmptyState.Title>Schedule is unavailable</EmptyState.Title>
             <EmptyState.Description>
@@ -172,7 +177,7 @@ export function EditorialCalendarPage() {
                 <EmptyState size="sm">
                   <EmptyState.Header>
                     <EmptyState.Media variant="icon">
-                      <Icon icon="gravity-ui:calendar" />
+                      <Icon icon={calendarIcon} />
                     </EmptyState.Media>
                     <EmptyState.Title>A quiet day</EmptyState.Title>
                     <EmptyState.Description>
@@ -210,7 +215,7 @@ export function EditorialCalendarPage() {
                             </Card.Description>
                           </div>
                           <Icon
-                            icon="gravity-ui:arrow-right"
+                            icon={arrowRightIcon}
                             className="text-muted mt-1 size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
                           />
                         </Card.Header>

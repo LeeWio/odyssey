@@ -1,5 +1,10 @@
 "use client";
 
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import heartIcon from "@iconify-icons/gravity-ui/heart";
+import starIcon from "@iconify-icons/gravity-ui/star";
+import thumbsUpIcon from "@iconify-icons/gravity-ui/thumbs-up";
 import { Segment } from "@heroui-pro/react";
 import { Button, Label, ListBox, Select, Slider, Switch, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -14,9 +19,9 @@ import {
 } from "@/components/ui/reaction-button";
 
 const ICONS = [
-  { id: "heart", label: "爱心", icon: "gravity-ui:heart" },
-  { id: "star", label: "星星", icon: "gravity-ui:star" },
-  { id: "thumb", label: "点赞", icon: "gravity-ui:thumbs-up" },
+  { id: "heart", label: "爱心", icon: heartIcon },
+  { id: "star", label: "星星", icon: starIcon },
+  { id: "thumb", label: "点赞", icon: thumbsUpIcon },
 ] as const;
 
 const COLORS = [
@@ -160,7 +165,7 @@ function ColorSetting<T extends string>({
                 className={`flex size-5 items-center justify-center rounded-full ${item.swatch}`}
               >
                 {value === item.value ? (
-                  <Icon icon="gravity-ui:check" className="size-3" aria-hidden="true" />
+                  <Icon icon={checkIcon} className="size-3" aria-hidden="true" />
                 ) : null}
               </span>
             </Button>
@@ -255,7 +260,7 @@ export default function PulseHeartTestClient() {
         </div>
         <Tooltip delay={300}>
           <Button isIconOnly aria-label="重置全部" variant="tertiary" onPress={reset}>
-            <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowRotateLeftIcon} aria-hidden="true" className="size-4" />
           </Button>
           <Tooltip.Content>重置全部</Tooltip.Content>
         </Tooltip>

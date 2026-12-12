@@ -1,9 +1,12 @@
 "use client";
 
+import chevronDownIcon from "@iconify-icons/lucide/chevron-down";
+import chevronUpIcon from "@iconify-icons/lucide/chevron-up";
 import { Button, Card, ColorSwatch, Meter, Skeleton, Tooltip, Typography } from "@heroui/react";
 import { Segment } from "@heroui-pro/react";
 import { Icon } from "@iconify/react";
 import { useFormatter, useTranslations } from "next-intl";
+import { useMediaQuery } from "@mantine/hooks";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { Key } from "react-aria-components";
@@ -39,7 +42,8 @@ export function MomentCadenceCard({
   const format = useFormatter();
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
-  const query = useGetMomentCadenceQuery();
+  const desktop = useMediaQuery("(min-width: 64rem)", false);
+  const query = useGetMomentCadenceQuery(undefined, { skip: !desktop && !expanded });
   const [period, setPeriod] = useState<CadencePeriod>("day");
   const data = query.data;
   const rows = data ? cadenceRows(data, period) : null;
@@ -62,7 +66,7 @@ export function MomentCadenceCard({
             {format.number(progress.value / Math.max(progress.total, 1), PERCENT_FORMAT)}
           </span>
         ) : null}
-        <Icon aria-hidden="true" icon={expanded ? "lucide:chevron-up" : "lucide:chevron-down"} />
+        <Icon aria-hidden="true" icon={expanded ? chevronUpIcon : chevronDownIcon} />
       </Button>
       <div id={detailsId} className={cn("lg:mt-0 lg:block", expanded ? "mt-2" : "hidden")}>
         <Card aria-busy={query.isLoading} className="w-full gap-4">

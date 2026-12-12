@@ -1,5 +1,9 @@
 "use client";
 
+import chevronDownIcon from "@iconify-icons/gravity-ui/chevron-down";
+import globeIcon from "@iconify-icons/gravity-ui/globe";
+import lockIcon from "@iconify-icons/gravity-ui/lock";
+import personsIcon from "@iconify-icons/gravity-ui/persons";
 import { Button, Dropdown, Label, Description, Modal } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
@@ -29,9 +33,9 @@ export const PublisherHeader = ({
   const displayName = user?.nickname || user?.username || "wei.li";
 
   const getVisibilityIcon = (value: string) => {
-    if (value === "private") return "gravity-ui:lock";
-    if (value === "followers") return "gravity-ui:persons";
-    return "gravity-ui:globe";
+    if (value === "private") return lockIcon;
+    if (value === "followers") return personsIcon;
+    return globeIcon;
   };
 
   return (
@@ -56,7 +60,7 @@ export const PublisherHeader = ({
           >
             <Icon icon={getVisibilityIcon(visibility)} className="size-4" />
             <span>{t(`visibility.${visibility as "public" | "followers" | "private"}`)}</span>
-            <Icon icon="gravity-ui:chevron-down" className="text-muted size-4" />
+            <Icon icon={chevronDownIcon} className="text-muted size-4" />
           </Button>
           <Dropdown.Popover>
             <Dropdown.Menu
@@ -68,17 +72,17 @@ export const PublisherHeader = ({
               }}
             >
               <Dropdown.Item id="public" textValue={t("visibility.public")}>
-                <Icon icon="gravity-ui:globe" className="size-4" aria-hidden="true" />
+                <Icon icon={globeIcon} className="size-4" aria-hidden="true" />
                 <Label>{t("visibility.public")}</Label>
                 <Description>{t("visibilityDescription.public")}</Description>
               </Dropdown.Item>
               <Dropdown.Item id="followers" textValue={t("visibility.followers")}>
-                <Icon icon="gravity-ui:persons" className="size-4" aria-hidden="true" />
+                <Icon icon={personsIcon} className="size-4" aria-hidden="true" />
                 <Label>{t("visibility.followers")}</Label>
                 <Description>{t("visibilityDescription.followers")}</Description>
               </Dropdown.Item>
               <Dropdown.Item id="private" textValue={t("visibility.private")}>
-                <Icon icon="gravity-ui:lock" className="size-4" aria-hidden="true" />
+                <Icon icon={lockIcon} className="size-4" aria-hidden="true" />
                 <Label>{t("visibility.private")}</Label>
                 <Description>{t("visibilityDescription.private")}</Description>
               </Dropdown.Item>

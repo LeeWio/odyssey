@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Bars, BookOpen, Comment, Hammer, MapPin } from "@gravity-ui/icons";
+import { ArrowUpRight, Bars, BookOpen, Comment, Hammer, MapPin } from "@/components/icons/gravity";
 import { Button, Link, Sheet, Spinner, Tooltip, Typography } from "@heroui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";

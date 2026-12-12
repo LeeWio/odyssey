@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { MathOperations, Text } from "@gravity-ui/icons";
+import { MathOperations, Text } from "@/components/icons/gravity";
 import { Button, FieldError, Label, Popover, Surface, TextArea, TextField } from "@heroui/react";
 import { Segment } from "@heroui-pro/react/segment";
 import katex from "katex";

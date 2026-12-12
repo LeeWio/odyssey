@@ -1,5 +1,6 @@
 "use client";
 
+import arrowRotateRightIcon from "@iconify-icons/gravity-ui/arrow-rotate-right";
 import { AlertDialog, Button, Label, ListBox, Select, Spinner, Tabs } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export function CommentsPage() {
           <p className="text-muted text-sm">{t("comments.description")}</p>
         </div>
         <Button size="sm" variant="secondary" onPress={() => setRepairOpen(true)}>
-          <Icon icon="gravity-ui:arrow-rotate-right" className="size-4" aria-hidden="true" />
+          <Icon icon={arrowRotateRightIcon} className="size-4" aria-hidden="true" />
           {t("comments.repair")}
         </Button>
       </div>

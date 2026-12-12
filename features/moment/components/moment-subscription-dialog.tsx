@@ -1,5 +1,6 @@
 "use client";
 
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
 import { Button, Modal } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ export function MomentSubscriptionDialog() {
       }}
     >
       <Button className="shrink-0" size="sm" variant="secondary">
-        <Icon aria-hidden="true" icon="gravity-ui:envelope" />
+        <Icon aria-hidden="true" icon={envelopeIcon} />
         {t("title")}
       </Button>
       <Modal.Backdrop>

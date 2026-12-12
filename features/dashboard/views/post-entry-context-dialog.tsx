@@ -26,7 +26,6 @@ export function PostEntryContextDialog({
   onSaved: (post: PostResponse) => void;
 }) {
   const t = useTranslations("EntryContext");
-  const editor = useTranslations("EditorDraft");
   const [weatherPending, setWeatherPending] = useState(false);
   const [draft, setDraft] = useState<EntryContextData>();
   const [error, setError] = useState<string>();
@@ -44,7 +43,7 @@ export function PostEntryContextDialog({
       toast.success(t("saved"));
       onClose();
     } catch (failure) {
-      setError(getApiErrorMessage(failure, editor("saveFailureDetail")));
+      setError(getApiErrorMessage(failure, t("saveFailureDetail")));
     }
   }
 
@@ -76,7 +75,7 @@ export function PostEntryContextDialog({
               {(error || post.isError) && (
                 <Alert status="danger">
                   <Alert.Content>
-                    <Alert.Title>{editor("saveFailed")}</Alert.Title>
+                    <Alert.Title>{t("saveFailed")}</Alert.Title>
                     {error && <Alert.Description>{error}</Alert.Description>}
                   </Alert.Content>
                 </Alert>

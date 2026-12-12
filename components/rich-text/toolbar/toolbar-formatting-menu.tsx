@@ -11,7 +11,7 @@ import {
   QuoteOpen,
   Strikethrough,
   Underline,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 
 const formats = [
   { node: "underline", command: "toggleUnderline", label: "toolbar.underline", Icon: Underline },

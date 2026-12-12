@@ -1,6 +1,8 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import circleQuestionIcon from "@iconify-icons/gravity-ui/circle-question";
+import triangleExclamationIcon from "@iconify-icons/gravity-ui/triangle-exclamation";
+import { Icon, type IconifyIcon } from "@iconify/react";
 
 import { Link, Typography, buttonVariants, cn } from "@heroui/react";
 import { EmptyState } from "@heroui-pro/react";
@@ -16,16 +18,16 @@ interface RouteStateProps {
 const STATE_APPEARANCE: Record<
   RouteStateProps["kind"],
   {
-    icon: string;
+    icon: IconifyIcon;
     mark: string;
   }
 > = {
   "not-found": {
-    icon: "gravity-ui:circle-question",
+    icon: circleQuestionIcon,
     mark: "404",
   },
   error: {
-    icon: "gravity-ui:triangle-exclamation",
+    icon: triangleExclamationIcon,
     mark: "Error",
   },
 };

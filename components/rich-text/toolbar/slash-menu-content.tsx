@@ -1,4 +1,4 @@
-import { Magnifier } from "@gravity-ui/icons";
+import { Magnifier } from "@/components/icons/gravity";
 import { EmptyState } from "@heroui-pro/react";
 import type { RichTextEditorSuggestionMenuRenderProps } from "@heroui-pro/react/rich-text-editor";
 import { Kbd, Label, ListBox, ScrollShadow, Separator, Tabs } from "@heroui/react";

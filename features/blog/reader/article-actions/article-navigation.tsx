@@ -1,5 +1,7 @@
 "use client";
 
+import arrowLeftIcon from "@iconify-icons/gravity-ui/arrow-left";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
 import { Button, ProgressCircle, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useScrollIntoView } from "@mantine/hooks";
@@ -20,7 +22,7 @@ export function BackAction() {
         variant="ghost"
         onPress={() => router.back()}
       >
-        <Icon className="size-4" icon="gravity-ui:arrow-left" />
+        <Icon className="size-4" icon={arrowLeftIcon} />
       </Button>
       <Tooltip.Content>{t("back")}</Tooltip.Content>
     </Tooltip>
@@ -40,7 +42,7 @@ export function LibraryAction() {
         variant="ghost"
         onPress={() => router.push("/library")}
       >
-        <Icon icon="gravity-ui:book-open" />
+        <Icon icon={bookOpenIcon} />
       </Button>
       <Tooltip.Content>{t("readingLibrary")}</Tooltip.Content>
     </Tooltip>

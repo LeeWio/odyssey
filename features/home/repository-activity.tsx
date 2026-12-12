@@ -1,9 +1,14 @@
 "use client";
 
+import circlePlusIcon from "@iconify-icons/gravity-ui/circle-plus";
+import codeCommitsIcon from "@iconify-icons/gravity-ui/code-commits";
+import codePullRequestIcon from "@iconify-icons/gravity-ui/code-pull-request";
+import codePullRequestCheckIcon from "@iconify-icons/gravity-ui/code-pull-request-check";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
 import { Icon } from "@iconify/react";
 
 import { Card, Chip, Link } from "@heroui/react";
-import { Timeline } from "@heroui-pro/react";
+import { Timeline } from "@heroui-pro/react/timeline";
 import { useLocale, useTranslations } from "next-intl";
 import { formatActivityPeriod } from "./github-activity-format";
 
@@ -34,7 +39,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
   const repositoryActivity = [
     {
       actor: activity.actor,
-      icon: "gravity-ui:code-commits",
+      icon: codeCommitsIcon,
       repositories: mapRepositories(activity.commitRepositories, (count) =>
         t("activityCommitCount", { count })
       ),
@@ -46,7 +51,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
           {
             actor: activity.actor,
             date: formatDate(activity.latestMergedPullRequest.mergedAt, locale),
-            icon: "gravity-ui:code-pull-request",
+            icon: codePullRequestIcon,
             pullRequest: {
               additions: activity.latestMergedPullRequest.additions,
               comments: t("activityCommentCount", {
@@ -66,7 +71,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
       : []),
     {
       actor: activity.actor,
-      icon: "gravity-ui:circle-plus",
+      icon: circlePlusIcon,
       issueSummary: {
         closed: activity.closedIssues,
         open: activity.openIssues,
@@ -84,7 +89,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
     {
       actor: activity.actor,
       date: formatDate(activity.latestReviewAt, locale),
-      icon: "gravity-ui:eye",
+      icon: eyeIcon,
       repositories: mapRepositories(activity.reviewRepositories, (count) =>
         t("activityReviewCount", { count })
       ),
@@ -145,7 +150,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
                   <Card className="w-full min-w-0">
                     <Card.Header className="gap-2.5">
                       <Icon
-                        icon="gravity-ui:code-pull-request-check"
+                        icon={codePullRequestCheckIcon}
                         className="text-accent size-4 shrink-0"
                       />
                       <div className="min-w-0">

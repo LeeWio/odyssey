@@ -1,5 +1,7 @@
 "use client";
 
+import musicNoteIcon from "@iconify-icons/gravity-ui/music-note";
+import paperclipIcon from "@iconify-icons/gravity-ui/paperclip";
 import { useTranslations } from "next-intl";
 import { Link, Surface, Typography, toast } from "@heroui/react";
 import { DropZone, ItemCard } from "@heroui-pro/react";
@@ -221,10 +223,7 @@ export function MediaNodeView({
           {!pendingUpload && (
             <DropZone.Area isDisabled={isDisabled} onDrop={handleDrop}>
               <DropZone.Icon>
-                <Icon
-                  aria-hidden="true"
-                  icon={kind === "audio" ? "gravity-ui:music-note" : "gravity-ui:paperclip"}
-                />
+                <Icon aria-hidden="true" icon={kind === "audio" ? musicNoteIcon : paperclipIcon} />
               </DropZone.Icon>
               <DropZone.Label>{t(kind === "audio" ? "addAudio" : "addAttachment")}</DropZone.Label>
               <DropZone.Description>
@@ -308,7 +307,7 @@ export function MediaNodeView({
         <div className="flex w-full flex-col gap-2">
           <ItemCard variant="secondary" className="w-full">
             <ItemCard.Icon>
-              <Icon aria-hidden="true" icon="gravity-ui:music-note" />
+              <Icon aria-hidden="true" icon={musicNoteIcon} />
             </ItemCard.Icon>
             <ItemCard.Content>
               <ItemCard.Title>{fileName || t("audio")}</ItemCard.Title>
@@ -326,7 +325,7 @@ export function MediaNodeView({
       ) : (
         <ItemCard variant="secondary" className="w-full">
           <ItemCard.Icon>
-            <Icon aria-hidden="true" icon="gravity-ui:paperclip" />
+            <Icon aria-hidden="true" icon={paperclipIcon} />
           </ItemCard.Icon>
           <ItemCard.Content>
             <ItemCard.Title>{fileName || t("attachment")}</ItemCard.Title>

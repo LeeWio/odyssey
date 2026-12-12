@@ -1,5 +1,6 @@
 "use client";
 
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
 import { Alert, Button, Input, Label, Modal, Spinner, TextField, toast } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -171,7 +172,7 @@ export function PublishingWorkflow({
           <Icon
             aria-hidden="true"
             className="text-muted-foreground mt-0.5 size-4"
-            icon="gravity-ui:circle-check"
+            icon={circleCheckIcon}
           />
           <div className="min-w-0">
             <p className="text-foreground text-sm font-semibold">Publishing workflow</p>

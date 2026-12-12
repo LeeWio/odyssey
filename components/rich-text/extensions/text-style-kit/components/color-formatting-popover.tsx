@@ -1,3 +1,7 @@
+import paletteIcon from "@iconify-icons/gravity-ui/palette";
+import shuffleIcon from "@iconify-icons/gravity-ui/shuffle";
+import baselineIcon from "@iconify-icons/lucide/baseline";
+import highlighterIcon from "@iconify-icons/lucide/highlighter";
 import { useTranslations } from "next-intl";
 import {
   Button,
@@ -137,7 +141,7 @@ export function ColorFormattingPopover({
     <Popover>
       <Tooltip>
         <Button isIconOnly size="sm" variant="ghost" aria-label={t("heading")}>
-          <Icon icon="gravity-ui:palette" aria-hidden="true" />
+          <Icon icon={paletteIcon} aria-hidden="true" />
         </Button>
         <Tooltip.Content>{t("color")}</Tooltip.Content>
       </Tooltip>
@@ -153,11 +157,11 @@ export function ColorFormattingPopover({
             }}
           >
             <Segment.Item id="text">
-              <Icon icon="lucide:baseline" aria-hidden="true" />
+              <Icon icon={baselineIcon} aria-hidden="true" />
               {t("text")}
             </Segment.Item>
             <Segment.Item id="highlight">
-              <Icon icon="lucide:highlighter" aria-hidden="true" />
+              <Icon icon={highlighterIcon} aria-hidden="true" />
               {t("highlight")}
             </Segment.Item>
           </Segment>
@@ -211,7 +215,7 @@ export function ColorFormattingPopover({
                       variant="ghost"
                       onPress={shuffleTextColor}
                     >
-                      <Icon icon="gravity-ui:shuffle" aria-hidden="true" />
+                      <Icon icon={shuffleIcon} aria-hidden="true" />
                     </Button>
                     <Tooltip.Content>{t("shuffle")}</Tooltip.Content>
                   </Tooltip>

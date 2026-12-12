@@ -2,7 +2,12 @@
 
 import type { DataGridColumn, DataGridSortDescriptor } from "@heroui-pro/react";
 
-import { BarsDescendingAlignCenter, Copy, LayoutColumns3, Sliders } from "@gravity-ui/icons";
+import {
+  BarsDescendingAlignCenter,
+  Copy,
+  LayoutColumns3,
+  Sliders,
+} from "@/components/icons/gravity";
 import { Avatar, Button, Chip, SearchField } from "@heroui/react";
 import { DataGrid } from "@heroui-pro/react";
 import { useTranslations } from "next-intl";

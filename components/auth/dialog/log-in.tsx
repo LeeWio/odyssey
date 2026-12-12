@@ -1,5 +1,6 @@
 "use client";
 
+import arrowShapeTurnUpLeftIcon from "@iconify-icons/gravity-ui/arrow-shape-turn-up-left";
 import {
   Button,
   FieldError,
@@ -189,7 +190,7 @@ export const LoginContent = ({
             </Link>
           </div>
           <Button fullWidth variant="tertiary" onPress={changeEmail} isDisabled={isLoggingIn}>
-            <Icon icon="gravity-ui:arrow-shape-turn-up-left" aria-hidden="true" />
+            <Icon icon={arrowShapeTurnUpLeftIcon} aria-hidden="true" />
             {t("changeEmail")}
           </Button>
         </AuthStep>

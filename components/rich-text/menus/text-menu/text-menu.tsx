@@ -1,3 +1,5 @@
+import boldIcon from "@iconify-icons/gravity-ui/bold";
+import italicIcon from "@iconify-icons/gravity-ui/italic";
 import { useTranslations } from "next-intl";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { Icon } from "@iconify/react";
@@ -58,14 +60,14 @@ export function TextMenu() {
           aria-label={t("toolbar.bold")}
           tooltip={t("toolbar.bold")}
         >
-          <Icon aria-hidden="true" icon="gravity-ui:bold" />
+          <Icon aria-hidden="true" icon={boldIcon} />
         </RichTextEditor.ToggleButton>
         <RichTextEditor.ToggleButton
           command="italic"
           aria-label={t("toolbar.italic")}
           tooltip={t("toolbar.italic")}
         >
-          <Icon aria-hidden="true" icon="gravity-ui:italic" />
+          <Icon aria-hidden="true" icon={italicIcon} />
         </RichTextEditor.ToggleButton>
       </RichTextEditor.ToolbarGroup>
       <RichTextEditor.ToolbarGroup

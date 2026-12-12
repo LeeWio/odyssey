@@ -1,5 +1,6 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
 import { Icon } from "@iconify/react";
 
 import { Card, Chip, Typography } from "@heroui/react";
@@ -49,7 +50,7 @@ export function ColumnCard({ column }: { column: ColumnResponse }) {
             {t("curatedPath")}
           </Typography>
           <Icon
-            icon="gravity-ui:arrow-right"
+            icon={arrowRightIcon}
             aria-hidden="true"
             className="text-muted size-4 transition-transform duration-200 group-hover:translate-x-1"
           />

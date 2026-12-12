@@ -1,5 +1,6 @@
 "use client";
 
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import { Icon } from "@iconify/react";
 
 import { Button, Chip, Typography } from "@heroui/react";
@@ -40,7 +41,7 @@ export function DetailPanel({ activeStar, onClose }: DetailPanelProps) {
             aria-label="Close star details"
             onPress={onClose}
           >
-            <Icon icon="gravity-ui:xmark" aria-hidden="true" />
+            <Icon icon={xmarkIcon} aria-hidden="true" />
           </Button>
         </div>
         <div className="mt-4">

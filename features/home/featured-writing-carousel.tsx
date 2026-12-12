@@ -1,5 +1,7 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
+import calendarIcon from "@iconify-icons/gravity-ui/calendar";
 import { Icon } from "@iconify/react";
 import { Carousel } from "@heroui-pro/react/carousel";
 import { Card, Chip, Link } from "@heroui/react";
@@ -56,7 +58,7 @@ function FeaturedArticle({
               {category}
             </Chip>
             <Chip size="sm" variant="soft">
-              <Icon icon="gravity-ui:calendar" aria-hidden="true" className="size-3" />
+              <Icon icon={calendarIcon} aria-hidden="true" className="size-3" />
               {formatDate(publishedAt, locale, t("writing.recently"))}
             </Chip>
           </div>
@@ -71,7 +73,7 @@ function FeaturedArticle({
           <Link href={`/single/${slug}`} className="text-sm no-underline">
             {t("writing.readEssay")}
             <Link.Icon aria-hidden="true">
-              <Icon icon="gravity-ui:arrow-up-right" />
+              <Icon icon={arrowUpRightIcon} />
             </Link.Icon>
           </Link>
         </Card.Footer>

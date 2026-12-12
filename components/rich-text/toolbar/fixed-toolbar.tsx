@@ -4,7 +4,13 @@ import { useState } from "react";
 import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { ArrowUturnCcwLeft, ArrowUturnCwRight, Bold, Italic, Ellipsis } from "@gravity-ui/icons";
+import {
+  ArrowUturnCcwLeft,
+  ArrowUturnCwRight,
+  Bold,
+  Italic,
+  Ellipsis,
+} from "@/components/icons/gravity";
 import { LinkPopover } from "../extensions/link/menu/link-popover";
 import { BlockTypeSelector } from "./block-type-selector";
 import { FindReplacePopover } from "../extensions/find-and-replace/components/find-replace-popover";

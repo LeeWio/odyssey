@@ -1,5 +1,7 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import rotateCwIcon from "@iconify-icons/lucide/rotate-cw";
 import { Section } from "@/components/layout/section";
 import {
   HOME_SECTION_CONTENT,
@@ -85,7 +87,7 @@ function FriendCard({ link }: { link: FriendLinkResponse }) {
             </span>
             <Icon
               aria-hidden="true"
-              icon="lucide:arrow-up-right"
+              icon={arrowUpRightIcon}
               className="text-muted group-hover:text-foreground group-focus-visible:text-foreground size-4 shrink-0"
             />
           </Card.Footer>
@@ -171,7 +173,7 @@ export function FriendLinksShowcase() {
               {t("links.unavailable")}
             </p>
             <Button isPending={isFetching} size="sm" variant="ghost" onPress={() => void refetch()}>
-              <Icon aria-hidden="true" icon="lucide:rotate-cw" />
+              <Icon aria-hidden="true" icon={rotateCwIcon} />
               {t("links.retry")}
             </Button>
           </div>

@@ -1,5 +1,9 @@
 "use client";
 
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
+import circleLinkIcon from "@iconify-icons/gravity-ui/circle-link";
+import paperPlaneIcon from "@iconify-icons/gravity-ui/paper-plane";
 import { createPageReveal } from "@/lib/motion";
 import { PageFrame } from "@/components/layout/page-frame";
 
@@ -125,7 +129,7 @@ function FriendLinkCard({ link }: { link: FriendLinkResponse }) {
             </Typography>
           </div>
           <Icon
-            icon="gravity-ui:arrow-up-right"
+            icon={arrowUpRightIcon}
             aria-hidden="true"
             className="text-muted size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
@@ -299,14 +303,14 @@ export function FriendLinksPage({ compact = false }: FriendLinksPageProps) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:circle-link" aria-hidden="true" />
+                  <Icon icon={circleLinkIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("unavailable")}</EmptyState.Title>
                 <EmptyState.Description>{t("unavailableHint")}</EmptyState.Description>
               </EmptyState.Header>
               <EmptyState.Content>
                 <Button variant="outline" onPress={() => refetch()}>
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" />
                   {t("tryAgain")}
                 </Button>
               </EmptyState.Content>
@@ -317,7 +321,7 @@ export function FriendLinksPage({ compact = false }: FriendLinksPageProps) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:circle-link" aria-hidden="true" />
+                  <Icon icon={circleLinkIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("empty")}</EmptyState.Title>
                 <EmptyState.Description>{t("emptyHint")}</EmptyState.Description>
@@ -329,7 +333,7 @@ export function FriendLinksPage({ compact = false }: FriendLinksPageProps) {
             <EmptyState>
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:circle-link" aria-hidden="true" />
+                  <Icon icon={circleLinkIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("noMatches")}</EmptyState.Title>
                 <EmptyState.Description>{t("noMatchesHint")}</EmptyState.Description>
@@ -456,7 +460,7 @@ export function FriendLinksPage({ compact = false }: FriendLinksPageProps) {
                 </TextField>
 
                 <Button isPending={isApplying} type="submit">
-                  <Icon icon="gravity-ui:paper-plane" aria-hidden="true" className="size-4" />
+                  <Icon icon={paperPlaneIcon} aria-hidden="true" className="size-4" />
                   {t("submit")}
                 </Button>
               </Form>

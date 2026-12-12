@@ -1,3 +1,11 @@
+import bellRingIcon from "@iconify-icons/lucide/bell-ring";
+import fileTextIcon from "@iconify-icons/lucide/file-text";
+import flagIcon from "@iconify-icons/lucide/flag";
+import heartIcon from "@iconify-icons/lucide/heart";
+import heartPulseIcon from "@iconify-icons/lucide/heart-pulse";
+import linkIcon from "@iconify-icons/lucide/link";
+import messageSquareIcon from "@iconify-icons/lucide/message-square";
+import userPlusIcon from "@iconify-icons/lucide/user-plus";
 import { momentCommentHref, parseCommentAnchor } from "./comment-permalink";
 
 const READER_LINK_PREFIXES = ["/single/", "/moments", "/guestbook", "/notifications"];
@@ -38,29 +46,29 @@ export function getNotificationTypeLabel(type: string, fallback = "Update") {
 export function getNotificationIcon(type: string) {
   const normalizedType = type.toLowerCase();
 
-  if (normalizedType.includes("report")) return "lucide:flag";
+  if (normalizedType.includes("report")) return flagIcon;
   if (normalizedType.includes("friend_link") || normalizedType.includes("friend-link")) {
-    return "lucide:link";
+    return linkIcon;
   }
   if (normalizedType.includes("comment") || normalizedType.includes("reply")) {
-    return "lucide:message-square";
+    return messageSquareIcon;
   }
   if (normalizedType.includes("like") || normalizedType.includes("favorite")) {
-    return "lucide:heart";
+    return heartIcon;
   }
   if (normalizedType.includes("follow") || normalizedType.includes("category")) {
-    return "lucide:user-plus";
+    return userPlusIcon;
   }
   if (
     normalizedType.includes("publish") ||
     normalizedType.includes("scheduled") ||
     normalizedType.includes("archived")
   ) {
-    return "lucide:file-text";
+    return fileTextIcon;
   }
-  if (normalizedType.includes("health")) return "lucide:heart-pulse";
+  if (normalizedType.includes("health")) return heartPulseIcon;
 
-  return "lucide:bell-ring";
+  return bellRingIcon;
 }
 
 /**

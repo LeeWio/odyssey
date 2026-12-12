@@ -1,5 +1,8 @@
 "use client";
 
+import commentFillIcon from "@iconify-icons/gravity-ui/comment-fill";
+import heartFillIcon from "@iconify-icons/gravity-ui/heart-fill";
+import paperPlaneIcon from "@iconify-icons/gravity-ui/paper-plane";
 import dynamic from "next/dynamic";
 import { Button, Card, Form, Input, Link, TextField, Tooltip, toast } from "@heroui/react";
 import { useRouter } from "next/navigation";
@@ -125,7 +128,7 @@ export function ArticleEngagementCard({ post }: { post: ArticleEngagementCardPos
             variant="secondary"
             size="lg"
           >
-            <Icon icon="gravity-ui:heart-fill" aria-hidden="true" className="text-danger" />
+            <Icon icon={heartFillIcon} aria-hidden="true" className="text-danger" />
             <span className="tabular-nums">{likesCount.toLocaleString("en-US")}</span>
           </Button>
           <Button
@@ -134,7 +137,7 @@ export function ArticleEngagementCard({ post }: { post: ArticleEngagementCardPos
             variant="secondary"
             size="lg"
           >
-            <Icon icon="gravity-ui:comment-fill" aria-hidden="true" className="text-warning" />
+            <Icon icon={commentFillIcon} aria-hidden="true" className="text-warning" />
             <span className="tabular-nums">
               {(post.commentsCount ?? 0).toLocaleString("en-US")}
             </span>
@@ -178,7 +181,7 @@ export function ArticleEngagementCard({ post }: { post: ArticleEngagementCardPos
               isPending={isPublishingComment}
               type="submit"
             >
-              <Icon icon="gravity-ui:paper-plane" aria-hidden="true" />
+              <Icon icon={paperPlaneIcon} aria-hidden="true" />
             </Button>
             <Tooltip.Content>Post comment</Tooltip.Content>
           </Tooltip>

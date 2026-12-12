@@ -1,3 +1,7 @@
+import arrowUturnCwLeftIcon from "@iconify-icons/gravity-ui/arrow-uturn-cw-left";
+import globeIcon from "@iconify-icons/gravity-ui/globe";
+import textIcon from "@iconify-icons/gravity-ui/text";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import { Button, ButtonGroup, InputGroup, Label, TextField, toast } from "@heroui/react";
 import { CellSwitch } from "@heroui-pro/react";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
@@ -79,7 +83,7 @@ export const LinkMenuEdit: React.FC<LinkMenuEditProps> = ({ onCancel }) => {
         <Label>Display Text</Label>
         <InputGroup variant="secondary">
           <InputGroup.Prefix>
-            <Icon icon="gravity-ui:text" aria-hidden="true" />
+            <Icon icon={textIcon} aria-hidden="true" />
           </InputGroup.Prefix>
           <InputGroup.Input
             value={displayText}
@@ -93,7 +97,7 @@ export const LinkMenuEdit: React.FC<LinkMenuEditProps> = ({ onCancel }) => {
         <Label>Link URL</Label>
         <InputGroup variant="secondary">
           <InputGroup.Prefix>
-            <Icon icon="gravity-ui:globe" className="text-muted size-4" aria-hidden="true" />
+            <Icon icon={globeIcon} className="text-muted size-4" aria-hidden="true" />
           </InputGroup.Prefix>
           <InputGroup.Input
             autoFocus
@@ -117,7 +121,7 @@ export const LinkMenuEdit: React.FC<LinkMenuEditProps> = ({ onCancel }) => {
         </CellSwitch>
         <ButtonGroup variant="secondary">
           <Button isIconOnly onPress={onCancel} aria-label="Cancel">
-            <Icon icon="gravity-ui:xmark" aria-hidden="true" />
+            <Icon icon={xmarkIcon} aria-hidden="true" />
           </Button>
           <Button
             isIconOnly
@@ -126,7 +130,7 @@ export const LinkMenuEdit: React.FC<LinkMenuEditProps> = ({ onCancel }) => {
             aria-label="Save link"
           >
             <ButtonGroup.Separator />
-            <Icon icon="gravity-ui:arrow-uturn-cw-left" aria-hidden="true" />
+            <Icon icon={arrowUturnCwLeftIcon} aria-hidden="true" />
           </Button>
         </ButtonGroup>
       </RichTextEditor.LinkPopover.Actions>

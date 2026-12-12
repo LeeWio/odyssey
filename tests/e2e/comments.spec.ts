@@ -54,10 +54,12 @@ test("article comment sheet opens from the reader toolbar", { tag: "@smoke" }, a
   const sheet = page.getByRole("dialog", { name: /^Comments\b/ });
   await expect(sheet.getByRole("heading", { name: "Comments 1", exact: true })).toBeVisible();
   await expect(sheet.getByText(reply, { exact: true })).toBeVisible();
+  const overlay = page.locator('[data-slot="sheet-overlay"]');
+  await expect(overlay).not.toHaveAttribute("data-exiting", "true");
   const close = sheet.getByRole("button", { name: "Close", exact: true });
   await expect(close).toBeVisible();
   await close.click();
-  await expect(page.locator('[data-slot="sheet-overlay"]')).toHaveAttribute("data-exiting", "true");
+  await expect(overlay).toHaveAttribute("data-exiting", "true");
 });
 
 async function swipe(input: CDPSession, x: number, fromY: number, toY: number) {
@@ -219,6 +221,7 @@ test("inserts an emoji from the toolbar and colon picker inside the Moment comme
   await emojiSearch.fill("grinning face");
   await page.getByRole("option", { name: "😀", exact: true }).click();
   await expect(editor).toHaveText("😀");
+  await expect(emojiSearch).toBeHidden();
   await expect(editor).toBeFocused();
 
   await editor.press("End");

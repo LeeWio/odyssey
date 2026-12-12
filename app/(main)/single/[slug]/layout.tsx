@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { RouteMessages } from "@/components/providers/route-messages";
 import { siteConfig } from "@/config/site";
 import { getPublicArticle } from "@/lib/features/post/server";
 
@@ -47,5 +48,5 @@ export async function generateMetadata({
 }
 
 export default function ArticleLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <RouteMessages namespaces={["Library"]}>{children}</RouteMessages>;
 }

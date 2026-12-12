@@ -1,6 +1,6 @@
 "use client";
 
-import { NumberValue } from "@heroui-pro/react";
+import { NumberValue } from "@heroui-pro/react/number-value";
 import { Chip, Link, Separator, Skeleton, Typography } from "@heroui/react";
 import bookOpen from "@iconify-icons/fluent-color/book-open-24";
 import chat from "@iconify-icons/fluent-color/chat-24";

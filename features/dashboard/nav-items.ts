@@ -26,7 +26,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 
 export type NavItem = {
   readonly href: string;

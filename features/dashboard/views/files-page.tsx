@@ -1,5 +1,9 @@
 "use client";
 
+import arrowUpRightFromSquareIcon from "@iconify-icons/gravity-ui/arrow-up-right-from-square";
+import copyIcon from "@iconify-icons/gravity-ui/copy";
+import fileIcon from "@iconify-icons/gravity-ui/file";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import {
   AlertDialog,
   Button,
@@ -241,7 +245,7 @@ export function FilesPage() {
           <ul className="divide-border border-border divide-y rounded-xl border">
             {result.list.map((file) => (
               <li key={file.fileName} className="flex items-center gap-3 p-3">
-                <Icon icon="gravity-ui:file" className="text-muted size-5 shrink-0" aria-hidden />
+                <Icon icon={fileIcon} className="text-muted size-5 shrink-0" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium" title={file.originalName}>
                     {file.originalName}
@@ -259,7 +263,7 @@ export function FilesPage() {
                       aria-label={t("files.copyFor", { name: file.originalName })}
                       onPress={() => clipboard.copy(file.fileUrl)}
                     >
-                      <Icon icon="gravity-ui:copy" aria-hidden />
+                      <Icon icon={copyIcon} aria-hidden />
                     </Button>
                     <Tooltip.Content>{t("files.copyLink")}</Tooltip.Content>
                   </Tooltip>
@@ -271,7 +275,7 @@ export function FilesPage() {
                       aria-label={t("files.previewFor", { name: file.originalName })}
                       onPress={() => window.open(file.fileUrl, "_blank", "noopener,noreferrer")}
                     >
-                      <Icon icon="gravity-ui:arrow-up-right-from-square" aria-hidden />
+                      <Icon icon={arrowUpRightFromSquareIcon} aria-hidden />
                     </Button>
                     <Tooltip.Content>{t("files.openNewTab")}</Tooltip.Content>
                   </Tooltip>
@@ -283,7 +287,7 @@ export function FilesPage() {
                       aria-label={t("files.deleteFor", { name: file.originalName })}
                       onPress={() => setFileToDelete(file)}
                     >
-                      <Icon icon="gravity-ui:trash-bin" aria-hidden />
+                      <Icon icon={trashBinIcon} aria-hidden />
                     </Button>
                     <Tooltip.Content>{t("files.deleteAsset")}</Tooltip.Content>
                   </Tooltip>

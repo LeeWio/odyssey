@@ -17,7 +17,7 @@ import {
   Plus,
   Stopwatch,
   TrashBin,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import { Avatar, Button, Chip, Header, Label, ProgressBar, Skeleton, toast } from "@heroui/react";
 import {
   ContextMenu,

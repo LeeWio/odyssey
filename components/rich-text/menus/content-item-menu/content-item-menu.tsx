@@ -1,5 +1,21 @@
 "use client";
 
+import arrowDownIcon from "@iconify-icons/gravity-ui/arrow-down";
+import arrowUpIcon from "@iconify-icons/gravity-ui/arrow-up";
+import arrowUturnCwRightIcon from "@iconify-icons/gravity-ui/arrow-uturn-cw-right";
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
+import codeIcon from "@iconify-icons/gravity-ui/code";
+import copyIcon from "@iconify-icons/gravity-ui/copy";
+import copyPlusIcon from "@iconify-icons/gravity-ui/copy-plus";
+import gripIcon from "@iconify-icons/gravity-ui/grip";
+import heading1Icon from "@iconify-icons/gravity-ui/heading-1";
+import heading2Icon from "@iconify-icons/gravity-ui/heading-2";
+import heading3Icon from "@iconify-icons/gravity-ui/heading-3";
+import listOlIcon from "@iconify-icons/gravity-ui/list-ol";
+import listUlIcon from "@iconify-icons/gravity-ui/list-ul";
+import quoteOpenIcon from "@iconify-icons/gravity-ui/quote-open";
+import textIcon from "@iconify-icons/gravity-ui/text";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { useTranslations } from "next-intl";
 import { Button, Dropdown, Header, Label } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
@@ -211,7 +227,7 @@ export function ContentItemMenu() {
             variant="ghost"
             onPress={selectBlock}
           >
-            <Icon icon="gravity-ui:grip" aria-hidden="true" className="size-4" />
+            <Icon icon={gripIcon} aria-hidden="true" className="size-4" />
           </Button>
           <Dropdown.Popover placement="bottom start">
             <Dropdown.Menu aria-label={t("actions")} onAction={(key) => runAction(String(key))}>
@@ -220,7 +236,7 @@ export function ContentItemMenu() {
                 <Dropdown.Section>
                   <Header>{t("tasks")}</Header>
                   <Dropdown.Item id="task-toggle" textValue={t("toggle")}>
-                    <Icon icon="gravity-ui:circle-check" className="text-muted size-4 shrink-0" />
+                    <Icon icon={circleCheckIcon} className="text-muted size-4 shrink-0" />
                     <Label>{t("toggle")}</Label>
                   </Dropdown.Item>
                 </Dropdown.Section>
@@ -234,7 +250,7 @@ export function ContentItemMenu() {
                   isDisabled={!siblingAvailability.canMoveUp}
                   textValue={t("up")}
                 >
-                  <Icon icon="gravity-ui:arrow-up" aria-hidden="true" className="size-4" />
+                  <Icon icon={arrowUpIcon} aria-hidden="true" className="size-4" />
                   <Label>{t("up")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item
@@ -242,14 +258,14 @@ export function ContentItemMenu() {
                   isDisabled={!siblingAvailability.canMoveDown}
                   textValue={t("down")}
                 >
-                  <Icon icon="gravity-ui:arrow-down" aria-hidden="true" className="size-4" />
+                  <Icon icon={arrowDownIcon} aria-hidden="true" className="size-4" />
                   <Label>{t("down")}</Label>
                 </Dropdown.Item>
 
                 {activeBlock?.node.isTextblock && (
                   <Dropdown.SubmenuTrigger>
                     <Dropdown.Item id="turn-into" textValue={t("turn")}>
-                      <Icon icon="gravity-ui:arrow-loop-right" className="size-4 shrink-0" />
+                      <Icon icon={arrowUturnCwRightIcon} className="size-4 shrink-0" />
                       <Label>{t("turn")}</Label>
                       <Dropdown.SubmenuIndicator />
                     </Dropdown.Item>
@@ -259,53 +275,35 @@ export function ContentItemMenu() {
                         onAction={(key) => handleTurnInto(String(key))}
                       >
                         <Dropdown.Item id="paragraph" textValue={names("paragraph")}>
-                          <Icon icon="gravity-ui:text" className="text-muted size-4 shrink-0" />
+                          <Icon icon={textIcon} className="text-muted size-4 shrink-0" />
                           <Label>{names("paragraph")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="heading-1" textValue={names("heading-1")}>
-                          <Icon
-                            icon="gravity-ui:heading-1"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={heading1Icon} className="text-muted size-4 shrink-0" />
                           <Label>{names("heading-1")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="heading-2" textValue={names("heading-2")}>
-                          <Icon
-                            icon="gravity-ui:heading-2"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={heading2Icon} className="text-muted size-4 shrink-0" />
                           <Label>{names("heading-2")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="heading-3" textValue={names("heading-3")}>
-                          <Icon
-                            icon="gravity-ui:heading-3"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={heading3Icon} className="text-muted size-4 shrink-0" />
                           <Label>{names("heading-3")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="bullet-list" textValue={names("bullet-list")}>
-                          <Icon
-                            icon="gravity-ui:list-bullet"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={listUlIcon} className="text-muted size-4 shrink-0" />
                           <Label>{names("bullet-list")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="ordered-list" textValue={names("ordered-list")}>
-                          <Icon
-                            icon="gravity-ui:list-ordered"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={listOlIcon} className="text-muted size-4 shrink-0" />
                           <Label>{names("ordered-list")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="blockquote" textValue={names("blockquote")}>
-                          <Icon
-                            icon="gravity-ui:quote-open"
-                            className="text-muted size-4 shrink-0"
-                          />
+                          <Icon icon={quoteOpenIcon} className="text-muted size-4 shrink-0" />
                           <Label>{names("blockquote")}</Label>
                         </Dropdown.Item>
                         <Dropdown.Item id="code-block" textValue={names("code-block")}>
-                          <Icon icon="gravity-ui:code" className="text-muted size-4 shrink-0" />
+                          <Icon icon={codeIcon} className="text-muted size-4 shrink-0" />
                           <Label>{names("code-block")}</Label>
                         </Dropdown.Item>
                       </Dropdown.Menu>
@@ -314,7 +312,7 @@ export function ContentItemMenu() {
                 )}
 
                 <Dropdown.Item id="copy" textValue={t("copyBlock")}>
-                  <Icon icon="gravity-ui:copy" aria-hidden="true" className="size-4" />
+                  <Icon icon={copyIcon} aria-hidden="true" className="size-4" />
                   <Label>{t("copy")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item
@@ -322,11 +320,11 @@ export function ContentItemMenu() {
                   isDisabled={!actions.canDuplicate}
                   textValue={t("duplicateBlock")}
                 >
-                  <Icon icon="gravity-ui:copy-plus" aria-hidden="true" className="size-4" />
+                  <Icon icon={copyPlusIcon} aria-hidden="true" className="size-4" />
                   <Label>{t("duplicate")}</Label>
                 </Dropdown.Item>
                 <Dropdown.Item id="delete" textValue={t("deleteBlock")} variant="danger">
-                  <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+                  <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
                   <Label>{t("delete")}</Label>
                 </Dropdown.Item>
               </Dropdown.Section>

@@ -31,7 +31,7 @@ import {
   TextAlignLeft,
   TextAlignRight,
   TrashBin,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { isNodeSelection } from "@tiptap/core";
 import NextImage from "next/image";

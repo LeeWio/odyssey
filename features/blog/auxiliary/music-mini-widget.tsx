@@ -1,5 +1,8 @@
 "use client";
 
+import musicNoteBoldIcon from "@iconify-icons/solar/music-note-bold";
+import pauseBoldIcon from "@iconify-icons/solar/pause-bold";
+import playBoldIcon from "@iconify-icons/solar/play-bold";
 import { Button, Card, Typography, cn } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import type { Transition } from "motion/react";
@@ -66,7 +69,7 @@ export function MusicMiniWidget({
           }
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <Icon icon="solar:music-note-bold" className="text-muted/80 size-5" />
+          <Icon icon={musicNoteBoldIcon} className="text-muted/80 size-5" />
         </motion.div>
       </Card.Header>
 
@@ -101,10 +104,7 @@ export function MusicMiniWidget({
               transition={{ duration: 0.16, ease: "easeOut" }}
               className="flex items-center"
             >
-              <Icon
-                icon={isPlaying ? "solar:pause-bold" : "solar:play-bold"}
-                className="size-4 shrink-0"
-              />
+              <Icon icon={isPlaying ? pauseBoldIcon : playBoldIcon} className="size-4 shrink-0" />
             </motion.span>
           </AnimatePresence>
 
