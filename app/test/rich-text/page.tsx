@@ -32,6 +32,8 @@ export default async function RichTextTestPage({
       callouts={params.preview === "callouts"}
       highlightedCode={params.preview === "highlighted-code"}
       codeMorph={params.preview === "code-morph"}
+      lifecycle={params.preview === "lifecycle"}
+      revision={params.preview === "revision"}
       postId={
         params.postId === "new"
           ? "new"
