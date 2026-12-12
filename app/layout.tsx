@@ -5,6 +5,7 @@ import Script from "next/script";
 import {
   fontBrutalismBody,
   fontBrutalismDisplay,
+  fontComicSans,
   fontDisplay,
   fontMono,
   fontSans,
@@ -67,6 +68,7 @@ export default async function RootLayout({
         fontDisplay.variable,
         fontBrutalismBody.variable,
         fontBrutalismDisplay.variable,
+        fontComicSans.variable,
         initialTheme.selector,
         initialTheme.resolvedMode,
         "h-full antialiased"
