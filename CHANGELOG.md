@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.293.0](https://github.com/LeeWio/odyssey/compare/v1.292.0...v1.293.0) (2026-12-12)
+
+
+### Features
+
+* **fonts:** bundle Comic Sans MS for rich text ([#329](https://github.com/LeeWio/odyssey/issues/329)) ([3d9aa70](https://github.com/LeeWio/odyssey/commit/3d9aa70408520fb19cd629cd2ae38df3db3e7846))
+
 ## [1.292.0](https://github.com/LeeWio/odyssey/compare/v1.291.0...v1.292.0) (2026-12-11)
 
 
