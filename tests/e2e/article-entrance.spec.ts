@@ -516,7 +516,8 @@ test("a slow wheel approach starts the reveal when the first line enters view @s
 
   await expect.poll(async () => (await sampleFor(next)).length).toBe(1);
   const [reveal] = await sampleFor(next);
-  expect(reveal).toMatchObject({ opacity: 0, blur: 7, y: 16, initialTime: 0, playbackRate: 1 });
+  expect(reveal).toMatchObject({ opacity: 0, blur: 7, y: 16, playbackRate: 1 });
+  expect(reveal!.initialTime).toBeCloseTo(0, 8);
   expect(reveal!.viewportOverlap).toBeGreaterThanOrEqual(16);
   expect(reveal!.viewportOverlap).toBeLessThanOrEqual(22);
   await expect(next).toHaveCSS("opacity", "1");

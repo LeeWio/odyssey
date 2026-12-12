@@ -141,6 +141,7 @@
     "searchArticles": "搜索文章",
     "searchPlaceholder": "搜索文章与笔记",
     "clearSearch": "清除搜索",
+    "loadingTopics": "正在加载主题",
     "filterTopics": "按主题筛选文章",
     "allTopics": "全部主题",
     "featuredWriting": "精选文字",
