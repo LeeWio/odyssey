@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.294.0](https://github.com/LeeWio/odyssey/compare/v1.293.2...v1.294.0) (2026-12-12)
+
+
+### Features
+
+* **rich-text:** support controlled previews ([#336](https://github.com/LeeWio/odyssey/issues/336)) ([6a82f63](https://github.com/LeeWio/odyssey/commit/6a82f63829eaebccba1e4963fd40f06cf1b7c1cf))
+
 ## [1.293.2](https://github.com/LeeWio/odyssey/compare/v1.293.1...v1.293.2) (2026-12-12)
 
 
