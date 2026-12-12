@@ -7,9 +7,11 @@ import {
 import { Button } from "@heroui/react";
 import type { Editor, JSONContent } from "@tiptap/react";
 import { useMemo, useRef, useState } from "react";
+import type { OpenApiComponents } from "@/lib/features/openapi/openapi.generated";
 
 import { HIGHLIGHTED_CODE_BLOCK } from "@/components/rich-text/extensions/code-block/schema/code-block-schema";
 import { RichText } from "@/components/rich-text/rich-text";
+import { RevisionComparison } from "@/components/rich-text/revision-history-dialog";
 import { RichTextModalTestClient } from "./rich-text-modal-test-client";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "@/components/rich-text/testing/rich-text-document.fixture";
 import { RICH_TEXT_TABLE_FIXTURE } from "@/components/rich-text/testing/rich-text-table.fixture";
@@ -211,6 +213,88 @@ const CALLOUT_DOCUMENT: JSONContent = {
   ],
 };
 
+const LIFECYCLE_DOCUMENTS = {
+  first: {
+    type: "doc",
+    content: [
+      {
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: "春日徒步计划" }],
+      },
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "text",
+            text: "沿着溪谷向北走，午后在林线下休息。这个文档来自受控 value。",
+          },
+        ],
+      },
+    ],
+  } satisfies JSONContent,
+  second: {
+    type: "doc",
+    content: [
+      {
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: "秋夜写作提纲" }],
+      },
+      {
+        type: "bulletList",
+        content: [
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "先写场景，再写人物的动作。" }],
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "最后留下一个可以回看的问题。" }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  } satisfies JSONContent,
+};
+
+const REVISION_PREVIEW_DIFF: OpenApiComponents["schemas"]["PostDiffResponse"] = {
+  title: { changed: true, original: "春日徒步计划", revised: "秋夜写作提纲", diffHtml: "" },
+  summary: { changed: false, original: "", revised: "", diffHtml: "" },
+  content: {
+    changed: true,
+    original: JSON.stringify({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "上一版正文" }] }],
+    }),
+    revised: JSON.stringify({
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "当前版本" }],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "正文会以阅读模式呈现，方便快速判断结构和内容变化。" }],
+        },
+      ],
+    }),
+    diffHtml: "",
+  },
+};
+
 const OUTLINE_DOCUMENT: JSONContent = {
   type: "doc",
   content: Array.from({ length: 6 }, (_, section) => [
@@ -238,6 +322,8 @@ export default function RichTextTestClient({
   callouts = false,
   highlightedCode = false,
   codeMorph = false,
+  lifecycle = false,
+  revision = false,
   postId,
 }: {
   table?: boolean;
@@ -251,6 +337,8 @@ export default function RichTextTestClient({
   callouts?: boolean;
   highlightedCode?: boolean;
   codeMorph?: boolean;
+  lifecycle?: boolean;
+  revision?: boolean;
   postId?: string;
 }) {
   let draftId = TEST_DRAFT_ID;
@@ -315,6 +403,9 @@ export default function RichTextTestClient({
     });
     setStatus("Draft restored");
   };
+
+  if (lifecycle) return <LifecyclePreview />;
+  if (revision) return <RevisionPreview />;
 
   if (multiple) {
     return (
@@ -435,6 +526,71 @@ export default function RichTextTestClient({
             }}
           />
         )}
+      </section>
+    </main>
+  );
+}
+
+function LifecyclePreview() {
+  const [value, setValue] = useState<JSONContent>(LIFECYCLE_DOCUMENTS.first);
+  const [activeDocument, setActiveDocument] = useState<"first" | "second">("first");
+  const [lastChange, setLastChange] = useState("等待正文变化");
+
+  return (
+    <main className="bg-background text-foreground mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            data-testid="lifecycle-first"
+            variant={activeDocument === "first" ? "secondary" : "tertiary"}
+            onPress={() => {
+              setActiveDocument("first");
+              setValue(LIFECYCLE_DOCUMENTS.first);
+              setLastChange("已切换到春日徒步计划");
+            }}
+          >
+            春日徒步计划
+          </Button>
+          <Button
+            data-testid="lifecycle-second"
+            variant={activeDocument === "second" ? "secondary" : "tertiary"}
+            onPress={() => {
+              setActiveDocument("second");
+              setValue(LIFECYCLE_DOCUMENTS.second);
+              setLastChange("已切换到秋夜写作提纲");
+            }}
+          >
+            秋夜写作提纲
+          </Button>
+        </div>
+        <p className="text-muted text-sm" data-testid="lifecycle-status" aria-live="polite">
+          {lastChange}
+        </p>
+      </header>
+      <section className="border-separator min-h-[70vh] overflow-hidden rounded-2xl border">
+        <RichText
+          value={value}
+          onValueChange={(nextValue, details) => {
+            setValue(nextValue);
+            setLastChange(`已同步 ${details.characterCount} 个字符`);
+          }}
+        />
+      </section>
+    </main>
+  );
+}
+
+function RevisionPreview() {
+  return (
+    <main className="bg-background text-foreground mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-foreground text-xl font-semibold">Version comparison</h1>
+        <p className="text-muted text-sm">
+          正文版本会以阅读模式并排呈现，源 JSON 只在内容无法解析时作为回退。
+        </p>
+      </header>
+      <section aria-label="Version comparison" className="border-separator rounded-2xl border p-4">
+        <RevisionComparison diff={REVISION_PREVIEW_DIFF} baseVersion={2} targetVersion={3} />
       </section>
     </main>
   );
