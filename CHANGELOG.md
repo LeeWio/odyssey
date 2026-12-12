@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.293.2](https://github.com/LeeWio/odyssey/compare/v1.293.1...v1.293.2) (2026-12-12)
+
+
+### Performance Improvements
+
+* **web:** reduce public route startup work and migrate icons ([#333](https://github.com/LeeWio/odyssey/issues/333)) ([2567bba](https://github.com/LeeWio/odyssey/commit/2567bba926649db9d258cd3996a377bdf8414df5))
+
 ## [1.293.1](https://github.com/LeeWio/odyssey/compare/v1.293.0...v1.293.1) (2026-12-12)
 
 
