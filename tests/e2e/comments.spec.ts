@@ -56,6 +56,7 @@ test("article comment sheet opens from the reader toolbar", { tag: "@smoke" }, a
   await expect(sheet.getByText(reply, { exact: true })).toBeVisible();
   const overlay = page.locator('[data-slot="sheet-overlay"]');
   await expect(overlay).not.toHaveAttribute("data-exiting", "true");
+  await expect(overlay).not.toHaveAttribute("data-entering", "true");
   const close = sheet.getByRole("button", { name: "Close", exact: true });
   await expect(close).toBeVisible();
   await close.click();
