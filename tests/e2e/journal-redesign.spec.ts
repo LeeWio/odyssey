@@ -42,6 +42,14 @@ test.beforeEach(async ({ page }) => {
         trending: [story(1), story(2)],
         mostRead: [story(3)],
       };
+    } else if (url.pathname.endsWith("/posts/featured")) {
+      data = {
+        list: [story(21), story(22)],
+        total: 2,
+        page: 0,
+        size: 8,
+        totalPages: 1,
+      };
     } else if (url.pathname.endsWith("/posts/digest") && url.searchParams.get("size") === "2") {
       const id = Number(url.searchParams.get("categoryId"));
       data = {
@@ -183,6 +191,31 @@ test("search prioritizes results and reset restores the topic library", async ({
   await page.getByRole("button", { name: messages.Journal.previous, exact: true }).click();
   await expect(page).toHaveURL(/\/single$/);
   await expect(topicGrid(page)).toBeVisible();
+});
+
+test("defers featured stories until the lower journal content approaches the viewport", async ({
+  page,
+}) => {
+  const featuredRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/posts/featured")) featuredRequests.push(url.toString());
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/single");
+  await expect(page.getByTestId("journal-latest-list").getByRole("article")).toHaveCount(12);
+  expect(featuredRequests).toEqual([]);
+
+  await page
+    .getByRole("navigation", { name: messages.Journal.browseArchive })
+    .scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => featuredRequests.length, {
+      message: "featured stories should load near the footer",
+    })
+    .toBe(1);
+  expect(new URL(featuredRequests[0]!).search).toBe("?page=0&size=8");
 });
 
 test("topic and article text remain readable in every theme and authored thumbnails retain their dimensions", async ({
