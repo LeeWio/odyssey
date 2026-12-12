@@ -12,10 +12,13 @@ import {
   Spinner,
   toast,
 } from "@heroui/react";
+import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { Icon } from "@iconify/react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
+import { createReaderExtensionKit } from "./extensions/extension-kit";
+import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
 import {
   useGetPostRevisionsQuery,
   useRevertPostRevisionMutation,
@@ -24,6 +27,7 @@ import {
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { useCompareRevisionsQuery } from "@/lib/features/openapi/openapi-api";
 import type { OpenApiComponents } from "@/lib/features/openapi/openapi.generated";
+import { normalizeRichTextDocument, parseJSONContent } from "./utils/document-normalizer";
 
 interface RevisionHistoryDialogProps {
   postId: number;
@@ -59,7 +63,42 @@ function formatBodySource(value: string) {
   return value;
 }
 
-function RevisionComparison({
+function RevisionContentPreview({ value }: { value: string }) {
+  const document = useMemo(() => {
+    const parsed = parseJSONContent(value);
+    return parsed ? normalizeRichTextDocument(parsed) : null;
+  }, [value]);
+  const extensions = useMemo(() => createReaderExtensionKit(), []);
+
+  if (!document) {
+    return (
+      <pre className="text-foreground max-h-80 overflow-y-auto font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
+        {formatBodySource(value)}
+      </pre>
+    );
+  }
+
+  return (
+    <RichTextEditor
+      aria-label="Version content preview"
+      className="min-w-0"
+      defaultValue={document}
+      extensions={extensions}
+      isReadOnly
+      editorOptions={{
+        editorProps: {
+          attributes: { class: RICH_TEXT_PROSE_CLASS_NAME },
+        },
+      }}
+    >
+      <RichTextEditor.Shell className="border-none bg-transparent shadow-none">
+        <RichTextEditor.Content className="max-h-80 overflow-y-auto px-0 py-0" />
+      </RichTextEditor.Shell>
+    </RichTextEditor>
+  );
+}
+
+export function RevisionComparison({
   diff,
   baseVersion,
   targetVersion,
@@ -91,9 +130,13 @@ function RevisionComparison({
                 <div key={title} className="border-separator min-w-0 rounded-xl border p-3">
                   <h4 className="text-muted mb-2 text-xs font-medium">{title}</h4>
                   {value ? (
-                    <pre className="text-foreground font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
-                      {key === "content" ? formatBodySource(value) : value}
-                    </pre>
+                    key === "content" ? (
+                      <RevisionContentPreview value={value} />
+                    ) : (
+                      <pre className="text-foreground font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
+                        {value}
+                      </pre>
+                    )
                   ) : (
                     <p className="text-muted text-xs">Empty</p>
                   )}
