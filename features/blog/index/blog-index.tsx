@@ -204,7 +204,7 @@ export function BlogIndex({
   const facetsQuery = useRetrieveFacetsQuery();
   const featuredQuery = useGetFeaturedPostsQuery(
     { page: 0, size: 8 },
-    { skip: hasArchiveFilters || hasInitialFeatured || (latestPage > 0 && !isDiscoveryNear) }
+    { skip: hasArchiveFilters || hasInitialFeatured || !isDiscoveryNear }
   );
   const latestQuery = useGetPublicPostDigestsQuery(query, {
     skip: isDebouncingSearch || hasInitialLatest,

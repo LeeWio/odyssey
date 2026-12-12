@@ -179,6 +179,7 @@ Client Component 只包住需要 state、effect、浏览器 API、事件和动�
 - 非核心字体关闭全局 preload，避免 Mono、Display 和 Brutalism 字体在公共首屏抢占请求。
 - `/chronicle` 的 featured 和 recent 首屏数据改为服务端提供，客户端跳过重复第一页请求。
 - `/chronicle` 的 Explore、Orbit、Columns 和 Archive 面板改为按 Tab 动态拆包，首屏只加载当前 Featured 面板所需代码；HeroUI Tabs 仍负责 inactive panel 的惰性挂载。
+- `/single` 的 featured 推荐区位于首屏下方，不再随服务端首屏 payload 获取；页面接近该区域时才请求推荐数据，保留原有推荐内容和交互。
 
 ### PERF-002：公开阅读关键路径
 
@@ -216,6 +217,14 @@ Client Component 只包住需要 state、effect、浏览器 API、事件和动�
 本地验收：`bun run preflight`（455 条单测通过）、生产构建、OpenAPI 覆盖检查和受影响浏览器场景通过；后台及 820 px 图片场景重复复测通过。状态：就绪提交审查；线上发布需通过独立审查和现有 CI。
 
 PR #92 首轮 CI 发现两处问题：归档页改用显式路由参数类型，避免干净检出依赖 Next.js 生成文件；测速代理只接收公共 API 的 GET，并使用固定的 Docker 后端地址，不跟随重定向。
+
+### PERF-003：延迟归档页底部推荐
+
+需求：减少公开 journal 首屏的服务端请求和 RSC payload，避免底部推荐内容参与首屏数据准备。
+
+实现：`/single` 以 `featuredSize: 0` 请求首屏数据，客户端只有在推荐区接近视口时才启用 featured 查询。推荐区仍复用原有 RTK Query 缓存和渲染逻辑，分页与筛选行为不变。
+
+复测：同一台机器、同一 Docker 后端、Next.js 16.4.6 生产构建、390 × 844、2 倍 CPU 限速、各 3 次。基线使用合并前的 `2256dc29`，候选使用相同提交加本改动。首屏 HTML 为 222,887 → 211,514 bytes，服务端公开 API 为 6 → 5 个，解码后 JS 为 1,746,746 → 1,746,741 bytes。LCP 中位数为 176 → 180 ms，CLS 中位数为 0.0068 → 0.0077，未观察到回归。滚动到底部后浏览器请求 `/api/v1/public/blog/posts/featured?page=0&size=8`，确认推荐仍按需加载。
 
 ## 专题衡量维度
 

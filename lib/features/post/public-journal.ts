@@ -34,7 +34,7 @@ export async function getPublicJournalInitialData({
   query?: ReturnType<typeof parseJournalQuery>;
 } = {}): Promise<PublicJournalInitialData> {
   const [featured, latest] = await Promise.all([
-    query && (query.keyword || query.categoryId || query.page > 0)
+    featuredSize <= 0 || (query && (query.keyword || query.categoryId || query.page > 0))
       ? null
       : readPage(
           appendApiParams("/api/v1/public/blog/posts/featured", { page: 0, size: featuredSize }),
