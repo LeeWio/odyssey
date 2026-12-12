@@ -67,3 +67,34 @@ export const fontBrutalismDisplay = localFont({
   preload: false,
   variable: "--font-brutalism-display",
 });
+
+/** Comic Sans is available to rich-text font-family marks without changing the default body face. */
+export const fontComicSans = localFont({
+  src: [
+    {
+      path: "../fonts/Comic_Sans_MS/ComicSansMS-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Comic_Sans_MS/ComicSansMS-Italic.ttf",
+      weight: "400",
+      style: "italic",
+    },
+    {
+      path: "../fonts/Comic_Sans_MS/ComicSansMS-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Comic_Sans_MS/ComicSansMS-BoldItalic.ttf",
+      weight: "700",
+      style: "italic",
+    },
+  ],
+  adjustFontFallback: false,
+  declarations: [{ prop: "font-family", value: "Comic Sans MS" }],
+  display: "swap",
+  preload: false,
+  variable: "--font-comic-sans",
+});
