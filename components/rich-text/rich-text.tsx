@@ -1,6 +1,9 @@
 "use client";
 
-import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
+import {
+  RichTextEditor,
+  type RichTextEditorValueChangeDetails,
+} from "@heroui-pro/react/rich-text-editor";
 import type { Editor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
@@ -34,20 +37,26 @@ import { clearMediaUploads } from "./extensions/media";
 import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
 
 export interface RichTextProps {
+  /** Initial JSON document for uncontrolled editors. */
   content?: JSONContent;
+  /** Controlled JSON document. When provided, it takes precedence over content. */
+  value?: JSONContent;
   isDisabled?: boolean;
   onContentError?: (error: Error) => void;
   onReady?: (editor: Editor) => void;
   onUpdate?: (editor: Editor) => void;
+  onValueChange?: (value: JSONContent, details: RichTextEditorValueChangeDetails) => void;
   showTableOfContents?: boolean;
 }
 
 export function RichText({
   content,
+  value,
   isDisabled = false,
   onContentError,
   onReady,
   onUpdate,
+  onValueChange,
   showTableOfContents = false,
 }: RichTextProps) {
   const { initialValue, isReadOnly } = useAppSelector(selectRichTextState);
@@ -55,16 +64,23 @@ export function RichText({
   // Fresh extension instances per editor mount — do not share configured extensions.
   const extensions = useMemo(() => createExtensionKit(), []);
 
+  const normalizedValue = useMemo(
+    () => (value ? normalizeRichTextDocument(value) : undefined),
+    [value]
+  );
   const defaultValue = useMemo(() => {
-    const value = content || initialValue;
-    return value ? normalizeRichTextDocument(value) : undefined;
-  }, [content, initialValue]);
+    if (value !== undefined) return undefined;
+    const initialDocument = content ?? initialValue;
+    return initialDocument ? normalizeRichTextDocument(initialDocument) : undefined;
+  }, [content, initialValue, value]);
 
   return (
     <RichTextEditor
       aria-label={t("articleBody")}
       placeholder={t("bodyPlaceholder")}
       extensions={extensions}
+      value={normalizedValue}
+      onValueChange={onValueChange}
       editorOptions={{
         editorProps: {
           attributes: {
