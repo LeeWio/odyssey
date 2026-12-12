@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.293.1](https://github.com/LeeWio/odyssey/compare/v1.293.0...v1.293.1) (2026-12-12)
+
+
+### Performance Improvements
+
+* **journal:** defer featured recommendations ([#331](https://github.com/LeeWio/odyssey/issues/331)) ([6f2f643](https://github.com/LeeWio/odyssey/commit/6f2f64354febaedbc09b55b68e404effe6dc5d5d))
+
 ## [1.293.0](https://github.com/LeeWio/odyssey/compare/v1.292.0...v1.293.0) (2026-12-12)
 
 
