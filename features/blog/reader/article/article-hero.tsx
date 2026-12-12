@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Clock } from "@gravity-ui/icons";
+import { Calendar, Clock } from "@/components/icons/gravity";
 import { Avatar, Chip, Link, Typography } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
 import {

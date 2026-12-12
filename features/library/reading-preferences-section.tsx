@@ -1,5 +1,6 @@
 "use client";
 
+import rotateCcwIcon from "@iconify-icons/lucide/rotate-ccw";
 import { Button, Card, Checkbox, Chip, ScrollShadow, Skeleton, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -77,7 +78,7 @@ export function ReadingPreferencesSection() {
             variant="secondary"
             onPress={handleClearHiddenRecommendations}
           >
-            <Icon aria-hidden="true" className="size-4" icon="lucide:rotate-ccw" />
+            <Icon aria-hidden="true" className="size-4" icon={rotateCcwIcon} />
             {t("restoreHidden", {
               count: preferences.data.hiddenPostCount.toLocaleString(locale),
             })}

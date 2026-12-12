@@ -141,7 +141,9 @@ async function sampleLayoutChange(page: Page, control: Locator) {
 }
 
 for (const mode of ["List", "Grid"] as const) {
-  test(`${mode} reveals initial and newly loaded cards in reading order`, async ({ page }) => {
+  test(`${mode} paints the leading card immediately and reveals the rest in reading order`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await prepare(page, "no-preference");
     await page.clock.install();
@@ -240,9 +242,12 @@ for (const mode of ["List", "Grid"] as const) {
         }
       }
       expect(samples.at(-1)?.cards.every((card) => card.opacity === 1 && card.y === 0)).toBe(true);
-      const finished = samples.find((frame) => frame.cards[0].opacity === 1)!.at;
-      expect(finished - starts[0]).toBeGreaterThan(250);
-      expect(finished - starts[0]).toBeLessThan(500);
+      expect(
+        samples.every(({ cards: [leading] }) => leading.opacity === 1 && leading.y === 0)
+      ).toBe(true);
+      const finished = samples.find((frame) => frame.cards[1].opacity === 1)!.at;
+      expect(finished - starts[1]).toBeGreaterThan(250);
+      expect(finished - starts[1]).toBeLessThan(500);
     };
     await assertSequence();
     await expect(feed.locator("[data-view]")).toHaveAttribute("data-view", mode.toLowerCase());

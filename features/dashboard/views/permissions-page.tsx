@@ -1,5 +1,9 @@
 "use client";
 
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
+import circleDashedIcon from "@iconify-icons/gravity-ui/circle-dashed";
+import personIcon from "@iconify-icons/gravity-ui/person";
+import slidersIcon from "@iconify-icons/gravity-ui/sliders";
 import {
   Accordion,
   Button,
@@ -122,7 +126,7 @@ export function PermissionsPage() {
         <Card className="shrink-0">
           <Card.Header className="border-separator items-start gap-1 border-b select-none">
             <Card.Title className="flex items-center gap-1.5 text-sm font-bold">
-              <Icon icon="gravity-ui:person" className="text-primary size-4" />
+              <Icon icon={personIcon} className="text-primary size-4" />
               安全角色 (Roles)
             </Card.Title>
             <Card.Description className="text-xs">选择角色并配置其专属权限</Card.Description>
@@ -161,7 +165,7 @@ export function PermissionsPage() {
           <div className="bg-surface border-border/50 mb-4 flex items-center justify-between rounded-2xl border px-5 py-3 shadow-sm select-none">
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-1.5 text-sm font-bold">
-                <Icon icon="gravity-ui:sliders" className="text-primary size-4" />
+                <Icon icon={slidersIcon} className="text-primary size-4" />
                 权限绑定菜单数 (Menus & Actions)
               </div>
               {selectedRole && (
@@ -187,7 +191,7 @@ export function PermissionsPage() {
                   </>
                 ) : (
                   <>
-                    <Icon icon="gravity-ui:circle-check" className="size-4" />
+                    <Icon icon={circleCheckIcon} className="size-4" />
                     <span>保存权限配置</span>
                   </>
                 )}
@@ -204,7 +208,7 @@ export function PermissionsPage() {
 
             {menuTree.length === 0 ? (
               <div className="text-default-400 bg-surface border-border flex h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed p-6 text-center">
-                <Icon icon="gravity-ui:circle-dashed" className="text-accent size-8 animate-spin" />
+                <Icon icon={circleDashedIcon} className="text-accent size-8 animate-spin" />
                 <div className="flex flex-col gap-0.5">
                   <span className="text-foreground text-sm font-semibold">
                     系统当前未映射任何权限树节点

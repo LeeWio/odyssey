@@ -1,6 +1,6 @@
 "use client";
 
-import { Xmark } from "@gravity-ui/icons";
+import { Xmark } from "@/components/icons/gravity";
 import { useMounted } from "@mantine/hooks";
 import { Sheet } from "@heroui/react";
 import { useTranslations } from "next-intl";

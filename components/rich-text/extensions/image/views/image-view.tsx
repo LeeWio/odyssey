@@ -1,6 +1,6 @@
 "use client";
 
-import { Picture } from "@gravity-ui/icons";
+import { Picture } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { Button, Surface, Typography } from "@heroui/react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";

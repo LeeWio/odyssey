@@ -1,25 +1,42 @@
 "use client";
 
+import mapPinIcon from "@iconify-icons/gravity-ui/map-pin";
 import { createPageReveal } from "@/lib/motion";
 
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 
-import { EmptyState, Timeline } from "@heroui-pro/react";
-import { Button, Card, Chip, Surface, Tabs, Typography } from "@heroui/react";
+import { EmptyState } from "@heroui-pro/react/empty-state";
+import { Timeline } from "@heroui-pro/react/timeline";
+import { Button, Card, Chip, Skeleton, Surface, Tabs, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { motion } from "motion/react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
+import { DeferredContent } from "@/components/layout/deferred-content";
 import { PageFrame } from "@/components/layout/page-frame";
 import { useQueryState } from "@/lib/hooks/use-query-state";
-import { FootprintsMap } from "./footprints-map";
+import { FootprintsMapFrame } from "./footprints-map-frame";
 import {
   getFootprintMetaLabel,
   getFootprintYears,
   getSortedFootprints,
   type Footprint,
 } from "./footprints-data";
+
+const FootprintsMap = dynamic(
+  () => import("./footprints-map").then((module) => module.FootprintsMap),
+  { ssr: false, loading: MapPlaceholder }
+);
+
+function MapPlaceholder() {
+  return (
+    <FootprintsMapFrame compact={false}>
+      <Skeleton aria-hidden className="h-full w-full" />
+    </FootprintsMapFrame>
+  );
+}
 
 const ALL_YEARS = "all";
 
@@ -36,7 +53,7 @@ function FootprintDetail({ footprint }: { footprint: Footprint | null }) {
       <EmptyState className="min-h-56" size="lg">
         <EmptyState.Header>
           <EmptyState.Media variant="icon">
-            <Icon icon="gravity-ui:location-pin" aria-hidden="true" />
+            <Icon icon={mapPinIcon} aria-hidden="true" />
           </EmptyState.Media>
           <EmptyState.Title>{t("noPlaces")}</EmptyState.Title>
           <EmptyState.Description>{t("noPlacesHint")}</EmptyState.Description>
@@ -143,11 +160,13 @@ export function FootprintsPage() {
         </header>
 
         <div className="relative mt-8">
-          <FootprintsMap
-            footprints={visibleFootprints}
-            selectedId={activeId}
-            onSelect={selectFootprint}
-          />
+          <DeferredContent fallback={<MapPlaceholder />}>
+            <FootprintsMap
+              footprints={visibleFootprints}
+              selectedId={activeId}
+              onSelect={selectFootprint}
+            />
+          </DeferredContent>
           <div className="mt-4 lg:absolute lg:top-4 lg:right-4 lg:mt-0 lg:w-96">
             <FootprintDetail footprint={selectedFootprint} />
           </div>
@@ -214,7 +233,7 @@ export function FootprintsPage() {
                   return (
                     <Timeline.Item key={footprint.id} status={isActive ? "current" : "default"}>
                       <Timeline.Marker>
-                        <Icon icon="gravity-ui:location-pin" aria-hidden="true" />
+                        <Icon icon={mapPinIcon} aria-hidden="true" />
                       </Timeline.Marker>
                       <Timeline.Content>
                         <Button

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bold, Italic, Link as LinkIcon, ListUl } from "@gravity-ui/icons";
+import { Bold, Italic, Link as LinkIcon, ListUl } from "@/components/icons/gravity";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { JSONContent } from "@tiptap/core";
 import { useTranslations } from "next-intl";
@@ -85,7 +85,7 @@ export function CommentComposerEditor({
                     </RichTextEditor.LinkPopover.Actions>
                   </RichTextEditor.LinkPopover.Content>
                 </RichTextEditor.LinkPopover>
-                <EmojiToolbarPicker isIconOnly />
+                <EmojiToolbarPicker isIconOnly label={t("emoji")} />
               </RichTextEditor.ToolbarGroup>
             </RichTextEditor.Toolbar>
             <RichTextEditor.CharacterCount />

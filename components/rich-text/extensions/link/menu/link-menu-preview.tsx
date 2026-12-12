@@ -1,3 +1,5 @@
+import arrowUpRightFromSquareIcon from "@iconify-icons/gravity-ui/arrow-up-right-from-square";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Button, ButtonGroup, Tooltip, Typography } from "@heroui/react";
 import {
   RichTextEditor,
@@ -54,7 +56,7 @@ export const LinkMenuPreview: React.FC<LinkMenuPreviewProps> = ({ onEdit }) => {
           }}
           tooltip="Open in new tab"
         >
-          <Icon icon="gravity-ui:arrow-up-right-from-square" aria-hidden="true" />
+          <Icon icon={arrowUpRightFromSquareIcon} aria-hidden="true" />
         </RichTextEditor.CommandButton>
         <RichTextEditor.CommandButton
           size="sm"
@@ -66,7 +68,7 @@ export const LinkMenuPreview: React.FC<LinkMenuPreviewProps> = ({ onEdit }) => {
           }}
           tooltip="Remove link"
         >
-          <Icon icon="gravity-ui:trash-bin" className="text-danger" aria-hidden="true" />
+          <Icon icon={trashBinIcon} className="text-danger" aria-hidden="true" />
         </RichTextEditor.CommandButton>
       </ButtonGroup>
     </div>

@@ -1,5 +1,15 @@
 "use client";
 
+import arrowDownIcon from "@iconify-icons/lucide/arrow-down";
+import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import circleHelpIcon from "@iconify-icons/lucide/circle-help";
+import loader2Icon from "@iconify-icons/lucide/loader-2";
+import messageCircleIcon from "@iconify-icons/lucide/message-circle";
+import monitorIcon from "@iconify-icons/lucide/monitor";
+import penLineIcon from "@iconify-icons/lucide/pen-line";
+import pencilLineIcon from "@iconify-icons/lucide/pencil-line";
+import sendIcon from "@iconify-icons/lucide/send";
+import wandSparklesIcon from "@iconify-icons/lucide/wand-sparkles";
 import { createPageReveal } from "@/lib/motion";
 import { PageContainer } from "@/components/layout/page-container";
 import { DeferredContent } from "@/components/layout/deferred-content";
@@ -56,13 +66,7 @@ const GuestbookBoard = dynamic(() => import("@/components/corners/guestbook-boar
 });
 
 const faqKeys = ["finished", "reply", "building", "desk", "trace"] as const;
-const faqIcons = [
-  "lucide:circle-help",
-  "lucide:message-circle",
-  "lucide:wand-sparkles",
-  "lucide:monitor",
-  "lucide:pen-line",
-];
+const faqIcons = [circleHelpIcon, messageCircleIcon, wandSparklesIcon, monitorIcon, penLineIcon];
 
 export function HomePage({
   moments,
@@ -118,14 +122,14 @@ export function HomePage({
               className={cn(buttonVariants({ variant: "primary" }), "no-underline")}
             >
               {t("page.readWriting")}
-              <Icon aria-hidden="true" icon="lucide:arrow-up-right" className="size-4" />
+              <Icon aria-hidden="true" icon={arrowUpRightIcon} className="size-4" />
             </Link>
             <Link
               href="#explore-odyssey"
               className={cn(buttonVariants({ variant: "outline" }), "no-underline")}
             >
               {t("page.exploreField")}
-              <Icon aria-hidden="true" icon="lucide:arrow-down" className="size-4" />
+              <Icon aria-hidden="true" icon={arrowDownIcon} className="size-4" />
             </Link>
           </div>
         </PageContainer>
@@ -154,7 +158,7 @@ export function HomePage({
                   isIconOnly
                   variant="ghost"
                 >
-                  <Icon aria-hidden="true" icon="lucide:pen-line" className="size-4" />
+                  <Icon aria-hidden="true" icon={penLineIcon} className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("guestbook.openComposer")}</Tooltip.Content>
               </Tooltip>
@@ -319,7 +323,7 @@ function GuestbookQuickForm({ onClose }: GuestbookQuickFormProps) {
               dispatch(setLoginOpen(true));
             }}
           >
-            <Icon icon="lucide:pencil-line" className="size-3.5" />
+            <Icon icon={pencilLineIcon} className="size-3.5" />
             {t("guestbook.signInToWrite")}
           </Button>
           <Button size="sm" variant="ghost" onPress={onClose}>
@@ -363,12 +367,12 @@ function GuestbookQuickForm({ onClose }: GuestbookQuickFormProps) {
         >
           {isLoading ? (
             <>
-              <Icon icon="lucide:loader-2" className="size-3.5 animate-spin" />
+              <Icon icon={loader2Icon} className="size-3.5 animate-spin" />
               {t("guestbook.posting")}
             </>
           ) : (
             <>
-              <Icon icon="lucide:send" className="size-3.5" />
+              <Icon icon={sendIcon} className="size-3.5" />
               {t("guestbook.submit")}
             </>
           )}

@@ -1,5 +1,12 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
+import codeIcon from "@iconify-icons/gravity-ui/code";
+import codeForkIcon from "@iconify-icons/gravity-ui/code-fork";
+import logoGithubIcon from "@iconify-icons/gravity-ui/logo-github";
+import starIcon from "@iconify-icons/gravity-ui/star";
 import { Icon } from "@iconify/react";
 import { ProjectShader } from "@/components/project/project-shader";
 
@@ -80,7 +87,7 @@ function ProjectVisual({ project }: { project: ProjectResponse }) {
       <ProjectShader seed={`project-${project.slug}`} />
       <div className="absolute inset-0 bg-linear-to-br from-black/5 via-transparent to-black/35" />
       <Icon
-        icon="gravity-ui:code"
+        icon={codeIcon}
         aria-hidden="true"
         className="absolute right-6 bottom-5 size-16 text-white/40"
       />
@@ -140,13 +147,13 @@ function ProjectCard({
             <div className="text-muted flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
               {starsCount > 0 ? (
                 <span className="flex items-center gap-1">
-                  <Icon icon="gravity-ui:star" aria-hidden="true" className="size-3.5" />
+                  <Icon icon={starIcon} aria-hidden="true" className="size-3.5" />
                   {starsCount.toLocaleString(locale)}
                 </span>
               ) : null}
               {forksCount > 0 ? (
                 <span className="flex items-center gap-1">
-                  <Icon icon="gravity-ui:code-fork" aria-hidden="true" className="size-3.5" />
+                  <Icon icon={codeForkIcon} aria-hidden="true" className="size-3.5" />
                   {forksCount.toLocaleString(locale)}
                 </span>
               ) : null}
@@ -174,7 +181,7 @@ function ProjectCard({
               target="_blank"
             >
               {t("openProject")}
-              <Icon icon="gravity-ui:arrow-up-right" aria-hidden="true" className="size-4" />
+              <Icon icon={arrowUpRightIcon} aria-hidden="true" className="size-4" />
             </a>
           ) : null}
           {githubUrl ? (
@@ -184,7 +191,7 @@ function ProjectCard({
               rel="noopener noreferrer"
               target="_blank"
             >
-              <Icon icon="gravity-ui:logo-github" aria-hidden="true" className="size-4" />
+              <Icon icon={logoGithubIcon} aria-hidden="true" className="size-4" />
               {t("source")}
             </a>
           ) : null}
@@ -306,14 +313,14 @@ export function ProjectShowcasePage({ initialSearch = "" }: { initialSearch?: st
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:code" aria-hidden="true" />
+                  <Icon icon={codeIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("unavailable")}</EmptyState.Title>
                 <EmptyState.Description>{t("unavailableHint")}</EmptyState.Description>
               </EmptyState.Header>
               <EmptyState.Content>
                 <Button variant="outline" onPress={() => refetch()}>
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" />
                   {t("tryAgain")}
                 </Button>
               </EmptyState.Content>
@@ -325,7 +332,7 @@ export function ProjectShowcasePage({ initialSearch = "" }: { initialSearch?: st
               <EmptyState size="lg">
                 <EmptyState.Header>
                   <EmptyState.Media variant="icon">
-                    <Icon icon="gravity-ui:code" aria-hidden="true" />
+                    <Icon icon={codeIcon} aria-hidden="true" />
                   </EmptyState.Media>
                   <EmptyState.Title>{t("empty")}</EmptyState.Title>
                   <EmptyState.Description>{t("emptyHint")}</EmptyState.Description>
@@ -458,7 +465,7 @@ export function ProjectShowcasePage({ initialSearch = "" }: { initialSearch?: st
             href="/explore"
           >
             {t("exploreWriting")}
-            <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
           </Link>
         </div>
       </div>

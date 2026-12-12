@@ -1,5 +1,6 @@
 "use client";
 
+import ellipsisIcon from "@iconify-icons/gravity-ui/ellipsis";
 import { Button, Popover, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -48,7 +49,7 @@ export function CollectionMenu({
     <>
       <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
         <Button aria-label={t("moreActions")} size="sm" variant="ghost">
-          <Icon className="size-4" icon="gravity-ui:ellipsis" />
+          <Icon className="size-4" icon={ellipsisIcon} />
         </Button>
         <Popover.Content placement="top">
           <Popover.Dialog>

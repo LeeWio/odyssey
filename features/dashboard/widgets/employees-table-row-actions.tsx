@@ -2,7 +2,7 @@
 
 import type { Selection } from "react-aria-components";
 
-import { Eye, Pencil, TrashBin } from "@gravity-ui/icons";
+import { Eye, Pencil, TrashBin } from "@/components/icons/gravity";
 import {
   AlertDialog,
   Button,

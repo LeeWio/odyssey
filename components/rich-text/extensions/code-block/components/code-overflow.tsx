@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "@gravity-ui/icons";
+import { ChevronDown } from "@/components/icons/gravity";
 import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";

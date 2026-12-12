@@ -1,3 +1,4 @@
+import { RouteMessages } from "@/components/providers/route-messages";
 import { notFound } from "next/navigation";
 import RichTextTestClient from "./rich-text-test-client";
 
@@ -20,25 +21,27 @@ export default async function RichTextTestPage({
 
   const params = await searchParams;
   return (
-    <RichTextTestClient
-      table={params.table === "1"}
-      multiple={params.multiple === "1"}
-      typography={params.typography === "1"}
-      outline={params.outline === "1"}
-      modal={params.modal === "1"}
-      images={params.preview === "images"}
-      slash={params.preview === "slash"}
-      video={params.preview === "video"}
-      callouts={params.preview === "callouts"}
-      highlightedCode={params.preview === "highlighted-code"}
-      codeMorph={params.preview === "code-morph"}
-      postId={
-        params.postId === "new"
-          ? "new"
-          : params.postId && /^\d+$/.test(params.postId)
-            ? params.postId
-            : undefined
-      }
-    />
+    <RouteMessages namespaces={["EditorDraft"]}>
+      <RichTextTestClient
+        table={params.table === "1"}
+        multiple={params.multiple === "1"}
+        typography={params.typography === "1"}
+        outline={params.outline === "1"}
+        modal={params.modal === "1"}
+        images={params.preview === "images"}
+        slash={params.preview === "slash"}
+        video={params.preview === "video"}
+        callouts={params.preview === "callouts"}
+        highlightedCode={params.preview === "highlighted-code"}
+        codeMorph={params.preview === "code-morph"}
+        postId={
+          params.postId === "new"
+            ? "new"
+            : params.postId && /^\d+$/.test(params.postId)
+              ? params.postId
+              : undefined
+        }
+      />
+    </RouteMessages>
   );
 }

@@ -17,7 +17,7 @@ import {
   Magnifier,
   Pencil,
   TrashBin,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import {
   Alert,
   AlertDialog,

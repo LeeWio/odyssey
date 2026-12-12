@@ -1,5 +1,8 @@
 "use client";
 
+import paperPlaneIcon from "@iconify-icons/gravity-ui/paper-plane";
+import copyIcon from "@iconify-icons/lucide/copy";
+import ellipsisIcon from "@iconify-icons/lucide/ellipsis";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button, Card } from "@heroui/react";
@@ -88,7 +91,7 @@ export const MinimalCarousel: React.FC<MinimalCarouselProps> = ({
                         variant="tertiary"
                         onPress={() => onCopyClick?.(activeCard)}
                       >
-                        {copyLabel} <Icon icon="lucide:copy" width={16} height={16} />
+                        {copyLabel} <Icon icon={copyIcon} width={16} height={16} />
                       </MotionButton>
                     </Card.Header>
 
@@ -107,7 +110,7 @@ export const MinimalCarousel: React.FC<MinimalCarouselProps> = ({
                         variant="primary"
                         onPress={() => onCustomizeClick?.(activeCard)}
                       >
-                        <Icon icon="gravity-ui:paper-plane" />
+                        <Icon icon={paperPlaneIcon} />
                       </Button>
                     </Card.Footer>
                   </Card>
@@ -140,7 +143,7 @@ export const MinimalCarousel: React.FC<MinimalCarouselProps> = ({
                   >
                     <Card.Header className="flex-row items-start justify-between">
                       <card.icon size={activeId ? 20 : 28} />
-                      <Icon icon="lucide:ellipsis" width={16} height={16} />
+                      <Icon icon={ellipsisIcon} width={16} height={16} />
                     </Card.Header>
 
                     <Card.Footer>

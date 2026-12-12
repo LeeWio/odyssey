@@ -1,6 +1,6 @@
 "use client";
 
-import { TextOutdent } from "@gravity-ui/icons";
+import { TextOutdent } from "@/components/icons/gravity";
 import { Segment } from "@heroui-pro/react";
 import {
   RichTextEditor,

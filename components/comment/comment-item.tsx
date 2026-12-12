@@ -1,5 +1,7 @@
 "use client";
 
+import arrowRotateRightIcon from "@iconify-icons/gravity-ui/arrow-rotate-right";
+import chevronDownIcon from "@iconify-icons/gravity-ui/chevron-down";
 import { Icon } from "@iconify/react";
 
 import { Button, Typography, cn, toast } from "@heroui/react";
@@ -156,7 +158,7 @@ export function CommentItem(props: CommentItemProps) {
               }}
             >
               <Icon
-                icon="gravity-ui:chevron-down"
+                icon={chevronDownIcon}
                 aria-hidden="true"
                 className={cn(
                   "size-3.5 transition-transform duration-160",
@@ -397,7 +399,7 @@ function CommentRow({
               )
             }
           >
-            <Icon icon="gravity-ui:arrow-rotate-right" aria-hidden="true" />
+            <Icon icon={arrowRotateRightIcon} aria-hidden="true" />
             {t("retry")}
           </Button>
         ) : null}

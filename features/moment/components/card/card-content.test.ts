@@ -21,9 +21,6 @@ vi.mock("../feed-motion", () => ({
   momentLayoutTransition: {},
   useMomentMotion: () => ({ enabled: false, reduced: true }),
 }));
-vi.mock("../moment-content", () => ({
-  MomentContent: () => createElement("p", null, "Preserved content"),
-}));
 vi.mock("./natural-image", () => ({
   NaturalImage: ({ src, bounded }: { src: string; bounded: boolean }) =>
     createElement("img", { src, alt: "Photo", "data-bounded": String(bounded) }),
@@ -41,7 +38,7 @@ for (const mediaLayout of ["natural", "stacked"] as const) {
     (count) => {
       const html = renderToStaticMarkup(
         createElement(CardContent, {
-          parsedContent: { type: "doc", content: [] },
+          content: createElement("p", null, "Preserved content"),
           images: Array.from({ length: count }, (_, index) => ({ url: `/photo-${index}.jpg` })),
           topics: [],
           mediaLayout,

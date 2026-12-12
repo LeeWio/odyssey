@@ -1,5 +1,10 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
+import clockIcon from "@iconify-icons/gravity-ui/clock";
+import layersIcon from "@iconify-icons/gravity-ui/layers";
+import sparklesIcon from "@iconify-icons/gravity-ui/sparkles";
 import { EmptyState } from "@heroui-pro/react";
 import { Button, Chip, Link, Tabs, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -78,7 +83,7 @@ export function LibraryPage() {
           <EmptyState size="lg">
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                <Icon icon={bookOpenIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>{t("signInTitle")}</EmptyState.Title>
               <EmptyState.Description>{t("signInDescription")}</EmptyState.Description>
@@ -117,7 +122,7 @@ export function LibraryPage() {
             href="/single"
           >
             {t("browseAllWriting")}
-            <Icon icon="gravity-ui:arrow-up-right" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowUpRightIcon} aria-hidden="true" className="size-4" />
           </Link>
         </header>
 
@@ -125,22 +130,22 @@ export function LibraryPage() {
           <Tabs.ListContainer className="overflow-x-auto">
             <Tabs.List aria-label={t("libraryViews")}>
               <Tabs.Tab id="reading">
-                <Icon icon="gravity-ui:book-open" aria-hidden="true" className="size-4" />
+                <Icon icon={bookOpenIcon} aria-hidden="true" className="size-4" />
                 {t("viewReading")}
                 <Tabs.Indicator />
               </Tabs.Tab>
               <Tabs.Tab id="discover">
-                <Icon icon="gravity-ui:sparkles" aria-hidden="true" className="size-4" />
+                <Icon icon={sparklesIcon} aria-hidden="true" className="size-4" />
                 {t("viewDiscover")}
                 <Tabs.Indicator />
               </Tabs.Tab>
               <Tabs.Tab id="organize">
-                <Icon icon="gravity-ui:layers" aria-hidden="true" className="size-4" />
+                <Icon icon={layersIcon} aria-hidden="true" className="size-4" />
                 {t("viewOrganize")}
                 <Tabs.Indicator />
               </Tabs.Tab>
               <Tabs.Tab id="history">
-                <Icon icon="gravity-ui:clock" aria-hidden="true" className="size-4" />
+                <Icon icon={clockIcon} aria-hidden="true" className="size-4" />
                 {t("viewHistory")}
                 <Tabs.Indicator />
               </Tabs.Tab>

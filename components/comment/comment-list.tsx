@@ -1,5 +1,6 @@
 "use client";
 
+import commentsIcon from "@iconify-icons/gravity-ui/comments";
 import { Icon } from "@iconify/react";
 
 import { Alert, Button, Skeleton } from "@heroui/react";
@@ -112,7 +113,7 @@ export function CommentList({
         <EmptyState size="sm" className="py-10">
           <EmptyState.Header>
             <EmptyState.Media variant="icon">
-              <Icon icon="gravity-ui:comments" />
+              <Icon icon={commentsIcon} />
             </EmptyState.Media>
             <EmptyState.Title>{emptyTitle}</EmptyState.Title>
             <EmptyState.Description>{emptyDescription}</EmptyState.Description>

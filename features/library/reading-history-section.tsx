@@ -1,5 +1,6 @@
 "use client";
 
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { AlertDialog, Button, Card, Link, Tooltip, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useEffect, useRef, useState } from "react";
@@ -111,7 +112,7 @@ export function ReadingHistorySection() {
               setIsClearHistoryOpen(true);
             }}
           >
-            <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+            <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
             {t("clearHistory")}
           </Button>
         ) : null}
@@ -164,7 +165,7 @@ export function ReadingHistorySection() {
                         variant="ghost"
                         onPress={() => handleRemoveHistoryEntry(entry.post.id)}
                       >
-                        <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+                        <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
                       </Button>
                       <Tooltip.Content>{t("removeFromHistory")}</Tooltip.Content>
                     </Tooltip>

@@ -1,7 +1,7 @@
 "use client";
 
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { TextOutdent } from "@gravity-ui/icons";
+import { TextOutdent } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { BubbleMenu } from "../../../menus/bubble-menu";
 import type { ShouldShowProps } from "../../../menus/types";

@@ -1,5 +1,6 @@
 "use client";
 
+import magnifierIcon from "@iconify-icons/gravity-ui/magnifier";
 import { Icon } from "@iconify/react";
 
 import { Button, ScrollShadow, SearchField, Tooltip } from "@heroui/react";
@@ -113,7 +114,7 @@ function EmojiPickerContent({ inputRef, onSkinToneChange, skinTone }: EmojiPicke
           <EmptyState className="flex h-full min-h-20 flex-1" size="sm">
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:magnifier" aria-hidden="true" />
+                <Icon icon={magnifierIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>No emoji found</EmptyState.Title>
               <EmptyState.Description>Try another search term.</EmptyState.Description>

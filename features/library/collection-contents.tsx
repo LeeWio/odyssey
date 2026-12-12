@@ -1,5 +1,6 @@
 "use client";
 
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Button, Card, Link, Tooltip, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useRef, useState } from "react";
@@ -90,7 +91,7 @@ export function CollectionContents({ collection }: { collection: PostCollectionR
                   variant="ghost"
                   onPress={() => handleRemove(post.id)}
                 >
-                  <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+                  <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("removeFromCollection")}</Tooltip.Content>
               </Tooltip>

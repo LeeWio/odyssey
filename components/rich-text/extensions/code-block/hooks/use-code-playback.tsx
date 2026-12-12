@@ -1,5 +1,7 @@
 "use client";
 
+import pauseFillIcon from "@iconify-icons/gravity-ui/pause-fill";
+import playFillIcon from "@iconify-icons/gravity-ui/play-fill";
 import { Button, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -107,7 +109,7 @@ export function useCodePlayback({
             setPaused(playing);
           }}
         >
-          <Icon icon={playing ? "gravity-ui:pause-fill" : "gravity-ui:play-fill"} aria-hidden />
+          <Icon icon={playing ? pauseFillIcon : playFillIcon} aria-hidden />
         </Button>
         <Tooltip.Content>{label}</Tooltip.Content>
       </Tooltip>

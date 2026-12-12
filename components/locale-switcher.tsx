@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "@gravity-ui/icons";
+import { Globe } from "@/components/icons/gravity";
 import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";

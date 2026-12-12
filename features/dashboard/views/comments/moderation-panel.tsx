@@ -1,5 +1,7 @@
 "use client";
 
+import ellipsisIcon from "@iconify-icons/gravity-ui/ellipsis";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import {
   AlertDialog,
   Avatar,
@@ -231,7 +233,7 @@ export function CommentModerationPanel() {
             </Button>
             <Dropdown>
               <Button isIconOnly size="sm" variant="ghost" aria-label="More moderation actions">
-                <Icon icon="gravity-ui:ellipsis" className="size-4" />
+                <Icon icon={ellipsisIcon} className="size-4" />
               </Button>
               <Dropdown.Popover>
                 <Dropdown.Menu
@@ -414,7 +416,7 @@ export function CommentModerationPanel() {
               variant="ghost"
               onPress={() => setSelectedKeys(new Set())}
             >
-              <Icon icon="gravity-ui:xmark" className="size-4" />
+              <Icon icon={xmarkIcon} className="size-4" />
             </Button>
             <Tooltip.Content>Clear selection</Tooltip.Content>
           </Tooltip>

@@ -9,6 +9,7 @@ import { getMomentPhotoSource } from "../../utils/image-previews";
 import { momentLayoutTransition, useMomentMotion } from "../feed-motion";
 
 const MotionMedia = motion.create(RemoteMedia);
+const PHOTO_SIZES = "(max-width: 40rem) calc(100vw - 2rem), 640px";
 
 export function NaturalImage({
   src,
@@ -18,6 +19,7 @@ export function NaturalImage({
   height,
   interactive,
   bounded = false,
+  priority = false,
 }: {
   src: string;
   originalSrc?: string;
@@ -26,6 +28,7 @@ export function NaturalImage({
   height?: number;
   interactive: boolean;
   bounded?: boolean;
+  priority?: boolean;
 }) {
   const { enabled, reduced } = useMomentMotion();
   const controls = useAnimationControls();
@@ -39,7 +42,7 @@ export function NaturalImage({
     originalSrc && failedStage !== "original"
       ? failedStage === "optimized"
         ? { src: originalSrc }
-        : getMomentPhotoSource(originalSrc, "auto, (max-width: 40rem) calc(100vw - 2rem), 640px")
+        : getMomentPhotoSource(originalSrc, priority ? PHOTO_SIZES : `auto, ${PHOTO_SIZES}`)
       : { src };
 
   useEffect(() => {
@@ -55,6 +58,8 @@ export function NaturalImage({
       }}
       {...source}
       alt={alt}
+      loading={priority ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
       width={width}
       height={height}
       className={`relative block h-auto w-full rounded-lg ${
@@ -80,7 +85,7 @@ export function NaturalImage({
       onLoad={() => {
         if (cached.current) return;
         cached.current = true;
-        if (!enabled || reduced) return;
+        if (priority || !enabled || reduced) return;
         controls.set({ opacity: 0 });
         void controls.start({ opacity: 1, transition: { duration: 0.18, ease: pageEaseOut } });
       }}

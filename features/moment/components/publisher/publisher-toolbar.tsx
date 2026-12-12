@@ -1,5 +1,12 @@
 "use client";
 
+import faceSmileIcon from "@iconify-icons/gravity-ui/face-smile";
+import hashtagIcon from "@iconify-icons/gravity-ui/hashtag";
+import locationArrowFillIcon from "@iconify-icons/gravity-ui/location-arrow-fill";
+import mapPinIcon from "@iconify-icons/gravity-ui/map-pin";
+import pictureIcon from "@iconify-icons/gravity-ui/picture";
+import sealCheckIcon from "@iconify-icons/gravity-ui/seal-check";
+import videoIcon from "@iconify-icons/gravity-ui/video";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useDropZonePickerContext } from "@heroui-pro/react";
@@ -97,12 +104,12 @@ export const PublisherToolbar = ({
   }, [normalizedInput, items, inputValue]);
 
   const tools: ComposerToolProps[] = [
-    { id: "image", icon: "gravity-ui:picture", label: "Image" },
-    { id: "video", icon: "gravity-ui:video", label: "Video", disabled: true },
-    { id: "poll", icon: "gravity-ui:seal-check", label: "Poll", disabled: true },
-    { id: "emoji", icon: "gravity-ui:face-smile", label: "Emoji", disabled: true },
-    { id: "topic", icon: "gravity-ui:hashtag", label: "Topic" },
-    { id: "location", icon: "gravity-ui:map-pin", label: "Location", disabled: true },
+    { id: "image", icon: pictureIcon, label: "Image" },
+    { id: "video", icon: videoIcon, label: "Video", disabled: true },
+    { id: "poll", icon: sealCheckIcon, label: "Poll", disabled: true },
+    { id: "emoji", icon: faceSmileIcon, label: "Emoji", disabled: true },
+    { id: "topic", icon: hashtagIcon, label: "Topic" },
+    { id: "location", icon: mapPinIcon, label: "Location", disabled: true },
   ];
 
   const handleRemoveTags = (keys: Set<Key>) => {
@@ -376,11 +383,7 @@ export const PublisherToolbar = ({
                 {isSubmitting ? (
                   <Spinner size="sm" color="current" className="mr-1.5" aria-hidden="true" />
                 ) : (
-                  <Icon
-                    icon="gravity-ui:location-arrow-fill"
-                    className="size-4"
-                    aria-hidden="true"
-                  />
+                  <Icon icon={locationArrowFillIcon} className="size-4" aria-hidden="true" />
                 )}
                 {isEditing
                   ? isSubmitting
@@ -404,7 +407,7 @@ export const PublisherToolbar = ({
             {isSubmitting ? (
               <Spinner size="sm" color="current" className="mr-1.5" aria-hidden="true" />
             ) : (
-              <Icon icon="gravity-ui:location-arrow-fill" className="size-4" aria-hidden="true" />
+              <Icon icon={locationArrowFillIcon} className="size-4" aria-hidden="true" />
             )}
             {isEditing
               ? isSubmitting

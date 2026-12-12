@@ -1,5 +1,8 @@
 "use client";
 
+import arrowLeftIcon from "@iconify-icons/gravity-ui/arrow-left";
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
 import {
   Avatar,
   Button,
@@ -343,7 +346,7 @@ export function OrbitalCarousel() {
                       size: "sm",
                     })}
                   >
-                    <Icon icon="gravity-ui:arrow-up-right" className="size-4" />
+                    <Icon icon={arrowUpRightIcon} className="size-4" />
                   </Link>
                   <Tooltip.Content>
                     <p>Get it.</p>
@@ -543,7 +546,7 @@ export function OrbitalCarousel() {
           onPress={handlePrev}
           isDisabled={activeIndex === 0}
         >
-          <Icon icon="gravity-ui:arrow-left" />
+          <Icon icon={arrowLeftIcon} />
         </Button>
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Slides">
           {[0, 1, 2, 3, 4].map((idx) => (
@@ -570,7 +573,7 @@ export function OrbitalCarousel() {
           onPress={handleNext}
           isDisabled={activeIndex === 4}
         >
-          <Icon icon="gravity-ui:arrow-right" />
+          <Icon icon={arrowRightIcon} />
         </Button>
       </div>
     </section>

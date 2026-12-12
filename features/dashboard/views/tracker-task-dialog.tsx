@@ -1,5 +1,7 @@
 "use client";
 
+import plusIcon from "@iconify-icons/gravity-ui/plus";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Icon } from "@iconify/react";
 
 import {
@@ -240,7 +242,7 @@ export function TrackerTaskDialog({
                           variant="ghost"
                           onPress={() => void removeChecklistItem(item.id)}
                         >
-                          <Icon icon="gravity-ui:trash-bin" className="size-4" />
+                          <Icon icon={trashBinIcon} className="size-4" />
                         </Button>
                       </div>
                     ))}
@@ -263,7 +265,7 @@ export function TrackerTaskDialog({
                       variant="secondary"
                       onPress={() => void addChecklistItem()}
                     >
-                      <Icon icon="gravity-ui:plus" className="size-4" /> Add
+                      <Icon icon={plusIcon} className="size-4" /> Add
                     </Button>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import circlePlusIcon from "@iconify-icons/gravity-ui/circle-plus";
 import { Button, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -37,7 +38,7 @@ export function CollectionsSection() {
             </Typography>
           </div>
           <Button size="sm" onPress={() => setCollectionForm({ collection: null })}>
-            <Icon icon="gravity-ui:circle-plus" aria-hidden="true" className="size-4" />
+            <Icon icon={circlePlusIcon} aria-hidden="true" className="size-4" />
             {t("newCollection")}
           </Button>
         </div>

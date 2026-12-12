@@ -1,7 +1,13 @@
 "use client";
 
+import heartIcon from "@iconify-icons/gravity-ui/heart";
+import heartFillIcon from "@iconify-icons/gravity-ui/heart-fill";
+import starIcon from "@iconify-icons/gravity-ui/star";
+import starFillIcon from "@iconify-icons/gravity-ui/star-fill";
+import thumbsUpIcon from "@iconify-icons/gravity-ui/thumbs-up";
+import thumbsUpFillIcon from "@iconify-icons/gravity-ui/thumbs-up-fill";
 import { Button, type ButtonProps } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { Icon, type IconifyIcon } from "@iconify/react";
 import { animate } from "motion/react";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -48,10 +54,10 @@ type View = {
 };
 
 const OUT = 0.4;
-const ICONS: Record<ReactionIcon, { outline: string; solid: string }> = {
-  heart: { outline: "gravity-ui:heart", solid: "gravity-ui:heart-fill" },
-  star: { outline: "gravity-ui:star", solid: "gravity-ui:star-fill" },
-  thumb: { outline: "gravity-ui:thumbs-up", solid: "gravity-ui:thumbs-up-fill" },
+const ICONS: Record<ReactionIcon, { outline: IconifyIcon; solid: IconifyIcon }> = {
+  heart: { outline: heartIcon, solid: heartFillIcon },
+  star: { outline: starIcon, solid: starFillIcon },
+  thumb: { outline: thumbsUpIcon, solid: thumbsUpFillIcon },
 };
 const COLORS: Record<ReactionColor, string> = {
   accent: "var(--accent-soft-foreground)",

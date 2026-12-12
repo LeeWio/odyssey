@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Magnifier, PersonPlus } from "@gravity-ui/icons";
+import { Bell, Magnifier, PersonPlus } from "@/components/icons/gravity";
 import { Button } from "@heroui/react";
 import { AppLayout, Navbar, Sidebar } from "@heroui-pro/react";
 import { useTranslations } from "next-intl";

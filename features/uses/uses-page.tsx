@@ -1,5 +1,7 @@
 "use client";
 
+import magnifierIcon from "@iconify-icons/gravity-ui/magnifier";
+import xIcon from "@iconify-icons/lucide/x";
 import { createPageReveal } from "@/lib/motion";
 
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
@@ -264,7 +266,7 @@ export function UsesPage({ compact = false }: UsesPageProps) {
               </Typography>
               {categoryFilter !== "all" && !deferredSearch ? (
                 <Button size="sm" variant="tertiary" onPress={clearFilters}>
-                  <Icon aria-hidden="true" icon="lucide:x" className="size-3.5" />
+                  <Icon aria-hidden="true" icon={xIcon} className="size-3.5" />
                   {t("clearFilters")}
                 </Button>
               ) : null}
@@ -298,7 +300,7 @@ export function UsesPage({ compact = false }: UsesPageProps) {
           <EmptyState size="lg">
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:magnifier" aria-hidden="true" />
+                <Icon icon={magnifierIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>{t("noMatchTitle")}</EmptyState.Title>
               <EmptyState.Description>{t("noMatchHint")}</EmptyState.Description>

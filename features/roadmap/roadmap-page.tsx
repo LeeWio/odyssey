@@ -1,5 +1,9 @@
 "use client";
 
+import bellIcon from "@iconify-icons/gravity-ui/bell";
+import fileTextIcon from "@iconify-icons/gravity-ui/file-text";
+import layersIcon from "@iconify-icons/gravity-ui/layers";
+import pictureIcon from "@iconify-icons/gravity-ui/picture";
 import { pageEaseOut } from "@/lib/motion";
 
 import { motion } from "motion/react";
@@ -12,28 +16,28 @@ const roadmapEvents = [
     title: "东鳞西爪",
     tag: "在用",
     tagColor: "accent" as const,
-    icon: "gravity-ui:file-text",
+    icon: fileTextIcon,
     description: "文章、专栏、归档，从 /single 读起。",
   },
   {
     title: "路上的光",
     tag: "在用",
     tagColor: "accent" as const,
-    icon: "gravity-ui:picture",
+    icon: pictureIcon,
     description: "图库和落过脚的地方，地图上还能点。",
   },
   {
     title: "桌上这些",
     tag: "在用",
     tagColor: "accent" as const,
-    icon: "gravity-ui:layers",
+    icon: layersIcon,
     description: "还在用的硬件和软件，以及已经交出去的项目。",
   },
   {
     title: "还没看的",
     tag: "在用",
     tagColor: "accent" as const,
-    icon: "gravity-ui:bell",
+    icon: bellIcon,
     description: "通知、留言墙、书架上还想再翻的。",
   },
 ] as const;

@@ -1,5 +1,8 @@
 "use client";
 
+import displayIcon from "@iconify-icons/gravity-ui/display";
+import moonIcon from "@iconify-icons/gravity-ui/moon";
+import sunIcon from "@iconify-icons/gravity-ui/sun";
 import { Skeleton } from "@heroui/react";
 import { Segment, type SegmentRootProps } from "@heroui-pro/react";
 import { useMounted } from "@mantine/hooks";
@@ -49,15 +52,15 @@ export const ModeSwitch = ({ size = "sm", variant = "ghost" }: ModeSwitchProps) 
     >
       <Segment.Item aria-label={t("light")} id="light">
         <Segment.Separator />
-        <Icon icon="gravity-ui:sun" aria-hidden="true" />
+        <Icon icon={sunIcon} aria-hidden="true" />
       </Segment.Item>
       <Segment.Item aria-label={t("dark")} id="dark">
         <Segment.Separator />
-        <Icon icon="gravity-ui:moon" aria-hidden="true" />
+        <Icon icon={moonIcon} aria-hidden="true" />
       </Segment.Item>
       <Segment.Item aria-label={t("system")} id="system">
         <Segment.Separator />
-        <Icon icon="gravity-ui:display" aria-hidden="true" />
+        <Icon icon={displayIcon} aria-hidden="true" />
       </Segment.Item>
     </Segment>
   );

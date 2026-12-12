@@ -1,5 +1,6 @@
 "use client";
 
+import bookmarkIcon from "@iconify-icons/lucide/bookmark";
 import { Icon } from "@iconify/react";
 import { Button, Spinner, Tooltip } from "@heroui/react";
 import { useTranslations } from "next-intl";
@@ -46,7 +47,7 @@ function ReadingListAction({ isRefreshing = false, isSaved, postId }: ReadingLis
         ) : (
           <Icon
             aria-hidden="true"
-            icon="lucide:bookmark"
+            icon={bookmarkIcon}
             className={saved ? "size-4 fill-current" : "size-4"}
           />
         )}

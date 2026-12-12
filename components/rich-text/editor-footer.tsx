@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Keyboard } from "@gravity-ui/icons";
+import { Keyboard } from "@/components/icons/gravity";
 
 import { Button, Kbd, Modal } from "@heroui/react";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";

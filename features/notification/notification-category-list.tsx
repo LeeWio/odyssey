@@ -1,5 +1,9 @@
 "use client";
 
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import bookmarkIcon from "@iconify-icons/gravity-ui/bookmark";
+import circleCheckIcon from "@iconify-icons/gravity-ui/circle-check";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Button, Chip, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -248,7 +252,7 @@ function NotificationRow({
                 variant="ghost"
                 onPress={() => onSave?.(notification)}
               >
-                <Icon icon="gravity-ui:bookmark" aria-hidden="true" className="size-4" />
+                <Icon icon={bookmarkIcon} aria-hidden="true" className="size-4" />
               </Button>
               <Tooltip.Content>
                 {notification.saved ? t("removeSaved") : t("saveForLater")}
@@ -265,7 +269,7 @@ function NotificationRow({
                   variant="ghost"
                   onPress={() => onReopen?.(notification.id)}
                 >
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" className="size-4" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("returnToInbox")}</Tooltip.Content>
               </Tooltip>
@@ -280,7 +284,7 @@ function NotificationRow({
                   variant="ghost"
                   onPress={() => onComplete?.(notification.id)}
                 >
-                  <Icon icon="gravity-ui:circle-check" aria-hidden="true" className="size-4" />
+                  <Icon icon={circleCheckIcon} aria-hidden="true" className="size-4" />
                 </Button>
                 <Tooltip.Content>{t("markDone")}</Tooltip.Content>
               </Tooltip>
@@ -295,7 +299,7 @@ function NotificationRow({
                 variant="ghost"
                 onPress={() => onDelete?.(notification.id)}
               >
-                <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+                <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
               </Button>
               <Tooltip.Content>{t("deleteNotification")}</Tooltip.Content>
             </Tooltip>

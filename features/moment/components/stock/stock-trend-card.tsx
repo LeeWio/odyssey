@@ -1,5 +1,6 @@
 "use client";
 
+import chartLineArrowUpIcon from "@iconify-icons/gravity-ui/chart-line-arrow-up";
 import { useMemo } from "react";
 import { Card, Skeleton, cn, Tooltip } from "@heroui/react";
 import { useGetStockTrendQuery } from "@/lib/features/stock/stock-api";
@@ -51,7 +52,7 @@ export function StockTrendCard({ symbol, className, variant = "default" }: Stock
       <EmptyState>
         <EmptyState.Header>
           <EmptyState.Media variant="icon">
-            <Icon icon="gravity-ui:chart-line-arrow-up" className="size-4" />
+            <Icon icon={chartLineArrowUpIcon} className="size-4" />
           </EmptyState.Media>
           <EmptyState.Title className="text-xs">No Trend Data Yet</EmptyState.Title>
         </EmptyState.Header>

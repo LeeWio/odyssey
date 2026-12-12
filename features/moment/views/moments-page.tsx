@@ -1,11 +1,14 @@
 "use client";
 
+import rotateCwIcon from "@iconify-icons/lucide/rotate-cw";
+import searchIcon from "@iconify-icons/lucide/search";
+import xIcon from "@iconify-icons/lucide/x";
 import { Button } from "@heroui/react";
 import { EmptyState } from "@heroui-pro/react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { Icon } from "@iconify/react";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { MomentCadenceCard } from "@/features/moment/components/cadence-card";
 import { MomentSubscriptionDialog } from "@/features/moment/components/moment-subscription-dialog";
@@ -37,9 +40,11 @@ const MomentPublisher = dynamic(
 export function MomentsPage({
   initialPage,
   initialTopic,
+  initialContent,
 }: {
   initialPage: PageResult<MomentResponse> | null;
   initialTopic?: string;
+  initialContent?: Record<number, ReactNode>;
 }) {
   const { searchParams, updateQuery } = useQueryState({ clientOnly: true });
   const topic = searchParams.get("topic") || undefined;
@@ -50,6 +55,7 @@ export function MomentsPage({
       <LegacyMomentCommentLocation />
       <MomentsContent
         initialPage={topic === initialTopic ? initialPage : null}
+        initialContent={initialContent}
         page={page}
         pageParam={pageParam}
         topic={topic}
@@ -62,12 +68,14 @@ export function MomentsPage({
 // URL-only presentation changes should not rerender data hooks, the sidebar or cards.
 const MomentsContent = memo(function MomentsContent({
   initialPage,
+  initialContent,
   page,
   pageParam,
   topic,
   updateQuery,
 }: {
   initialPage: PageResult<MomentResponse> | null;
+  initialContent?: Record<number, ReactNode>;
   page: number;
   pageParam: string | null;
   topic?: string;
@@ -98,6 +106,15 @@ const MomentsContent = memo(function MomentsContent({
     refetch,
   } = useMomentFeed(12, initialPage, topic, undefined, { retainPreviousData: true }, page);
   const visibleMoments = moments;
+  const renderedContent = useMemo(() => {
+    if (!initialPage || !initialContent) return undefined;
+    return new Map(
+      initialPage.list.map(({ id, content }) => [
+        id,
+        { source: content, element: initialContent[id] },
+      ])
+    );
+  }, [initialPage, initialContent]);
 
   const editMoment = useCallback(
     (moment: MomentResponse) => {
@@ -235,13 +252,13 @@ const MomentsContent = memo(function MomentsContent({
                       <Button size="sm" variant="secondary" onPress={anchor.retry}>
                         <Icon
                           aria-hidden="true"
-                          icon={anchor.status === "error" ? "lucide:rotate-cw" : "lucide:search"}
+                          icon={anchor.status === "error" ? rotateCwIcon : searchIcon}
                         />
                         {t(anchor.status === "error" ? "tryAgain" : "anchor.continue")}
                       </Button>
                     ) : null}
                     <Button size="sm" variant="ghost" onPress={anchor.dismiss}>
-                      <Icon aria-hidden="true" icon="lucide:x" />
+                      <Icon aria-hidden="true" icon={xIcon} />
                       {t(anchor.status === "searching" ? "anchor.stop" : "anchor.dismiss")}
                     </Button>
                   </div>
@@ -281,6 +298,7 @@ const MomentsContent = memo(function MomentsContent({
               ) : (
                 <>
                   <MomentFeedList
+                    initialContent={renderedContent}
                     key={displayKey}
                     moments={visibleMoments}
                     knownLikedMomentIds={knownLikedMomentIds}

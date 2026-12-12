@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { ArrowRight, ChevronDown, ChevronUp, Magnifier } from "@gravity-ui/icons";
+import { ArrowRight, ChevronDown, ChevronUp, Magnifier } from "@/components/icons/gravity";
 
 import {
   Button,

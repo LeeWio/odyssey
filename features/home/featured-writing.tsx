@@ -1,5 +1,6 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
 import { createPageReveal } from "@/lib/motion";
 import { Section } from "@/components/layout/section";
 import {
@@ -83,7 +84,7 @@ export function FeaturedWriting() {
           <Link className="mt-2 text-sm no-underline" href="/single">
             {t("writing.browseAll")}
             <Link.Icon aria-hidden="true">
-              <Icon icon="gravity-ui:arrow-up-right" />
+              <Icon icon={arrowUpRightIcon} />
             </Link.Icon>
           </Link>
         </motion.div>

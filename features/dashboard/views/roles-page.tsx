@@ -8,7 +8,7 @@ import {
   Pencil,
   Sliders,
   TrashBin,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import {
   AlertDialog,
   Button,

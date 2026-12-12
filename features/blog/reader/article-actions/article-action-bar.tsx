@@ -1,5 +1,6 @@
 "use client";
 
+import wrapTextIcon from "@iconify-icons/lucide/wrap-text";
 import { ActionBar as Bar } from "@heroui-pro/react";
 import { Separator, ToggleButton, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -86,7 +87,7 @@ function ReadingActions({
                 size="sm"
                 variant="ghost"
               >
-                <Icon aria-hidden="true" className="size-4" icon="lucide:wrap-text" />
+                <Icon aria-hidden="true" className="size-4" icon={wrapTextIcon} />
               </ToggleButton>
               <Tooltip.Content>{t("wrapCode")}</Tooltip.Content>
             </Tooltip>

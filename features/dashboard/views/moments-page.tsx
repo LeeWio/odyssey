@@ -1,5 +1,11 @@
 "use client";
 
+import circlePlusIcon from "@iconify-icons/gravity-ui/circle-plus";
+import commentIcon from "@iconify-icons/gravity-ui/comment";
+import heartIcon from "@iconify-icons/gravity-ui/heart";
+import heartFillIcon from "@iconify-icons/gravity-ui/heart-fill";
+import pencilIcon from "@iconify-icons/gravity-ui/pencil";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import {
   AlertDialog,
   Button,
@@ -82,7 +88,7 @@ function TimelineItem({ moment }: TimelineItemProps) {
       {/* Axis Marker Circle */}
       <div className="relative flex flex-col items-center">
         <div className="bg-primary/10 border-primary/40 bg-surface ring-background z-10 flex size-9 items-center justify-center rounded-full border-2 shadow-sm ring-4">
-          <Icon icon="gravity-ui:chat" className="text-primary size-4" aria-hidden="true" />
+          <Icon icon={commentIcon} className="text-primary size-4" aria-hidden="true" />
         </div>
         <div className="bg-border absolute top-9 bottom-0 -mb-10 w-0.5 last:hidden" />
       </div>
@@ -201,7 +207,7 @@ function TimelineItem({ moment }: TimelineItemProps) {
               transition={{ duration: 0.3 }}
             >
               <Icon
-                icon={isLiked ? "gravity-ui:heart-fill" : "gravity-ui:heart"}
+                icon={isLiked ? heartFillIcon : heartIcon}
                 className={`size-4 ${isLiked ? "text-danger" : ""}`}
                 aria-hidden="true"
               />
@@ -406,7 +412,7 @@ export function MomentsPage() {
                 variant="tertiary"
                 onPress={() => handleEditClick(item)}
               >
-                <Icon icon="gravity-ui:pencil" className="size-4" aria-hidden="true" />
+                <Icon icon={pencilIcon} className="size-4" aria-hidden="true" />
               </Button>
               <Tooltip.Content>Edit moment</Tooltip.Content>
             </Tooltip>
@@ -418,7 +424,7 @@ export function MomentsPage() {
                 variant="danger-soft"
                 onPress={() => setMomentToDelete(item)}
               >
-                <Icon icon="gravity-ui:trash-bin" className="size-4" aria-hidden="true" />
+                <Icon icon={trashBinIcon} className="size-4" aria-hidden="true" />
               </Button>
               <Tooltip.Content>Delete moment</Tooltip.Content>
             </Tooltip>
@@ -450,7 +456,7 @@ export function MomentsPage() {
           </p>
         </div>
         <Button onPress={handleCreateOpen}>
-          <Icon icon="gravity-ui:circle-plus" className="size-4" aria-hidden="true" />
+          <Icon icon={circlePlusIcon} className="size-4" aria-hidden="true" />
           Add Moment
         </Button>
       </div>
@@ -505,7 +511,7 @@ export function MomentsPage() {
                       handleCreateOpen();
                     }}
                   >
-                    <Icon icon="gravity-ui:circle-plus" aria-hidden="true" />
+                    <Icon icon={circlePlusIcon} aria-hidden="true" />
                     Create moment
                   </Button>
                 </EmptyState.Content>
@@ -545,7 +551,7 @@ export function MomentsPage() {
                 </EmptyState.Header>
                 <EmptyState.Content>
                   <Button size="sm" onPress={handleCreateOpen}>
-                    <Icon icon="gravity-ui:circle-plus" className="size-4" aria-hidden="true" />
+                    <Icon icon={circlePlusIcon} className="size-4" aria-hidden="true" />
                     Add Moment
                   </Button>
                 </EmptyState.Content>

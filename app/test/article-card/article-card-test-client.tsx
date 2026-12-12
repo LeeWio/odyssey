@@ -1,5 +1,11 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import bookmarkIcon from "@iconify-icons/lucide/bookmark";
+import checkIcon from "@iconify-icons/lucide/check";
+import ellipsisIcon from "@iconify-icons/lucide/ellipsis";
+import linkIcon from "@iconify-icons/lucide/link";
+import sendIcon from "@iconify-icons/lucide/send";
 import { Avatar, Button, Card, Chip, Dropdown, Label, Popover } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -181,7 +187,7 @@ function ArticleAuthorPopover() {
 }
 
 function ArticleArrow() {
-  return <Icon aria-hidden="true" className="size-4" icon="lucide:arrow-up-right" />;
+  return <Icon aria-hidden="true" className="size-4" icon={arrowUpRightIcon} />;
 }
 
 function ScienceArticleCover() {
@@ -303,15 +309,11 @@ function ScienceArticleCard() {
               size="sm"
               onPress={handleShare}
             >
-              <Icon
-                aria-hidden="true"
-                className="size-4"
-                icon={isShared ? "lucide:check" : "lucide:send"}
-              />
+              <Icon aria-hidden="true" className="size-4" icon={isShared ? checkIcon : sendIcon} />
             </Button>
             <Dropdown>
               <Button aria-label="More article actions" isIconOnly size="sm" variant="outline">
-                <Icon aria-hidden="true" className="size-4" icon="lucide:ellipsis" />
+                <Icon aria-hidden="true" className="size-4" icon={ellipsisIcon} />
               </Button>
               <Dropdown.Popover>
                 <Dropdown.Menu
@@ -322,11 +324,11 @@ function ScienceArticleCard() {
                   }}
                 >
                   <Dropdown.Item id="save-article" textValue="Save for later">
-                    <Icon aria-hidden="true" className="text-muted size-4" icon="lucide:bookmark" />
+                    <Icon aria-hidden="true" className="text-muted size-4" icon={bookmarkIcon} />
                     <Label>Save for later</Label>
                   </Dropdown.Item>
                   <Dropdown.Item id="copy-link" textValue="Copy article link">
-                    <Icon aria-hidden="true" className="text-muted size-4" icon="lucide:link" />
+                    <Icon aria-hidden="true" className="text-muted size-4" icon={linkIcon} />
                     <Label>Copy article link</Label>
                   </Dropdown.Item>
                 </Dropdown.Menu>

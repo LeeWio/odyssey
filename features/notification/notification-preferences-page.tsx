@@ -1,5 +1,7 @@
 "use client";
 
+import bellIcon from "@iconify-icons/gravity-ui/bell";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
 import { Icon } from "@iconify/react";
 
 import { EmptyState } from "@heroui-pro/react";
@@ -134,7 +136,7 @@ export function NotificationPreferencesPage() {
           <EmptyState size="lg">
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:bell" aria-hidden="true" />
+                <Icon icon={bellIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>{t("preferencesSignInTitle")}</EmptyState.Title>
               <EmptyState.Description>{t("preferencesSignInDescription")}</EmptyState.Description>
@@ -308,7 +310,7 @@ export function NotificationPreferencesPage() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="text-muted flex items-center gap-2 text-xs">
-                  <Icon icon="gravity-ui:envelope" aria-hidden="true" className="size-4" />{" "}
+                  <Icon icon={envelopeIcon} aria-hidden="true" className="size-4" />{" "}
                   {t("emailOptIn")}
                 </div>
                 <Button isDisabled={!isDirty || isSaving} isPending={isSaving} onPress={handleSave}>

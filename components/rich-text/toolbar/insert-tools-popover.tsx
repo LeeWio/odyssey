@@ -1,4 +1,4 @@
-import { Magnifier, Plus } from "@gravity-ui/icons";
+import { Magnifier, Plus } from "@/components/icons/gravity";
 import { Button, Input, Popover } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useTranslations } from "next-intl";
@@ -44,7 +44,7 @@ export function InsertToolsPopover() {
       case "equation":
         return <MathInsertPopover key={item.id} />;
       case "emoji":
-        return <EmojiToolbarPicker key={item.id} />;
+        return <EmojiToolbarPicker key={item.id} label={t("toolbar.emoji")} />;
       default:
         return (
           <Button

@@ -2,17 +2,18 @@ import { Typography } from "@heroui/react";
 import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import { cn } from "@/lib/utils";
-import { isDocumentEmpty } from "../utils/content-parser";
+import { isDocumentEmpty, parseMomentContent } from "../utils/content-parser";
 import { momentContentExtensions } from "../utils/content-schema";
 
 export function MomentContent({
   content,
   className,
 }: {
-  content: JSONContent;
+  content: JSONContent | string;
   className?: string;
 }) {
-  if (isDocumentEmpty(content)) return null;
+  const document = typeof content === "string" ? parseMomentContent(content) : content;
+  if (isDocumentEmpty(document)) return null;
 
   return (
     <Typography.Prose
@@ -22,7 +23,7 @@ export function MomentContent({
         className
       )}
     >
-      {renderToReactElement({ content, extensions: momentContentExtensions })}
+      {renderToReactElement({ content: document, extensions: momentContentExtensions })}
     </Typography.Prose>
   );
 }

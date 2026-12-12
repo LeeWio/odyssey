@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText } from "@gravity-ui/icons";
+import { FileText } from "@/components/icons/gravity";
 import { useMediaQuery } from "@mantine/hooks";
 import { Widget } from "@heroui-pro/react";
 import { Chip, Description, Label, ListBox, ScrollShadow } from "@heroui/react";

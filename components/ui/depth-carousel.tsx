@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
+import { ChevronLeft, ChevronRight } from "@/components/icons/gravity";
 import { Button, Card } from "@heroui/react";
 import {
   useCallback,

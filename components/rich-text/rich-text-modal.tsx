@@ -1,5 +1,6 @@
 "use client";
 
+import dangerTriangleLinearIcon from "@iconify-icons/solar/danger-triangle-linear";
 import { AlertDialog, Button, Modal, Spinner, TextArea, toast } from "@heroui/react";
 import { useMediaQuery } from "@mantine/hooks";
 import { Icon } from "@iconify/react";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/features/entry-context/entry-context-contract";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getArticlePublicationProblems } from "./utils/publication-validation";
+import { EditorMessages } from "./editor-messages";
 import { RichText } from "@/components/rich-text/rich-text";
 import { useEditorViewport } from "./use-editor-viewport";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
@@ -105,7 +107,11 @@ function areMediaIssuesEqual(
 
 export function RichTextModal() {
   const { isOpen, activeId } = useAppSelector(selectRichTextState);
-  return isOpen && activeId ? <ArticleEditorSession key={activeId} activeId={activeId} /> : null;
+  return isOpen && activeId ? (
+    <EditorMessages>
+      <ArticleEditorSession key={activeId} activeId={activeId} />
+    </EditorMessages>
+  ) : null;
 }
 
 function ArticleEditorSession({ activeId }: { activeId: string }) {
@@ -807,7 +813,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                         <div className="bg-background/95 absolute inset-0 z-20 flex items-center justify-center p-8 text-center backdrop-blur-sm">
                           <div className="max-w-lg space-y-3">
                             <Icon
-                              icon="solar:danger-triangle-linear"
+                              icon={dangerTriangleLinearIcon}
                               className="text-danger mx-auto size-8"
                             />
                             <h2 className="text-foreground text-base font-semibold">

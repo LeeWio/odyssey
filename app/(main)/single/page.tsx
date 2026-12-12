@@ -1,5 +1,9 @@
 import { BlogIndex } from "@/features/blog/index/blog-index";
-import { getJournalReadingPicks, getPublicJournalInitialData } from "@/lib/features/post/server";
+import {
+  getJournalReadingPicks,
+  getJournalTopicStories,
+  getPublicJournalInitialData,
+} from "@/lib/features/post/server";
 import { parseJournalQuery } from "@/lib/features/post/journal-query";
 
 interface BlogIndexPageProps {
@@ -13,8 +17,15 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
     return (Array.isArray(value) ? value[0] : value) ?? null;
   });
   const initialData = getPublicJournalInitialData({ featuredSize: 0, query });
-  const readingPicks =
-    !query.keyword && !query.categoryId && query.page === 0 ? getJournalReadingPicks() : null;
+  const showTopics = !query.keyword && !query.categoryId && query.page === 0;
+  const readingPicks = showTopics ? getJournalReadingPicks() : null;
+  const topicStories = showTopics ? getJournalTopicStories() : null;
 
-  return <BlogIndex initialData={await initialData} readingPicks={readingPicks} />;
+  return (
+    <BlogIndex
+      initialData={await initialData}
+      readingPicks={readingPicks}
+      topicStories={topicStories}
+    />
+  );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import arrowRotateRightIcon from "@iconify-icons/gravity-ui/arrow-rotate-right";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
 import { createPageReveal } from "@/lib/motion";
 
 import { Icon } from "@iconify/react";
@@ -108,7 +110,7 @@ export function ColumnsIndex({ embedded = false }: { embedded?: boolean }) {
             </motion.div>
           </div>
           <div className="flex items-center gap-3 lg:pb-1">
-            <Icon icon="gravity-ui:book-open" aria-hidden="true" className="text-muted size-5" />
+            <Icon icon={bookOpenIcon} aria-hidden="true" className="text-muted size-5" />
             <div>
               <Typography className="font-mono text-3xl tabular-nums" type="body">
                 {columns.length.toLocaleString(locale)}
@@ -142,11 +144,7 @@ export function ColumnsIndex({ embedded = false }: { embedded?: boolean }) {
               </Card.Header>
               <Card.Footer>
                 <Button size="sm" variant="secondary" onPress={() => refetch()}>
-                  <Icon
-                    icon="gravity-ui:arrow-rotate-right"
-                    aria-hidden="true"
-                    className="size-4"
-                  />
+                  <Icon icon={arrowRotateRightIcon} aria-hidden="true" className="size-4" />
                   {t("retry")}
                 </Button>
               </Card.Footer>

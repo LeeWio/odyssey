@@ -1,5 +1,7 @@
 "use client";
 
+import listUlIcon from "@iconify-icons/gravity-ui/list-ul";
+import rectangles4Icon from "@iconify-icons/gravity-ui/rectangles-4";
 import { Segment } from "@heroui-pro/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -64,11 +66,11 @@ export function MomentFeedLayout({
                 }}
               >
                 <Segment.Item id="list">
-                  <Icon aria-hidden="true" icon="gravity-ui:list-ul" />
+                  <Icon aria-hidden="true" icon={listUlIcon} />
                   {t("listView")}
                 </Segment.Item>
                 <Segment.Item id="grid">
-                  <Icon aria-hidden="true" icon="gravity-ui:rectangles-4" />
+                  <Icon aria-hidden="true" icon={rectangles4Icon} />
                   {t("gridView")}
                 </Segment.Item>
               </Segment>

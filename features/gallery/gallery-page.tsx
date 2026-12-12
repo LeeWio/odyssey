@@ -1,3 +1,4 @@
+import constructionIcon from "@iconify-icons/lucide/construction";
 import { EmptyState } from "@heroui-pro/react";
 import { Chip } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -17,7 +18,7 @@ export function GalleryPage({ compact = false }: GalleryPageProps) {
       <EmptyState className="min-h-[min(32rem,70dvh)]" size="lg">
         <EmptyState.Header>
           <EmptyState.Media variant="icon">
-            <Icon aria-hidden="true" className="size-6" icon="lucide:construction" />
+            <Icon aria-hidden="true" className="size-6" icon={constructionIcon} />
           </EmptyState.Media>
           <Chip color="accent" size="sm" variant="soft">
             {t("eyebrow")}

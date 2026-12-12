@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button, Dropdown, Label } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { LayoutColumns, LayoutColumns3 } from "@gravity-ui/icons";
+import { LayoutColumns, LayoutColumns3 } from "@/components/icons/gravity";
 
 export function MultiColumnMenu() {
   const t = useTranslations("EditorDraft");

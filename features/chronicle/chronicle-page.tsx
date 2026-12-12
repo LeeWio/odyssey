@@ -1,5 +1,6 @@
 "use client";
 
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
 import { createPageReveal } from "@/lib/motion";
 
 import { Icon } from "@iconify/react";
@@ -281,7 +282,7 @@ export function ChroniclePage({ initialData }: { initialData: PublicJournalIniti
                                 {formatDate(post.publishedAt, locale, t("recentlyPublished"))}
                               </span>
                               <span className="text-muted flex items-center gap-1.5 font-mono text-[10px] tabular-nums">
-                                <Icon icon="gravity-ui:eye" className="size-3" />
+                                <Icon icon={eyeIcon} className="size-3" />
                                 {post.views.toLocaleString(locale)}
                               </span>
                             </Card.Footer>

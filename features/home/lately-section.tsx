@@ -1,8 +1,9 @@
 "use client";
 
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { Section } from "@/components/layout/section";
 import { useGetGitHubActivityQuery } from "@/lib/features/github";
-import { EmptyState } from "@heroui-pro/react";
+import { EmptyState } from "@heroui-pro/react/empty-state";
 import { Card, Chip, Skeleton, Typography } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import {
@@ -15,7 +16,9 @@ import { RepositoryActivity } from "./repository-activity";
 
 export function LatelySection() {
   const t = useTranslations("Home.lately");
+  const { ref, isNear } = useNearViewport<HTMLElement>();
   const { data: activity, isLoading } = useGetGitHubActivityQuery(undefined, {
+    skip: !isNear,
     pollingInterval: 3600000,
     skipPollingIfUnfocused: true,
   });
@@ -44,6 +47,7 @@ export function LatelySection() {
       </EmptyState>
 
       <section
+        ref={ref}
         aria-labelledby="github-activity-title"
         className={`${HOME_SECTION_CONTENT} flex min-w-0 flex-col items-center gap-6`}
       >
@@ -57,7 +61,7 @@ export function LatelySection() {
           {t("buildTitle")}
         </Typography>
 
-        {isLoading ? (
+        {!isNear || isLoading ? (
           <div role="status" className="grid w-full max-w-155 gap-3">
             <span className="sr-only">{t("loadingGithub")}</span>
             <Skeleton className="h-5 w-32" />

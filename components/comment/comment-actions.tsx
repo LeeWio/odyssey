@@ -1,5 +1,11 @@
 "use client";
 
+import ellipsisIcon from "@iconify-icons/gravity-ui/ellipsis";
+import heartIcon from "@iconify-icons/gravity-ui/heart";
+import heartFillIcon from "@iconify-icons/gravity-ui/heart-fill";
+import linkIcon from "@iconify-icons/gravity-ui/link";
+import pencilIcon from "@iconify-icons/gravity-ui/pencil";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
 import { Icon } from "@iconify/react";
 import { useRef, useState } from "react";
 
@@ -108,11 +114,7 @@ export function CommentActions({
           isDisabled={isUnavailable || isUnapproved || isLiking}
           onPress={onLikeToggle}
         >
-          <Icon
-            icon={liked ? "gravity-ui:heart-fill" : "gravity-ui:heart"}
-            className="size-3.5"
-            aria-hidden="true"
-          />
+          <Icon icon={liked ? heartFillIcon : heartIcon} className="size-3.5" aria-hidden="true" />
           <span>{comment.likesCount ?? 0}</span>
         </Button>
 
@@ -136,7 +138,7 @@ export function CommentActions({
               aria-label={t("moreActions")}
               isDisabled={isUnavailable}
             >
-              <Icon icon="gravity-ui:ellipsis" aria-hidden="true" className="size-3.5" />
+              <Icon icon={ellipsisIcon} aria-hidden="true" className="size-3.5" />
             </Button>
             <Tooltip.Content>
               <p>{t("more")}</p>
@@ -156,20 +158,20 @@ export function CommentActions({
               }}
             >
               <Dropdown.Item id="copy" textValue={t("copyLink")}>
-                <Icon icon="gravity-ui:link" />
+                <Icon icon={linkIcon} />
                 {t("copyLink")}
               </Dropdown.Item>
               {canEdit || canDelete ? (
                 <>
                   {canEdit ? (
                     <Dropdown.Item id="edit" textValue={t("editComment")}>
-                      <Icon icon="gravity-ui:pencil" />
+                      <Icon icon={pencilIcon} />
                       {t("edit")}
                     </Dropdown.Item>
                   ) : null}
                   {canDelete ? (
                     <Dropdown.Item id="delete" textValue={t("deleteComment")} variant="danger">
-                      <Icon icon="gravity-ui:trash-bin" />
+                      <Icon icon={trashBinIcon} />
                       {t("delete")}
                     </Dropdown.Item>
                   ) : null}

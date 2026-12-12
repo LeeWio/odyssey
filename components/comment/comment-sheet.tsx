@@ -46,7 +46,7 @@ export function CommentSheet({
       placement={sidePanel ? "right" : "bottom"}
       onOpenChange={onOpenChange}
     >
-      <Sheet.Backdrop isExiting variant={sidePanel ? "transparent" : "blur"}>
+      <Sheet.Backdrop isExiting={!isOpen} variant={sidePanel ? "transparent" : "blur"}>
         <Sheet.Content
           className={sidePanel ? "h-[calc(100dvh-2rem)] w-[min(32rem,45vw)]" : SHEET_CONTENT_SIZE}
         >

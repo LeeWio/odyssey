@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 
 import { articles, designArticle } from "./articles";
-import { featured, journalFallbackPrefix, stories, story } from "./journal";
+import { featured, journalCategories, journalFallbackPrefix, stories, story } from "./journal";
 import { lifeListCategories, lifeListFixture, lifeListPath } from "./life-list";
 
 const origin = new URL(process.env.E2E_FIXTURE_ORIGIN ?? "http://127.0.0.1:3181");
@@ -39,7 +39,7 @@ createServer((request, response) => {
       archives: [
         { year: previousMonth.getUTCFullYear(), month: previousMonth.getUTCMonth() + 1, count: 3 },
       ],
-      categories: [],
+      categories: journalCategories,
       tags: [],
     });
   }
@@ -71,6 +71,16 @@ createServer((request, response) => {
     const categoryId = url.searchParams.get("categoryId");
     const page = Number(url.searchParams.get("page")) || 0;
     const size = Number(url.searchParams.get("size")) || 12;
+    if (pathname.endsWith("/digest") && size === 2 && categoryId) {
+      const first = Number(categoryId) * 2 + 3;
+      return send(200, {
+        list: [story(first), story(first + 1)],
+        total: 2,
+        page: 0,
+        size,
+        totalPages: 1,
+      });
+    }
     const pool = pathname.endsWith("/featured") ? featured : [...stories, designArticle];
     const matching = pool.filter(
       (post) =>

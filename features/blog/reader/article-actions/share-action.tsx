@@ -1,5 +1,6 @@
 "use client";
 
+import nodesRightIcon from "@iconify-icons/gravity-ui/nodes-right";
 import { Button, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export function ShareAction({ article, report }: { article: Target; report: Repo
             setIsOpen(true);
           }}
         >
-          <Icon icon="gravity-ui:nodes-right" />
+          <Icon icon={nodesRightIcon} />
         </Button>
         <Tooltip.Content>{t("shareArticle")}</Tooltip.Content>
       </Tooltip>

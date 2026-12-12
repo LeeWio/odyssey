@@ -1,5 +1,10 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import bookOpenIcon from "@iconify-icons/gravity-ui/book-open";
+import calendarIcon from "@iconify-icons/gravity-ui/calendar";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
 import { createPageReveal } from "@/lib/motion";
 
 import { Icon } from "@iconify/react";
@@ -224,7 +229,7 @@ function ArchivePostItem({ post }: { post: ArchivePost }) {
         type="body-xs"
         className="flex items-center gap-1.5 tabular-nums lg:justify-self-end lg:pt-1"
       >
-        <Icon icon="gravity-ui:eye" aria-hidden="true" className="size-3.5" />
+        <Icon icon={eyeIcon} aria-hidden="true" className="size-3.5" />
         {t("views", { count: post.views.toLocaleString(locale) })}
       </Typography>
     </article>
@@ -339,7 +344,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean }) {
             </motion.div>
           </div>
           <div className="flex shrink-0 items-center gap-3 lg:pb-1">
-            <Icon icon="gravity-ui:calendar" aria-hidden="true" className="text-muted size-5" />
+            <Icon icon={calendarIcon} aria-hidden="true" className="text-muted size-5" />
             <div>
               <Typography type="body-sm" weight="semibold">
                 {years.length.toLocaleString(locale)}
@@ -383,7 +388,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean }) {
 
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2">
-                <Icon icon="gravity-ui:calendar" aria-hidden="true" className="text-muted size-4" />
+                <Icon icon={calendarIcon} aria-hidden="true" className="text-muted size-4" />
                 <Typography type="body-sm" weight="semibold">
                   {selectedYear ? t("month") : t("chooseYear")}
                 </Typography>
@@ -468,14 +473,14 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean }) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:book-open" aria-hidden="true" />
+                  <Icon icon={bookOpenIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("unavailable")}</EmptyState.Title>
                 <EmptyState.Description>{t("unavailableHint")}</EmptyState.Description>
               </EmptyState.Header>
               <EmptyState.Content>
                 <Button variant="outline" onPress={() => archiveQuery.refetch()}>
-                  <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" />
+                  <Icon icon={arrowRotateLeftIcon} aria-hidden="true" />
                   {t("tryAgain")}
                 </Button>
               </EmptyState.Content>
@@ -486,7 +491,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean }) {
             <EmptyState size="lg">
               <EmptyState.Header>
                 <EmptyState.Media variant="icon">
-                  <Icon icon="gravity-ui:calendar" aria-hidden="true" />
+                  <Icon icon={calendarIcon} aria-hidden="true" />
                 </EmptyState.Media>
                 <EmptyState.Title>{t("emptyTitle")}</EmptyState.Title>
                 <EmptyState.Description>{t("emptyHint")}</EmptyState.Description>
@@ -569,7 +574,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean }) {
             href="/explore"
           >
             {t("exploreWriting")}
-            <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+            <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
           </Link>
         </motion.div>
       </div>

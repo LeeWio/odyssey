@@ -1,5 +1,8 @@
 "use client";
 
+import commentIcon from "@iconify-icons/gravity-ui/comment";
+import copyIcon from "@iconify-icons/gravity-ui/copy";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
 import { Button, Card, Label, Modal, toast } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -53,7 +56,7 @@ export function ShareDialog({
                       variant="ghost"
                       onPress={() => void copy()}
                     >
-                      <Icon icon="gravity-ui:copy" />
+                      <Icon icon={copyIcon} />
                     </Button>
                   </div>
                 </div>
@@ -69,7 +72,7 @@ export function ShareDialog({
                   href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}
                 >
                   <span className="border-default-200 bg-background flex size-11 items-center justify-center rounded-full border text-[#0A84FF] shadow-[0_1px_1px_rgb(0_0_0/0.04),0_8px_16px_-12px_rgb(0_0_0/0.45)] transition duration-200 ease-out group-hover:-translate-y-0.5">
-                    <Icon aria-hidden="true" className="size-5" icon="gravity-ui:envelope" />
+                    <Icon aria-hidden="true" className="size-5" icon={envelopeIcon} />
                   </span>
                   <span className="text-muted text-center text-xs">{t("shareEmail")}</span>
                 </a>
@@ -85,7 +88,7 @@ export function ShareDialog({
                   <Icon
                     aria-hidden="true"
                     className="aspect-square size-16 rounded-2xl"
-                    icon="gravity-ui:comment"
+                    icon={commentIcon}
                   />
                   <Card.Footer className="flex gap-2">
                     <span className="text-xs">Martha</span>

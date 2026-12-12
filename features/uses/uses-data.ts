@@ -1,9 +1,15 @@
+import type { IconifyIcon } from "@iconify/react";
+import clockIcon from "@iconify-icons/gravity-ui/clock";
+import displayIcon from "@iconify-icons/gravity-ui/display";
+import headphonesIcon from "@iconify-icons/gravity-ui/headphones";
+import paletteIcon from "@iconify-icons/gravity-ui/palette";
+import terminalIcon from "@iconify-icons/gravity-ui/terminal";
 export type UsesCategoryName = "Workspace" | "Coding" | "Design" | "Audio & Focus" | "Daily";
 
 export type UsesCategory = {
   name: UsesCategoryName;
   description: string;
-  icon: string;
+  icon: IconifyIcon;
   items: UsesItem[];
 };
 
@@ -19,7 +25,7 @@ export const usesData: UsesCategory[] = [
   {
     name: "Workspace",
     description: "One Apple desk. Fewer adapters, less drift.",
-    icon: "gravity-ui:display",
+    icon: displayIcon,
     items: [
       {
         name: 'MacBook Pro 16"',
@@ -52,7 +58,7 @@ export const usesData: UsesCategory[] = [
   {
     name: "Coding",
     description: "Editor, terminal, and the tools that ship Odyssey.",
-    icon: "gravity-ui:terminal",
+    icon: terminalIcon,
     items: [
       {
         name: "VS Code",
@@ -90,7 +96,7 @@ export const usesData: UsesCategory[] = [
   {
     name: "Design",
     description: "Components, motion, and the visual baseline for the site.",
-    icon: "gravity-ui:palette",
+    icon: paletteIcon,
     items: [
       {
         name: "HeroUI",
@@ -122,7 +128,7 @@ export const usesData: UsesCategory[] = [
   {
     name: "Audio & Focus",
     description: "Meetings, music, and the quiet required to finish work.",
-    icon: "gravity-ui:headphones",
+    icon: headphonesIcon,
     items: [
       {
         name: "AirPods Max",
@@ -147,7 +153,7 @@ export const usesData: UsesCategory[] = [
   {
     name: "Daily",
     description: "Apps that stay open because they earn the slot.",
-    icon: "gravity-ui:clock",
+    icon: clockIcon,
     items: [
       {
         name: "Apple Music",

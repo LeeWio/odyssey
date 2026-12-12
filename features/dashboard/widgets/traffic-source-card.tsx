@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisVertical } from "@gravity-ui/icons";
+import { EllipsisVertical } from "@/components/icons/gravity";
 import { Card } from "@heroui/react";
 import { LineChart } from "@heroui-pro/react/line-chart";
 import { useLocale, useTranslations } from "next-intl";

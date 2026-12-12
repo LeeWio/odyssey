@@ -2,7 +2,7 @@
 
 import { Link, Typography } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import {
   currentCommentAnchor,
   noCommentAnchor,
@@ -14,7 +14,13 @@ import { PageFrame } from "@/components/layout/page-frame";
 import { type MomentResponse, useGetPublicMomentByIdQuery } from "@/lib/features/moment";
 import { MomentCard } from "../components/card";
 
-export function MomentEntry({ moment: initialMoment }: { moment: MomentResponse }) {
+export function MomentEntry({
+  moment: initialMoment,
+  renderedContent,
+}: {
+  moment: MomentResponse;
+  renderedContent: ReactNode;
+}) {
   const { currentData } = useGetPublicMomentByIdQuery(initialMoment.id);
   const moment = currentData ?? initialMoment;
   const t = useTranslations("Moments");
@@ -39,6 +45,7 @@ export function MomentEntry({ moment: initialMoment }: { moment: MomentResponse 
         <article id={`moment-${moment.id}`}>
           <MomentCard
             moment={moment}
+            renderedContent={moment.content === initialMoment.content ? renderedContent : undefined}
             commentAnchor={commentAnchor}
             mediaLayout="natural"
             onDeleted={() => router.replace("/moments")}

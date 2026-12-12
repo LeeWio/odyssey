@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
+import { useState, useMemo, type ReactNode } from "react";
 import { Card, Skeleton, toast, AlertDialog, Button, Typography } from "@heroui/react";
-import type { JSONContent } from "@tiptap/core";
 import dynamic from "next/dynamic";
 import { Icon } from "@iconify/react";
 
@@ -26,7 +26,6 @@ import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { momentLayoutTransition, useMomentMotion } from "../feed-motion";
 
-import { parseMomentContent } from "../../utils/content-parser";
 import { getMomentImagePreviews } from "../../utils/image-previews";
 import { useMomentBookmark } from "../../hooks/use-moment-bookmarks";
 import { useMomentLike } from "../../hooks/use-moment-like";
@@ -43,26 +42,20 @@ const CarouselModal = dynamic(
   { ssr: false }
 );
 
+const ClientMomentContent = dynamic(
+  () => import("../moment-content").then((module) => module.MomentContent),
+  { ssr: false }
+);
+
 const MotionCard = motion.create(Card);
 
 // Default content for fallback
-const defaultContent: JSONContent = {
-  type: "doc",
-  content: [
-    {
-      type: "paragraph",
-      content: [
-        {
-          type: "text",
-          text: "Took a quiet walk after work and ended up taking way too many photos of light, shadows, and empty streets. Nothing special, but somehow these small moments stayed with me.",
-        },
-      ],
-    },
-  ],
-};
+const defaultContent =
+  "Took a quiet walk after work and ended up taking way too many photos of light, shadows, and empty streets. Nothing special, but somehow these small moments stayed with me.";
 
 interface MomentCardProps {
   moment?: MomentResponse;
+  renderedContent?: ReactNode;
   entryContext?: EntryContext;
   isLoading?: boolean;
   enableComments?: boolean;
@@ -70,12 +63,14 @@ interface MomentCardProps {
   interactive?: boolean;
   knownLikedMomentIds?: number[];
   mediaLayout?: "stacked" | "natural";
+  prioritizePhoto?: boolean;
   onDeleted?: (id: number) => void;
   onEdit?: (moment: MomentResponse) => void;
 }
 
 export const MomentCard = ({
   moment: propMoment,
+  renderedContent,
   entryContext: previewContext,
   isLoading: propIsLoading,
   enableComments = true,
@@ -83,6 +78,7 @@ export const MomentCard = ({
   interactive = true,
   knownLikedMomentIds,
   mediaLayout = "stacked",
+  prioritizePhoto = false,
   onDeleted,
   onEdit,
 }: MomentCardProps) => {
@@ -177,15 +173,6 @@ export const MomentCard = ({
     }
   };
 
-  // Content and widget parsing
-  const { parsedContent, stockSymbol } = useMemo(() => {
-    if (!moment) return { parsedContent: defaultContent };
-    return {
-      parsedContent: parseMomentContent(moment.content),
-      stockSymbol: moment.stockSymbol || undefined,
-    };
-  }, [moment]);
-
   // Image URLs and structural formatting for Carousel Modal
   const imagePreviews = useMemo(() => getMomentImagePreviews(moment?.images), [moment?.images]);
 
@@ -222,13 +209,20 @@ export const MomentCard = ({
 
       {/* 2. Card Content */}
       <CardContent
-        parsedContent={parsedContent}
+        content={
+          renderedContent === undefined ? (
+            <ClientMomentContent content={moment?.content ?? defaultContent} />
+          ) : (
+            renderedContent
+          )
+        }
         images={imagePreviews}
         mediaLayout={mediaLayout}
+        prioritizePhoto={prioritizePhoto}
         linkTopics={interactive}
         topics={moment?.topics ?? []}
         onCardClick={interactive ? setActiveIndex : undefined}
-        stockSymbol={stockSymbol}
+        stockSymbol={moment?.stockSymbol || undefined}
       />
 
       <EntryContextChips context={{ place: entryContext?.place, weather: entryContext?.weather }} />
@@ -282,7 +276,7 @@ export const MomentCard = ({
             <AlertDialog.Dialog className="max-w-[calc(100vw-32px)] sm:max-w-md">
               <AlertDialog.Header className="mx-auto flex-row">
                 <Icon
-                  icon="gravity-ui:trash-bin"
+                  icon={trashBinIcon}
                   className="text-danger drop-shadow-danger size-28 sm:size-32 md:size-36"
                 />
               </AlertDialog.Header>

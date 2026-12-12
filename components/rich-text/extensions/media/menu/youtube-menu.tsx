@@ -1,6 +1,6 @@
 "use client";
 
-import { TrashBin } from "@gravity-ui/icons";
+import { TrashBin } from "@/components/icons/gravity";
 import { Button } from "@heroui/react";
 import {
   RichTextEditor,

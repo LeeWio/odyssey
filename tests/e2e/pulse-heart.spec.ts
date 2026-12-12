@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const VARIANTS = [
@@ -91,29 +89,8 @@ async function resolveColor(element: Locator, value: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // Serve the installed Gravity SVGs so icon rendering does not depend on its CDN.
-  await page.route(
-    /https:\/\/api\.(iconify\.design|simplesvg\.com|unisvg\.com)\//,
-    async (route) => {
-      const url = new URL(route.request().url());
-      if (url.pathname !== "/gravity-ui.json") return route.abort();
-      const icons: Record<string, { body: string }> = {};
-      for (const name of (url.searchParams.get("icons") ?? "").split(",")) {
-        if (!/^[a-z-]+$/.test(name)) continue;
-        const source = await readFile(
-          join(process.cwd(), "node_modules/@gravity-ui/icons/svgs", `${name}.svg`),
-          "utf8"
-        );
-        icons[name] = {
-          body: await page.evaluate(
-            (svg) =>
-              new DOMParser().parseFromString(svg, "image/svg+xml").documentElement.innerHTML,
-            source
-          ),
-        };
-      }
-      await route.fulfill({ json: { prefix: "gravity-ui", width: 16, height: 16, icons } });
-    }
+  await page.route(/https:\/\/api\.(iconify\.design|simplesvg\.com|unisvg\.com)\//, (route) =>
+    route.abort()
   );
   await page.goto("/test/pulse-heart");
   await expect(page.getByRole("heading", { name: "Pulse Heart", exact: true })).toBeVisible();
@@ -151,7 +128,7 @@ test("changes settings and resets the preview and examples", async ({ page }) =>
     .getByRole("complementary", { name: "预览设置" })
     .getByText("星星", { exact: true })
     .click();
-  await expect(preview.locator("svg")).toHaveClass(/iconify--gravity-ui/);
+  await expect(preview.locator("svg path").first()).toBeAttached();
   await expect(page.locator("section").first().getByText("star", { exact: true })).toBeVisible();
   await page
     .getByRole("group", { name: "选中颜色", exact: true })

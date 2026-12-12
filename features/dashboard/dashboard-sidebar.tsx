@@ -2,7 +2,7 @@
 
 import type { NavItem } from "./nav-items";
 
-import { LayoutSideContentLeft } from "@gravity-ui/icons";
+import { LayoutSideContentLeft } from "@/components/icons/gravity";
 import { Chip } from "@heroui/react";
 import { Sidebar, useSidebar } from "@heroui-pro/react";
 import { useTranslations } from "next-intl";

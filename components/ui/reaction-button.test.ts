@@ -1,3 +1,6 @@
+import heartFillIcon from "@iconify-icons/gravity-ui/heart-fill";
+import starFillIcon from "@iconify-icons/gravity-ui/star-fill";
+import type { IconifyIcon } from "@iconify/react";
 import { act, createElement, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -17,7 +20,7 @@ vi.mock("@/hooks/use-reduced-motion-preference", () => ({
   useReducedMotionPreference: () => mocks.reduced,
 }));
 vi.mock("@iconify/react", () => ({
-  Icon: ({ icon }: { icon: string }) => createElement("svg", { "data-icon": icon }),
+  Icon: ({ icon }: { icon: IconifyIcon }) => createElement("svg", { "data-icon": icon.body }),
 }));
 vi.mock("motion/react", () => ({
   animate: (
@@ -120,7 +123,7 @@ it("switches icon, native variant and authoritative count at the pulse midpoint"
   expect(button().getAttribute("data-selected")).toBe("true");
   expect(button().getAttribute("data-variant")).toBe("danger-soft");
   expect(button().getAttribute("aria-label")).toBe("Like, 15");
-  expect(container.querySelector("svg")?.getAttribute("data-icon")).toBe("gravity-ui:heart-fill");
+  expect(container.querySelector("svg")?.getAttribute("data-icon")).toBe(heartFillIcon.body);
 });
 
 it("interrupts rollback and ignores state updates from the cancelled animation", async () => {
@@ -201,5 +204,5 @@ it("hides zero counts and renders an icon-only star with native selected styling
   });
   expect(button().getAttribute("data-variant")).toBe("secondary");
   expect(button().getAttribute("data-icon-only")).toBe("true");
-  expect(container.querySelector("svg")?.getAttribute("data-icon")).toBe("gravity-ui:star-fill");
+  expect(container.querySelector("svg")?.getAttribute("data-icon")).toBe(starFillIcon.body);
 });

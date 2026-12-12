@@ -1,5 +1,6 @@
 "use client";
 
+import listUlIcon from "@iconify-icons/gravity-ui/list-ul";
 import { Button, ListBox, Sheet, Tooltip } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useScrollIntoView } from "@mantine/hooks";
@@ -80,7 +81,7 @@ export function OutlineAction({ report }: { report: Report }) {
           variant="ghost"
           onPress={() => setIsOpen(true)}
         >
-          <Icon aria-hidden="true" className="size-4" icon="gravity-ui:list-ul" />
+          <Icon aria-hidden="true" className="size-4" icon={listUlIcon} />
         </Button>
         <Tooltip.Content>{label}</Tooltip.Content>
       </Tooltip>

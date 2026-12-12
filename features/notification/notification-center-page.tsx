@@ -1,5 +1,9 @@
 "use client";
 
+import bellIcon from "@iconify-icons/gravity-ui/bell";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
+import bellOffLinearIcon from "@iconify-icons/solar/bell-off-linear";
 import { EmptyState } from "@heroui-pro/react";
 import { AlertDialog, Button, Card, Chip, Skeleton, Tabs, Typography } from "@heroui/react";
 import { Icon } from "@iconify/react";
@@ -117,7 +121,7 @@ function NotificationEmptyState({
     <EmptyState>
       <EmptyState.Header>
         <EmptyState.Media variant="icon">
-          <Icon className="text-default-400" icon="solar:bell-off-linear" width={40} />
+          <Icon className="text-default-400" icon={bellOffLinearIcon} width={40} />
         </EmptyState.Media>
         <EmptyState.Title>{title}</EmptyState.Title>
         <EmptyState.Description>{description}</EmptyState.Description>
@@ -255,7 +259,7 @@ export function NotificationCenterPage() {
           <EmptyState size="lg">
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:bell" aria-hidden="true" />
+                <Icon icon={bellIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>{t("signInTitle")}</EmptyState.Title>
               <EmptyState.Description>{t("signInDescription")}</EmptyState.Description>
@@ -319,7 +323,7 @@ export function NotificationCenterPage() {
               variant="secondary"
               onPress={handleMarkAllRead}
             >
-              <Icon icon="gravity-ui:check" aria-hidden="true" className="size-4" />
+              <Icon icon={checkIcon} aria-hidden="true" className="size-4" />
               {t("markAllRead")}
             </Button>
             <Button
@@ -328,7 +332,7 @@ export function NotificationCenterPage() {
               variant="ghost"
               onPress={() => setIsClearReadOpen(true)}
             >
-              <Icon icon="gravity-ui:trash-bin" aria-hidden="true" className="size-4" />
+              <Icon icon={trashBinIcon} aria-hidden="true" className="size-4" />
               {t("clearRead")}
             </Button>
           </div>

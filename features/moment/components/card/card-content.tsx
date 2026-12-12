@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import { Link, Tag, TagGroup } from "@heroui/react";
 import type { MomentTopicResponse } from "@/lib/features/moment";
-import type { JSONContent } from "@tiptap/core";
+import type { ReactNode } from "react";
 import { getTransformStyles } from "../../utils/transform-styles";
 import type { MomentImagePreview } from "../../utils/image-previews";
-import { MomentContent } from "../moment-content";
+
 import { useTranslations } from "next-intl";
 import { MomentPhotos } from "./moment-photos";
 import { motion } from "motion/react";
@@ -26,9 +26,10 @@ const StockTrendCard = dynamic(
 );
 
 interface CardContentProps {
-  parsedContent: JSONContent;
+  content: ReactNode;
   images: MomentImagePreview[];
   mediaLayout?: "stacked" | "natural";
+  prioritizePhoto?: boolean;
   topics: MomentTopicResponse[];
   onCardClick?: (index: number) => void;
   stockSymbol?: string;
@@ -69,9 +70,10 @@ const getDynamicContainerHeight = (count: number) => {
 };
 
 export const CardContent = ({
-  parsedContent,
+  content,
   images,
   mediaLayout = "stacked",
+  prioritizePhoto = false,
   topics,
   onCardClick,
   stockSymbol,
@@ -87,7 +89,7 @@ export const CardContent = ({
       layout={enabled ? "position" : undefined}
       transition={{ layout: reduced ? { duration: 0 } : momentLayoutTransition }}
     >
-      <MomentContent content={parsedContent} />
+      {content}
 
       {topics.length > 0 && (
         <TagGroup aria-label={t("topics")} size="sm" selectionMode="none">
@@ -104,6 +106,7 @@ export const CardContent = ({
           images={images}
           onOpen={onCardClick}
           preferDetail={mediaLayout === "natural"}
+          prioritizePhoto={prioritizePhoto}
         />
       ) : count > 0 ? (
         <div className="flex w-full justify-center">

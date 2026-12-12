@@ -1,5 +1,6 @@
 "use client";
 
+import arrowUpRightIcon from "@iconify-icons/gravity-ui/arrow-up-right";
 import { Icon } from "@iconify/react";
 import { EmptyState, NumberValue } from "@heroui-pro/react";
 import { Button, Card, Link, Skeleton } from "@heroui/react";
@@ -81,7 +82,7 @@ export default function CategoriesPage() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <Icon
-                      icon="gravity-ui:arrow-up-right"
+                      icon={arrowUpRightIcon}
                       aria-hidden="true"
                       className="text-muted size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />

@@ -1,5 +1,11 @@
 "use client";
 
+import compassIcon from "@iconify-icons/gravity-ui/compass";
+import cpuIcon from "@iconify-icons/gravity-ui/cpu";
+import displayIcon from "@iconify-icons/gravity-ui/display";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
+import sparklesIcon from "@iconify-icons/gravity-ui/sparkles";
+import terminalIcon from "@iconify-icons/gravity-ui/terminal";
 import { pageEaseOut } from "@/lib/motion";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,22 +30,22 @@ type Message = {
 
 const SUGGESTIONS = [
   {
-    icon: "gravity-ui:compass",
+    icon: compassIcon,
     label: "Tell me about your design philosophy",
     query: "design philosophy",
   },
   {
-    icon: "gravity-ui:display",
+    icon: displayIcon,
     label: "What hardware & software do you use?",
     query: "what hardware and software setup do you use?",
   },
   {
-    icon: "gravity-ui:cpu",
+    icon: cpuIcon,
     label: "What is your low-level system experience?",
     query: "rtos systems and low-level coding experience",
   },
   {
-    icon: "gravity-ui:envelope",
+    icon: envelopeIcon,
     label: "How can I contact or connect with you?",
     query: "how can I contact you",
   },
@@ -239,7 +245,7 @@ Feel free to pick one of the suggestions below, or type your own question!`;
           className="mb-6 flex flex-col items-center text-center"
         >
           <Chip color="accent" size="sm" variant="soft">
-            <Icon icon="gravity-ui:sparkles" className="text-accent size-3" />
+            <Icon icon={sparklesIcon} className="text-accent size-3" />
             Demo · Scripted guide
           </Chip>
           <Typography type="h2" weight="bold" className="mt-3 tracking-tight">
@@ -352,7 +358,7 @@ Feel free to pick one of the suggestions below, or type your own question!`;
             <PromptInput.Toolbar>
               <PromptInput.ToolbarStart>
                 <div className="text-muted/60 flex items-center gap-1.5 pl-2 text-xs">
-                  <Icon icon="gravity-ui:terminal" className="size-3.5" />
+                  <Icon icon={terminalIcon} className="size-3.5" />
                   <span className="font-mono font-semibold tracking-wide uppercase">
                     Local Stream
                   </span>

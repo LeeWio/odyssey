@@ -1,6 +1,6 @@
 "use client";
 
-import { Comment, Ellipsis, Pencil, Star, StarFill, TrashBin } from "@gravity-ui/icons";
+import { Comment, Ellipsis, Pencil, Star, StarFill, TrashBin } from "@/components/icons/gravity";
 import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";

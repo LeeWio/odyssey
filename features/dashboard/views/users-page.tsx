@@ -1,5 +1,12 @@
 "use client";
 
+import arrowDownToLineIcon from "@iconify-icons/gravity-ui/arrow-down-to-line";
+import circlePlayIcon from "@iconify-icons/gravity-ui/circle-play";
+import ellipsisVerticalIcon from "@iconify-icons/gravity-ui/ellipsis-vertical";
+import eyeIcon from "@iconify-icons/gravity-ui/eye";
+import funnelIcon from "@iconify-icons/gravity-ui/funnel";
+import trashBinIcon from "@iconify-icons/gravity-ui/trash-bin";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import {
   Avatar,
   Button,
@@ -111,9 +118,9 @@ function UsersRowActions({ user }: { user: UserResponse }) {
             {isStatusUpdating ? (
               <Spinner size="sm" />
             ) : isActive ? (
-              <Icon icon="gravity-ui:trash-bin" className="text-danger size-4" />
+              <Icon icon={trashBinIcon} className="text-danger size-4" />
             ) : (
-              <Icon icon="gravity-ui:circle-play" className="text-success size-4" />
+              <Icon icon={circlePlayIcon} className="text-success size-4" />
             )}
           </Button>
         </Tooltip.Trigger>
@@ -128,7 +135,7 @@ function UsersRowActions({ user }: { user: UserResponse }) {
               {isRolesUpdating ? (
                 <Spinner size="sm" />
               ) : (
-                <Icon icon="gravity-ui:ellipsis-vertical" className="size-4" />
+                <Icon icon={ellipsisVerticalIcon} className="size-4" />
               )}
             </Button>
           </Tooltip.Trigger>
@@ -145,7 +152,7 @@ function UsersRowActions({ user }: { user: UserResponse }) {
                 textValue={t("users.viewDetails")}
                 onAction={() => toast.success(`User: ${user.username} (${user.email})`)}
               >
-                <Icon icon="gravity-ui:eye" className="size-4" />
+                <Icon icon={eyeIcon} className="size-4" />
                 <Label>{t("users.viewDetails")}</Label>
               </Dropdown.Item>
             </Dropdown.Section>
@@ -406,7 +413,7 @@ export function UsersPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Dropdown>
             <Button size="sm" variant="secondary">
-              <Icon icon="gravity-ui:funnel" className="size-4" />
+              <Icon icon={funnelIcon} className="size-4" />
               {t("users.status")}
             </Button>
             <Dropdown.Popover UNSTABLE_portalContainer={portalContainer || undefined}>
@@ -510,7 +517,7 @@ export function UsersPage() {
             variant="ghost"
             onPress={() => void handleBulkStatusChange("ACTIVE")}
           >
-            <Icon icon="gravity-ui:circle-play" className="size-4" />
+            <Icon icon={circlePlayIcon} className="size-4" />
             <span className="action-bar__label">{t("users.activate")}</span>
           </Button>
           <Button
@@ -520,7 +527,7 @@ export function UsersPage() {
             variant="ghost"
             onPress={() => void handleBulkStatusChange("INACTIVE")}
           >
-            <Icon icon="gravity-ui:trash-bin" className="size-4" />
+            <Icon icon={trashBinIcon} className="size-4" />
             <span className="action-bar__label">{t("users.deactivate")}</span>
           </Button>
           <Button
@@ -529,7 +536,7 @@ export function UsersPage() {
             variant="ghost"
             onPress={handleExportSelected}
           >
-            <Icon icon="gravity-ui:arrow-down-to-line" className="size-4" />
+            <Icon icon={arrowDownToLineIcon} className="size-4" />
             <span className="action-bar__label">{t("users.export")}</span>
           </Button>
         </ActionBar.Content>
@@ -544,7 +551,7 @@ export function UsersPage() {
                 variant="ghost"
                 onPress={() => setSelectedKeys(new Set())}
               >
-                <Icon icon="gravity-ui:xmark" className="size-4" />
+                <Icon icon={xmarkIcon} className="size-4" />
               </Button>
             </Tooltip.Trigger>
             <Tooltip.Content>{t("users.clearSelection")}</Tooltip.Content>

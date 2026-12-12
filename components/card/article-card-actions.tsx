@@ -1,6 +1,12 @@
 "use client";
 
-import { Bookmark, Check, Ellipsis, Link as LinkIcon, PaperPlane } from "@gravity-ui/icons";
+import {
+  Bookmark,
+  Check,
+  Ellipsis,
+  Link as LinkIcon,
+  PaperPlane,
+} from "@/components/icons/gravity";
 import { Button, Dropdown, Label, Tooltip, toast } from "@heroui/react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useTranslations } from "next-intl";

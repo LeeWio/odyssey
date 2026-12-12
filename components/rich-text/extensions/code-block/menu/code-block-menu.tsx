@@ -16,7 +16,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState,
 } from "@heroui-pro/react/rich-text-editor";
-import { ChevronDown, Files, PlayFill, SquareDashedText } from "@gravity-ui/icons";
+import { ChevronDown, Files, PlayFill, SquareDashedText } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { useCallback, useLayoutEffect, useState } from "react";
 import {

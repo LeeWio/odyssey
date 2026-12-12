@@ -1,13 +1,8 @@
 import { expect, test } from "@playwright/test";
 import messages from "../../messages/en.json";
-import { story } from "./fixtures/journal";
+import { journalCategories, story } from "./fixtures/journal";
 
 const envelope = (data: unknown) => ({ code: 200, message: "OK", data });
-const categories = [
-  { id: 1, name: "Engineering", slug: "engineering", count: 12 },
-  { id: 2, name: "Design", slug: "design", count: 9 },
-  { id: 3, name: "Loose Thoughts", slug: "loose-thoughts", count: 4 },
-];
 const topicGrid = (page: import("@playwright/test").Page) => page.getByTestId("journal-topics");
 const columns = ["Field notes", "Working systems"].map((name, index) => ({
   id: index + 1,
@@ -33,7 +28,7 @@ test.beforeEach(async ({ page }) => {
     if (url.pathname.endsWith("/blog/facets")) {
       data = {
         totalPublishedCount: 13,
-        categories,
+        categories: journalCategories,
         tags: [{ id: 1, name: "Design", slug: "design", count: 8 }],
         archives: [{ year: 2026, month: 10, count: 13 }],
       };
@@ -48,15 +43,6 @@ test.beforeEach(async ({ page }) => {
         total: 2,
         page: 0,
         size: 8,
-        totalPages: 1,
-      };
-    } else if (url.pathname.endsWith("/posts/digest") && url.searchParams.get("size") === "2") {
-      const id = Number(url.searchParams.get("categoryId"));
-      data = {
-        list: [story(id * 2 + 3), story(id * 2 + 4)],
-        total: 2,
-        page: 0,
-        size: 2,
         totalPages: 1,
       };
     } else if (url.pathname.endsWith("/columns")) {
@@ -74,6 +60,13 @@ test("topic library adapts across screens without overflowing or losing content"
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const topicRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/posts/digest") && url.searchParams.get("size") === "2") {
+      topicRequests.push(url.pathname);
+    }
+  });
   await page.goto("/single");
   const heading = page.getByRole("heading", {
     name: messages.Journal.title,
@@ -99,6 +92,7 @@ test("topic library adapts across screens without overflowing or losing content"
     "href",
     "/single/design-story-5"
   );
+  expect(topicRequests).toEqual([]);
 
   for (const width of [320, 390, 820, 1024, 1152, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 1000 });

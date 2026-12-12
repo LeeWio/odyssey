@@ -1,5 +1,9 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
+import xmarkIcon from "@iconify-icons/gravity-ui/xmark";
 import { Icon } from "@iconify/react";
 
 import { Button, Card, Link } from "@heroui/react";
@@ -88,8 +92,7 @@ function NewsletterStatusContent({
         <Card variant="secondary">
           <Card.Header>
             <div className="text-muted flex items-center gap-2 text-xs font-medium">
-              <Icon icon="gravity-ui:envelope" aria-hidden="true" className="size-4" />{" "}
-              {t("eyebrow")}
+              <Icon icon={envelopeIcon} aria-hidden="true" className="size-4" /> {t("eyebrow")}
             </div>
             <Card.Title className="mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.96] tracking-[-0.045em]">
               {title}
@@ -101,11 +104,7 @@ function NewsletterStatusContent({
           <Card.Content>
             {state === "missing" ? (
               <div role="alert" className="text-muted flex items-center gap-3 text-sm">
-                <Icon
-                  icon="gravity-ui:xmark"
-                  aria-hidden="true"
-                  className="text-danger size-5 shrink-0"
-                />
+                <Icon icon={xmarkIcon} aria-hidden="true" className="text-danger size-5 shrink-0" />
                 {t("incomplete")}
               </div>
             ) : state === "pending" ? (
@@ -117,7 +116,7 @@ function NewsletterStatusContent({
               <div className="flex flex-col items-start gap-4">
                 <div role="alert" className="text-muted flex items-center gap-3 text-sm">
                   <Icon
-                    icon="gravity-ui:xmark"
+                    icon={xmarkIcon}
                     aria-hidden="true"
                     className="text-danger size-5 shrink-0"
                   />
@@ -130,7 +129,7 @@ function NewsletterStatusContent({
             ) : state === "success" ? (
               <div role="status" className="text-muted flex items-center gap-3 text-sm">
                 <Icon
-                  icon="gravity-ui:check"
+                  icon={checkIcon}
                   aria-hidden="true"
                   className="text-success size-5 shrink-0"
                 />
@@ -147,7 +146,7 @@ function NewsletterStatusContent({
               href="/single"
             >
               {t("browseWriting")}
-              <Icon icon="gravity-ui:arrow-right" aria-hidden="true" className="size-4" />
+              <Icon icon={arrowRightIcon} aria-hidden="true" className="size-4" />
             </Link>
           </Card.Footer>
         </Card>

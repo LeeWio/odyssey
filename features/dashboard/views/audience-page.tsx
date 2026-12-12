@@ -1,5 +1,8 @@
 "use client";
 
+import arrowRotateLeftIcon from "@iconify-icons/gravity-ui/arrow-rotate-left";
+import envelopeIcon from "@iconify-icons/gravity-ui/envelope";
+import personsIcon from "@iconify-icons/gravity-ui/persons";
 import { Icon } from "@iconify/react";
 
 import { EmptyState } from "@heroui-pro/react";
@@ -116,7 +119,7 @@ export function AudiencePage() {
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pt-8 pb-10">
       <header className="max-w-2xl">
         <div className="text-muted flex items-center gap-2 font-mono text-xs font-semibold uppercase">
-          <Icon icon="gravity-ui:persons" aria-hidden="true" className="size-4" /> Audience
+          <Icon icon={personsIcon} aria-hidden="true" className="size-4" /> Audience
         </div>
         <Typography type="h1" weight="bold" className="mt-4 text-3xl tracking-[-0.04em]">
           Newsletter audience
@@ -317,7 +320,7 @@ export function AudiencePage() {
           <EmptyState>
             <EmptyState.Header>
               <EmptyState.Media variant="icon">
-                <Icon icon="gravity-ui:envelope" aria-hidden="true" />
+                <Icon icon={envelopeIcon} aria-hidden="true" />
               </EmptyState.Media>
               <EmptyState.Title>Audience is unavailable</EmptyState.Title>
               <EmptyState.Description>
@@ -326,8 +329,7 @@ export function AudiencePage() {
             </EmptyState.Header>
             <EmptyState.Content>
               <Button variant="outline" onPress={() => subscribers.refetch()}>
-                <Icon icon="gravity-ui:arrow-rotate-left" aria-hidden="true" className="size-4" />{" "}
-                Refresh
+                <Icon icon={arrowRotateLeftIcon} aria-hidden="true" className="size-4" /> Refresh
               </Button>
             </EmptyState.Content>
           </EmptyState>

@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Droplet, Hand, RoundBrackets, WeightHanging } from "@gravity-ui/icons";
+import {
+  ArrowDown,
+  ArrowUp,
+  Droplet,
+  Hand,
+  RoundBrackets,
+  WeightHanging,
+} from "@/components/icons/gravity";
 import { Button, Chip, Typography } from "@heroui/react";
 import { KPI } from "@heroui-pro/react/kpi";
 import type { CalendarDate } from "@internationalized/date";

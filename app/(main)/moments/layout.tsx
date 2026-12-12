@@ -1,3 +1,4 @@
+import { RouteMessages } from "@/components/providers/route-messages";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -15,5 +16,9 @@ export default function MomentsLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="relative z-10 min-h-screen w-full">{children}</div>;
+  return (
+    <RouteMessages namespaces={["MomentSubscription"]}>
+      <div className="relative z-10 min-h-screen w-full">{children}</div>
+    </RouteMessages>
+  );
 }

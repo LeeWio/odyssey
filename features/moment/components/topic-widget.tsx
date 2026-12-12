@@ -1,7 +1,9 @@
 "use client";
 
+import chevronDownIcon from "@iconify-icons/lucide/chevron-down";
 import { Button, Chip, Dropdown, Label } from "@heroui/react";
 import { Icon } from "@iconify/react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useGetPublicMomentTopicsQuery } from "@/lib/features/moment";
@@ -18,12 +20,16 @@ export function MomentTopicWidget({
 }) {
   const t = useTranslations("Moments");
   const locale = useLocale();
-  const query = useGetPublicMomentTopicsQuery();
+  const [open, setOpen] = useState(false);
+  const query = useGetPublicMomentTopicsQuery(undefined, {
+    skip: !open,
+    refetchOnMountOrArgChange: true,
+  });
   return (
-    <Dropdown>
-      <Button className="shrink-0" size="sm" variant="secondary" isDisabled={query.isLoading}>
+    <Dropdown isOpen={open} onOpenChange={setOpen}>
+      <Button className="shrink-0" size="sm" variant="secondary">
         {t("topics")}
-        <Icon aria-hidden="true" icon="lucide:chevron-down" />
+        <Icon aria-hidden="true" icon={chevronDownIcon} />
       </Button>
       <Dropdown.Popover>
         <Dropdown.Menu
@@ -42,6 +48,11 @@ export function MomentTopicWidget({
             <Dropdown.ItemIndicator />
             <Label>{t("allTopics")}</Label>
           </Dropdown.Item>
+          {query.isLoading ? (
+            <Dropdown.Item id="loading" isDisabled textValue={t("loadingTopics")}>
+              <Label>{t("loadingTopics")}</Label>
+            </Dropdown.Item>
+          ) : null}
           {(query.data ?? []).map(({ slug, count }) => (
             <Dropdown.Item key={slug} id={`${TOPIC_PREFIX}${slug}`} textValue={slug}>
               <Dropdown.ItemIndicator />

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Link, Popover, toast } from "@heroui/react";
-import { ChevronUp, FileText, Globe, LogoGithub } from "@gravity-ui/icons";
+import { ChevronUp, FileText, Globe, LogoGithub } from "@/components/icons/gravity";
 import { useMounted } from "@mantine/hooks";
 import { motion, useInView } from "motion/react";
 import { useTranslations } from "next-intl";

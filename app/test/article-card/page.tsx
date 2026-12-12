@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { RouteMessages } from "@/components/providers/route-messages";
 import ArticleCardTestClient from "./article-card-test-client";
 
 export default function ArticleCardTestPage() {
@@ -10,5 +11,9 @@ export default function ArticleCardTestPage() {
     notFound();
   }
 
-  return <ArticleCardTestClient />;
+  return (
+    <RouteMessages namespaces={["Columns"]}>
+      <ArticleCardTestClient />
+    </RouteMessages>
+  );
 }

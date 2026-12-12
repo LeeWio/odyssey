@@ -22,7 +22,7 @@ import {
   LayoutCellsLarge,
   LayoutColumns,
   Minus,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import {
   filterRichTextEditorSuggestionItems,
   type RichTextEditorSuggestionItem,

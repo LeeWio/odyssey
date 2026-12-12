@@ -12,7 +12,7 @@ import {
   cn,
   toast,
 } from "@heroui/react";
-import { ArrowRight } from "@gravity-ui/icons";
+import { ArrowRight } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 

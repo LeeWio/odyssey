@@ -1,5 +1,6 @@
 "use client";
 
+import pictureIcon from "@iconify-icons/gravity-ui/picture";
 import { DropZone } from "@heroui-pro/react";
 import { Icon } from "@iconify/react";
 import { useCallback } from "react";
@@ -67,7 +68,7 @@ export function ImageUploader({
           onDrop={handleDrop}
         >
           <DropZone.Icon>
-            <Icon aria-hidden="true" icon="gravity-ui:picture" />
+            <Icon aria-hidden="true" icon={pictureIcon} />
           </DropZone.Icon>
           <DropZone.Label>Add an image</DropZone.Label>
           <DropZone.Description>PNG, JPG, GIF, WebP, or SVG up to 10 MB.</DropZone.Description>

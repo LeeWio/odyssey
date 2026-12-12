@@ -7,7 +7,7 @@ import {
   Snowflake,
   Sun,
   Umbrella,
-} from "@gravity-ui/icons";
+} from "@/components/icons/gravity";
 import { Chip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import type { EntryContextData } from "@/lib/features/entry-context/entry-context-contract";

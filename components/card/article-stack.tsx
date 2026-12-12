@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, ThumbsUp } from "@gravity-ui/icons";
+import { Eye, ThumbsUp } from "@/components/icons/gravity";
 import { Avatar, Button, Card, Separator, Surface, Typography } from "@heroui/react";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";

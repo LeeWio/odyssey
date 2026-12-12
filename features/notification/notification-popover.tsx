@@ -1,5 +1,9 @@
 "use client";
 
+import arrowRightIcon from "@iconify-icons/gravity-ui/arrow-right";
+import bellIcon from "@iconify-icons/gravity-ui/bell";
+import checkIcon from "@iconify-icons/gravity-ui/check";
+import slidersIcon from "@iconify-icons/gravity-ui/sliders";
 import { EmptyState, ListView, Segment } from "@heroui-pro/react";
 import {
   Avatar,
@@ -89,7 +93,7 @@ function NotificationPopoverEmptyState({
     <EmptyState size="sm">
       <EmptyState.Header>
         <EmptyState.Media variant="icon">
-          <Icon icon="gravity-ui:check" aria-hidden="true" />
+          <Icon icon={checkIcon} aria-hidden="true" />
         </EmptyState.Media>
         <EmptyState.Title>{title}</EmptyState.Title>
         <EmptyState.Description>{description}</EmptyState.Description>
@@ -170,7 +174,7 @@ function NotificationFeedItem({
             variant="ghost"
             onPress={() => onOpen(notification)}
           >
-            <Icon aria-hidden="true" icon="gravity-ui:arrow-right" />
+            <Icon aria-hidden="true" icon={arrowRightIcon} />
           </Button>
           <Tooltip.Content>{t("action.VIEW")}</Tooltip.Content>
         </Tooltip>
@@ -257,7 +261,7 @@ export function NotificationPopover() {
             size="sm"
             variant="ghost"
           >
-            <Icon icon="gravity-ui:bell" aria-hidden="true" />
+            <Icon icon={bellIcon} aria-hidden="true" />
           </Button>
           <Tooltip.Content placement="bottom" offset={8}>
             {t("title")}
@@ -296,7 +300,7 @@ export function NotificationPopover() {
                 <EmptyState size="sm">
                   <EmptyState.Header>
                     <EmptyState.Media variant="icon">
-                      <Icon icon="gravity-ui:bell" aria-hidden="true" />
+                      <Icon icon={bellIcon} aria-hidden="true" />
                     </EmptyState.Media>
                     <EmptyState.Title>{t("loadFailed")}</EmptyState.Title>
                     <EmptyState.Description>{t("tryAgainHint")}</EmptyState.Description>
@@ -343,7 +347,7 @@ export function NotificationPopover() {
                   router.push("/notifications/settings");
                 }}
               >
-                <Icon aria-hidden="true" icon="gravity-ui:sliders" />
+                <Icon aria-hidden="true" icon={slidersIcon} />
                 {t("preferences")}
               </Button>
               <div className="flex items-center gap-1">
@@ -359,13 +363,13 @@ export function NotificationPopover() {
                     variant="ghost"
                     onPress={handleMarkAllRead}
                   >
-                    <Icon icon="gravity-ui:check" aria-hidden="true" />
+                    <Icon icon={checkIcon} aria-hidden="true" />
                   </Button>
                   <Tooltip.Content>{t("markAllRead")}</Tooltip.Content>
                 </Tooltip>
                 <Button size="sm" variant="ghost" onPress={openCenter}>
                   {t("enterCenter")}
-                  <Icon aria-hidden="true" icon="gravity-ui:arrow-right" />
+                  <Icon aria-hidden="true" icon={arrowRightIcon} />
                 </Button>
               </div>
             </div>

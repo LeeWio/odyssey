@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy } from "@gravity-ui/icons";
+import { Copy } from "@/components/icons/gravity";
 import { Button, Tooltip, toast } from "@heroui/react";
 import { useTranslations } from "next-intl";
 

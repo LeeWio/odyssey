@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 
-/** Body face. Preloaded because it paints the first screen. */
+/** One family for normal and italic. CSS requests the faces used by the page. */
 export const fontSans = localFont({
   src: [
     {
@@ -14,7 +14,7 @@ export const fontSans = localFont({
   ],
   adjustFontFallback: "Arial",
   display: "swap",
-  preload: true,
+  preload: false,
   variable: "--font-sans",
 });
 

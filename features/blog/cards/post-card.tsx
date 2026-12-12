@@ -1,5 +1,7 @@
 "use client";
 
+import calendarIcon from "@iconify-icons/gravity-ui/calendar";
+import personIcon from "@iconify-icons/gravity-ui/person";
 import { Icon } from "@iconify/react";
 
 import { Chip, Surface, Typography, cn } from "@heroui/react";
@@ -114,7 +116,7 @@ export const PostCard = ({
           <div className="flex items-center gap-2">
             {variant !== "full-gradient" && (
               <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
-                <Icon icon="gravity-ui:person" className="text-primary size-3.5" />
+                <Icon icon={personIcon} className="text-primary size-3.5" />
               </div>
             )}
             <Typography
@@ -128,7 +130,7 @@ export const PostCard = ({
           </div>
 
           <div className="flex items-center gap-1.5 opacity-60">
-            <Icon icon="gravity-ui:calendar" className="size-3.5" />
+            <Icon icon={calendarIcon} className="size-3.5" />
             <Typography
               className="text-[10px] tracking-widest uppercase tabular-nums"
               weight="bold"

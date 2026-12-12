@@ -14,6 +14,7 @@ import "@/styles/globals.css";
 import { isRTL } from "@heroui/react";
 // import { Navbar } from "@/components/navbar";
 import { getMessages } from "next-intl/server";
+import { pickSharedMessages } from "@/components/providers/route-messages";
 import { siteConfig } from "@/config/site";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { getInitialTheme } from "@/lib/theme";
@@ -52,7 +53,7 @@ export default async function RootLayout({
   const lang = await getRequestLocale();
   const initialTheme = getInitialTheme((await cookies()).toString());
 
-  const messages = await getMessages({ locale: lang });
+  const messages = pickSharedMessages(await getMessages({ locale: lang }));
   const webVitalsEndpoint = process.env.WEB_VITALS_ENDPOINT?.trim();
 
   return (

@@ -1,5 +1,10 @@
 "use client";
 
+import arrowRotateRightIcon from "@iconify-icons/gravity-ui/arrow-rotate-right";
+import clockIcon from "@iconify-icons/gravity-ui/clock";
+import cpuIcon from "@iconify-icons/gravity-ui/cpu";
+import databaseIcon from "@iconify-icons/gravity-ui/database";
+import paperPlaneIcon from "@iconify-icons/gravity-ui/paper-plane";
 import { pageEaseOut } from "@/lib/motion";
 
 import { useState, useMemo } from "react";
@@ -250,9 +255,9 @@ export function ApiConsolePage() {
                 fullWidth
               >
                 {responseState.loading ? (
-                  <Icon icon="gravity-ui:arrow-clockwise" className="size-4 animate-spin" />
+                  <Icon icon={arrowRotateRightIcon} className="size-4 animate-spin" />
                 ) : (
-                  <Icon icon="gravity-ui:paper-plane" className="size-4" />
+                  <Icon icon={paperPlaneIcon} className="size-4" />
                 )}
                 看这句说明
               </Button>
@@ -277,10 +282,7 @@ export function ApiConsolePage() {
             <div className="flex min-h-0 flex-1 flex-col justify-center">
               {responseState.loading ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-16">
-                  <Icon
-                    icon="gravity-ui:arrow-clockwise"
-                    className="text-accent size-8 animate-spin"
-                  />
+                  <Icon icon={arrowRotateRightIcon} className="text-accent size-8 animate-spin" />
                   <span className="text-muted/60 font-mono text-xs">
                     Executing dynamic proxy resolver...
                   </span>
@@ -296,7 +298,7 @@ export function ApiConsolePage() {
                 <EmptyState>
                   <EmptyState.Header>
                     <EmptyState.Media variant="icon">
-                      <Icon icon="gravity-ui:database" aria-hidden="true" />
+                      <Icon icon={databaseIcon} aria-hidden="true" />
                     </EmptyState.Media>
                     <EmptyState.Title>Console Offline</EmptyState.Title>
                     <EmptyState.Description>
@@ -312,11 +314,11 @@ export function ApiConsolePage() {
             {responseState.data && (
               <div className="border-default-100/60 text-muted/40 flex shrink-0 items-center justify-between border-t bg-black/25 px-5 py-3 font-mono text-[10px] font-semibold uppercase">
                 <span className="flex items-center gap-1">
-                  <Icon icon="gravity-ui:clock" className="text-success size-3" />
+                  <Icon icon={clockIcon} className="text-success size-3" />
                   PROXY TIME: 1.2s
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Icon icon="gravity-ui:cpu" className="size-3 text-cyan-500" />
+                  <Icon icon={cpuIcon} className="size-3 text-cyan-500" />
                   Vae song redirected safely
                 </span>
               </div>

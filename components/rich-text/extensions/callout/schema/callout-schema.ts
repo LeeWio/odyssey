@@ -11,15 +11,15 @@ const labels = {
 const appearance = {
   note: {
     tone: "[--callout-tone:var(--accent-soft-foreground)]",
-    icon: "mask-[url(@gravity-ui/icons/svgs/circle-info.svg)]",
+    icon: "mask-[url(/icons/circle-info.svg)]",
   },
   tip: {
     tone: "[--callout-tone:#62733e] dark:[--callout-tone:#b9cb91]",
-    icon: "mask-[url(@gravity-ui/icons/svgs/comments.svg)]",
+    icon: "mask-[url(/icons/comments.svg)]",
   },
   warning: {
     tone: "[--callout-tone:var(--warning-soft-foreground)]",
-    icon: "mask-[url(@gravity-ui/icons/svgs/triangle-exclamation.svg)]",
+    icon: "mask-[url(/icons/triangle-exclamation.svg)]",
   },
 } as const;
 
