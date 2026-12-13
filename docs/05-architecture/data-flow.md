@@ -88,13 +88,12 @@ Redux action
 
 ## 主题数据流
 
-主题状态由服务端 Cookie、内联初始化脚本、`next-themes` 和 Redux UI slice 协同完成：
+主题状态由服务端 Cookie、`next-themes` 和主题变体存储协同完成：
 
 - 服务端 layout 读取 Cookie，写入 html data attributes。
-- `theme-init` 脚本在交互前设置初始主题。
 - `NextThemesProvider` 管理 light/dark/system。
-- `ThemeRootSync` 同步主题变体、模式、resolved mode、class 和 color-scheme。
-- listener middleware 写入持久化存储。
+- `ThemeRootSync` 根据主题变体和 resolved mode 写入 `data-theme`。
+- `next-themes` 和主题工具分别写入模式、变体的持久化存储。
 
 目标是降低首屏闪烁，并让主题状态在服务端渲染和客户端交互之间保持一致。
 

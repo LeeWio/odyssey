@@ -91,10 +91,9 @@ Redux Toolkit 提供全局状态模型，RTK Query 提供服务端状态缓存�
 主题系统由多个部分协作：
 
 - `next-themes` 管理 light/dark/system。
-- Redux UI slice 管理主题变体。
+- `lib/theme.ts` 管理主题变体。
 - Cookie 支持服务端初始渲染。
 - LocalStorage 支持客户端偏好恢复。
-- `theme-init-script` 降低首屏闪烁。
 - html data attributes 暴露主题状态给 CSS。
 
 主题集成要求：

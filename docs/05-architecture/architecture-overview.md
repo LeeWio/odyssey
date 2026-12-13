@@ -73,7 +73,7 @@ LocalStorage、Cookie、主题同步、鉴权持久化等副作用应集中在 p
 - `components/`：页面组件、业务组件、设计系统组合组件、编辑器组件
 - `lib/features/`：RTK Query endpoints、Redux slices、领域类型和 API schema
 - `lib/middleware/`：Redux listener middleware 与持久化逻辑
-- `lib/theme.ts`、`lib/theme-init-script.ts`：主题解析、初始化和首屏防闪烁逻辑
+- `lib/theme.ts`：主题解析、持久化和服务端初始状态
 - `config/`：站点配置、字体配置等稳定配置
 - `data/`：本地演示或轻量持久化数据
 - `types/`：跨模块共享的基础类型
@@ -83,7 +83,7 @@ LocalStorage、Cookie、主题同步、鉴权持久化等副作用应集中在 p
 
 ### 首屏加载
 
-请求进入 `app/layout.tsx` 后，系统优先读取语言 Cookie、再回退请求头，推导语言方向、主题模式和主题变体；随后注入主题初始化脚本，并在客户端通过 `Providers` 挂载国际化、Redux、主题和 Toast 能力。
+请求进入 `app/layout.tsx` 后，系统优先读取语言 Cookie、再回退请求头，推导语言方向、主题模式和主题变体；随后由 `Providers` 挂载国际化、Redux、`next-themes` 和 Toast 能力。HeroUI Pro 的主题 CSS 直接从包中导入。
 
 ### 数据请求
 
@@ -91,7 +91,7 @@ LocalStorage、Cookie、主题同步、鉴权持久化等副作用应集中在 p
 
 ### 主题切换
 
-用户主题选择写入 Redux UI slice，再由 listener middleware 同步到 LocalStorage 和 Cookie；首屏由服务端 Cookie 和内联脚本共同降低 hydration 前后的主题闪烁。
+用户主题模式由 `next-themes` 管理，主题变体由 `lib/theme.ts` 写入 LocalStorage 和 Cookie；服务端根据 Cookie 设置初始 `data-theme`，客户端 `ThemeRootSync` 只同步当前变体和 resolved mode。
 
 ### 内容发布
 

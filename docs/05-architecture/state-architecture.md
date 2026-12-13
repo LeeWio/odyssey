@@ -20,7 +20,7 @@
 | 服务端列表/详情 | RTK Query cache                      | 文章、评论、用户、标签           |
 | 鉴权会话        | auth slice + LocalStorage            | token、username、roles           |
 | 全局 UI         | ui slice                             | dashboard、sheet、rich text 弹层 |
-| 主题偏好        | ui slice + Cookie + LocalStorage     | theme variant、mode              |
+| 主题偏好        | next-themes + Cookie + LocalStorage  | theme variant、mode              |
 | 语言偏好        | locale slice + Cookie + LocalStorage | locale                           |
 | 表单输入        | 组件局部 state                       | 发布设置、评论输入               |
 | 编辑器文档      | Tiptap editor state                  | JSONContent                      |
@@ -88,7 +88,6 @@ auth slice 管理：
 ui slice 管理：
 
 - sheet 是否打开。
-- theme variant。
 - dashboard 是否打开。
 - rich text 是否打开。
 - rich text active id。
@@ -116,7 +115,7 @@ Dashboard sheet 的当前子页面通过 URL 查询参数 `dashboard` 表达，�
 持久化内容：
 
 - auth。
-- theme variant。
+- 主题变体。
 - legacy theme key。
 - locale。
 - rich text draft id。
