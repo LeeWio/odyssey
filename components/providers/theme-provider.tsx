@@ -4,24 +4,24 @@ import type { ThemeProviderProps } from "next-themes";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import * as React from "react";
 import {
-  applyThemeToElement,
   DEFAULT_THEME_MODE,
-  getStoredThemeVariant,
   isResolvedThemeMode,
   isThemeMode,
   persistThemeMode,
   THEME_MODE_STORAGE_KEY,
 } from "@/lib/theme";
+import { useStoredThemeVariant } from "@/hooks/use-stored-theme-variant";
 
 function ThemeRootSync() {
   const { resolvedTheme, theme } = useTheme();
+  const variant = useStoredThemeVariant();
 
   React.useEffect(() => {
     if (!isResolvedThemeMode(resolvedTheme)) return;
 
-    applyThemeToElement(document.documentElement, getStoredThemeVariant(), resolvedTheme);
+    document.documentElement.dataset.theme = `${variant}-${resolvedTheme}`;
     if (isThemeMode(theme)) persistThemeMode(theme);
-  }, [resolvedTheme, theme]);
+  }, [resolvedTheme, theme, variant]);
 
   return null;
 }

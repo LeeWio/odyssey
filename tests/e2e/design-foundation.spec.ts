@@ -158,17 +158,6 @@ for (const viewport of [
             const root = document.documentElement;
             const themeName = `${variant}-${mode}`;
             root.dataset.theme = themeName;
-            for (const className of [
-              "mouve-light",
-              "mouve-dark",
-              "glass-light",
-              "glass-dark",
-              "brutalism-light",
-              "brutalism-dark",
-            ]) {
-              root.classList.remove(className);
-            }
-            root.classList.add(themeName);
             root.classList.toggle("dark", mode === "dark");
             root.classList.toggle("light", mode === "light");
           },

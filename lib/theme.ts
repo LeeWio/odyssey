@@ -18,11 +18,6 @@ export const THEME_CHANGE_EVENT = "odyssey-theme-change";
 const LEGACY_THEME_STORAGE_KEY = "odyssey_theme";
 const THEME_COOKIE = `path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
 
-const PALETTE_CLASSES = THEME_VARIANTS.flatMap((variant) => [
-  `${variant}-light`,
-  `${variant}-dark`,
-]);
-
 export function isThemeVariant(value: unknown): value is ThemeVariant {
   return typeof value === "string" && THEME_VARIANTS.includes(value as ThemeVariant);
 }
@@ -33,34 +28,6 @@ export function isThemeMode(value: unknown): value is ThemeMode {
 
 export function isResolvedThemeMode(value: unknown): value is ResolvedThemeMode {
   return value === "light" || value === "dark";
-}
-
-export function resolveThemeMode(
-  mode: ThemeMode,
-  systemMode: ResolvedThemeMode
-): ResolvedThemeMode {
-  return mode === "system" ? systemMode : mode;
-}
-
-export interface ThemeRoot {
-  dataset: { theme?: string };
-  classList: {
-    add(token: string): void;
-    remove(...tokens: string[]): void;
-  };
-}
-
-/** Write the selector Pro CSS matches: `data-theme="glass-dark"` and `.glass-dark`. */
-export function applyThemeToElement(
-  root: ThemeRoot,
-  variant: ThemeVariant,
-  resolvedMode: ResolvedThemeMode
-) {
-  const selector = `${variant}-${resolvedMode}`;
-
-  root.dataset.theme = selector;
-  root.classList.remove(...PALETTE_CLASSES);
-  root.classList.add(selector);
 }
 
 function readLocal(key: string): string | null {
@@ -145,9 +112,6 @@ export function setStoredThemeVariant(variant: ThemeVariant) {
   writeCookie(THEME_VARIANT_STORAGE_KEY, variant);
   removeLocal(LEGACY_THEME_STORAGE_KEY);
   removeCookie(LEGACY_THEME_STORAGE_KEY);
-
-  const resolvedMode = document.documentElement.classList.contains("dark") ? "dark" : "light";
-  applyThemeToElement(document.documentElement, variant, resolvedMode);
 
   window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: { variant } }));
 }

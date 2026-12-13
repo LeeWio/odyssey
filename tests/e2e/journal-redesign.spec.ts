@@ -230,17 +230,6 @@ test("topic and article text remain readable in every theme and authored thumbna
           const root = document.documentElement;
           const themeName = variant === "default" ? mode : `${variant}-${mode}`;
           root.dataset.theme = themeName;
-          for (const className of [
-            "mouve-light",
-            "mouve-dark",
-            "glass-light",
-            "glass-dark",
-            "brutalism-light",
-            "brutalism-dark",
-          ]) {
-            root.classList.remove(className);
-          }
-          root.classList.add(themeName);
           root.classList.toggle("dark", mode === "dark");
           root.classList.toggle("light", mode === "light");
         },

@@ -1,36 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyThemeToElement, getInitialTheme, getStoredThemeVariant } from "./theme";
-
-function createRoot(classes: string[] = []) {
-  const tokens = new Set(classes);
-
-  return {
-    dataset: {} as { theme?: string },
-    classList: {
-      add(token: string) {
-        tokens.add(token);
-      },
-      remove(...removed: string[]) {
-        for (const token of removed) tokens.delete(token);
-      },
-    },
-    tokens,
-  };
-}
-
-describe("applyThemeToElement", () => {
-  it("writes the Pro selector and leaves the color-scheme class alone", () => {
-    const root = createRoot(["dark", "glass-dark"]);
-
-    applyThemeToElement(root, "mouve", "light");
-
-    expect(root.dataset.theme).toBe("mouve-light");
-    expect(root.tokens.has("mouve-light")).toBe(true);
-    expect(root.tokens.has("glass-dark")).toBe(false);
-    expect(root.tokens.has("dark")).toBe(true);
-  });
-});
+import { getInitialTheme, getStoredThemeVariant } from "./theme";
 
 describe("getStoredThemeVariant", () => {
   it("uses the cookie when localStorage is empty", () => {

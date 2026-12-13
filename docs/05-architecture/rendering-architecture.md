@@ -85,9 +85,8 @@ Next.js App Router 默认使用 Server Components。只有满足以下条件才�
 当前策略：
 
 - 服务端根据 Cookie 写入初始主题。
-- `beforeInteractive` 脚本尽早同步主题 class 和 data attributes。
 - `suppressHydrationWarning` 用于 html 上可预期的主题差异。
-- 客户端 `ThemeRootSync` 统一最终状态。
+- `next-themes` 在客户端同步模式 class，`ThemeRootSync` 写入主题变体的 `data-theme`。
 
 新增首屏相关逻辑时必须评估 hydration 风险。
 

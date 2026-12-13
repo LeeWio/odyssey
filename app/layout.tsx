@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import Script from "next/script";
 import {
   fontBrutalismBody,
   fontBrutalismDisplay,
@@ -18,7 +17,6 @@ import { pickSharedMessages } from "@/components/providers/route-messages";
 import { siteConfig } from "@/config/site";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { getInitialTheme } from "@/lib/theme";
-import { getThemeInitScript } from "@/lib/theme-init-script";
 import { Providers } from "./providers";
 import WebVitals from "./web-vitals";
 
@@ -70,7 +68,6 @@ export default async function RootLayout({
         fontBrutalismBody.variable,
         fontBrutalismDisplay.variable,
         fontComicSans.variable,
-        initialTheme.selector,
         initialTheme.resolvedMode,
         "h-full antialiased"
       )}
@@ -81,11 +78,6 @@ export default async function RootLayout({
           fontSans.variable
         )}
       >
-        <Script
-          dangerouslySetInnerHTML={{ __html: getThemeInitScript() }}
-          id="theme-init"
-          strategy="beforeInteractive"
-        />
         <Providers lang={lang} messages={messages}>
           {webVitalsEndpoint ? (
             <WebVitals
