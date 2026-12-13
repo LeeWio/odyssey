@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.296.0](https://github.com/LeeWio/odyssey/compare/v1.295.0...v1.296.0) (2026-12-13)
+
+
+### Features
+
+* **editor:** add rich-text audio player ([#341](https://github.com/LeeWio/odyssey/issues/341)) ([e8d3471](https://github.com/LeeWio/odyssey/commit/e8d3471a6939de45e6d34b35f794f80d328a1411))
+
 ## [1.295.0](https://github.com/LeeWio/odyssey/compare/v1.294.0...v1.295.0) (2026-12-13)
 
 
