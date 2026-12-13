@@ -1,1 +1,7 @@
-export { Heading, HEADING_LEVELS, clampHeadingLevel, type HeadingLevel } from "./heading";
+export {
+  Heading,
+  HeadingAttributes,
+  HEADING_LEVELS,
+  clampHeadingLevel,
+  type HeadingLevel,
+} from "./heading";

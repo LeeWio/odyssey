@@ -16,7 +16,7 @@ import {
 } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { ArrowUpArrowDown } from "@/components/icons/gravity";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import {
   analyzeContentExport,
@@ -25,6 +25,7 @@ import {
   type ContentImportAnalysis,
   type ContentInteroperabilityFormat,
 } from "../utils/content-interoperability";
+import { buildPrintableDocument, buildWordDocument } from "../utils/document-export";
 
 const FORMAT_OPTIONS: Array<{
   id: ContentInteroperabilityFormat;
@@ -44,6 +45,8 @@ export function ContentInteroperabilityDialog() {
   const [format, setFormat] = useState<ContentInteroperabilityFormat>("markdown");
   const [source, setSource] = useState("");
   const [analysis, setAnalysis] = useState<ContentImportAnalysis | null>(null);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const exportAnalysis = useMemo(
     () => (isOpen && mode === "export" && editor ? analyzeContentExport(editor, format) : null),
     [editor, format, isOpen, mode]
@@ -53,6 +56,40 @@ export function ContentInteroperabilityDialog() {
   const inspectImport = () => {
     if (!editor || !source.trim()) return;
     setAnalysis(analyzeContentImport(editor, format, source));
+  };
+
+  const chooseImportFile = async (file: File) => {
+    const extension = file.name.toLowerCase().split(".").at(-1);
+    const nextFormat =
+      extension === "json"
+        ? "json"
+        : extension === "html" || extension === "htm"
+          ? "html"
+          : extension === "md" || extension === "markdown"
+            ? "markdown"
+            : null;
+
+    if (!nextFormat) {
+      toast.danger("Choose a Markdown, HTML, or Tiptap JSON file.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.danger("Files must be smaller than 2 MB.");
+      return;
+    }
+
+    try {
+      const nextSource = await file.text();
+      setMode("import");
+      setFormat(nextFormat);
+      setSource(nextSource);
+      setSelectedFileName(file.name);
+      setAnalysis(editor ? analyzeContentImport(editor, nextFormat, nextSource) : null);
+    } catch {
+      setSelectedFileName(null);
+      setAnalysis(null);
+      toast.danger("The file could not be read. Keep the current document and try again.");
+    }
   };
 
   const importContent = () => {
@@ -83,6 +120,7 @@ export function ContentInteroperabilityDialog() {
     setIsOpen(false);
     setSource("");
     setAnalysis(null);
+    setSelectedFileName(null);
     toast.success("Content imported.");
   };
 
@@ -111,13 +149,49 @@ export function ContentInteroperabilityDialog() {
     URL.revokeObjectURL(url);
   };
 
+  const documentTitle = () => {
+    const heading = editor?.getJSON().content?.find((node) => node.type === "heading");
+    const text =
+      heading?.content
+        ?.map((node) => ("text" in node && typeof node.text === "string" ? node.text : ""))
+        .join("") ?? "";
+    return text.trim() || "Odyssey document";
+  };
+
+  const printExport = () => {
+    if (!editor) return;
+    const { source: html } = analyzeContentExport(editor, "html");
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.danger("The print window was blocked. Allow pop-ups and try again.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(buildPrintableDocument(html, documentTitle()));
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  };
+
+  const downloadWordHtml = () => {
+    if (!editor) return;
+    const { source: html } = analyzeContentExport(editor, "html");
+    const documentHtml = buildWordDocument(html, documentTitle());
+    const url = URL.createObjectURL(new Blob([documentHtml], { type: "application/msword" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "odyssey-content.doc";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Modal>
       <Tooltip>
         <Button
           isIconOnly
           aria-label={t("transfer")}
-          isDisabled={!editor || isDisabled || isReadOnly}
+          isDisabled={!editor || isDisabled}
           size="sm"
           variant="ghost"
           onPress={() => setIsOpen(true)}
@@ -131,7 +205,10 @@ export function ContentInteroperabilityDialog() {
         variant="blur"
         onOpenChange={(nextIsOpen) => {
           setIsOpen(nextIsOpen);
-          if (!nextIsOpen) setAnalysis(null);
+          if (!nextIsOpen) {
+            setAnalysis(null);
+            setSelectedFileName(null);
+          }
         }}
       >
         <Modal.Container size="lg">
@@ -193,6 +270,33 @@ export function ContentInteroperabilityDialog() {
                 <Label htmlFor="content-interoperability-source">
                   {mode === "import" ? "Content to import" : "Export preview"}
                 </Label>
+                {mode === "import" ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={fileInputRef}
+                      accept=".md,.markdown,.html,.htm,.json,text/markdown,text/html,application/json"
+                      aria-label="Choose a document file"
+                      className="sr-only"
+                      type="file"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (file) void chooseImportFile(file);
+                      }}
+                    />
+                    <Button
+                      isDisabled={isReadOnly}
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => fileInputRef.current?.click()}
+                    >
+                      Choose file
+                    </Button>
+                    {selectedFileName ? (
+                      <span className="text-muted text-xs">{selectedFileName}</span>
+                    ) : null}
+                  </div>
+                ) : null}
                 <TextArea
                   fullWidth
                   className="min-h-72 resize-y font-mono text-sm"
@@ -207,6 +311,7 @@ export function ContentInteroperabilityDialog() {
                   value={mode === "import" ? source : (exportAnalysis?.source ?? "")}
                   onChange={(event) => {
                     setSource(event.target.value);
+                    setSelectedFileName(null);
                     setAnalysis(null);
                   }}
                 />
@@ -244,10 +349,17 @@ export function ContentInteroperabilityDialog() {
               </Button>
               {mode === "import" ? (
                 <>
-                  <Button isDisabled={!source.trim()} variant="secondary" onPress={inspectImport}>
+                  <Button
+                    isDisabled={isReadOnly || !source.trim()}
+                    variant="secondary"
+                    onPress={inspectImport}
+                  >
                     Check content
                   </Button>
-                  <Button isDisabled={!canImportContent(analysis)} onPress={importContent}>
+                  <Button
+                    isDisabled={isReadOnly || !canImportContent(analysis)}
+                    onPress={importContent}
+                  >
                     Import
                   </Button>
                 </>
@@ -255,6 +367,12 @@ export function ContentInteroperabilityDialog() {
                 <>
                   <Button variant="secondary" onPress={copyExport}>
                     Copy
+                  </Button>
+                  <Button variant="secondary" onPress={printExport}>
+                    Print / PDF
+                  </Button>
+                  <Button variant="secondary" onPress={downloadWordHtml}>
+                    Word (.doc)
                   </Button>
                   <Button onPress={downloadExport}>Download</Button>
                 </>

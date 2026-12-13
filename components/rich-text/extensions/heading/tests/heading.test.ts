@@ -2,9 +2,36 @@ import { generateHTML, generateJSON, type JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
 import { createConversionExtensions } from "@/components/rich-text/extensions/extension-kit";
+import { HeadingAttributes } from "@/components/rich-text/extensions/heading";
+import StarterKit from "@tiptap/starter-kit";
+import { Editor } from "@tiptap/core";
 import { normalizeRichTextDocument } from "@/components/rich-text/utils/document-normalizer";
 
 describe("heading extension", () => {
+  it("adds table-of-contents attributes without replacing HeroUI's heading node", () => {
+    const editor = new Editor({
+      extensions: [StarterKit.configure({ link: false, underline: false }), HeadingAttributes],
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "heading",
+            attrs: { level: 2, id: "intro", "data-toc-id": "intro" },
+            content: [{ type: "text", text: "Intro" }],
+          },
+        ],
+      },
+    });
+
+    expect(editor.getHTML()).toContain('<h2 id="intro" data-toc-id="intro">Intro</h2>');
+    expect(editor.getJSON().content?.[0]?.attrs).toMatchObject({
+      id: "intro",
+      "data-toc-id": "intro",
+    });
+
+    editor.destroy();
+  });
+
   it("renders supported levels with a style hook", () => {
     const document: JSONContent = {
       type: "doc",
