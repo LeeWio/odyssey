@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.295.0](https://github.com/LeeWio/odyssey/compare/v1.294.0...v1.295.0) (2026-12-13)
+
+
+### Features
+
+* simplify theme selection and extend rich text ([#339](https://github.com/LeeWio/odyssey/issues/339)) ([53a419c](https://github.com/LeeWio/odyssey/commit/53a419c2d895d7bc20b34f22045acee9a4c618d2))
+
 ## [1.294.0](https://github.com/LeeWio/odyssey/compare/v1.293.2...v1.294.0) (2026-12-12)
 
 
