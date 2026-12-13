@@ -253,6 +253,17 @@
       "delete": "Delete",
       "cancel": "Cancel"
     },
+    "audioPlayer": {
+      "actions": "Audio actions",
+      "replace": "Replace audio",
+      "title": "Title",
+      "editTitle": "Edit audio title",
+      "titleHelp": "Leave blank to use the file name.",
+      "apply": "Apply",
+      "copy": "Copy audio link",
+      "copied": "Audio link copied.",
+      "copyFailed": "Could not copy the audio link."
+    },
     "media": {
       "audioUnavailable": "Audio unavailable",
       "attachmentUnavailable": "Attachment unavailable",

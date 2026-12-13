@@ -1,3 +1,4 @@
+import { audioSource } from "../extensions/media/utils/audio-attributes";
 import { canEmbedYoutubeUrl } from "../extensions/media/utils/youtube-url";
 import type { JSONContent } from "@tiptap/react";
 
@@ -202,7 +203,10 @@ export function getNodeMediaIssues(node: JSONContent): MediaValidationIssue[] {
     issues.push({ code: "pending-upload", nodeType });
   }
 
-  if (["attachment", "audio", "image"].includes(nodeType) && !src) {
+  if (
+    (nodeType === "audio" && !audioSource(src)) ||
+    (["attachment", "image"].includes(nodeType) && !src)
+  ) {
     issues.push({ code: "missing-source", nodeType });
   }
 
