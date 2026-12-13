@@ -253,6 +253,17 @@
       "delete": "删除公式",
       "cancel": "取消"
     },
+    "audioPlayer": {
+      "actions": "音频操作",
+      "replace": "替换音频",
+      "title": "标题",
+      "editTitle": "编辑音频标题",
+      "titleHelp": "留空时显示文件名。",
+      "apply": "应用",
+      "copy": "复制音频链接",
+      "copied": "已复制音频链接。",
+      "copyFailed": "无法复制音频链接。"
+    },
     "media": {
       "audioUnavailable": "音频暂不可用",
       "attachmentUnavailable": "附件暂不可用",

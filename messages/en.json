@@ -327,6 +327,20 @@
     "copy": "Copy article link"
   },
   "Article": {
+    "audioPlayer": {
+      "untitled": "Audio",
+      "download": "Download audio",
+      "openSource": "Open audio source",
+      "play": "Play",
+      "pause": "Pause",
+      "position": "Playback position",
+      "speed": "Playback speed {rate}×",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "retry": "Retry playback",
+      "unavailable": "Audio unavailable",
+      "playbackFailed": "Audio unavailable. Retry playback or open the original file."
+    },
     "journal": "Journal",
     "essay": "Essay",
     "recentlyPublished": "Recently published",

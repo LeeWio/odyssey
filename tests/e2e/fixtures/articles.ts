@@ -1,6 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "../../../components/rich-text/testing/rich-text-document.fixture";
 
+import { AUDIO_DOCUMENT } from "../../../components/rich-text/testing/audio.fixture";
+
 const code = "const result = " + '"'.repeat(80) + ";";
 
 export const mobileArticle = {
@@ -326,6 +328,7 @@ const fieldNotesArticle = {
 };
 
 const fixtures = [
+  entranceArticle("audio-player", AUDIO_DOCUMENT.content ?? []),
   mobileArticle,
   collectionArticle,
   readingListArticle,

@@ -8,6 +8,7 @@ import { codeFiles } from "@/components/rich-text/extensions/code-block/utils/co
 import type { CodeSnippet } from "@/components/rich-text/extensions/code-block/utils/code-snippets";
 import { ReadingCodeHighlighterProvider } from "@/components/rich-text/extensions/code-block/reading/reading-code-highlighter";
 import { ReadingCodeWidget } from "@/components/rich-text/extensions/code-block/reading/reading-code-widget";
+import { ReadingAudioBlock } from "@/components/rich-text/extensions/media/components/audio-player-block";
 import { createReadingSchema } from "@/components/rich-text/extensions/reading-schema";
 import {
   getColumnGridTemplate,
@@ -140,6 +141,7 @@ export function ArticleReadingDocument({
         ),
       nodeMapping: {
         imageUpload: () => null,
+        audio: ({ node }) => <ReadingAudioBlock attributes={{ ...node.attrs }} />,
         details: ({ node, children }) => (
           <details
             className="odyssey-details bg-surface-secondary overflow-hidden"

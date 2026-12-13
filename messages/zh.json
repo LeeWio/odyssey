@@ -327,6 +327,20 @@
     "copy": "复制文章链接"
   },
   "Article": {
+    "audioPlayer": {
+      "untitled": "音频",
+      "download": "下载音频",
+      "openSource": "打开音频原文件",
+      "play": "播放",
+      "pause": "暂停",
+      "position": "播放进度",
+      "speed": "播放速度 {rate} 倍",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "retry": "重试播放",
+      "unavailable": "音频暂不可用",
+      "playbackFailed": "音频暂不可用。请重试，或打开原文件。"
+    },
     "journal": "日志",
     "essay": "随笔",
     "recentlyPublished": "最近发布",

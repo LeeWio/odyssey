@@ -768,7 +768,7 @@ test("reveals code, embeds and media with their outer blocks", async ({ page }) 
   const selectors = [
     "[data-reading-code]",
     ".tableWrapper",
-    "audio",
+    "[data-article-audio]",
     "a[download]",
     "[data-youtube-video]",
     '[data-type="block-math"]',

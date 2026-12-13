@@ -13,6 +13,7 @@ import { HIGHLIGHTED_CODE_BLOCK } from "@/components/rich-text/extensions/code-b
 import { RichText } from "@/components/rich-text/rich-text";
 import { RevisionComparison } from "@/components/rich-text/revision-history-dialog";
 import { RichTextModalTestClient } from "./rich-text-modal-test-client";
+import { AUDIO_DOCUMENT } from "@/components/rich-text/testing/audio.fixture";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "@/components/rich-text/testing/rich-text-document.fixture";
 import { RICH_TEXT_TABLE_FIXTURE } from "@/components/rich-text/testing/rich-text-table.fixture";
 import { RICH_TEXT_TYPOGRAPHY_FIXTURE } from "@/components/rich-text/testing/rich-text-typography.fixture";
@@ -317,6 +318,7 @@ export default function RichTextTestClient({
   outline = false,
   modal = false,
   video = false,
+  audio = false,
   slash = false,
   images = false,
   callouts = false,
@@ -332,6 +334,7 @@ export default function RichTextTestClient({
   outline?: boolean;
   modal?: boolean;
   video?: boolean;
+  audio?: boolean;
   slash?: boolean;
   images?: boolean;
   callouts?: boolean;
@@ -358,6 +361,9 @@ export default function RichTextTestClient({
   } else if (slash) {
     draftId = "slash-preview";
     specimen = EMPTY_DOC;
+  } else if (audio) {
+    draftId = "audio-preview";
+    specimen = AUDIO_DOCUMENT;
   } else if (video) {
     draftId = "video-preview";
     specimen = VIDEO_DOCUMENT;
@@ -376,7 +382,8 @@ export default function RichTextTestClient({
   const [status, setStatus] = useState("Loading editor");
   const [schemaNodes, setSchemaNodes] = useState("");
   const articleEndRef = useRef<HTMLDivElement>(null);
-  const hasReadingPreview = images || video || callouts || typography || highlightedCode || table;
+  const hasReadingPreview =
+    images || audio || video || callouts || typography || highlightedCode || table;
 
   const saveDraft = () => {
     if (!editor) return;
