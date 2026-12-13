@@ -35,6 +35,7 @@ import { ContentItemMenu } from "./menus/content-item-menu";
 import { MediaInsertDialog } from "./extensions/media/components/media-insert-dialog";
 import { clearMediaUploads } from "./extensions/media";
 import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
+import { EmptyLineMenu } from "./toolbar/empty-line-menu";
 
 export interface RichTextProps {
   /** Initial JSON document for uncontrolled editors. */
@@ -119,6 +120,7 @@ export function RichText({
         {!isReadOnly ? (
           <>
             <FixedToolbar />
+            <EmptyLineMenu />
             <TextMenu />
             <CalloutMenu />
             <DetailsMenu />
@@ -138,6 +140,7 @@ export function RichText({
           <RichTextEditor.Content
             className={cn(
               "[&_.ProseMirror-selectednode]:outline-accent/40 min-h-0 flex-1 scrollbar-none overflow-y-auto outline-none focus:outline-none [&_.ProseMirror-selectednode]:rounded-md [&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror.resize-cursor]:cursor-col-resize",
+              "touch-pan-y overscroll-contain pb-[env(safe-area-inset-bottom)]",
               !isReadOnly &&
                 "[&_.ProseMirror]:pl-9! [&_.ProseMirror_.tableWrapper]:mx-[18px] [&_.ProseMirror_.tableWrapper]:my-[18px] [&_.ProseMirror[contenteditable=true]_[data-youtube-video]_iframe]:pointer-events-none"
             )}

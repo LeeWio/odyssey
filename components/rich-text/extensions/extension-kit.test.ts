@@ -41,6 +41,15 @@ describe("conversion extensions", () => {
 });
 
 describe("shared extension kit", () => {
+  it("leaves HeroUI StarterKit node ownership to the editor host", () => {
+    const names = createExtensionKit().map((ext) => ext.name);
+
+    expect(names).toContain("headingAttributes");
+    expect(names).not.toEqual(
+      expect.arrayContaining(["bulletList", "heading", "listItem", "orderedList"])
+    );
+  });
+
   it("includes edit-only plugins by default", () => {
     const names = createExtensionKit().map((ext) => ext.name);
 

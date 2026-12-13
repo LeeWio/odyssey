@@ -28,6 +28,7 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { useCompareRevisionsQuery } from "@/lib/features/openapi/openapi-api";
 import type { OpenApiComponents } from "@/lib/features/openapi/openapi.generated";
 import { normalizeRichTextDocument, parseJSONContent } from "./utils/document-normalizer";
+import { createTextDiff, extractDocumentText } from "./utils/text-diff";
 
 interface RevisionHistoryDialogProps {
   postId: number;
@@ -98,6 +99,44 @@ function RevisionContentPreview({ value }: { value: string }) {
   );
 }
 
+function revisionText(value: string, field: (typeof comparisonFields)[number]["key"]) {
+  if (field !== "content") return value;
+  const document = parseJSONContent(value);
+  return document ? extractDocumentText(document) : formatBodySource(value);
+}
+
+function RevisionInlineDiff({ original, revised }: { original: string; revised: string }) {
+  const parts = useMemo(() => createTextDiff(original, revised), [original, revised]);
+
+  return (
+    <p className="text-foreground text-sm leading-6 whitespace-pre-wrap">
+      {parts.map((part, index) => {
+        if (part.kind === "insert") {
+          return (
+            <ins
+              className="bg-success-soft text-success-foreground rounded-sm px-0.5 no-underline"
+              key={`${part.kind}-${index}`}
+            >
+              {part.text}
+            </ins>
+          );
+        }
+        if (part.kind === "delete") {
+          return (
+            <del
+              className="bg-danger-soft text-danger-foreground rounded-sm px-0.5"
+              key={`${part.kind}-${index}`}
+            >
+              {part.text}
+            </del>
+          );
+        }
+        return <span key={`${part.kind}-${index}`}>{part.text}</span>;
+      })}
+    </p>
+  );
+}
+
 export function RevisionComparison({
   diff,
   baseVersion,
@@ -115,6 +154,28 @@ export function RevisionComparison({
 
   return (
     <div className="grid min-w-0 gap-4">
+      <section
+        aria-label="Visual changes"
+        className="border-separator bg-surface-secondary/50 grid min-w-0 gap-3 rounded-xl border p-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-foreground text-sm font-semibold">Visual changes</h3>
+          <p className="text-muted text-xs">
+            <span className="text-danger-foreground">Deleted</span> ·{" "}
+            <span className="text-success-foreground">Added</span>
+          </p>
+        </div>
+        {changedFields.map(({ key, label }) => {
+          const original = revisionText(diff[key]?.original ?? "", key);
+          const revised = revisionText(diff[key]?.revised ?? "", key);
+          return (
+            <div key={key} className="grid gap-1">
+              <h4 className="text-muted text-xs font-medium">{label}</h4>
+              <RevisionInlineDiff original={original} revised={revised} />
+            </div>
+          );
+        })}
+      </section>
       {changedFields.map(({ key, label }) => {
         const field = diff[key];
         const versions = [

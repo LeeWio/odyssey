@@ -5,7 +5,13 @@ export { Indent } from "./indent";
 export { Image } from "./image";
 export { ImageUpload } from "./image-upload";
 export { FileHandler, type FileHandlerOptions } from "./file-handler";
-export { Heading, HEADING_LEVELS, clampHeadingLevel, type HeadingLevel } from "./heading";
+export {
+  Heading,
+  HeadingAttributes,
+  HEADING_LEVELS,
+  clampHeadingLevel,
+  type HeadingLevel,
+} from "./heading";
 export { Mathematics } from "./mathematics";
 export { Mention } from "./mention";
 export { MotionKit } from "./motion-kit";

@@ -18,7 +18,15 @@ import { Markdown } from "@tiptap/markdown";
 import { CodeEditing, CodeSnippet, HighlightedCodeBlock, NativeCodeBlock } from "./code-block";
 
 import { createDocumentExtensions, createDocumentStarterKit } from "./reading-schema";
+import { HeadingAttributes } from "./heading";
 import { HeroUITaskItem } from "./task-list/task-item";
+
+/**
+ * HeroUI Pro's RichTextEditor supplies these nodes through its built-in
+ * StarterKit. Registering another copy changes schema ownership and makes
+ * Tiptap warn about duplicate extension names.
+ */
+const HEROUI_EDITOR_NODE_NAMES = new Set(["bulletList", "heading", "listItem", "orderedList"]);
 
 export interface ExtensionKitOptions {
   /** Inline emoji suggestion picker. Default true for the editor. */
@@ -32,8 +40,8 @@ export interface ExtensionKitOptions {
 }
 
 /**
- * Single TipTap extension factory for reading and editing.
- * Turn off edit-only plugins for read surfaces; schema nodes stay shared.
+ * Extensions appended to HeroUI Pro's RichTextEditor.
+ * The host owns the StarterKit nodes. Turn off edit-only plugins for read surfaces.
  */
 export function createExtensionKit(options: ExtensionKitOptions = {}) {
   const {
@@ -67,12 +75,13 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
   const replacements = new Map(
     interactiveExtensions.map((extension) => [extension.name, extension])
   );
-  const schema = createDocumentExtensions().map((extension) =>
-    (replacements.get(extension.name) ?? extension).configure({})
-  );
+  const schema = createDocumentExtensions()
+    .filter((extension) => !HEROUI_EDITOR_NODE_NAMES.has(extension.name))
+    .map((extension) => (replacements.get(extension.name) ?? extension).configure({}));
 
   return [
     ...schema,
+    HeadingAttributes,
     CodeEditing.configure({}),
     ...DetailsKit.filter((extension) => !schema.some(({ name }) => name === extension.name)).map(
       (extension) => extension.configure({})
