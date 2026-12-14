@@ -1,10 +1,11 @@
-import { generateHTML, generateJSON, type JSONContent } from "@tiptap/core";
+import { Editor, generateHTML, generateJSON, type JSONContent } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import { EmojiSuggestionPluginKey } from "@tiptap/extension-emoji";
+import { columnResizingPluginKey } from "@tiptap/pm/tables";
 import { describe, expect, it } from "vitest";
-import {
-  createConversionExtensions,
-  createExtensionKit,
-  createReaderExtensionKit,
-} from "./extension-kit";
+import { createExtensionKit } from "./editor-kit";
+import { createReaderExtensionKit as createReaderKit } from "./reader-kit";
+import { createConversionExtensions } from "./conversion-schema";
 
 describe("conversion extensions", () => {
   it("round-trips link and underline marks through the shared schema", () => {
@@ -66,7 +67,7 @@ describe("shared extension kit", () => {
   });
 
   it("lets readers omit edit-only plugins while keeping schema nodes", () => {
-    const names = createReaderExtensionKit().map((ext) => ext.name);
+    const names = createReaderKit().map((ext) => ext.name);
 
     expect(names).toEqual(
       expect.arrayContaining(["emoji", "image", "Mathematics", "audio", "attachment"])
@@ -90,4 +91,45 @@ describe("shared extension kit", () => {
     expect(secondFind).toBeDefined();
     expect(firstFind).not.toBe(secondFind);
   });
+
+  it("returns distinct schema extension instances for each conversion", () => {
+    const first = createConversionExtensions();
+    const second = createConversionExtensions();
+
+    expect(first).not.toBe(second);
+    expect(first.find((extension) => extension.name === "callout")).not.toBe(
+      second.find((extension) => extension.name === "callout")
+    );
+    expect(first.find((extension) => extension.name === "tableKit")).not.toBe(
+      second.find((extension) => extension.name === "tableKit")
+    );
+  });
+});
+
+it("preserves the writer schema in a reader without registering editing plugins", () => {
+  const host = () => StarterKit.configure({ codeBlock: false });
+  const writer = new Editor({ extensions: [host(), ...createExtensionKit()] });
+  const reader = new Editor({
+    editable: false,
+    extensions: [host(), ...createReaderKit()],
+  });
+  try {
+    expect(Object.keys(reader.schema.nodes).sort()).toEqual(
+      Object.keys(writer.schema.nodes).sort()
+    );
+    expect(Object.keys(reader.schema.marks).sort()).toEqual(
+      Object.keys(writer.schema.marks).sort()
+    );
+    for (const [name, node] of Object.entries(writer.schema.nodes)) {
+      expect(reader.schema.nodes[name].spec.attrs).toEqual(node.spec.attrs);
+      expect(reader.schema.nodes[name].spec.content).toEqual(node.spec.content);
+    }
+    for (const key of [columnResizingPluginKey, EmojiSuggestionPluginKey]) {
+      expect(key.get(writer.state)).toBeDefined();
+      expect(key.get(reader.state)).toBeUndefined();
+    }
+  } finally {
+    reader.destroy();
+    writer.destroy();
+  }
 });

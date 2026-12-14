@@ -13,7 +13,7 @@ import { AudioSchema } from "./media/schema/audio-schema";
 import { AttachmentSchema } from "./media/schema/attachment-schema";
 import { Youtube } from "./media/youtube";
 import { Mathematics } from "./mathematics";
-import { Details, DetailsContent, DetailsSummary } from "./details";
+import { DetailsSchema, DetailsContent, DetailsSummary } from "./details/schema/details-schema";
 import { EmojiBase } from "./emoji/schema/emoji-base";
 import { ColumnsSchema } from "./multi-column/schema/columns-schema";
 import { Column } from "./multi-column/column";
@@ -26,6 +26,11 @@ import { TableSchemaKit } from "./table/schema/table-schema";
 import { TextStyleKit } from "./text-style-kit";
 import { Typography } from "./typography";
 
+/**
+ * StarterKit owns the document node and the basic text behavior. These nodes
+ * are replaced below so custom serialization remains the single source of
+ * truth for imports, exports, and static article rendering.
+ */
 export function createDocumentStarterKit() {
   return StarterKit.configure({
     codeBlock: false,
@@ -36,13 +41,18 @@ export function createDocumentStarterKit() {
   });
 }
 
+/**
+ * Pure schema extensions used by conversion and static rendering. This file
+ * intentionally does not import the interactive extension index, React
+ * NodeViews, menus, or editor-only plugins.
+ */
 export function createDocumentExtensions() {
   return [
     CalloutSchema,
     HighlightedCodeBlockSchema,
     CodeSnippetSchema,
     CodeBlockTextSchema,
-    Details,
+    DetailsSchema,
     DetailsSummary,
     DetailsContent,
     EmojiBase,
@@ -68,6 +78,14 @@ export function createDocumentExtensions() {
     ColumnsSchema,
     Heading,
     TableSchemaKit,
+  ];
+}
+
+/** Build a fresh conversion kit so mutable Tiptap extension state is isolated. */
+export function createConversionExtensions() {
+  return [
+    createDocumentStarterKit(),
+    ...createDocumentExtensions().map((extension) => extension.configure({})),
   ];
 }
 

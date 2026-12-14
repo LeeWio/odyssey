@@ -29,6 +29,6 @@ test("renders JSON revision bodies as readable side-by-side previews", async ({ 
   await expect(bodySource.getByText("From version 2")).toBeVisible();
   await expect(bodySource.getByText("To version 3")).toBeVisible();
   await expect(comparison.getByText("上一版正文")).toBeVisible();
-  await expect(comparison.getByText("当前版本")).toBeVisible();
+  await expect(comparison.getByRole("heading", { name: "当前版本", exact: true })).toBeVisible();
   await expect(comparison).not.toContainText('"type":"doc"');
 });

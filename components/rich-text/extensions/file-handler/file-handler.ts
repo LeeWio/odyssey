@@ -3,11 +3,11 @@ import {
   FileHandler as TiptapFileHandler,
   type FileHandlerOptions as TiptapFileHandlerOptions,
 } from "@tiptap/extension-file-handler";
-import type { Editor, JSONContent } from "@tiptap/react";
-import { PluginKey } from "@tiptap/pm/state";
+import { createNodeFromContent, type Editor, type JSONContent } from "@tiptap/core";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { toast } from "@heroui/react";
 
-import { normalizeLinkUrl } from "../../utils/link-utils";
+import { cleanClipboardHTML, inspectFileClipboard } from "./clipboard-html";
 import {
   discardPendingImageFile,
   stashPendingImageFile,
@@ -15,6 +15,7 @@ import {
 import {
   ACCEPTED_AUDIO_TYPES,
   ACCEPTED_IMAGE_TYPES,
+  clearMediaUpload,
   inferMediaKind,
   queueMediaUpload,
   validateMediaFile,
@@ -34,60 +35,6 @@ export const SUPPORTED_MEDIA_MIME_TYPES = [
 
 function defaultReject(file: File, reason: string) {
   toast.warning(`${file.name}: ${reason}`);
-}
-
-function parseHtmlDocument(html: string): Document | null {
-  if (typeof document === "undefined") return null;
-
-  try {
-    return new DOMParser().parseFromString(html, "text/html");
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Prefer remote/site image URLs from clipboard HTML (e.g. animated GIFs) over the
- * accompanying File blob, which browsers often flatten to a single PNG frame.
- */
-export function extractImageUrlsFromHtml(html: string | undefined): string[] {
-  if (!html) return [];
-
-  const doc = parseHtmlDocument(html);
-  if (!doc) return [];
-
-  const urls: string[] = [];
-
-  for (const image of doc.querySelectorAll("img[src]")) {
-    const raw = image.getAttribute("src");
-    if (!raw) continue;
-    const normalized = normalizeLinkUrl(raw);
-    if (normalized) urls.push(normalized);
-  }
-
-  return urls;
-}
-
-/**
- * True when clipboard HTML carries meaningful non-image content (text/structure).
- * In that case we insert the HTML via the schema instead of only uploading files.
- */
-export function htmlHasRichNonImageContent(html: string | undefined): boolean {
-  if (!html?.trim()) return false;
-
-  const doc = parseHtmlDocument(html);
-  if (!doc) return false;
-
-  for (const image of doc.querySelectorAll("img")) {
-    image.remove();
-  }
-
-  // Ignore empty wrappers like `<p><img /></p>` — only leftover text or
-  // non-image embeds count as rich clipboard HTML.
-  const text = doc.body.textContent?.replace(/\s+/g, " ").trim() ?? "";
-  if (text.length > 0) return true;
-
-  return Boolean(doc.body.querySelector("iframe, video, audio, object, embed"));
 }
 
 function createImageAltText(fileName: string): string {
@@ -115,11 +62,16 @@ function createMediaPlaceholderNode(editor: Editor, file: File, kind: Exclude<Me
 export function insertFilesIntoEditor(
   editor: Editor,
   files: File[],
-  options: { onReject?: (file: File, reason: string) => void; position?: number } = {}
+  options: {
+    onReject?: (file: File, reason: string) => void;
+    position?: number;
+    precedingContent?: JSONContent[];
+  } = {}
 ) {
-  if (!editor.isEditable || files.length === 0) return;
+  if (!editor.isEditable || (!files.length && !options.precedingContent?.length)) return;
 
-  const content: JSONContent[] = [];
+  const content: JSONContent[] = [...(options.precedingContent ?? [])];
+  const uploadIds: string[] = [];
   const imageFileKeys: string[] = [];
   const onReject = options.onReject;
 
@@ -138,18 +90,25 @@ export function insertFilesIntoEditor(
       continue;
     }
 
-    content.push(createMediaPlaceholderNode(editor, file, kind));
+    const node = createMediaPlaceholderNode(editor, file, kind);
+    uploadIds.push(node.attrs.uploadId);
+    content.push(node);
   }
 
   if (content.length === 0) return;
 
-  const chain = editor.chain().focus();
-  const inserted =
-    typeof options.position === "number"
-      ? chain.insertContentAt(options.position, content).run()
-      : chain.insertContent(content).run();
-  if (!inserted) {
-    imageFileKeys.forEach((key) => discardPendingImageFile(editor, key));
+  let inserted = false;
+  try {
+    const chain = editor.chain().focus();
+    inserted =
+      typeof options.position === "number"
+        ? chain.insertContentAt(options.position, content).run()
+        : chain.insertContent(content).run();
+  } finally {
+    if (!inserted) {
+      imageFileKeys.forEach((key) => discardPendingImageFile(editor, key));
+      uploadIds.forEach((id) => clearMediaUpload(editor, id));
+    }
   }
 }
 
@@ -167,23 +126,27 @@ export function handleFilePaste(
 ) {
   if (!editor.isEditable) return;
 
-  if (htmlHasRichNonImageContent(htmlContent) && htmlContent) {
-    editor.chain().focus().insertContent(htmlContent).run();
+  const { html, imageUrls, hasRichContent } = inspectFileClipboard(htmlContent);
+  if (hasRichContent) {
+    const fragment = createNodeFromContent(html, editor.schema, {
+      slice: true,
+      parseOptions: { preserveWhitespace: "full" },
+    });
 
     const extraFiles = files.filter((file) => !file.type.startsWith("image/"));
-    if (extraFiles.length > 0) {
-      insertFilesIntoEditor(editor, extraFiles, { onReject });
-    }
+    insertFilesIntoEditor(editor, extraFiles, {
+      onReject,
+      precedingContent: fragment.toJSON() ?? [],
+    });
     return;
   }
 
-  const remoteImageUrls = extractImageUrlsFromHtml(htmlContent);
-  if (remoteImageUrls.length > 0) {
+  if (imageUrls.length > 0) {
     editor
       .chain()
       .focus()
       .insertContent(
-        remoteImageUrls.map((src) => ({
+        imageUrls.map((src) => ({
           type: "image",
           attrs: { src, alt: "", caption: "", alignment: "center", widthPercent: 100 },
         }))
@@ -222,6 +185,7 @@ export const FileHandler = TiptapFileHandler.extend<FileHandlerOptions>({
     } = this.options;
 
     return [
+      new Plugin({ props: { transformPastedHTML: cleanClipboardHTML } }),
       FileHandlePlugin({
         key: new PluginKey(this.name),
         editor: this.editor,
@@ -243,3 +207,4 @@ export const FileHandler = TiptapFileHandler.extend<FileHandlerOptions>({
 });
 
 export { createImageAltText };
+export { extractImageUrlsFromHtml, htmlHasRichNonImageContent } from "./clipboard-html";

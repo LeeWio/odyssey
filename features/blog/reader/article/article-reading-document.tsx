@@ -9,7 +9,7 @@ import type { CodeSnippet } from "@/components/rich-text/extensions/code-block/u
 import { ReadingCodeHighlighterProvider } from "@/components/rich-text/extensions/code-block/reading/reading-code-highlighter";
 import { ReadingCodeWidget } from "@/components/rich-text/extensions/code-block/reading/reading-code-widget";
 import { ReadingAudioBlock } from "@/components/rich-text/extensions/media/components/audio-player-block";
-import { createReadingSchema } from "@/components/rich-text/extensions/reading-schema";
+import { createReadingSchema } from "@/components/rich-text/extensions/conversion-schema";
 import {
   getColumnGridTemplate,
   normalizeColumnWidths,

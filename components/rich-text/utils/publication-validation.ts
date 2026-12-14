@@ -1,5 +1,5 @@
 import { getSchema } from "@tiptap/core";
-import { createReadingSchema } from "../extensions/reading-schema";
+import { createReadingSchema } from "../extensions/conversion-schema";
 import { getMediaValidationIssues, parseJSONContent } from "./document-normalizer";
 
 const schema = getSchema(createReadingSchema());

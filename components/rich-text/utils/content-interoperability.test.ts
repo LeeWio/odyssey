@@ -3,8 +3,12 @@ import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createConversionExtensions, createExtensionKit } from "../extensions/extension-kit";
-import { createDocumentStarterKit, createReadingSchema } from "../extensions/reading-schema";
+import { createExtensionKit } from "../extensions/editor-kit";
+import {
+  createConversionExtensions,
+  createDocumentStarterKit,
+  createReadingSchema,
+} from "../extensions/conversion-schema";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "../testing/rich-text-document.fixture";
 import {
   analyzeContentExport,

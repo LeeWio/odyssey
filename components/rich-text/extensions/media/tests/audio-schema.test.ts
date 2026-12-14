@@ -1,6 +1,6 @@
 import { generateHTML, generateJSON } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
-import { createConversionExtensions } from "../../extension-kit";
+import { createConversionExtensions } from "../../conversion-schema";
 import { getMediaValidationIssues } from "../../../utils/document-normalizer";
 import { AUDIO_DOCUMENT } from "../../../testing/audio.fixture";
 import { audioSource } from "../utils/audio-attributes";
