@@ -79,8 +79,8 @@ export function ArticleDetailsFields({
         variant="secondary"
         onChange={(value) => onChange({ ...data, summary: value })}
       >
-        <Label className="text-sm font-medium">{t("summaryField")}</Label>
-        <TextArea className="min-h-20" placeholder={t("summaryPlaceholder")} />
+        <Label>{t("summaryField")}</Label>
+        <TextArea rows={3} placeholder={t("summaryPlaceholder")} />
       </TextField>
     </div>
   );
@@ -112,12 +112,12 @@ export function OrganizationFields({ data, onChange }: FormProps) {
   return (
     <div className="flex flex-col gap-6">
       <Select
-        className="w-full"
+        fullWidth
         placeholder={t("selectCategory")}
         value={data.categoryId}
         onChange={(key) => handleFieldChange("categoryId", key ? Number(key) : undefined)}
       >
-        <Label className="text-sm font-medium">{t("categoryField")}</Label>
+        <Label>{t("categoryField")}</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />
@@ -135,12 +135,12 @@ export function OrganizationFields({ data, onChange }: FormProps) {
       </Select>
 
       <Select
-        className="w-full"
+        fullWidth
         placeholder={t("noColumn")}
         value={data.seriesId}
         onChange={(key) => handleFieldChange("seriesId", key ? Number(key) : undefined)}
       >
-        <Label className="text-sm font-medium">{t("columnField")}</Label>
+        <Label>{t("columnField")}</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />
@@ -170,13 +170,13 @@ export function OrganizationFields({ data, onChange }: FormProps) {
       ) : null}
 
       <Autocomplete
-        className="w-full"
+        fullWidth
         placeholder={t("addTags")}
         selectionMode="multiple"
         value={data.tagIds || []}
         onChange={handleTagChange}
       >
-        <Label className="text-sm font-medium">{t("tagsField")}</Label>
+        <Label>{t("tagsField")}</Label>
         <Autocomplete.Trigger>
           <Autocomplete.Value>
             {({ defaultChildren, isPlaceholder, state }) => {
@@ -235,8 +235,8 @@ export function FeaturedField({ data, onChange }: FormProps) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <Typography className="text-sm font-medium">{t("featuredField")}</Typography>
-        <Typography className="text-muted-foreground text-xs">
+        <Typography type="body-sm">{t("featuredField")}</Typography>
+        <Typography color="muted" type="body-xs">
           {t("featuredDescription")}
         </Typography>
       </div>

@@ -39,10 +39,7 @@ export function ImageUploadView({ editor, getPos, node, deleteNode }: NodeViewPr
   if (!editor.isEditable) {
     return (
       <NodeViewWrapper contentEditable={false}>
-        <Surface
-          variant="secondary"
-          className="flex min-h-32 items-center justify-center rounded-2xl px-4"
-        >
+        <Surface variant="secondary" className="flex min-h-32 items-center justify-center">
           <Typography color="muted" type="body-sm">
             Image unavailable
           </Typography>

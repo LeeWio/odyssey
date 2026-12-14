@@ -5,9 +5,9 @@ import { typographyVariants } from "@heroui/styles";
  * Important utilities bridge Pro's unlayered editor CSS and OSS Prose's
  * component layer; spacing belongs to document blocks, never NodeView internals.
  */
-export const RICH_TEXT_PROSE_CLASS_NAME = [
+export const EDITOR_PROSE_CLASS_NAME = [
   typographyVariants().prose(),
-  "font-sans text-base! leading-7! px-0! tracking-normal wrap-anywhere",
+  "font-sans text-base! leading-7! tracking-normal wrap-anywhere",
   "[&>*]:my-4! [&>:first-child]:mt-0! [&>:last-child]:mb-0!",
   "[&_:where(blockquote,[data-type=column],[data-type=detailsContent])>*]:my-4!",
   "[&_h1]:text-3xl! sm:[&_h1]:text-4xl! [&_h1:not([style*='line-height:'])]:leading-9! sm:[&_h1:not([style*='line-height:'])]:leading-10! [&_h1]:mt-8! [&_h1]:mb-4!",
@@ -54,3 +54,6 @@ export const RICH_TEXT_PROSE_CLASS_NAME = [
   "[&_[data-type=block-math]]:overflow-x-auto [&_[data-type=block-math]]:py-4 [&_[data-type=block-math]]:text-center [&_.katex-display]:m-0",
   "[&[contenteditable=false]_.ProseMirror-selectednode]:rounded-none! [&[contenteditable=false]_.ProseMirror-selectednode]:outline-none!",
 ].join(" ");
+
+// Public articles provide their own reading column outside the editor.
+export const RICH_TEXT_PROSE_CLASS_NAME = `${EDITOR_PROSE_CLASS_NAME} px-0!`;

@@ -41,7 +41,7 @@ export function ImageView({ editor, getPos, node }: NodeViewProps) {
       <NodeViewWrapper contentEditable={false}>
         <Surface
           variant="secondary"
-          className="flex min-h-32 items-center justify-center rounded-2xl px-4 [.ProseMirror[contenteditable=true]_&]:hidden"
+          className="flex min-h-32 items-center justify-center [.ProseMirror[contenteditable=true]_&]:hidden"
         >
           <Typography color="muted" type="body-sm">
             {t("unavailable")}
@@ -49,7 +49,8 @@ export function ImageView({ editor, getPos, node }: NodeViewProps) {
         </Surface>
         <Button
           variant="secondary"
-          className="hidden w-full [.ProseMirror[contenteditable=true]_&]:inline-flex"
+          fullWidth
+          className="hidden [.ProseMirror[contenteditable=true]_&]:inline-flex"
           onPress={selectImageNode}
         >
           <Picture aria-hidden="true" />
@@ -72,16 +73,22 @@ export function ImageView({ editor, getPos, node }: NodeViewProps) {
       }}
       onClick={selectImageNode}
     >
-      <figure className="max-w-full flex-none" style={{ width: `${widthPercent}%` }}>
-        <Surface variant="transparent" className="relative overflow-hidden rounded-2xl">
+      <figure
+        className="flex max-w-full flex-none flex-col gap-2"
+        style={{ width: `${widthPercent}%` }}
+      >
+        <Surface variant="transparent" className="overflow-hidden">
           <MediumImageZoom alt={alt} className="w-full" enableZoom={false} src={src} unoptimized />
         </Surface>
         {caption ? (
-          <figcaption className="mt-2 text-center">
-            <Typography className="text-sm! leading-6!" color="muted" type="body-sm">
-              {caption}
-            </Typography>
-          </figcaption>
+          <Typography
+            align="center"
+            color="muted"
+            type="body-sm"
+            render={(props) => <figcaption {...props} />}
+          >
+            {caption}
+          </Typography>
         ) : null}
       </figure>
     </NodeViewWrapper>

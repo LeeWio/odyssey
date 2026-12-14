@@ -154,12 +154,11 @@ export function TableActionList({
         textValue={label}
         isDisabled={!applyTableAction(editor, kind, action, false, sortColumn)}
         variant={danger ? "danger" : undefined}
-        className={action === "header" ? "ps-2.5! pe-7!" : undefined}
         onAction={() => onAction(action)}
       >
         <Icon aria-hidden="true" className="size-4 shrink-0" />
         <Label>{label}</Label>
-        {action === "header" && <Dropdown.ItemIndicator className="start-auto! end-2.5!" />}
+        {action === "header" && <Dropdown.ItemIndicator />}
       </Dropdown.Item>
     );
   }

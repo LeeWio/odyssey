@@ -255,6 +255,19 @@ const commands: Omit<SlashCommandItem, "title">[] = [
   },
 ];
 
+export const emptyLineCommands = commands.filter(({ id }) =>
+  ["paragraph", "heading-2", "bullet-list", "divider"].includes(id)
+);
+
+export function insertAtCursor(
+  editor: RichTextEditorSuggestionItemsProps["editor"],
+  item: SlashCommandItem,
+  query = ""
+) {
+  const { from } = editor.state.selection;
+  item.command({ editor, item, range: { from, to: from }, query, text: "" });
+}
+
 export function useInsertItems() {
   const locale = useLocale();
   const t = useTranslations("EditorDraft");

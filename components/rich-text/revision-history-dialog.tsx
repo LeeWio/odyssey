@@ -18,7 +18,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { useId, useMemo, useState } from "react";
 
 import { createReaderExtensionKit } from "./extensions/reader-kit";
-import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
+import { EDITOR_PROSE_CLASS_NAME } from "./prose";
 import {
   useGetPostRevisionsQuery,
   useRevertPostRevisionMutation,
@@ -88,12 +88,12 @@ function RevisionContentPreview({ value }: { value: string }) {
       isReadOnly
       editorOptions={{
         editorProps: {
-          attributes: { class: RICH_TEXT_PROSE_CLASS_NAME },
+          attributes: { class: EDITOR_PROSE_CLASS_NAME },
         },
       }}
     >
-      <RichTextEditor.Shell className="border-none bg-transparent shadow-none">
-        <RichTextEditor.Content className="max-h-80 overflow-y-auto px-0 py-0" />
+      <RichTextEditor.Shell>
+        <RichTextEditor.Content className="max-h-80" />
       </RichTextEditor.Shell>
     </RichTextEditor>
   );
@@ -333,16 +333,16 @@ export function RevisionHistoryDialog({
           <Modal.Container size="lg">
             <Modal.Dialog
               aria-label="Version history"
-              className="flex max-h-[min(46rem,calc(100vh-2rem))] flex-col overflow-hidden"
+              className="max-h-[min(46rem,calc(100dvh-2rem))]"
             >
               <Modal.CloseTrigger isDisabled={isReverting} />
               <Modal.Header>
                 <Modal.Heading>Version history</Modal.Heading>
               </Modal.Header>
-              <Modal.Body className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0 sm:grid sm:grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)]">
+              <Modal.Body className="flex flex-col gap-4 overflow-hidden sm:grid sm:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">
                 <section
                   aria-label="Saved versions"
-                  className="border-default-200 max-h-44 min-h-0 shrink-0 overflow-y-auto border-b p-4 sm:max-h-none sm:border-r sm:border-b-0"
+                  className="max-h-44 min-h-0 shrink-0 overflow-y-auto sm:max-h-none"
                 >
                   {isFetching ? (
                     <div className="flex min-h-32 items-center justify-center">
@@ -370,7 +370,7 @@ export function RevisionHistoryDialog({
                             key={revision.id}
                             fullWidth
                             variant={isSelected ? "secondary" : "tertiary"}
-                            className="h-auto justify-start px-3 py-3 text-left"
+                            className="h-auto justify-start"
                             aria-pressed={isSelected}
                             onPress={() => setSelectedRevisionId(revision.id)}
                           >
@@ -394,7 +394,7 @@ export function RevisionHistoryDialog({
 
                 <section aria-label="Selected version" className="min-h-0 flex-1 overflow-y-auto">
                   {activeRevision ? (
-                    <div className="flex min-w-0 flex-col gap-5 p-5 sm:p-6">
+                    <div className="flex min-w-0 flex-col gap-5">
                       <div className="space-y-2">
                         <p className="text-muted text-xs font-medium tracking-normal uppercase">
                           Selected version
@@ -507,7 +507,7 @@ export function RevisionHistoryDialog({
                 </section>
               </Modal.Body>
               {restoreConflict ? (
-                <Alert className="mx-5 mb-4 sm:mx-6" status="warning">
+                <Alert status="warning">
                   <Alert.Content>
                     <Alert.Title>A newer version was saved</Alert.Title>
                     <Alert.Description>
@@ -543,7 +543,7 @@ export function RevisionHistoryDialog({
           }}
         >
           <AlertDialog.Container>
-            <AlertDialog.Dialog className="sm:max-w-md">
+            <AlertDialog.Dialog>
               <AlertDialog.Header>
                 <AlertDialog.Icon status="warning" />
                 <AlertDialog.Heading>Restore this version?</AlertDialog.Heading>

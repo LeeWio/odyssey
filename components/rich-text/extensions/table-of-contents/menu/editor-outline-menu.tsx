@@ -6,7 +6,6 @@ import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/ric
 import type { TableOfContentDataItem } from "@tiptap/extension-table-of-contents";
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/lib/utils";
 import { useOutlineItems } from "../hooks/use-outline-items";
 import {
   getHeadingElement,
@@ -46,7 +45,7 @@ export function EditorOutlineMenu() {
       </Button>
       <Dropdown.Popover
         placement="top end"
-        className="max-h-[min(24rem,60dvh)] w-64 max-w-[calc(100dvw-2rem)] overflow-y-auto overscroll-contain bg-[var(--glass-pinned-surface,var(--overlay))]!"
+        className="max-h-[min(24rem,60dvh)] w-64 max-w-[calc(100dvw-2rem)] overflow-y-auto overscroll-contain"
         UNSTABLE_portalContainer={
           editor.view.dom.closest<HTMLElement>('[data-slot="modal-dialog"]') ?? undefined
         }
@@ -63,13 +62,10 @@ export function EditorOutlineMenu() {
               textValue={item.textContent}
               onAction={() => goToHeading(item)}
             >
-              <Label
-                className={cn(
-                  "min-w-0 flex-1 wrap-anywhere whitespace-normal",
-                  item.level === 2 && "ps-3",
-                  item.level >= 3 && "ps-6"
-                )}
-              >
+              {item.level > 1 && (
+                <span aria-hidden="true" className={item.level === 2 ? "w-1" : "w-4"} />
+              )}
+              <Label className="min-w-0 flex-1 wrap-anywhere whitespace-normal">
                 {item.textContent}
               </Label>
               <Dropdown.ItemIndicator />

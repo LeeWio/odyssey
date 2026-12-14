@@ -54,14 +54,14 @@ export function TableActionHandle({
             isIconOnly
             size="sm"
             variant="secondary"
-            className={`${hitArea} h-full! w-full! min-w-0! cursor-grab touch-none p-0! active:cursor-grabbing`}
+            className={`${hitArea} h-full w-full cursor-grab touch-none active:cursor-grabbing`}
           >
-            <Icon aria-hidden="true" className="m-0! size-3!" />
+            <Icon aria-hidden="true" />
           </Button>
           <Dropdown.Popover
             placement="bottom start"
             offset={4}
-            className="rich-text-editor__bubble-menu pointer-events-auto overflow-y-auto overscroll-contain data-[exiting=true]:pointer-events-none"
+            className="pointer-events-auto data-[exiting=true]:pointer-events-none"
             UNSTABLE_portalContainer={portal}
           >
             {children}
@@ -93,11 +93,11 @@ export function TableAppendHandle({
         variant="secondary"
         isIconOnly
         size="sm"
-        className={`${hitArea} pointer-events-auto absolute! min-w-0! p-0!`}
+        className={`${hitArea} pointer-events-auto absolute`}
         style={box}
         onPress={onPress}
       >
-        <Plus aria-hidden="true" className="m-0! size-3!" />
+        <Plus aria-hidden="true" />
       </Button>
       <Tooltip.Content placement={axis === "row" ? "bottom" : "right"}>{label}</Tooltip.Content>
     </Tooltip>

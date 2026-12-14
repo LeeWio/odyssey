@@ -260,10 +260,7 @@ for (const width of [360, 768, 1440]) {
         await expect(editor.locator("li > p").first()).toHaveCSS("line-height", "28px");
         await expect(editor.locator('ol[start="3"]')).toHaveCount(1);
         await expect(editor.locator("pre[data-code-source]").last()).toHaveCSS("padding", "0px");
-        await expect(editor.locator("[data-slot=widget-content]").last()).toHaveCSS(
-          "padding",
-          "16px"
-        );
+        await expect(editor.locator("[data-code-panel]").last()).toHaveCSS("padding", "16px");
         await expect(editor.locator("pre[data-code-source]").last()).toHaveCSS(
           "line-height",
           "24px"
@@ -281,14 +278,14 @@ for (const width of [360, 768, 1440]) {
         await expect
           .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
           .toBeGreaterThan(0);
-        await expect(editor.locator("figcaption")).toHaveCSS("margin-top", "8px");
-        await expect(editor.locator("figcaption p")).toHaveCSS("font-size", "14px");
-        await expect(editor.locator("figcaption p")).toHaveCSS("line-height", "24px");
+        await expect(editor.locator("figure:has(figcaption)")).toHaveCSS("row-gap", "8px");
+        await expect(editor.locator("figcaption")).toHaveCSS("font-size", "14px");
+        await expect(editor.locator("figcaption")).toHaveCSS("line-height", "24px");
         for (const selector of [
           ".node-image",
           ".node-audio",
           ".node-attachment",
-          ".node-columns",
+          mode === "edit" ? ".node-columns" : ':scope > [data-type="columns"]',
         ]) {
           await expect(editor.locator(selector)).toHaveCSS("margin-top", "16px");
           await expect(editor.locator(selector)).toHaveCSS("margin-bottom", "16px");

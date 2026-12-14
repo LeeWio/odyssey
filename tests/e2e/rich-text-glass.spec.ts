@@ -83,7 +83,9 @@ for (const mode of ["light", "dark"] as const) {
           const menus = page.locator(".rich-text-editor__bubble-menu");
           const menu =
             kind === "table"
-              ? menus.filter({ has: page.getByRole("menu", { name: "Cell actions", exact: true }) })
+              ? page
+                  .locator('[data-slot="dropdown-popover"]')
+                  .filter({ has: page.getByRole("menu", { name: "Cell actions", exact: true }) })
               : kind === "link"
                 ? menus.filter({ has: page.getByRole("button", { name: /^Edit link:/ }) })
                 : menus.filter({

@@ -77,7 +77,7 @@ export function CodeOverflow({
           <div
             aria-hidden="true"
             data-code-fold-gradient=""
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-[var(--code-surface,var(--code-panel))] transition-opacity duration-200 motion-reduce:transition-none ${collapsed ? "opacity-100" : "opacity-0"}`}
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-[var(--code-surface,var(--surface))] transition-opacity duration-200 motion-reduce:transition-none ${collapsed ? "opacity-100" : "opacity-0"}`}
           />
           <div
             className={

@@ -27,16 +27,16 @@ export const LinkMenuPreview: React.FC<LinkMenuPreviewProps> = ({ onEdit }) => {
   const href = String(linkAttributes.href);
 
   return (
-    <div className="flex flex-row items-center gap-0.5 p-1">
+    <div className="flex max-w-[calc(100dvw-2rem)] items-center gap-1">
       <Tooltip delay={0}>
         <Button
           aria-label={`Edit link: ${href}`}
-          className="text-muted max-w-3xl"
+          className="min-w-0"
           size="sm"
           variant="ghost"
           onPress={onEdit}
         >
-          <Typography className="font-normal" truncate>
+          <Typography type="body-sm" truncate>
             {truncateStart(href, 34)}
           </Typography>
         </Button>

@@ -3,9 +3,7 @@ import type { Editor } from "@tiptap/core";
 
 const editorName = { name: "Article body", exact: true } as const;
 
-test("header toggles show native trailing checkmarks without shifting leading icons", async ({
-  page,
-}) => {
+test("header toggles show native checkmarks beside the action icon", async ({ page }) => {
   await page.goto("/test/rich-text?table=1");
   const editor = page.getByRole("textbox", editorName);
   await editor.getByRole("columnheader", { name: "Name", exact: true }).click();
@@ -18,16 +16,11 @@ test("header toggles show native trailing checkmarks without shifting leading ic
   const indicator = header.locator('[data-slot="menu-item-indicator"]');
   await expect(indicator).toHaveAttribute("data-visible", "true");
   await expect(indicator.locator('[data-slot="menu-item-indicator--checkmark"]')).toHaveCount(1);
-  const normal = page.getByRole("menuitem", { name: "Move column right", exact: true });
-  await expect(page.locator('[data-slot="dropdown-popover"]:visible')).not.toHaveAttribute(
-    "data-entering",
-    "true"
-  );
-  const a = (await header.locator("svg").first().boundingBox())!;
-  const b = (await normal.locator("svg").first().boundingBox())!;
-  expect(Math.abs(a.x - b.x)).toBeLessThan(0.5);
+  const icon = (await header.locator("svg").first().boundingBox())!;
   const label = (await header.locator('[data-slot="label"]').boundingBox())!;
-  expect((await indicator.boundingBox())!.x).toBeGreaterThanOrEqual(label.x + label.width);
+  const mark = (await indicator.boundingBox())!;
+  expect(mark.x + mark.width).toBeLessThanOrEqual(icon.x);
+  expect(icon.x + icon.width).toBeLessThanOrEqual(label.x);
   await page.keyboard.press("Escape");
   await editor.getByRole("columnheader", { name: "Role", exact: true }).click();
   const rowButton = page.getByRole("button", { name: "Row actions", exact: true });

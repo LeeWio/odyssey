@@ -157,18 +157,16 @@ function SettingsMotion({
           <Alert status="danger">
             <Alert.Content>
               <Alert.Title>{t("saveFailed")}</Alert.Title>
-              <Alert.Description>
-                <span>{saveError}</span>
-                <Button
-                  className="mt-2"
-                  size="sm"
-                  isDisabled={isDisabled}
-                  variant="tertiary"
-                  onPress={onRetrySave}
-                >
-                  {t("retry")}
-                </Button>
-              </Alert.Description>
+              <Alert.Description>{saveError}</Alert.Description>
+              <Button
+                className="self-start"
+                size="sm"
+                isDisabled={isDisabled}
+                variant="tertiary"
+                onPress={onRetrySave}
+              >
+                {t("retry")}
+              </Button>
             </Alert.Content>
           </Alert>
         ) : null}
@@ -178,7 +176,7 @@ function SettingsMotion({
               <Alert.Title>{t("mediaAttention")}</Alert.Title>
               <Alert.Description>{t(`mediaIssues.${mediaIssue.code}`)}</Alert.Description>
               <Button
-                className="mt-2 self-start"
+                className="self-start"
                 size="sm"
                 variant="secondary"
                 isDisabled={isDisabled}

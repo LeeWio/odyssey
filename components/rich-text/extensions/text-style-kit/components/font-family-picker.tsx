@@ -54,8 +54,10 @@ export function FontFamilyPicker({
             const displayLabel = familyLabels[value] ?? label;
             return (
               <ListBox.Item key={value} id={value} textValue={displayLabel}>
-                <Label style={{ fontFamily: value === "default" ? undefined : value }}>
-                  {displayLabel}
+                <Label>
+                  <span style={{ fontFamily: value === "default" ? undefined : value }}>
+                    {displayLabel}
+                  </span>
                 </Label>
                 <ListBox.ItemIndicator />
               </ListBox.Item>

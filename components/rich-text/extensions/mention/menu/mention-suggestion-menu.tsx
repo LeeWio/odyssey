@@ -13,6 +13,7 @@ import { useCallback, type KeyboardEventHandler, type RefCallback } from "react"
 import { UserAvatar } from "@/components/user-avatar";
 import { userApi, type UserMentionResponse } from "@/lib/features/user";
 import { useAppDispatch } from "@/lib/hooks";
+import { SuggestionItem } from "../../../toolbar/suggestion-item";
 import { suggestionMenuStyle, useSuggestionList } from "../../../toolbar/use-suggestion-list";
 
 export const mentionPluginKey = new PluginKey<{ active: boolean }>("mention-menu");
@@ -44,7 +45,7 @@ function MentionMenuContent({
         <ScrollShadow
           ref={scroll}
           hideScrollBar
-          className="min-h-0 overflow-y-auto overscroll-contain p-1"
+          className="min-h-0 overflow-y-auto overscroll-contain"
         >
           <ListBox
             id={listId}
@@ -58,16 +59,14 @@ function MentionMenuContent({
             {items.map((item, index) => {
               const active = index === selectedIndex;
               return (
-                <ListBox.Item
+                <SuggestionItem
                   key={item.id}
                   ref={active ? highlight : undefined}
                   id={item.id}
                   textValue={item.title}
-                  data-active={active || undefined}
-                  className={`gap-3 px-2.5 pointer-coarse:min-h-11 ${active ? "bg-default" : "data-[hovered=true]:bg-transparent"}`}
-                  onPointerMove={(event) => {
-                    if (event.pointerType === "mouse" && !active) setSelectedIndex(index);
-                  }}
+                  className="pointer-coarse:min-h-11"
+                  active={active}
+                  onHighlight={() => setSelectedIndex(index)}
                 >
                   <span aria-hidden="true" className="shrink-0">
                     <UserAvatar name={item.title} avatar={item.user.avatar} />
@@ -78,13 +77,13 @@ function MentionMenuContent({
                       <Description className="truncate">@{item.title}</Description>
                     )}
                   </span>
-                </ListBox.Item>
+                </SuggestionItem>
               );
             })}
           </ListBox>
         </ScrollShadow>
       ) : (
-        <EmptyState size="sm" className="px-4 py-4" role="status">
+        <EmptyState size="sm" role="status">
           <EmptyState.Header>
             <EmptyState.Title>{t(isError ? "unavailable" : "empty")}</EmptyState.Title>
             <EmptyState.Description>{t(isError ? "tryLater" : "hint")}</EmptyState.Description>

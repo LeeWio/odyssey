@@ -14,7 +14,6 @@ import { SlashMenuContent } from "./slash-menu-content";
 import { suggestionMenuStyle } from "./use-suggestion-list";
 
 const suggestionMenuClass = "pointer-events-auto max-w-[calc(100dvw-1rem)]";
-const mentionMenuClass = `${suggestionMenuClass} flex flex-col bg-[var(--glass-pinned-surface,var(--overlay))] p-0`;
 
 const slashPluginKey = new PluginKey<{ active: boolean }>("slash-command-menu");
 
@@ -79,7 +78,7 @@ export function SuggestionToolbar() {
       <MentionSuggestionMenu
         menuRef={attachSuggestionMenu}
         onKeyDownCapture={dismissSuggestion}
-        className={mentionMenuClass}
+        className={suggestionMenuClass}
       />
     </>
   );

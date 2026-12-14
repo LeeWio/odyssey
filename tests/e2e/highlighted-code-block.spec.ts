@@ -553,7 +553,7 @@ for (const mode of ["light", "dark"] as const) {
     await picker.getByRole("textbox", { name: "Hex color", exact: true }).fill("#456789");
     await picker.getByRole("textbox", { name: "Hex color", exact: true }).press("Escape");
     await typography.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(block.locator('[data-slot="widget-content"]')).toHaveCSS(
+    await expect(block.locator("[data-code-panel]")).toHaveCSS(
       "background-color",
       "rgb(69, 103, 137)"
     );

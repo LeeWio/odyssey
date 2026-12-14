@@ -201,3 +201,32 @@ test("jumps from the mobile outline to a late heading and resumes writing", asyn
   expect(bounds.y + bounds.height - caret).toBeGreaterThanOrEqual(20);
   expect(new URL(page.url()).hash).toBe("");
 });
+
+test.describe("mobile insert menu", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 760 } });
+
+  test("keeps the prompt clear and inserts an emoji from the nested picker", async ({ page }) => {
+    await page.goto("/test/rich-text?modal=1");
+    await page.getByRole("button", { name: "Open editor" }).tap();
+    const body = page.getByRole("textbox", { name: "Article body", exact: true });
+    const emptyLine = page.getByRole("toolbar", { name: "Insert block" });
+    await expect(body).toBeEditable();
+    await expect(emptyLine).toBeHidden();
+    await body.pressSequentially("Hello");
+    await body.press("Enter");
+    await expect(emptyLine).toBeInViewport({ ratio: 1 });
+    await emptyLine.getByRole("button", { name: "Heading 2" }).tap();
+    await expect(body.locator("h2")).toHaveCount(1);
+    await expect(emptyLine).toBeHidden();
+
+    await page.getByRole("button", { name: "Insert", exact: true }).tap();
+    await page.getByRole("textbox", { name: "Search commands" }).fill("emoji");
+    await page.getByRole("button", { name: "Emoji", exact: true }).tap();
+    const search = page.getByRole("searchbox", { name: "Search emoji" });
+    await search.fill("grinning");
+    await page.locator('[data-slot="emoji-picker-item"]').first().tap();
+    await expect(body.locator('[data-type="emoji"]')).toHaveCount(1);
+    await expect(search).toBeHidden();
+    await expect(body).toBeFocused();
+  });
+});

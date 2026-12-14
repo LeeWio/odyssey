@@ -42,9 +42,12 @@ for (const width of [390, 1280]) {
       expect(addColumn.x - wrapper.x - wrapper.width).toBeCloseTo(4, 1);
       expect(addColumn.width).toBe(16);
     }
-    const icon = grip.locator("svg");
-    await expect(icon).toHaveCSS("width", "12px");
-    await expect(icon).toHaveCSS("margin-top", "0px");
+    const icon = (await grip.locator("svg").boundingBox())!;
+    const handle = (await grip.boundingBox())!;
+    expect(icon.width).toBeLessThanOrEqual(handle.width);
+    expect(icon.height).toBeLessThanOrEqual(handle.height);
+    expect(icon.x + icon.width / 2).toBeCloseTo(handle.x + handle.width / 2, 1);
+    expect(icon.y + icon.height / 2).toBeCloseTo(handle.y + handle.height / 2, 1);
   });
 }
 

@@ -12,7 +12,6 @@ import {
   Kbd,
   Label,
   Popover,
-  Surface,
   Switch,
   TextField,
   Tooltip,
@@ -154,19 +153,15 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
         <Tooltip.Content>{t("find")}</Tooltip.Content>
       </Tooltip>
       <Popover.Content
-        className="w-[min(23rem,calc(100vw-1rem))] overflow-hidden p-0"
+        className="w-[min(23rem,calc(100dvw-1.5rem))] overflow-hidden"
         placement="bottom start"
       >
-        <Popover.Dialog className="flex max-h-[min(38rem,calc(100vh-2rem))] flex-col p-0">
+        <Popover.Dialog className="flex max-h-[min(38rem,calc(100dvh-2rem))] flex-col gap-3 overflow-y-auto">
           <Popover.Arrow />
           <Popover.Heading className="sr-only">{t("find")}</Popover.Heading>
 
-          <div className="flex items-center gap-1 px-4 pt-3">
-            <Description
-              aria-atomic="true"
-              aria-live="polite"
-              className="text-muted mr-auto text-sm font-medium tabular-nums"
-            >
+          <div className="flex items-center gap-1">
+            <Description aria-atomic="true" aria-live="polite" className="flex-1">
               {currentResult} / {resultCount}
             </Description>
             <Tooltip delay={0}>
@@ -201,7 +196,7 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
             />
           </div>
 
-          <div className="flex flex-col gap-2 px-3 py-3">
+          <div className="flex flex-col gap-2">
             <TextField name="find-text" variant="secondary">
               <Label className="sr-only">Find text</Label>
               <Input
@@ -228,7 +223,7 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
               />
             </TextField>
 
-            <div className="flex flex-col gap-1 pt-1">
+            <div className="flex flex-col gap-1">
               <CellSwitch
                 aria-label="Match case"
                 isSelected={findState?.caseSensitive ?? false}
@@ -236,8 +231,8 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
                 onChange={(selected) => editor?.commands.setCaseSensitive(selected)}
               >
                 <CellSwitch.Trigger>
-                  <CellSwitch.Label>
-                    <Kbd aria-hidden="true" className="me-2" variant="light">
+                  <CellSwitch.Label className="flex items-center gap-2">
+                    <Kbd aria-hidden="true" variant="light">
                       <Kbd.Content>Aa</Kbd.Content>
                     </Kbd>
                     Match case
@@ -253,8 +248,8 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
                 onChange={(selected) => editor?.commands.setWholeWord(selected)}
               >
                 <CellSwitch.Trigger>
-                  <CellSwitch.Label>
-                    <Kbd aria-hidden="true" className="me-2 underline" variant="light">
+                  <CellSwitch.Label className="flex items-center gap-2">
+                    <Kbd aria-hidden="true" variant="light">
                       <Kbd.Content>ab</Kbd.Content>
                     </Kbd>
                     Whole words
@@ -265,68 +260,59 @@ export function FindReplacePopover({ onShortcut }: { onShortcut: () => void }) {
             </div>
           </div>
 
-          <div className="border-border border-t px-3 py-3">
-            <Switch
-              aria-label="Use regular expression"
-              className="w-full"
-              isSelected={findState?.useRegex ?? false}
-              onChange={(selected) => editor?.commands.setUseRegex(selected)}
-            >
-              <Switch.Content className="w-full justify-between">
-                Use regular expression
-                <Switch.Control>
-                  <Switch.Thumb />
-                </Switch.Control>
-              </Switch.Content>
-            </Switch>
-          </div>
+          <Switch
+            aria-label="Use regular expression"
+            className="w-full"
+            isSelected={findState?.useRegex ?? false}
+            onChange={(selected) => editor?.commands.setUseRegex(selected)}
+          >
+            <Switch.Content className="w-full justify-between">
+              Use regular expression
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
 
           {(findState?.searchTerm ?? "").trim().length > 0 && resultCount === 0 ? (
-            <div className="border-border border-t px-3 py-3">
-              <EmptyState className="py-4" size="sm">
-                <EmptyState.Header>
-                  <EmptyState.Media variant="icon">
-                    <Magnifier aria-hidden="true" />
-                  </EmptyState.Media>
-                  <EmptyState.Title>No matches</EmptyState.Title>
-                  <EmptyState.Description>
-                    Nothing matched “{findState?.searchTerm}”. Try another term or toggle regex.
-                  </EmptyState.Description>
-                </EmptyState.Header>
-              </EmptyState>
-            </div>
+            <EmptyState size="sm">
+              <EmptyState.Header>
+                <EmptyState.Media variant="icon">
+                  <Magnifier aria-hidden="true" />
+                </EmptyState.Media>
+                <EmptyState.Title>No matches</EmptyState.Title>
+                <EmptyState.Description>
+                  Nothing matched “{findState?.searchTerm}”. Try another term or toggle regex.
+                </EmptyState.Description>
+              </EmptyState.Header>
+            </EmptyState>
           ) : null}
 
           {findState?.useRegex ? (
-            <div className="border-border min-h-0 overflow-y-auto border-t px-3 py-3">
-              <Surface className="flex flex-col gap-1 rounded-2xl p-2" variant="secondary">
-                <Description className="px-2 py-1 text-sm font-medium">
-                  Try a search pattern
-                </Description>
-                {REGEX_EXAMPLES.map((example) => (
-                  <Button
-                    key={example.pattern}
-                    className="h-auto w-full justify-between px-2 py-2 font-normal"
-                    variant="tertiary"
-                    onPress={() => {
-                      editor?.commands.setSearchTerm(example.pattern);
-                      findInputRef.current?.focus();
-                    }}
-                  >
-                    <span className="min-w-0 text-left text-sm">
-                      {example.label}:{" "}
-                      <code className="bg-default rounded-md px-1.5 py-0.5 font-mono text-xs">
-                        {example.pattern}
-                      </code>
-                    </span>
-                    <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-                  </Button>
-                ))}
-              </Surface>
+            <div className="flex flex-col gap-1">
+              <Description>Try a search pattern</Description>
+              {REGEX_EXAMPLES.map((example) => (
+                <Button
+                  key={example.pattern}
+                  fullWidth
+                  size="sm"
+                  className="h-auto justify-between"
+                  variant="tertiary"
+                  onPress={() => {
+                    editor?.commands.setSearchTerm(example.pattern);
+                    findInputRef.current?.focus();
+                  }}
+                >
+                  <span className="min-w-0 text-left whitespace-normal">
+                    {example.label}: <code>{example.pattern}</code>
+                  </span>
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                </Button>
+              ))}
             </div>
           ) : null}
 
-          <div className="border-border flex justify-end gap-1 border-t px-3 py-3">
+          <div className="flex justify-end gap-1">
             <Button
               isDisabled={resultCount === 0}
               size="sm"

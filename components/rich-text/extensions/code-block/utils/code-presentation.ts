@@ -77,13 +77,19 @@ export function parseCodePresentation(value: string | null) {
 }
 
 export function codePresentationStyle(settings: CodePresentation): CSSProperties {
+  const palette = {
+    auto: { backgroundColor: "var(--surface)", color: "var(--foreground)" },
+    light: { backgroundColor: "#f6f8fc", color: "#252c3a" },
+    dark: { backgroundColor: "#191d26", color: "#e5e9f2" },
+  }[settings.theme];
   return {
     "--code-size": `${settings.fontSize}px`,
     "--code-line": `${settings.lineHeight}px`,
     "--code-max-height": `${settings.maxHeight}px`,
     "--code-accent": settings.accent || undefined,
-    "--code-surface": settings.surface || undefined,
-    "--code-foreground": settings.foreground || undefined,
+    "--code-surface": settings.surface || palette.backgroundColor,
+    backgroundColor: "var(--code-surface)",
+    color: settings.foreground || palette.color,
   } as CSSProperties;
 }
 

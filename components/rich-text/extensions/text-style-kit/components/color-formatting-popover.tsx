@@ -101,7 +101,7 @@ function HighlightColorFields() {
             fullWidth
           >
             <ColorField.Group variant="secondary">
-              <ColorField.Input className="min-w-0 tabular-nums" />
+              <ColorField.Input className="min-w-0" />
             </ColorField.Group>
           </ColorField>
         ))}
