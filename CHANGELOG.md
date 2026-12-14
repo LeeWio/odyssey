@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.297.0](https://github.com/LeeWio/odyssey/compare/v1.296.0...v1.297.0) (2026-12-14)
+
+
+### Features
+
+* **home:** show featured essays as three illustrated cards ([#345](https://github.com/LeeWio/odyssey/issues/345)) ([74161ec](https://github.com/LeeWio/odyssey/commit/74161ec75ccbb9e59771e8da42edd381b582c51b))
+
 ## [1.296.0](https://github.com/LeeWio/odyssey/compare/v1.295.0...v1.296.0) (2026-12-13)
 
 
