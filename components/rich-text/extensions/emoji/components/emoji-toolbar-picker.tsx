@@ -1,13 +1,14 @@
 "use client";
 
-import { Button, Popover, Tooltip } from "@heroui/react";
+import { EmojiPicker } from "@heroui-pro/react";
+import { Button, Tooltip } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { FaceSmile } from "@/components/icons/gravity";
 import { emojiToShortcode } from "@tiptap/extension-emoji";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 
-import { InlineEmojiPicker } from "./emoji-picker";
+import { EmojiPickerContent } from "./emoji-picker";
 
 function insertEmoji(editor: Editor, unicode: string) {
   const shortcode = emojiToShortcode(unicode, editor.storage.emoji.emojis);
@@ -27,31 +28,30 @@ export function EmojiToolbarPicker({
   isIconOnly?: boolean;
 }) {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
-  const [isOpen, setIsOpen] = useState(false);
+  const [skinTone, setSkinTone] = useState("default");
 
   const handleSelect = (unicode: string) => {
-    setIsOpen(false);
-
     window.requestAnimationFrame(() => {
       if (editor?.isEditable && !editor.isDestroyed) insertEmoji(editor, unicode);
     });
   };
 
   const trigger = (
-    <Button
-      aria-label={label}
-      isDisabled={!editor || isDisabled || isReadOnly}
-      isIconOnly={isIconOnly}
-      size="sm"
-      variant="ghost"
-    >
+    <Button aria-label={label} isIconOnly={isIconOnly} size="sm" variant="ghost">
       <FaceSmile aria-hidden="true" />
       {!isIconOnly && label}
     </Button>
   );
 
   return (
-    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+    <EmojiPicker
+      aria-label={label}
+      selectedKey={null}
+      isDisabled={!editor || isDisabled || isReadOnly}
+      onSelectionChange={(key) => {
+        if (key !== null) handleSelect(String(key));
+      }}
+    >
       {isIconOnly ? (
         <Tooltip>
           {trigger}
@@ -61,15 +61,11 @@ export function EmojiToolbarPicker({
         trigger
       )}
 
-      <Popover.Content
-        isNonModal
-        className="overflow-visible bg-transparent p-0 shadow-none"
-        placement="bottom start"
-      >
-        <Popover.Dialog className="p-0">
-          <InlineEmojiPicker onSelect={handleSelect} />
-        </Popover.Dialog>
-      </Popover.Content>
-    </Popover>
+      <EmojiPicker.Popover placement="bottom start">
+        <EmojiPicker.Content>
+          <EmojiPickerContent skinTone={skinTone} onSkinToneChange={setSkinTone} />
+        </EmojiPicker.Content>
+      </EmojiPicker.Popover>
+    </EmojiPicker>
   );
 }

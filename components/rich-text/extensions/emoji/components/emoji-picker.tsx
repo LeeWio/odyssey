@@ -41,12 +41,16 @@ export interface InlineEmojiPickerHandle {
 }
 
 interface EmojiPickerContentProps {
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef?: RefObject<HTMLInputElement | null>;
   onSkinToneChange: (skinTone: string) => void;
   skinTone: string;
 }
 
-function EmojiPickerContent({ inputRef, onSkinToneChange, skinTone }: EmojiPickerContentProps) {
+export function EmojiPickerContent({
+  inputRef,
+  onSkinToneChange,
+  skinTone,
+}: EmojiPickerContentProps) {
   const gridRef = useRef<HTMLDivElement>(null);
 
   const displayEmojis = useMemo(() => {
@@ -96,7 +100,7 @@ function EmojiPickerContent({ inputRef, onSkinToneChange, skinTone }: EmojiPicke
           <SearchField.SearchIcon />
           <SearchField.Input ref={inputRef} placeholder="Search emoji..." />
           <EmojiPicker.SkinTonePicker value={skinTone} onChange={onSkinToneChange}>
-            <EmojiPicker.SkinToneTrigger className="mr-1" />
+            <EmojiPicker.SkinToneTrigger />
             <EmojiPicker.SkinToneContent>
               {EMOJI_SKIN_TONES.map((tone) => (
                 <EmojiPicker.SkinToneOption key={tone.id} aria-label={tone.label} id={tone.id}>
@@ -108,6 +112,7 @@ function EmojiPickerContent({ inputRef, onSkinToneChange, skinTone }: EmojiPicke
         </SearchField.Group>
       </SearchField>
       <EmojiPicker.Grid
+        key={skinTone}
         ref={gridRef}
         items={displayEmojis}
         renderEmptyState={() => (
@@ -133,14 +138,14 @@ function EmojiPickerContent({ inputRef, onSkinToneChange, skinTone }: EmojiPicke
       </EmojiPicker.Grid>
       <EmojiPicker.Footer>
         <ScrollShadow hideScrollBar orientation="horizontal">
-          <div className="flex items-center gap-1 overflow-visible px-2 py-0.5 pe-3">
+          <div className="flex items-center gap-1">
             {EMOJI_CATEGORIES.map(({ emoji, id, label }) => (
               <Tooltip key={id} delay={0}>
                 <Button
                   excludeFromTabOrder
                   isIconOnly
                   aria-label={label}
-                  className="size-6 shrink-0 text-base"
+                  size="sm"
                   variant="ghost"
                   onPress={() => scrollToCategory(id)}
                 >
@@ -211,7 +216,6 @@ export const InlineEmojiPicker = forwardRef<InlineEmojiPickerHandle, InlineEmoji
 
     return (
       <EmojiPicker
-        key={skinTone}
         aria-label="Inline Emoji"
         selectedKey={null}
         onSelectionChange={(key: Key | null) => {

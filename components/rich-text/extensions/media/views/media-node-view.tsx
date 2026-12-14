@@ -267,10 +267,7 @@ export function MediaNodeView({
   if (!src && !editor.isEditable) {
     return (
       <NodeViewWrapper contentEditable={false}>
-        <Surface
-          variant="secondary"
-          className="flex min-h-24 items-center justify-center rounded-2xl px-4"
-        >
+        <Surface variant="secondary" className="flex min-h-24 items-center justify-center">
           <Typography color="muted" type="body-sm">
             {t(kind === "audio" ? "audioUnavailable" : "attachmentUnavailable")}
           </Typography>
@@ -333,13 +330,7 @@ export function MediaNodeView({
             )}
           </ItemCard.Content>
           <ItemCard.Action>
-            <Link
-              className="text-sm font-medium"
-              download={fileName || true}
-              href={src}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
+            <Link download={fileName || true} href={src} rel="noopener noreferrer" target="_blank">
               {t("download")}
             </Link>
           </ItemCard.Action>

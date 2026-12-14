@@ -36,9 +36,9 @@ export function TypographyPopover({
       </Tooltip>
       <Popover.Content placement="bottom start" className="w-72 max-w-[calc(100dvw-1.5rem)]">
         <Popover.Dialog className="flex flex-col gap-2">
-          <Popover.Heading className="text-base font-semibold">{t("typography")}</Popover.Heading>
+          <Popover.Heading>{t("typography")}</Popover.Heading>
           <div className="flex flex-col gap-1">
-            <Header className="px-0">
+            <Header>
               <h3>{t("presets")}</h3>
             </Header>
             <Segment
@@ -60,7 +60,7 @@ export function TypographyPopover({
             </Segment>
           </div>
           <div className="flex flex-col gap-1">
-            <Header className="px-0">
+            <Header>
               <h3>{t("custom")}</h3>
             </Header>
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,9rem)] items-center gap-x-3 gap-y-2">

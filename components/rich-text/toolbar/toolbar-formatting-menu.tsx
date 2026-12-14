@@ -68,7 +68,7 @@ export function ToolbarFormattingMenu() {
       </Tooltip>
       <Dropdown.Popover
         placement="bottom start"
-        className="max-h-[min(28rem,65dvh)] overflow-y-auto bg-[var(--glass-pinned-surface,var(--overlay))]"
+        className="max-h-[min(28rem,65dvh)] overflow-y-auto"
       >
         <FormattingOptions />
       </Dropdown.Popover>

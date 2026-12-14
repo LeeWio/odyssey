@@ -38,7 +38,7 @@ export function LineHeightPicker({
     >
       <Label>{t("height")}</Label>
       <Select.Trigger>
-        <Select.Value className="tabular-nums" />
+        <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>
@@ -54,7 +54,7 @@ export function LineHeightPicker({
                     : label;
             return (
               <ListBox.Item key={id} id={id} textValue={displayLabel}>
-                <Label className="tabular-nums">{displayLabel}</Label>
+                <Label>{displayLabel}</Label>
                 <ListBox.ItemIndicator />
               </ListBox.Item>
             );

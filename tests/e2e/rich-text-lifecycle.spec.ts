@@ -21,6 +21,37 @@ test("switches controlled documents and reports value changes", async ({ page })
   await expect(editor).not.toContainText("新增一段");
 });
 
+test("switching to read-only preserves the editor, its history and document update count", async ({
+  page,
+}) => {
+  await page.goto("/test/rich-text?preview=lifecycle");
+  const editor = page.getByRole("textbox", { name: "Article body", exact: true });
+  const updates = page.getByTestId("document-updates");
+  const toolbar = page.locator('[data-slot="rich-text-editor-toolbar"]');
+  const outline = page.getByRole("button", { name: "Table of contents", exact: true });
+
+  await expect(editor).toContainText("春日徒步计划");
+  await expect(updates).toHaveText("正文变更 0 次");
+  await editor.press("ControlOrMeta+End");
+  await page.keyboard.insertText("带上雨衣");
+  await expect(updates).toHaveText("正文变更 1 次");
+  await page.getByRole("button", { name: "只读预览" }).click();
+  await expect(editor).toHaveAttribute("contenteditable", "false");
+  await expect(toolbar).toHaveCount(0);
+  await expect(outline).toBeVisible();
+  await expect(editor).toContainText("带上雨衣");
+  await expect(updates).toHaveText("正文变更 1 次");
+
+  await page.getByRole("button", { name: "继续编辑" }).click();
+  await expect(editor).toHaveAttribute("contenteditable", "true");
+  await expect(toolbar).toBeVisible();
+  await expect(outline).toBeHidden();
+  await expect(updates).toHaveText("正文变更 1 次");
+  await editor.press("ControlOrMeta+z");
+  await expect(editor).not.toContainText("带上雨衣");
+  await expect(updates).toHaveText("正文变更 2 次");
+});
+
 test("renders JSON revision bodies as readable side-by-side previews", async ({ page }) => {
   await page.goto("/test/rich-text?preview=revision", { waitUntil: "domcontentloaded" });
   const comparison = page.getByRole("region", { name: "Version comparison" });

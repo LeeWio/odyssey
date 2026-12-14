@@ -83,7 +83,6 @@ export function YoutubeMenu() {
   return (
     <BubbleMenu
       pluginKey="youtube-menu"
-      className="bg-[var(--glass-pinned-surface,var(--overlay))]"
       toolbarProps={{ "aria-label": t("edit") }}
       shouldShow={shouldShow}
       options={{

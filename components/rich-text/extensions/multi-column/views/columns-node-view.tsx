@@ -51,7 +51,7 @@ const ColumnsResizeOverlay = React.memo(function ColumnsResizeOverlay({
   return (
     <div className="pointer-events-none absolute inset-0 z-10" contentEditable={false}>
       <Resizable
-        className="pointer-events-none [--resizable-handle-hit-area:1rem] [--resizable-handle-size:1rem]"
+        className="pointer-events-none"
         id={groupId}
         onKeyUpCapture={onKeyUpCapture}
         onLayoutChange={onLayoutChange}

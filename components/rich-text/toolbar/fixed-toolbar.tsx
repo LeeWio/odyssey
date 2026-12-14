@@ -22,23 +22,20 @@ export function FixedToolbar() {
   const t = useTranslations("EditorDraft.toolbar");
   const { editor, isReadOnly } = useRichTextEditor();
   const [expanded, setExpanded] = useState(false);
-  const secondary = expanded ? "" : "hidden! @min-[36rem]:flex!";
+  const secondary = expanded ? "" : "@max-[36rem]:hidden";
   if (!editor || isReadOnly) return null;
 
   return (
     <div className="@container shrink-0">
       <RichTextEditor.Toolbar
         aria-label={t("label")}
-        className="grid! grid-cols-[1fr_auto] gap-x-2! gap-y-0.5! @min-[36rem]:flex! @min-[36rem]:flex-nowrap"
+        className="@max-[36rem]:grid @max-[36rem]:grid-cols-[1fr_auto]"
       >
         <RichTextEditor.ToolbarGroup aria-label={t("blocks")}>
           <BlockTypeSelector />
           <InsertToolsPopover />
         </RichTextEditor.ToolbarGroup>
-        <RichTextEditor.ToolbarSeparator
-          orientation="vertical"
-          className="hidden @min-[36rem]:block"
-        />
+        <RichTextEditor.ToolbarSeparator orientation="vertical" className="@max-[36rem]:hidden" />
         <RichTextEditor.ToolbarGroup
           aria-label={t("format")}
           className={`col-start-1 row-start-2 ${secondary}`}
@@ -58,7 +55,7 @@ export function FixedToolbar() {
         </RichTextEditor.ToolbarGroup>
         <RichTextEditor.ToolbarGroup
           aria-label={t("history")}
-          className="col-start-2 row-start-1 justify-end @min-[36rem]:ms-auto"
+          className="col-start-2 row-start-1 flex-1 justify-end"
         >
           <RichTextEditor.ActionButton
             aria-label={t("undoAction")}
@@ -68,7 +65,7 @@ export function FixedToolbar() {
             <ArrowUturnCcwLeft aria-hidden="true" />
           </RichTextEditor.ActionButton>
           <RichTextEditor.ActionButton
-            className={expanded ? undefined : "disabled:hidden! @min-[36rem]:disabled:flex!"}
+            className={expanded ? undefined : "@max-[36rem]:disabled:hidden"}
             aria-label={t("redoAction")}
             tooltip={t("redo")}
             action="redo"
@@ -79,7 +76,7 @@ export function FixedToolbar() {
             size="sm"
             variant={expanded ? "secondary" : "ghost"}
             isIconOnly
-            className="@min-[36rem]:hidden!"
+            className="@min-[36rem]:hidden"
             aria-label={t("moreTools")}
             aria-expanded={expanded}
             onPress={() => setExpanded((value) => !value)}
@@ -87,10 +84,7 @@ export function FixedToolbar() {
             <Ellipsis aria-hidden="true" />
           </Button>
         </RichTextEditor.ToolbarGroup>
-        <RichTextEditor.ToolbarSeparator
-          orientation="vertical"
-          className="hidden @min-[36rem]:block"
-        />
+        <RichTextEditor.ToolbarSeparator orientation="vertical" className="@max-[36rem]:hidden" />
         <RichTextEditor.ToolbarGroup
           aria-label={t("document")}
           className={`col-start-2 row-start-2 justify-end ${secondary}`}

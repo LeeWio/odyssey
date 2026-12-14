@@ -47,7 +47,7 @@ export function MathEditorPopover({
       {children}
       <Popover.Content placement="bottom end" className="w-96 max-w-[calc(100dvw-1.5rem)]">
         <Popover.Dialog className="flex flex-col gap-3">
-          <Popover.Heading className="text-base font-semibold">{title}</Popover.Heading>
+          <Popover.Heading>{title}</Popover.Heading>
           {isOpen && (
             <MathEditorPanel
               submitLabel={submitLabel}
@@ -148,7 +148,7 @@ export function MathEditorPanel({
           ref={sourceRef}
           autoCapitalize="off"
           autoComplete="off"
-          className="max-h-40 resize-y font-mono"
+          className="max-h-40 resize-y"
           placeholder={t("input")}
           rows={2}
           spellCheck={false}
@@ -179,7 +179,7 @@ export function MathEditorPanel({
               </Button>
             )}
           </div>
-          <Surface className="max-h-40 min-h-24 overflow-auto rounded-2xl" variant="secondary">
+          <Surface className="max-h-40 min-h-24 overflow-auto" variant="secondary">
             {preview.html ? (
               <div
                 className="data-example:text-muted grid min-h-24 w-max min-w-full place-items-center px-4 py-3"
@@ -197,7 +197,7 @@ export function MathEditorPanel({
 
       <div className="flex items-center justify-end gap-2">
         {onDelete && (
-          <Button className="mr-auto" size="sm" variant="danger-soft" onPress={onDelete}>
+          <Button size="sm" variant="danger-soft" onPress={onDelete}>
             {t("delete")}
           </Button>
         )}

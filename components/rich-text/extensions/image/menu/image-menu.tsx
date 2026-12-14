@@ -110,17 +110,12 @@ export function ImageMenu() {
       >
         <RichTextEditor.ToolbarGroup aria-label={t("actions")}>
           <Popover>
-            <Button
-              aria-label={t("widthValue", { width: widthPercent })}
-              className="tabular-nums"
-              size="sm"
-              variant="ghost"
-            >
+            <Button aria-label={t("widthValue", { width: widthPercent })} size="sm" variant="ghost">
               <Picture aria-hidden="true" className="max-[380px]:hidden" />
               {widthPercent}%
             </Button>
             <Popover.Content className="w-64" placement="top">
-              <Popover.Dialog className="flex flex-col gap-3 p-3">
+              <Popover.Dialog className="flex flex-col gap-3">
                 <Popover.Arrow />
                 <Slider
                   maxValue={IMAGE_MAX_WIDTH_PERCENT}
@@ -172,7 +167,7 @@ export function ImageMenu() {
               <Text aria-hidden="true" />
             </Button>
             <Popover.Content className="w-72" placement="top">
-              <Popover.Dialog className="flex flex-col gap-3 p-3">
+              <Popover.Dialog className="flex flex-col gap-3">
                 <Popover.Arrow />
                 <TextField isRequired isInvalid={!alt.trim()} name="image-alt-text">
                   <Label>{t("alt")}</Label>
@@ -212,10 +207,7 @@ export function ImageMenu() {
             <Button isIconOnly size="sm" variant="ghost" aria-label={t("more")}>
               <Ellipsis aria-hidden="true" />
             </Button>
-            <Dropdown.Popover
-              placement="bottom end"
-              className="bg-[var(--glass-pinned-surface,var(--overlay))]"
-            >
+            <Dropdown.Popover placement="bottom end">
               <Dropdown.Menu
                 disabledKeys={hasSource ? [] : ["preview", "original", "copy", "download"]}
                 aria-label={t("more")}
@@ -295,18 +287,15 @@ export function ImageMenu() {
         }}
       >
         <Modal.Container size="full">
-          <Modal.Dialog
-            aria-label={t("preview")}
-            className="bg-background h-dvh overflow-hidden p-0"
-          >
+          <Modal.Dialog aria-label={t("preview")}>
             <Modal.CloseTrigger />
-            <Modal.Body className="relative min-h-0 flex-1 p-6 sm:p-10">
+            <Modal.Body className="relative">
               {preview && (
                 <NextImage
                   fill
                   priority
                   alt={preview.alt || t("selected")}
-                  className="object-contain p-6 sm:p-10"
+                  className="object-contain"
                   sizes="100vw"
                   src={preview.src}
                   unoptimized

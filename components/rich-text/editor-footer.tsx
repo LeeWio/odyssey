@@ -86,7 +86,7 @@ export function EditorFooter({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      <RichTextEditor.Footer className="flex shrink-0 items-center justify-between gap-3 select-none">
+      <RichTextEditor.Footer className="shrink-0">
         <RichTextEditor.CharacterCount>
           {({ characters, words }) => t("shortcut.stats", { characters, words })}
         </RichTextEditor.CharacterCount>
@@ -107,13 +107,13 @@ export function EditorFooter({ children }: { children?: ReactNode }) {
 
       <Modal>
         <Modal.Backdrop isOpen={isShortcutHelpOpen} onOpenChange={setIsShortcutHelpOpen}>
-          <Modal.Container size="sm">
-            <Modal.Dialog aria-label={t("shortcut.title")} className="sm:max-w-md">
+          <Modal.Container>
+            <Modal.Dialog aria-label={t("shortcut.title")}>
               <Modal.CloseTrigger />
               <Modal.Header>
                 <Modal.Heading>{t("shortcut.title")}</Modal.Heading>
               </Modal.Header>
-              <Modal.Body className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto py-4">
+              <Modal.Body className="flex max-h-[60vh] flex-col gap-5">
                 {SHORTCUT_GROUPS.map((group) => (
                   <section aria-labelledby={`shortcut-group-${group.label}`} key={group.label}>
                     <h3

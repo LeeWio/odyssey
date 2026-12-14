@@ -30,11 +30,11 @@ import {
 } from "./utils/editor-draft";
 import {
   blocksArticleSave,
+  EMPTY_DOC,
   getNodeMediaIssues,
   type MediaValidationIssue,
   getMediaValidationIssues,
   hasPendingMediaUploads,
-  normalizeJSONContent,
   normalizeRichTextDocument,
   parseJSONContent,
   removeTemporaryMediaAttributes,
@@ -106,15 +106,28 @@ function areMediaIssuesEqual(
 }
 
 export function RichTextModal() {
-  const { isOpen, activeId } = useAppSelector(selectRichTextState);
+  const { isOpen, activeId, initialValue, isReadOnly } = useAppSelector(selectRichTextState);
   return isOpen && activeId ? (
     <EditorMessages>
-      <ArticleEditorSession key={activeId} activeId={activeId} />
+      <ArticleEditorSession
+        key={activeId}
+        activeId={activeId}
+        initialValue={initialValue}
+        isReadOnly={isReadOnly}
+      />
     </EditorMessages>
   ) : null;
 }
 
-function ArticleEditorSession({ activeId }: { activeId: string }) {
+function ArticleEditorSession({
+  activeId,
+  initialValue,
+  isReadOnly,
+}: {
+  activeId: string;
+  initialValue: JSONContent | null;
+  isReadOnly: boolean;
+}) {
   const dispatch = useAppDispatch();
   const t = useTranslations("EditorDraft");
 
@@ -134,7 +147,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [legacyDraft, setLegacyDraft] = useState<{
-    content: ReturnType<typeof normalizeJSONContent>;
+    content: JSONContent;
     postData: DraftPostData;
   } | null>(null);
   const [draftReady, setDraftReady] = useState(false);
@@ -156,9 +169,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
   useEditorViewport(readyEditor, compact);
   const [editorInstanceVersion, setEditorInstanceVersion] = useState(0);
   const [isPostDataReady, setIsPostDataReady] = useState(false);
-  const [mediaIssues, setMediaIssues] = useState(() =>
-    getMediaValidationIssues(normalizeJSONContent(undefined))
-  );
+  const [mediaIssues, setMediaIssues] = useState(() => getMediaValidationIssues(EMPTY_DOC));
   const [contentSchemaError, setContentSchemaError] = useState<{
     activeId: string;
     message: string;
@@ -191,12 +202,15 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     skip: !supportsDraft,
     refetchOnMountOrArgChange: true,
   });
-  const existingContentIsEditable = useMemo(
-    () =>
-      !existingPost ||
-      (existingPost.contentType === "JSON" && Boolean(parseJSONContent(existingPost.content))),
-    [existingPost]
-  );
+  const existingContent = existingPost?.contentType === "JSON" ? existingPost.content : null;
+  const existingDocument = useMemo(() => parseJSONContent(existingContent), [existingContent]);
+  const existingContentIsEditable = !existingPost || existingDocument !== null;
+  const editorContent = useMemo(() => {
+    const source = postData.content || existingContent;
+    if (!source) return initialValue ?? EMPTY_DOC;
+    const parsed = source === existingContent ? existingDocument : parseJSONContent(source);
+    return parsed?.content?.length ? parsed : EMPTY_DOC;
+  }, [postData.content, existingContent, existingDocument, initialValue]);
 
   const markDraftConflict = (error: unknown) => {
     if (!error || typeof error !== "object" || !("status" in error) || error.status !== 409) {
@@ -305,12 +319,8 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
     });
   }, 200);
 
-  const editorContent = useMemo(
-    () => normalizeJSONContent(postData.content || existingPost?.content),
-    [existingPost?.content, postData.content]
-  );
   const applyDraft = useCallback(
-    (content: ReturnType<typeof normalizeJSONContent>, data: Partial<PostRequest>) => {
+    (content: JSONContent, data: Partial<PostRequest>) => {
       const editor = editorRef.current;
       if (!editor) return false;
       try {
@@ -714,9 +724,9 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
           <Modal.Container size={compact ? "full" : "cover"}>
             <Modal.Dialog
               aria-label={t(isExistingPost ? "editArticle" : "createArticle")}
-              className="relative mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden p-3 max-sm:bg-[var(--glass-pinned-surface,var(--overlay))]! sm:p-6"
+              className="max-w-7xl"
             >
-              <Modal.Header className="border-separator flex-row items-center justify-between gap-2 border-b pb-3">
+              <Modal.Header className="flex-row flex-wrap items-center justify-between">
                 <Modal.Heading className="min-w-0 truncate">
                   {settingsOpen
                     ? t("articleSettings")
@@ -744,7 +754,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                 </div>
               </Modal.Header>
 
-              <Modal.Body className="relative min-h-0 flex-1 overflow-hidden">
+              <Modal.Body className="relative overflow-hidden">
                 {serverDraft.isError && !draftReady ? (
                   <div className="flex h-full flex-col items-center justify-center gap-3">
                     <p role="alert">{t("loadFailed")}</p>
@@ -768,10 +778,11 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                         settingsOpen ? "hidden" : "relative flex h-full w-full min-w-0 flex-col"
                       }
                     >
-                      <div className="relative min-h-0 flex-1 [&_.ProseMirror]:mx-auto! [&_.ProseMirror]:min-h-full [&_.ProseMirror]:max-w-3xl! [&_.ProseMirror]:pe-3! [&_.ProseMirror]:pt-5! [&_.ProseMirror]:pb-16! sm:[&_.ProseMirror]:px-10! sm:[&_.ProseMirror]:pt-8!">
+                      <div className="relative min-h-0 flex-1">
                         <RichText
                           key={`${activeId}-${existingPost?.updatedAt || "new"}-${editorInstanceVersion}`}
                           content={editorContent}
+                          isReadOnly={isReadOnly}
                           isDisabled={
                             hasContentSchemaError || (supportsDraft && !draftReady) || isPending
                           }
@@ -861,7 +872,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                 )}
               </Modal.Body>
               {supportsDraft && (draftConflict || (draftReady && draftState !== "idle")) ? (
-                <Modal.Footer className="flex-wrap items-center justify-between">
+                <Modal.Footer className="justify-between">
                   <p role="status" className="text-muted text-sm">
                     {draftConflict
                       ? t("conflict")
@@ -934,7 +945,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                   />
                 )}
               </Modal.Body>
-              <Modal.Footer className="flex-wrap">
+              <Modal.Footer>
                 <Button slot="close" variant="tertiary">
                   {t("keepEditing")}
                 </Button>
@@ -966,7 +977,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
           variant="blur"
         >
           <AlertDialog.Container>
-            <AlertDialog.Dialog className="sm:max-w-md">
+            <AlertDialog.Dialog>
               <AlertDialog.Header>
                 <AlertDialog.Icon status="danger" />
                 <AlertDialog.Heading>
@@ -980,7 +991,7 @@ function ArticleEditorSession({ activeId }: { activeId: string }) {
                 </AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
-                <p className="text-sm">
+                <p>
                   {t(
                     confirmClose
                       ? "closeUnsavedDescription"

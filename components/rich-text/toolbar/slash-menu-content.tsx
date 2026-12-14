@@ -3,6 +3,7 @@ import { EmptyState } from "@heroui-pro/react";
 import type { RichTextEditorSuggestionMenuRenderProps } from "@heroui-pro/react/rich-text-editor";
 import { Kbd, Label, ListBox, ScrollShadow, Separator, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { SuggestionItem } from "./suggestion-item";
 import { useSuggestionList } from "./use-suggestion-list";
 import { slashGroups, type SlashCommandItem } from "./slash-commands";
 
@@ -24,22 +25,16 @@ export function SlashMenuContent({
   const renderOption = (item: SlashCommandItem) => {
     const active = selected?.id === item.id;
     return (
-      <ListBox.Item
+      <SuggestionItem
         key={item.id}
         id={item.id}
         textValue={item.title}
         ref={active ? highlight : undefined}
         data-slash-command-id={item.id}
-        render={(props, { isHovered }) => {
-          // Tiptap keeps DOM focus in the editor while moving the active option.
-          const hovered = active || isHovered || undefined;
-          if ("href" in props) return <a {...props} data-hovered={hovered} />;
-          return <div {...props} data-hovered={hovered} />;
-        }}
-        onPointerMove={(event) => {
-          if (event.pointerType !== "mouse" || active) return;
-          setSelectedIndex(items.findIndex((candidate) => candidate.id === item.id));
-        }}
+        active={active}
+        onHighlight={() =>
+          setSelectedIndex(items.findIndex((candidate) => candidate.id === item.id))
+        }
       >
         <span
           aria-hidden="true"
@@ -53,7 +48,7 @@ export function SlashMenuContent({
             <Kbd.Abbr keyValue="enter" />
           </Kbd>
         )}
-      </ListBox.Item>
+      </SuggestionItem>
     );
   };
   return (
@@ -119,7 +114,7 @@ export function SlashMenuContent({
           )}
         </>
       ) : (
-        <EmptyState size="sm" className="px-4 py-4" role="status">
+        <EmptyState size="sm" role="status">
           <EmptyState.Header>
             <EmptyState.Title>{t("empty")}</EmptyState.Title>
             <EmptyState.Description>{t("retry")}</EmptyState.Description>

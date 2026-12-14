@@ -13,7 +13,6 @@ import { useRichTextCommands } from "./hooks/use-rich-text-commands";
 import { useTextMenuStates } from "./hooks/use-text-menu-states";
 
 const bubblePosition = { shift: { padding: 6 } };
-const toolbarGroupClassName = "shrink-0 max-[380px]:gap-0";
 const toolbarDividerClassName = "max-[600px]:hidden";
 
 export function TextMenu() {
@@ -27,15 +26,10 @@ export function TextMenu() {
       shouldShow={states.shouldShow}
       options={bubblePosition}
       toolbarProps={{
-        // The bubble provides the Glass backdrop for its ghost toggle buttons.
-        className:
-          "max-w-[calc(100dvw-1.25rem)] flex-wrap! justify-center gap-0.5! [&_.toggle-button--ghost]:backdrop-filter-none!",
+        className: "max-w-[calc(100dvw-1.25rem)] flex-wrap justify-center",
       }}
     >
-      <RichTextEditor.ToolbarGroup
-        aria-label={t("formatting.typography")}
-        className={toolbarGroupClassName}
-      >
+      <RichTextEditor.ToolbarGroup aria-label={t("formatting.typography")} className="shrink-0">
         <BlockTypeSelector compact />
         <TypographyPopover
           fontFamily={states.fontFamily}
@@ -51,10 +45,7 @@ export function TextMenu() {
 
       <RichTextEditor.ToolbarSeparator orientation="vertical" className={toolbarDividerClassName} />
 
-      <RichTextEditor.ToolbarGroup
-        aria-label={t("toolbar.format")}
-        className={toolbarGroupClassName}
-      >
+      <RichTextEditor.ToolbarGroup aria-label={t("toolbar.format")} className="shrink-0">
         <RichTextEditor.ToggleButton
           command="bold"
           aria-label={t("toolbar.bold")}
@@ -70,10 +61,7 @@ export function TextMenu() {
           <Icon aria-hidden="true" icon={italicIcon} />
         </RichTextEditor.ToggleButton>
       </RichTextEditor.ToolbarGroup>
-      <RichTextEditor.ToolbarGroup
-        aria-label={t("toolbar.moreFormat")}
-        className={toolbarGroupClassName}
-      >
+      <RichTextEditor.ToolbarGroup aria-label={t("toolbar.moreFormat")} className="shrink-0">
         <LinkPopover />
         <ColorFormattingPopover
           textColor={states.textColor}

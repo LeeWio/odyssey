@@ -540,6 +540,8 @@ export default function RichTextTestClient({
 
 function LifecyclePreview() {
   const [value, setValue] = useState<JSONContent>(LIFECYCLE_DOCUMENTS.first);
+  const [isReadOnly, setIsReadOnly] = useState(false);
+  const [updates, setUpdates] = useState(0);
   const [activeDocument, setActiveDocument] = useState<"first" | "second">("first");
   const [lastChange, setLastChange] = useState("等待正文变化");
 
@@ -569,14 +571,22 @@ function LifecyclePreview() {
           >
             秋夜写作提纲
           </Button>
+          <Button variant="tertiary" onPress={() => setIsReadOnly((current) => !current)}>
+            {isReadOnly ? "继续编辑" : "只读预览"}
+          </Button>
         </div>
         <p className="text-muted text-sm" data-testid="lifecycle-status" aria-live="polite">
           {lastChange}
         </p>
+        <output data-testid="document-updates">正文变更 {updates} 次</output>
       </header>
       <section className="border-separator min-h-[70vh] overflow-hidden rounded-2xl border">
         <RichText
+          content={LIFECYCLE_DOCUMENTS.second}
           value={value}
+          isReadOnly={isReadOnly}
+          showTableOfContents
+          onUpdate={() => setUpdates((count) => count + 1)}
           onValueChange={(nextValue, details) => {
             setValue(nextValue);
             setLastChange(`已同步 ${details.characterCount} 个字符`);

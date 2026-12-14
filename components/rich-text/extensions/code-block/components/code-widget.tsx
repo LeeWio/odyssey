@@ -56,6 +56,19 @@ export function CodeWidget({
       panelId={panelId}
     />
   );
+  // A saved code theme belongs to the source, never to the widget controls.
+  const panel = (
+    <div
+      data-code-panel=""
+      id={panelId}
+      role="region"
+      aria-label={selectedLabel}
+      style={codePresentationStyle(presentation)}
+      className={frame === "solid" ? "min-w-0 overflow-hidden p-4" : "min-w-0"}
+    >
+      {children}
+    </div>
+  );
   return (
     <Widget
       data-code-widget=""
@@ -63,8 +76,7 @@ export function CodeWidget({
       data-code-frame={frame}
       data-code-theme={presentation.theme}
       data-code-long-lines={presentation.longLines}
-      style={codePresentationStyle(presentation)}
-      className="relative w-full min-w-0 text-(--code-ink) [--accent-soft-foreground:var(--code-ink)] [--code-ink:var(--foreground)] [--code-panel:var(--surface)] [--default-foreground:var(--code-ink)] data-[code-theme=dark]:[--code-ink:#e5e9f2] data-[code-theme=dark]:[--code-panel:#191d26] data-[code-theme=dark]:[--default-hover:#3d4353] data-[code-theme=dark]:[--default:#343947] data-[code-theme=dark]:[--muted:#b0b8c7] data-[code-theme=dark]:[--surface-secondary:#232732] data-[code-theme=light]:[--code-ink:#252c3a] data-[code-theme=light]:[--code-panel:#f6f8fc] data-[code-theme=light]:[--default-hover:#e8edf5] data-[code-theme=light]:[--default:white] data-[code-theme=light]:[--muted:#5d6677] data-[code-theme=light]:[--surface-secondary:#e8edf5]"
+      className="relative w-full min-w-0"
     >
       {chrome === "segment" && (
         <Widget.Header contentEditable={false} className="min-w-0">
@@ -83,22 +95,14 @@ export function CodeWidget({
                 />
               ))}
             </span>
-            <Widget.Title className="truncate text-center text-(--code-ink)">
+            <Widget.Title className="truncate text-center">
               {selected.fileName || selectedLabel}
             </Widget.Title>
             <div className="justify-self-end">{controlRow}</div>
           </div>
         </Widget.Header>
       )}
-      <Widget.Content
-        id={panelId}
-        role="region"
-        aria-label={selectedLabel}
-        // Solid joins the panel to the shell. Inset uses Widget.Content's default spacing and corners.
-        className={`min-w-0 bg-[var(--code-surface,var(--code-panel))] text-[var(--code-foreground,var(--code-ink))] ${frame === "solid" ? "m-0! rounded-none shadow-none" : ""}`}
-      >
-        {children}
-      </Widget.Content>
+      {frame === "solid" ? panel : <Widget.Content className="min-w-0">{panel}</Widget.Content>}
     </Widget>
   );
 }

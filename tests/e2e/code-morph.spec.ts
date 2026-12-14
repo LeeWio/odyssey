@@ -273,7 +273,7 @@ test("saves and resets code surface color through the native settings cell", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await openEditor(page);
   const block = page.locator(blockSelector).first();
-  const panel = block.locator('[data-slot="widget-content"]');
+  const panel = block.locator("[data-code-panel]");
   const initialColor = await panel.evaluate((element) => getComputedStyle(element).backgroundColor);
   const dialog = page.getByRole("dialog", { name: "Typography and theme", exact: true });
   const cell = dialog.getByRole("button", { name: "Code surface", exact: true });
@@ -296,12 +296,14 @@ test("saves and resets code surface color through the native settings cell", asy
       return Math.abs(trigger.x + trigger.width / 2 - popover.x - popover.width / 2);
     })
     .toBeLessThan(3);
-  const inputBox = (await hex.boundingBox())!;
-  const resetBox = (await reset.boundingBox())!;
-  expect(resetBox.x).toBeGreaterThanOrEqual(inputBox.x + inputBox.width);
-  expect(
-    Math.abs(inputBox.y + inputBox.height / 2 - resetBox.y - resetBox.height / 2)
-  ).toBeLessThan(2);
+  await expect(async () => {
+    const inputBox = (await hex.boundingBox())!;
+    const resetBox = (await reset.boundingBox())!;
+    expect(resetBox.x).toBeGreaterThanOrEqual(inputBox.x + inputBox.width);
+    expect(
+      Math.abs(inputBox.y + inputBox.height / 2 - resetBox.y - resetBox.height / 2)
+    ).toBeLessThan(2);
+  }).toPass({ timeout: 5000 });
   await hex.fill("#456789");
   await hex.press("Tab");
   await expect(cell).toContainText("#456789");

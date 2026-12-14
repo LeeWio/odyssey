@@ -1,4 +1,3 @@
-import { Surface } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useCallback, useState } from "react";
 import { LinkMenuEdit } from "./link-menu-edit";
@@ -21,20 +20,17 @@ export function LinkMenu() {
   return (
     <BubbleMenu
       pluginKey="link-menu"
-      className="rounded-2xl p-0"
       shouldShow={shouldShow}
       options={{
         onHide: () => setMode("preview"),
       }}
     >
       {mode === "preview" ? (
-        <Surface className="p-0" variant="transparent">
-          <LinkMenuPreview onEdit={handleEdit} />
-        </Surface>
+        <LinkMenuPreview onEdit={handleEdit} />
       ) : (
-        <Surface className="flex flex-col gap-3 p-3" variant="transparent">
+        <div className="flex w-76 max-w-[calc(100dvw-2rem)] flex-col gap-3">
           <LinkMenuEdit onCancel={handleCancel} />
-        </Surface>
+        </div>
       )}
     </BubbleMenu>
   );

@@ -18,6 +18,10 @@ async function expectWidths(columns: Locator, widths: number[]) {
     "data-column-widths",
     widths.join(",")
   );
+  await expectRenderedWidths(columns, widths);
+}
+
+async function expectRenderedWidths(columns: Locator, widths: number[]) {
   await expect
     .poll(async () =>
       columns.locator('[data-type="column"]').evaluateAll((elements) => {
@@ -52,8 +56,9 @@ for (const width of [390, 1280]) {
     await page.getByRole("radio", { name: "Left", exact: true }).click();
     await expectWidths(columns, [65, 35]);
     await page.getByTestId("toggle-reading").click();
-    await expectWidths(columns, [65, 35]);
-    await expect(columns.getByRole("separator")).toHaveCount(0);
+    const preview = page.locator('.ProseMirror[contenteditable="false"] > [data-type="columns"]');
+    await expectRenderedWidths(preview, [65, 35]);
+    await expect(preview.getByRole("separator")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );

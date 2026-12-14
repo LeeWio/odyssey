@@ -54,24 +54,14 @@ export function BlockTypeSelector({ compact = false }: { compact?: boolean }) {
         isDisabled={isDisabled || isReadOnly}
         size="sm"
         variant="ghost"
-        className={compact ? "max-[380px]:w-9 max-[380px]:px-0" : undefined}
       >
         <activeItem.Icon aria-hidden="true" className="size-4 shrink-0" />
-        <Label
-          className={
-            compact
-              ? "text-xs font-normal max-[380px]:sr-only"
-              : "text-xs font-normal @max-[18rem]:sr-only"
-          }
-        >
+        <Label className={compact ? "max-[380px]:sr-only" : "@max-[20rem]:sr-only"}>
           {t(`slash.commands.${activeItem.id}`)}
         </Label>
         {!compact && <ChevronDown aria-hidden="true" className="text-muted size-3" />}
       </Button>
-      <Dropdown.Popover
-        placement="bottom start"
-        className="bg-[var(--glass-pinned-surface,var(--overlay))]"
-      >
+      <Dropdown.Popover placement="bottom start">
         <Dropdown.Menu
           aria-label={t("toolbar.chooseBlock")}
           selectedKeys={new Set([normalizedActiveBlock])}

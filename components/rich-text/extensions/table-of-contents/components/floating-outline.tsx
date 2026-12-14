@@ -106,9 +106,7 @@ export const RichTextTableOfContents = memo(
           </FloatingToc.Trigger>
 
           <FloatingToc.Content className="max-h-80 w-72 overflow-y-auto">
-            <Header className="text-muted mb-1 px-3 py-1 text-[10px] font-semibold tracking-wider uppercase select-none">
-              Contents
-            </Header>
+            <Header>Contents</Header>
             {items.map((item) => (
               <FloatingToc.Item
                 key={item.id}

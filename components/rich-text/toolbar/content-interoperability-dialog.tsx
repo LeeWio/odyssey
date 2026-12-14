@@ -299,7 +299,7 @@ export function ContentInteroperabilityDialog() {
                 ) : null}
                 <TextArea
                   fullWidth
-                  className="min-h-72 resize-y font-mono text-sm"
+                  className="min-h-72 resize-y"
                   id="content-interoperability-source"
                   placeholder={
                     mode === "import"
