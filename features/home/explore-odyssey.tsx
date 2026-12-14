@@ -76,7 +76,7 @@ export function ExploreOdyssey() {
             <DestinationLink
               description={t(`${key}.description`)}
               href={href}
-              icon={<Icon />}
+              icon={<Icon id={`home-explore-${key}`} />}
               title={t(`${key}.title`)}
             />
           </div>

@@ -128,9 +128,10 @@ for (const scenario of [
       true
     );
     if (scenario.subject === "writing") {
-      await expect(
-        section.getByRole("link", { name: messages.Home.writing.readEssay, exact: true })
-      ).toHaveAttribute("href", "/single/visitor-essay");
+      await expect(section.getByRole("link", { name: post.title, exact: true })).toHaveAttribute(
+        "href",
+        "/single/visitor-essay"
+      );
     }
   });
 }
