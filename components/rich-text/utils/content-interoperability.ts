@@ -3,7 +3,7 @@ import type { Editor } from "@tiptap/react";
 import { marked } from "marked";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
-import { createConversionExtensions } from "../extensions/extension-kit";
+import { createConversionExtensions } from "../extensions/conversion-schema";
 import { normalizeCodeDocument } from "../extensions/code-block/utils/code-model";
 import { parseJSONContent } from "./document-normalizer";
 
@@ -26,7 +26,6 @@ export interface ContentExportAnalysis {
   warnings: ContentInteroperabilityWarning[];
 }
 
-const CONVERSION_EXTENSIONS = createConversionExtensions();
 const SUPPORTED_HTML_TAGS = new Set([
   "a",
   "audio",
@@ -212,9 +211,10 @@ export function analyzeContentImport(
     }
 
     if (format === "html") {
-      const document = validateAgainstEditor(editor, generateJSON(source, CONVERSION_EXTENSIONS));
-      const canonicalSource = generateHTML(document, CONVERSION_EXTENSIONS);
-      const reparsed = generateJSON(canonicalSource, CONVERSION_EXTENSIONS);
+      const conversionExtensions = createConversionExtensions();
+      const document = validateAgainstEditor(editor, generateJSON(source, conversionExtensions));
+      const canonicalSource = generateHTML(document, conversionExtensions);
+      const reparsed = generateJSON(canonicalSource, conversionExtensions);
       return {
         canonicalSource,
         document,
@@ -246,8 +246,9 @@ export function analyzeContentExport(
   }
 
   if (format === "html") {
-    const source = generateHTML(document, CONVERSION_EXTENSIONS);
-    const reparsed = generateJSON(source, CONVERSION_EXTENSIONS);
+    const conversionExtensions = createConversionExtensions();
+    const source = generateHTML(document, conversionExtensions);
+    const reparsed = generateJSON(source, conversionExtensions);
     return { source, warnings: roundTripWarning(editor, document, reparsed, format) };
   }
 

@@ -13,7 +13,7 @@ import { useAppSelector } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { FixedToolbar } from "./toolbar/fixed-toolbar";
 import { SuggestionToolbar } from "./toolbar/suggestion-toolbar";
-import { createExtensionKit } from "./extensions/extension-kit";
+import { createExtensionKit } from "./extensions/editor-kit";
 import { normalizeRichTextDocument } from "./utils/document-normalizer";
 import { CodeBlockMenu } from "./extensions/code-block/menu/code-block-menu";
 import { CalloutMenu } from "./extensions/callout/menu/callout-menu";

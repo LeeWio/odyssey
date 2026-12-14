@@ -1,10 +1,7 @@
 import { Extension } from "@tiptap/core";
-import {
-  Details as TiptapDetails,
-  DetailsContent as TiptapDetailsContent,
-  DetailsSummary as TiptapDetailsSummary,
-  type DetailsRenderToggleButtonOptions,
-} from "@tiptap/extension-details";
+import type { DetailsRenderToggleButtonOptions } from "@tiptap/extension-details";
+import { DetailsSchema, DetailsContent, DetailsSummary } from "./schema/details-schema";
+export { DetailsContent, DetailsSummary } from "./schema/details-schema";
 import { Plugin, PluginKey, Selection, TextSelection } from "@tiptap/pm/state";
 
 const DETAILS_CONTENT_SELECTOR = ':scope > [data-type="detailsContent"]';
@@ -66,14 +63,16 @@ function renderToggleButton({ element, isOpen, node }: DetailsRenderToggleButton
   queueMicrotask(syncPanel);
 }
 
-export const Details = TiptapDetails.extend({
+export const ReadingDetails = DetailsSchema.extend({
   // Tiptap checks `offsetParent` to decide whether DetailsContent is visible.
   // Elements rendered inside HeroUI's modal top layer have no offsetParent even
   // while visible, so use the persisted `open` attribute as the source of truth.
   addProseMirrorPlugins() {
     return [];
   },
+}).configure({ renderToggleButton });
 
+export const Details = ReadingDetails.extend({
   addKeyboardShortcuts() {
     const parentShortcuts = this.parent?.() ?? {};
 
@@ -111,34 +110,9 @@ export const Details = TiptapDetails.extend({
       },
     };
   },
-}).configure({
-  persist: true,
-  openClassName: "is-open",
-  HTMLAttributes: {
-    class:
-      "accordion accordion__item odyssey-details overflow-hidden rounded-2xl bg-surface-secondary/70 ring-1 ring-foreground/8",
-    "data-hide-separator": "true",
-  },
-  renderToggleButton,
 });
 
-export const DetailsSummary = TiptapDetailsSummary.configure({
-  HTMLAttributes: {
-    class:
-      "accordion__heading relative min-w-0 cursor-text items-center py-3.5 ps-12 pe-4 text-base font-medium outline-none",
-    "data-slot": "accordion-trigger",
-  },
-});
-
-export const DetailsContent = TiptapDetailsContent.configure({
-  HTMLAttributes: {
-    class:
-      "accordion__body accordion__body-inner relative border-t border-separator/60 py-3 ps-12 pe-4 leading-6",
-    "data-slot": "accordion-panel",
-  },
-});
-
-const DetailsSelectionGuard = Extension.create({
+export const DetailsSelectionGuard = Extension.create({
   name: "detailsSelectionGuard",
 
   addProseMirrorPlugins() {

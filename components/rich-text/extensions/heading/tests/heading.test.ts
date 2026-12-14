@@ -1,7 +1,7 @@
 import { generateHTML, generateJSON, type JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
-import { createConversionExtensions } from "@/components/rich-text/extensions/extension-kit";
+import { createConversionExtensions } from "@/components/rich-text/extensions/conversion-schema";
 import { HeadingAttributes } from "@/components/rich-text/extensions/heading";
 import StarterKit from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/core";

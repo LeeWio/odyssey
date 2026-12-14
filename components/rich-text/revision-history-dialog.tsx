@@ -17,7 +17,7 @@ import { Icon } from "@iconify/react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useId, useMemo, useState } from "react";
 
-import { createReaderExtensionKit } from "./extensions/extension-kit";
+import { createReaderExtensionKit } from "./extensions/reader-kit";
 import { RICH_TEXT_PROSE_CLASS_NAME } from "./prose";
 import {
   useGetPostRevisionsQuery,

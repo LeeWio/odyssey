@@ -1,6 +1,6 @@
 import { generateHTML } from "@tiptap/html/server";
 
-import { createConversionExtensions } from "@/components/rich-text/extensions/extension-kit";
+import { createConversionExtensions } from "@/components/rich-text/extensions/conversion-schema";
 import {
   normalizeRichTextDocument,
   parseJSONContent,

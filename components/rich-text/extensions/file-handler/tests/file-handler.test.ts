@@ -1,4 +1,6 @@
-import type { Editor } from "@tiptap/react";
+import { Editor, getSchema } from "@tiptap/core";
+import { createConversionExtensions } from "../../conversion-schema";
+import { cleanClipboardHTML } from "../clipboard-html";
 import { describe, expect, it, vi } from "vitest";
 import {
   extractImageUrlsFromHtml,
@@ -124,10 +126,13 @@ describe("insertFilesIntoEditor", () => {
     const pdf = new File(["%PDF"], "notes.pdf", { type: "application/pdf" });
     const html = '<p>Copied article</p><img src="https://cdn.example.com/hero.png" />';
 
+    Object.assign(editor, { schema: getSchema(createConversionExtensions()) });
     handleFilePaste(editor, [image, pdf], html);
 
-    expect(editor.insertContent).toHaveBeenNthCalledWith(1, html);
-    expect(editor.insertContent).toHaveBeenNthCalledWith(2, [
+    expect(editor.insertContent).toHaveBeenCalledOnce();
+    expect(editor.insertContent).toHaveBeenCalledWith([
+      expect.objectContaining({ type: "paragraph" }),
+      expect.objectContaining({ type: "image" }),
       expect.objectContaining({
         type: "attachment",
         attrs: expect.objectContaining({ fileName: "notes.pdf" }),
@@ -136,9 +141,49 @@ describe("insertFilesIntoEditor", () => {
     clearMediaUploads(editor);
   });
 
+  it("releases both pending queues when insertion fails", () => {
+    const editor = createEditorMock();
+    editor.run.mockReturnValue(false);
+    insertFilesIntoEditor(editor, [
+      new File(["image"], "a.png", { type: "image/png" }),
+      new File(["audio"], "b.mp3", { type: "audio/mpeg" }),
+    ]);
+    const [nodes] = editor.insertContent.mock.calls[0] as unknown as [
+      Array<{ attrs: Record<string, string> }>,
+    ];
+    expect(getPendingImageFile(editor, nodes[0]!.attrs.fileKey)).toBeNull();
+    expect(getMediaUpload(editor, nodes[1]!.attrs.uploadId)).toBeNull();
+  });
+
   it("does nothing when the editor is read-only", () => {
     const editor = createEditorMock({ isEditable: false });
     insertFilesIntoEditor(editor, [new File(["img"], "photo.png", { type: "image/png" })]);
     expect(editor.chain).not.toHaveBeenCalled();
   });
+});
+
+it("keeps safe clipboard text and strips invalid media and attachment targets", () => {
+  const html = cleanClipboardHTML(
+    '<p><a href="javascript:void(0)">label</a></p><img src="mailto:me@example.org"><iframe src="/movie"></iframe><a data-attachment href="/download" src="data:text/plain,invalid">file</a>'
+  );
+  expect(html).toBe("<p>label</p>file");
+});
+
+it("undoes a mixed paste in a single history operation", () => {
+  const editor = new Editor({ extensions: createConversionExtensions() });
+  try {
+    handleFilePaste(
+      editor,
+      [new File(["pdf"], "doc.pdf", { type: "application/pdf" })],
+      "<p>Clipboard</p>"
+    );
+    expect(editor.getJSON().content?.map((node) => node.type)).toEqual(
+      expect.arrayContaining(["paragraph", "attachment"])
+    );
+    expect(editor.commands.undo()).toBe(true);
+    expect(editor.isEmpty).toBe(true);
+  } finally {
+    clearMediaUploads(editor);
+    editor.destroy();
+  }
 });

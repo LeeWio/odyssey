@@ -3,7 +3,7 @@
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { createReaderExtensionKit } from "@/components/rich-text/extensions/extension-kit";
+import { createReaderExtensionKit } from "@/components/rich-text/extensions/reader-kit";
 
 import { RichTextTableOfContents } from "@/components/rich-text/extensions/table-of-contents/components/floating-outline";
 import {
