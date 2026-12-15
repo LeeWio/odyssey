@@ -1,9 +1,11 @@
-import { MediaItem, MediaTrack, PlayerState } from "../types";
+import { MediaItem, PlayerState } from "../types";
 
 export type StateChangeHandler = (state: PlayerState) => void;
 
 export class MediaPlayer {
   private audio: HTMLAudioElement | null = null;
+  private pendingPlay = false;
+  private request = 0;
   private state: PlayerState;
   private onStateChange: StateChangeHandler;
 
@@ -13,45 +15,54 @@ export class MediaPlayer {
       queue: [],
       currentIndex: -1,
       playing: false,
+      buffering: false,
+      playbackError: false,
       currentTime: 0,
       duration: 0,
       volume: 1,
       shuffle: false,
     };
-
-    if (typeof window !== "undefined") {
-      this.audio = new Audio();
-      this.setupAudioListeners();
-    }
   }
 
-  private setupAudioListeners() {
-    if (!this.audio) return;
+  // HeroUI owns the single audio element, including Media Session and exclusive playback.
+  attach = (audio: HTMLAudioElement | null) => {
+    if (!audio) return;
+    this.audio = audio;
+    const listeners = new AbortController();
+    const listen = (event: keyof HTMLMediaElementEventMap, handler: () => void) =>
+      audio.addEventListener(event, handler, { signal: listeners.signal });
 
-    this.audio.addEventListener("timeupdate", () => {
-      this.updateState({ currentTime: this.audio?.currentTime || 0 });
+    listen("timeupdate", () => this.updateState({ currentTime: audio.currentTime }));
+    listen("durationchange", () => {
+      if (Number.isFinite(audio.duration)) this.updateState({ duration: audio.duration });
     });
+    listen("play", () => {
+      if (!audio.paused)
+        this.updateState({ buffering: audio.readyState < 3, playbackError: false });
+    });
+    listen("playing", () =>
+      this.updateState({ playing: true, buffering: false, playbackError: false })
+    );
+    listen("waiting", () => {
+      if (!audio.paused) this.updateState({ buffering: true });
+    });
+    listen("pause", () => {
+      if (audio.paused) this.updateState({ playing: false, buffering: false });
+    });
+    listen("ended", () => this.next());
+    listen("error", () => {
+      if (audio.error) this.fail();
+    });
+    return () => {
+      this.request++;
+      listeners.abort();
+      audio.pause();
+      this.audio = null;
+    };
+  };
 
-    this.audio.addEventListener("durationchange", () => {
-      this.updateState({ duration: this.audio?.duration || 0 });
-    });
-
-    this.audio.addEventListener("play", () => {
-      this.updateState({ playing: true });
-    });
-
-    this.audio.addEventListener("pause", () => {
-      this.updateState({ playing: false });
-    });
-
-    this.audio.addEventListener("ended", () => {
-      this.next();
-    });
-
-    this.audio.addEventListener("error", (e) => {
-      console.error("Media Player Error:", e);
-      this.updateState({ playing: false });
-    });
+  private fail() {
+    this.updateState({ playing: false, buffering: false, playbackError: true });
   }
 
   private updateState(partialState: Partial<PlayerState>) {
@@ -59,51 +70,65 @@ export class MediaPlayer {
     this.onStateChange(this.state);
   }
 
-  play(media: MediaItem) {
-    if (!this.audio) return;
-
-    const tracks = media.tracks;
-    if (tracks.length === 0) return;
-
+  prepare(media: MediaItem) {
+    if (this.state.queue.length || !media.tracks.length) return;
     this.updateState({
       currentMedia: media,
-      queue: tracks,
+      queue: media.tracks,
       currentIndex: 0,
+      duration: media.tracks[0].duration ?? 0,
     });
+  }
 
-    this.loadTrack(tracks[0]);
+  play(media: MediaItem, index = 0) {
+    if (!this.audio || !Number.isInteger(index) || !media.tracks[index]) return;
+    this.updateState({ currentMedia: media, queue: media.tracks });
+    this.playAt(index);
   }
 
   playAt(index: number) {
-    if (!this.audio || !Number.isInteger(index) || index < 0 || index >= this.state.queue.length)
-      return;
-
-    this.updateState({ currentIndex: index, currentTime: 0, duration: 0 });
-    this.loadTrack(this.state.queue[index]);
-  }
-
-  private loadTrack(track: MediaTrack) {
-    if (!this.audio) return;
-
-    this.audio.src = track.src;
-    this.audio.load();
-    this.audio.play().catch((err) => {
-      console.warn("Autoplay might be blocked:", err);
+    const track = this.state.queue[index];
+    if (!this.audio || !Number.isInteger(index) || !track) return;
+    this.request++;
+    this.pendingPlay = true;
+    this.updateState({
+      currentIndex: index,
+      playbackError: false,
+      buffering: true,
+      currentTime: 0,
+      duration: track.duration ?? 0,
+      playing: false,
     });
   }
 
+  // React commits the new src before the provider calls this, including on automatic advance.
+  playPendingTrack() {
+    if (!this.pendingPlay || !this.audio) return;
+    this.pendingPlay = false;
+    this.audio.currentTime = 0;
+    this.resume();
+  }
+
   pause() {
+    this.pendingPlay = false;
+    this.request++;
     this.audio?.pause();
+    this.updateState({ playing: false, buffering: false });
   }
 
   resume() {
-    this.audio?.play().catch((err) => {
-      console.warn("Playback failed:", err);
+    if (!this.audio || !this.audio.src) return;
+    if (this.audio.error) this.audio.load();
+    const request = ++this.request;
+    this.updateState({ buffering: true, playbackError: false });
+    this.audio.play().catch(() => {
+      // Replacing a track or cancelling a pending play rejects the old promise.
+      if (request === this.request) this.fail();
     });
   }
 
   toggle() {
-    if (this.state.playing) {
+    if (this.state.playing || this.state.buffering) {
       this.pause();
     } else {
       this.resume();
@@ -116,7 +141,7 @@ export class MediaPlayer {
 
   stop() {
     if (!this.audio) return;
-    this.audio.pause();
+    this.pause();
     this.audio.currentTime = 0;
     this.updateState({ playing: false, currentTime: 0 });
   }
@@ -134,8 +159,7 @@ export class MediaPlayer {
     }
 
     if (nextIndex < this.state.queue.length) {
-      this.updateState({ currentIndex: nextIndex });
-      this.loadTrack(this.state.queue[nextIndex]);
+      this.playAt(nextIndex);
     } else {
       this.stop();
     }
@@ -143,18 +167,17 @@ export class MediaPlayer {
 
   previous() {
     if (this.state.currentIndex > 0) {
-      const prevIndex = this.state.currentIndex - 1;
-      this.updateState({ currentIndex: prevIndex });
-      this.loadTrack(this.state.queue[prevIndex]);
+      this.playAt(this.state.currentIndex - 1);
     } else {
       this.seek(0);
     }
   }
 
   seek(seconds: number) {
-    if (!this.audio) return;
-    this.audio.currentTime = seconds;
-    this.updateState({ currentTime: seconds });
+    if (!this.audio || !Number.isFinite(seconds)) return;
+    const currentTime = Math.max(0, Math.min(seconds, this.state.duration));
+    this.audio.currentTime = currentTime;
+    this.updateState({ currentTime });
   }
 
   setVolume(volume: number) {
@@ -165,18 +188,5 @@ export class MediaPlayer {
 
   getState(): PlayerState {
     return this.state;
-  }
-
-  destroy() {
-    if (!this.audio) return;
-    this.audio.pause();
-    this.audio.src = "";
-    this.audio.removeEventListener("timeupdate", () => {});
-    this.audio.removeEventListener("durationchange", () => {});
-    this.audio.removeEventListener("play", () => {});
-    this.audio.removeEventListener("pause", () => {});
-    this.audio.removeEventListener("ended", () => {});
-    this.audio.removeEventListener("error", () => {});
-    this.audio = null;
   }
 }

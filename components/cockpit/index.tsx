@@ -64,12 +64,7 @@ export function Cockpit() {
                   </Typography>
                 </Card.Footer>
               </Card>
-              <MusicMiniWidget
-                className="h-full w-full sm:w-40"
-                title="Realize"
-                artist="Yanzi Sun"
-                cover="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=150&auto=format&fit=crop&q=60"
-              />
+              <MusicMiniWidget />
             </Sheet.Body>
             <Sheet.Footer className="flex! flex-row! flex-wrap items-center justify-center gap-2"></Sheet.Footer>
             <Sheet.Handle />

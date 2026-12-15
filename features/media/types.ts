@@ -3,8 +3,10 @@ export interface MediaTrack {
   title: string;
   artist?: string;
   cover?: string;
+  coverFallbacks?: string[];
   src: string;
   duration?: number;
+  peaks?: number[];
 }
 
 export type MediaItemType = "track" | "album" | "playlist";
@@ -23,6 +25,8 @@ export interface PlayerState {
   queue: MediaTrack[];
   currentIndex: number;
   playing: boolean;
+  buffering: boolean;
+  playbackError: boolean;
   currentTime: number;
   duration: number;
   volume: number;
@@ -30,7 +34,8 @@ export interface PlayerState {
 }
 
 export interface MediaPlayerAPI {
-  play: (media: MediaItem) => void;
+  prepare: (media: MediaItem) => void;
+  play: (media: MediaItem, index?: number) => void;
   playAt: (index: number) => void;
   pause: () => void;
   resume: () => void;

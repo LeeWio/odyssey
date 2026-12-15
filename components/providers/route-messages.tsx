@@ -18,6 +18,7 @@ const sharedNamespaces = [
   "Footer",
   "Newsletter",
   "Nav",
+  "MusicPlayer",
   "ContentTranslations",
 ] as const;
 

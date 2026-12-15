@@ -2,7 +2,6 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { Navbar } from "@/components/navbar";
 import { GlobalControl } from "@/components/global-control";
 import { Footer } from "@/components/footer";
-import { MiniPlayerGate } from "@/features/media/components/mini-player-gate";
 import { PageViewReporter } from "@/components/analytics/page-view-reporter";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +20,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <PageTransition>{children}</PageTransition>
       </main>
       <Footer />
-      <MiniPlayerGate />
     </div>
   );
 }

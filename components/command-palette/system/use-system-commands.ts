@@ -50,6 +50,7 @@ export function useSystemCommands(): CommandItem[] {
         category: "System",
         source: "system",
         order: 1110,
+        shortcut: ["mod", "Alt", "M"],
         keywords: ["mini player", "miniplayer", "music", "media", "播放器", "迷你播放器", "音乐"],
         intent: CommandIntent.EXECUTE,
         defaultVisible: true,
