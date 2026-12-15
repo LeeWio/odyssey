@@ -1,117 +1,77 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AudioPlayer } from "@heroui-pro/react";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
 import { MediaPlayer } from "../core/media-player";
-import { MediaItem, PlayerState } from "../types";
+import type { MediaPlayerAPI, PlayerState } from "../types";
+import { TrackCoverProvider } from "./cover-context";
 import { MediaContext } from "./media-context";
 
-export const MediaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<PlayerState>({
-    queue: [],
-    currentIndex: -1,
-    playing: false,
-    currentTime: 0,
-    duration: 0,
-    volume: 1,
-    shuffle: false,
-  });
-
-  const playerRef = useRef<MediaPlayer | null>(null);
-
-  const ensurePlayer = useCallback(() => {
-    if (playerRef.current) return playerRef.current;
-
-    const player = new MediaPlayer((newState) => {
-      setState((prev) => ({ ...prev, ...newState }));
-    });
-    playerRef.current = player;
-    return player;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      playerRef.current?.destroy();
-      playerRef.current = null;
-    };
-  }, []);
-
-  const play = useCallback(
-    (media: MediaItem) => {
-      ensurePlayer().play(media);
-    },
-    [ensurePlayer]
+export function MediaProvider({
+  children,
+  controls,
+}: {
+  children: ReactNode;
+  controls: ReactNode;
+}) {
+  const t = useTranslations("MusicPlayer");
+  const [state, setState] = useState<PlayerState>();
+  const [player] = useState(() => new MediaPlayer(setState));
+  const snapshot = state ?? player.getState();
+  const track = snapshot.queue[snapshot.currentIndex];
+  const metadata = useMemo(
+    () =>
+      track && {
+        title: track.title,
+        artist: track.artist,
+        artwork: track.cover ? [{ src: track.cover }] : undefined,
+      },
+    [track]
   );
 
-  const pause = useCallback(() => {
-    playerRef.current?.pause();
-  }, []);
+  useLayoutEffect(() => {
+    player.playPendingTrack();
+  }, [player, snapshot]);
 
-  const playAt = useCallback((index: number) => {
-    playerRef.current?.playAt(index);
-  }, []);
-
-  const resume = useCallback(() => {
-    playerRef.current?.resume();
-  }, []);
-
-  const toggle = useCallback(() => {
-    playerRef.current?.toggle();
-  }, []);
-
-  const toggleShuffle = useCallback(() => {
-    playerRef.current?.toggleShuffle();
-  }, []);
-
-  const stop = useCallback(() => {
-    playerRef.current?.stop();
-  }, []);
-
-  const next = useCallback(() => {
-    playerRef.current?.next();
-  }, []);
-
-  const previous = useCallback(() => {
-    playerRef.current?.previous();
-  }, []);
-
-  const seek = useCallback((seconds: number) => {
-    playerRef.current?.seek(seconds);
-  }, []);
-
-  const setVolume = useCallback((volume: number) => {
-    playerRef.current?.setVolume(volume);
-  }, []);
-
-  const value = useMemo(
+  const actions = useMemo<MediaPlayerAPI>(
     () => ({
-      ...state,
-      play,
-      playAt,
-      pause,
-      resume,
-      toggle,
-      toggleShuffle,
-      stop,
-      next,
-      previous,
-      seek,
-      setVolume,
+      prepare: (media) => player.prepare(media),
+      play: (media, index) => player.play(media, index),
+      playAt: (index) => player.playAt(index),
+      pause: () => player.pause(),
+      resume: () => player.resume(),
+      toggle: () => player.toggle(),
+      toggleShuffle: () => player.toggleShuffle(),
+      stop: () => player.stop(),
+      next: () => player.next(),
+      previous: () => player.previous(),
+      seek: (seconds) => player.seek(seconds),
+      setVolume: (volume) => player.setVolume(volume),
     }),
-    [
-      state,
-      play,
-      playAt,
-      pause,
-      resume,
-      toggle,
-      toggleShuffle,
-      stop,
-      next,
-      previous,
-      seek,
-      setVolume,
-    ]
+    [player]
   );
+  const value = useMemo(() => ({ ...snapshot, ...actions }), [actions, snapshot]);
 
-  return <MediaContext.Provider value={value}>{children}</MediaContext.Provider>;
-};
+  return (
+    <TrackCoverProvider>
+      <MediaContext.Provider value={value}>
+        {children}
+        {/* Keep the audio mounted when the floating controls close. */}
+        <AudioPlayer
+          aria-label={t("title")}
+          audioRef={player.attach}
+          className="contents"
+          color="current"
+          duration={track?.duration}
+          mediaMetadata={metadata}
+          preload="none"
+          src={track?.src}
+          variant="compact"
+        >
+          {controls}
+        </AudioPlayer>
+      </MediaContext.Provider>
+    </TrackCoverProvider>
+  );
+}

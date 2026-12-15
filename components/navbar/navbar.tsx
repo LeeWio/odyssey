@@ -1,6 +1,7 @@
 "use client";
 
 import arrowUpRightIcon from "@iconify-icons/lucide/arrow-up-right";
+import headphonesIcon from "@iconify-icons/lucide/headphones";
 import trainFrontIcon from "@iconify-icons/lucide/train-front";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 
@@ -25,7 +26,7 @@ import { useGetCurrentUserQuery } from "@/lib/features/user";
 import { useGetUnreadNotificationCountQuery } from "@/lib/features/notification";
 import { UserAvatar } from "@/components/user-avatar";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { selectAuthMode, setAuthMode } from "@/lib/features/ui";
+import { selectAuthMode, setAuthMode, setMiniPlayerOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useDashboardNavigation } from "@/lib/hooks/use-dashboard-navigation";
 import { commentDebug } from "@/lib/comment-debug";
@@ -653,6 +654,26 @@ export const Navbar = () => {
                 </Kbd>
               </Button>
             </div>
+
+            <Tooltip delay={500} closeDelay={100}>
+              <Button
+                isIconOnly
+                variant="ghost"
+                aria-label={t("music")}
+                aria-keyshortcuts="Control+Alt+M Meta+Alt+M"
+                onPress={() => dispatch(setMiniPlayerOpen(true))}
+              >
+                <Icon aria-hidden="true" icon={headphonesIcon} className="size-4.5" />
+              </Button>
+              <Tooltip.Content placement="bottom" offset={8}>
+                {t("music")}
+                <Kbd variant="light" aria-hidden="true">
+                  <Kbd.Abbr keyValue={platformKey === "⌘" ? "command" : "ctrl"} />
+                  <Kbd.Abbr keyValue={platformKey === "⌘" ? "option" : "alt"} />
+                  <Kbd.Content>M</Kbd.Content>
+                </Kbd>
+              </Tooltip.Content>
+            </Tooltip>
 
             <LocaleSwitcher />
 
