@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.298.0](https://github.com/LeeWio/odyssey/compare/v1.297.0...v1.298.0) (2026-12-15)
+
+
+### Features
+
+* **media:** add a global music player with a seekable waveform ([#347](https://github.com/LeeWio/odyssey/issues/347)) ([a7d2775](https://github.com/LeeWio/odyssey/commit/a7d277547212eb5023c9142b644ac5fe92044113))
+
 ## [1.297.0](https://github.com/LeeWio/odyssey/compare/v1.296.0...v1.297.0) (2026-12-14)
 
 
