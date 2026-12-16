@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Skeleton } from "@heroui/react";
 import { cookies } from "next/headers";
 import { HomePage } from "@/features/home";
+import { LatelySection, ActivityFeed } from "@/features/home/lately-section";
+import { GitHubActivityResponseSchema } from "@/lib/features/github/github-contracts";
 import { HomeMessages } from "@/features/home/home-messages";
 import { HomeOrientation } from "@/features/home/home-orientation";
 import { HOME_ORIENTATION_COOKIE } from "@/features/home/home-orientation-storage";
@@ -16,6 +18,19 @@ import { getPublicMomentsInitialPage } from "@/lib/features/moment/server";
 import { MOMENTS_SHOWCASE_LIMIT } from "@/features/home/layout";
 
 type MomentsRequest = ReturnType<typeof getPublicMomentsInitialPage>;
+
+async function WhatsBeingBuilt() {
+  // Nexus owns the upstream cache. A short Next cache keeps reload HTML warm without pinning a stale overview.
+  const { data } = await fetchServerApiJson(
+    "/api/v1/public/github/activity",
+    GitHubActivityResponseSchema,
+    {
+      revalidate: 60,
+      localize: false,
+    }
+  );
+  return <ActivityFeed initialActivity={data?.available ? data : null} />;
+}
 
 async function RecentMoments({ moments }: { moments: MomentsRequest }) {
   const page = await moments;
@@ -56,6 +71,13 @@ export default async function HomeRoute() {
     <HomeMessages>
       <HomePage
         orientation={orientationDismissed ? null : <HomeOrientation />}
+        lately={
+          <LatelySection>
+            <Suspense fallback={<div aria-hidden="true" className="h-[580px]" />}>
+              <WhatsBeingBuilt />
+            </Suspense>
+          </LatelySection>
+        }
         moments={
           <Suspense fallback={<Skeleton className="mx-auto h-80 w-full max-w-5xl" />}>
             <RecentMoments moments={moments} />

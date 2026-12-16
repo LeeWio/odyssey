@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 
+import { githubActivity } from "./github";
 import { articles, designArticle } from "./articles";
 import { featured, journalCategories, journalFallbackPrefix, stories, story } from "./journal";
 import { lifeListCategories, lifeListFixture, lifeListPath } from "./life-list";
@@ -7,6 +8,8 @@ import { lifeListCategories, lifeListFixture, lifeListPath } from "./life-list";
 const origin = new URL(process.env.E2E_FIXTURE_ORIGIN ?? "http://127.0.0.1:3181");
 const blogPosts = "/api/v1/public/blog/posts";
 const analyticsPageviews = "/api/v1/public/analytics/pageviews";
+
+let failNextOverview = false;
 
 createServer((request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -18,6 +21,11 @@ createServer((request, response) => {
     );
   };
 
+  // Browser route interception cannot reach Next's server-side fetch.
+  if (request.method === "POST" && pathname === "/__test/fail-next-overview") {
+    failNextOverview = true;
+    return send(200);
+  }
   if (request.method === "POST" && pathname === analyticsPageviews) return send(200);
   if (request.method !== "GET") return send(405);
   if (pathname === "/api/v1/public/seo/sitemap.xml") {
@@ -26,6 +34,13 @@ createServer((request, response) => {
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://easylove.top/single/design-foundation</loc></url></urlset>'
     );
     return;
+  }
+  if (pathname === "/api/v1/public/github/activity" && !url.search) {
+    if (failNextOverview) {
+      failNextOverview = false;
+      return send(503);
+    }
+    return send(200, githubActivity);
   }
   if (pathname === "/health") return send(200, { ready: true });
   if (pathname === `${lifeListPath}/1`) return send(200, lifeListFixture(url.searchParams).list[0]);

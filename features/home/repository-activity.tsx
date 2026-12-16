@@ -114,7 +114,7 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
         return (
           <Timeline.Item key={event.title} status={event.status}>
             <Timeline.Marker key="marker" aria-hidden="true">
-              <Icon icon={event.icon} />
+              <Icon ssr icon={event.icon} />
             </Timeline.Marker>
             <MotionContent
               key="content"
@@ -152,7 +152,11 @@ export function RepositoryActivity({ activity }: { activity: GitHubActivityRespo
               {"pullRequest" in event ? (
                 <Card className="w-full min-w-0">
                   <Card.Header className="gap-2.5">
-                    <Icon icon={codePullRequestCheckIcon} className="text-accent size-4 shrink-0" />
+                    <Icon
+                      ssr
+                      icon={codePullRequestCheckIcon}
+                      className="text-accent size-4 shrink-0"
+                    />
                     <div className="min-w-0">
                       <Card.Title className="text-sm leading-5">
                         <Link href={event.pullRequest.href}>{event.pullRequest.title}</Link>

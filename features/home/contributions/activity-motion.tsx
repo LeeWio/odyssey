@@ -1,8 +1,7 @@
 "use client";
 
-import { useElementSize } from "@mantine/hooks";
 import { AnimatePresence, motion, useIsPresent, usePresenceData } from "motion/react";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { pageEaseIn, pageEaseOut, sectionPresence } from "@/lib/motion";
 
 export const ActivityReducedMotion = createContext(true);
@@ -62,17 +61,26 @@ export function ActivitySwap({ state, children, direction = 0, loading }: SwapPr
 
 export function TimelineTransition(props: SwapProps) {
   const reduced = useContext(ActivityReducedMotion);
-  const { ref, height } = useElementSize();
-  // Preserve the last measured height during a request so a skeleton never moves the page twice.
+  const [height, setHeight] = useState(0);
+  // The server-rendered controls can be pressed before the first ResizeObserver callback.
+  // Measure on attachment and keep the last content height while a month is pending.
+  const measure = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const update = () => setHeight(node.clientHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return (
     <motion.div
       className="relative overflow-clip"
       initial={false}
-      animate={{ height: reduced || !height ? "auto" : height }}
+      animate={{ height: height || "auto" }}
       transition={{ duration: reduced ? 0 : 0.28, ease: pageEaseOut }}
       aria-busy={props.loading}
     >
-      <div ref={reduced || props.loading ? undefined : ref}>
+      <div ref={props.loading ? undefined : measure}>
         <ActivitySwap {...props} />
       </div>
     </motion.div>
