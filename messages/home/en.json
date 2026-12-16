@@ -315,6 +315,41 @@
       "activityIssueClosed": "{count} closed",
       "activityIssueOpen": "{count} open",
       "buildTitle": "What's Being Built",
+      "buildDescription": "Ideas are meant to be built.",
+      "buildChips": {
+        "building": "Building",
+        "creating": "Creating",
+        "exploring": "Exploring"
+      },
+      "changeMonth": "Change activity month",
+      "previousMonth": "Previous month",
+      "currentMonth": "This month",
+      "nextMonth": "Next month",
+      "emptyMonth": "No public activity this month",
+      "retry": "Retry",
+      "contributions": {
+        "title": "GitHub contributions",
+        "year": "{count, number} contributions in the last year",
+        "halfYear": "{count, number} contributions in 6 months",
+        "view": "Contribution view",
+        "shown": "{count, number} contributions in the displayed 6 months",
+        "ending": "Ending streak: {days, plural, one {# day} other {# days}}",
+        "instructions": "Use the arrow keys to inspect dates. Press Enter to show activity for that month.",
+        "rotate": "Drag horizontally to rotate.",
+        "count": "Contributions",
+        "current": "Current streak {days, plural, one {# day} other {# days}}",
+        "longest": "Longest streak {days, plural, one {# day} other {# days}}",
+        "busiest": "Daily high {count}",
+        "short": {
+          "days": "{value}d",
+          "current": "Now {value}d",
+          "longest": "Best {value}d",
+          "busiest": "{value}"
+        },
+        "peakDate": "{count} on {date}",
+        "less": "Less",
+        "more": "More"
+      },
       "loadingGithub": "Loading GitHub repository activity",
       "githubUnavailable": "GitHub activity is unavailable",
       "githubUnavailableHint": "The public activity feed could not be loaded right now."

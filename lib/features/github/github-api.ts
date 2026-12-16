@@ -4,8 +4,11 @@ import { GitHubActivityResponseSchema, type GitHubActivityResponse } from "./git
 
 export const githubApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getGitHubActivity: builder.query<GitHubActivityResponse, void>({
-      query: () => "/api/v1/public/github/activity",
+    getGitHubActivity: builder.query<GitHubActivityResponse, string | void>({
+      query: (month) => ({
+        url: "/api/v1/public/github/activity",
+        params: month ? { month } : undefined,
+      }),
       keepUnusedDataFor: 3600,
       rawResponseSchema: apiResponseSchema(GitHubActivityResponseSchema),
       transformResponse: (response: ApiResponse<GitHubActivityResponse>) => response.data,
