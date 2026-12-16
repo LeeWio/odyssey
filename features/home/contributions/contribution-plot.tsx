@@ -104,7 +104,7 @@ export function ContributionPlot({
   const progress = useMotionValue(skyline ? 1 : 0);
   const yaw = useMotionValue(0);
   const visible = useInView(canvas, { once: true, amount: 0.05 });
-  const reveal = useMotionValue(reduce ? 1 : 0);
+  const reveal = useMotionValue(0);
   const labels = useMemo(() => {
     const formatter = (options: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
@@ -123,11 +123,11 @@ export function ContributionPlot({
   const emphasis = useEmphasis(labels.monthKeys, month, highlight, selected !== null, reduce);
 
   useEffect(() => {
+    if (!visible || reveal.get() === 1) return;
     if (reduce) {
       reveal.set(1);
       return;
     }
-    if (!visible || reveal.get() === 1) return;
     const entrance = animate(reveal, 1, { duration: 0.46, ease: "linear" });
     return () => entrance.stop();
   }, [reduce, reveal, visible]);

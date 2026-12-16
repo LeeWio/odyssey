@@ -1,10 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { githubActivity } from "./fixtures/github";
 
 test.use({ locale: "zh-CN" });
 
 const activityUrl = "**/api/v1/public/github/activity*";
+
+async function failServerOverview(request: APIRequestContext) {
+  const result = await request.post("http://127.0.0.1:3181/__test/fail-next-overview");
+  expect(result.ok()).toBe(true);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route(activityUrl, (route) => {
@@ -27,7 +32,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("keeps the timeline when the calendar is missing", async ({ page }) => {
+test("keeps the timeline when the calendar is missing", async ({ page, request }) => {
+  await failServerOverview(request);
   await page.route(activityUrl, (route) =>
     route.fulfill({
       json: { code: 200, message: "OK", data: { ...githubActivity, contributionDays: undefined } },
@@ -38,7 +44,8 @@ test("keeps the timeline when the calendar is missing", async ({ page }) => {
   await expect(page.getByRole("region", { name: "GitHub 贡献" })).toHaveCount(0);
 });
 
-test("shows the unavailable state without invented contributions", async ({ page }) => {
+test("shows the unavailable state without invented contributions", async ({ page, request }) => {
+  await failServerOverview(request);
   await page.route(activityUrl, (route) => route.fulfill({ status: 503 }));
   await page.goto("/#github-activity-title");
   await expect(page.getByText("GitHub 动态暂时不可用", { exact: true })).toBeVisible();
@@ -182,7 +189,7 @@ test("month navigation reuses the year and the cached timeline across calendar a
   await expect(section.getByText("这个月暂无公开动态")).toBeVisible();
   await today.click();
   await expect(section.getByRole("link", { name: "Refine the home page" })).toBeVisible();
-  expect(queries).toEqual([null, "2026-11", "2025-12"]);
+  expect(queries).toEqual(["2026-11", "2025-12"]);
 });
 
 test("a failed historical request can be retried without losing the heatmap", async ({ page }) => {
@@ -283,9 +290,14 @@ test("month motion holds timeline height while pending and ignores a late respon
   await expect.poll(() => timeline.evaluate((node) => node.clientHeight)).toBe(before);
 });
 
-test("a reload shows the cached activity without any skeleton during revalidation", async ({
+test("@smoke streams activity on reload without storage, skeletons or duplicate requests", async ({
   page,
 }) => {
+  await page.clock.install();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/public/github/activity")) requests.push(request.url());
+  });
   await page.addInitScript(() => {
     new MutationObserver(() => {
       if (document.querySelector('section[aria-labelledby="github-activity-title"] .skeleton')) {
@@ -299,9 +311,17 @@ test("a reload shows the cached activity without any skeleton during revalidatio
   const pr = section.getByRole("link", { name: "Refine the home page" });
   await expect(plot).toBeVisible();
   await expect(pr).toBeVisible();
-  await expect
-    .poll(() => page.evaluate(() => sessionStorage.getItem("odyssey.github-activity") !== null))
-    .toBe(true);
+  const response = await page.reload({ waitUntil: "domcontentloaded" });
+  expect(await response!.text()).toContain('id="github-contributions-title"');
+  await expect(plot).toBeVisible();
+  await expect(pr).toBeVisible();
+  await section.getByRole("radio", { name: "Skyline" }).click();
+  await expect.poll(() => plot.evaluate((node) => node.clientHeight)).toBeGreaterThan(200);
+  expect(requests).toEqual([]);
+  expect(await page.evaluate(() => sessionStorage.getItem("odyssey.github-activity"))).toBeNull();
+  await expect(page.locator("html")).not.toHaveAttribute("data-activity-skeleton", "true");
+
+  // The seeded query must still poll and update the timeline without resetting the selected view.
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
@@ -323,13 +343,12 @@ test("a reload shows the cached activity without any skeleton during revalidatio
     });
   });
   const request = page.waitForRequest(activityUrl);
-  await page.reload({ waitUntil: "domcontentloaded" });
   try {
+    await page.clock.fastForward(3_601_000);
     await request;
     await expect(plot).toBeVisible();
     await expect(pr).toBeVisible();
-    await section.getByRole("radio", { name: "Skyline" }).click();
-    await expect.poll(() => plot.evaluate((node) => node.clientHeight)).toBeGreaterThan(200);
+    expect(requests).toHaveLength(1);
   } finally {
     release();
   }
@@ -338,10 +357,11 @@ test("a reload shows the cached activity without any skeleton during revalidatio
   await expect(page.locator("html")).not.toHaveAttribute("data-activity-skeleton", "true");
 });
 
-test("a cold, slow request still has a loading state with an invalid snapshot", async ({
+test("slow browser recovery still shows a loading state after server failure", async ({
   page,
+  request,
 }) => {
-  await page.addInitScript(() => sessionStorage.setItem("odyssey.github-activity", "broken"));
+  await failServerOverview(request);
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
     release = resolve;

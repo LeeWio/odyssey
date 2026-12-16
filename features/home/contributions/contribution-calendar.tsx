@@ -67,13 +67,24 @@ export default function ContributionCalendar({
       role="region"
     >
       <Card.Header>
-        <div className="flex items-center justify-between gap-2">
+        <div className="@container flex items-center justify-between gap-2">
           <div>
             <Card.Title id="github-contributions-title">{t("title")}</Card.Title>
             <Card.Description>
-              {t(historicalWindow ? "shown" : narrow ? "halfYear" : "year", {
-                count: summary.total,
-              })}
+              {width === 0 ? (
+                <>
+                  <span className="@[580px]:hidden">{t("halfYear", { count: summary.total })}</span>
+                  <span className="hidden @[580px]:inline">
+                    {t("year", {
+                      count: contributionDays.reduce((sum, day) => sum + day.count, 0),
+                    })}
+                  </span>
+                </>
+              ) : (
+                t(historicalWindow ? "shown" : narrow ? "halfYear" : "year", {
+                  count: summary.total,
+                })
+              )}
             </Card.Description>
           </div>
           <Segment
@@ -83,19 +94,25 @@ export default function ContributionCalendar({
             onSelectionChange={(key) => setSkyline(key === "skyline")}
           >
             <Segment.Item id="grid" aria-label="Grid">
-              <Icon icon={gridIcon} aria-hidden="true" />
-              {!compact && "Grid"}
+              <Icon ssr icon={gridIcon} aria-hidden="true" />
+              <span className="hidden @[550px]:inline">Grid</span>
             </Segment.Item>
             <Segment.Item id="skyline" aria-label="Skyline">
-              <Icon icon={buildingIcon} aria-hidden="true" />
-              {!compact && "Skyline"}
+              <Icon ssr icon={buildingIcon} aria-hidden="true" />
+              <span className="hidden @[550px]:inline">Skyline</span>
             </Segment.Item>
           </Segment>
         </div>
       </Card.Header>
       <Card.Content>
-        <div ref={container}>
-          {width > 0 && (
+        <div ref={container} className="@container">
+          {width === 0 ? (
+            // Match the grid's 26 or 53 weeks until the canvas can measure its container.
+            <div
+              aria-hidden="true"
+              className="h-[calc((100cqw-33px)*7/26+28px)] @[580px]:h-[calc((100cqw-38px)*7/53+28px)]"
+            />
+          ) : (
             <ContributionPlot
               key={`${days[0].date.getTime()}-${days.length}`}
               month={month}
@@ -112,7 +129,11 @@ export default function ContributionCalendar({
         </div>
       </Card.Content>
       <Card.Footer>
-        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <div
+          className={
+            width ? "flex w-full flex-wrap items-center justify-between gap-2" : "invisible flex"
+          }
+        >
           <div className="flex flex-wrap gap-2">
             {(Object.keys(stats) as Stat[]).map((id) => {
               const busiest = id === "busiest";
@@ -141,6 +162,7 @@ export default function ContributionCalendar({
                     onFocusChange={(focused) => setPreview(focused ? id : null)}
                   >
                     <Icon
+                      ssr
                       icon={stats[id]}
                       className={busiest ? "text-success" : "text-warning"}
                       aria-hidden="true"

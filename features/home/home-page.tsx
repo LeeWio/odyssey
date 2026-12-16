@@ -29,7 +29,6 @@ import { FeaturedWriting } from "@/features/home/featured-writing";
 import { FootprintsShowcase } from "@/features/home/footprints-showcase";
 import { FriendLinksShowcase } from "@/features/home/friend-links-showcase";
 import { HelloApple } from "@/features/home/hello-apple";
-import { LatelySection } from "@/features/home/lately-section";
 import { PeopleShowcase } from "@/features/home/people-showcase";
 import { MotionChip, MotionTypography } from "@/components/ui";
 import { useState, type ReactNode } from "react";
@@ -70,10 +69,12 @@ const faqKeys = ["finished", "reply", "building", "desk", "trace"] as const;
 const faqIcons = [circleHelpIcon, messageCircleIcon, wandSparklesIcon, monitorIcon, penLineIcon];
 
 export function HomePage({
+  lately,
   moments,
   orientation,
   siteRecord,
 }: {
+  lately: ReactNode;
   moments: ReactNode;
   orientation: ReactNode;
   siteRecord: ReactNode;
@@ -139,7 +140,7 @@ export function HomePage({
 
         <ExploreOdyssey />
 
-        <LatelySection />
+        {lately}
 
         <TrainingJournal />
 
