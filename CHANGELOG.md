@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.300.1](https://github.com/LeeWio/odyssey/compare/v1.300.0...v1.300.1) (2026-12-16)
+
+
+### Performance Improvements
+
+* **home:** hydrate GitHub activity from the server render ([#353](https://github.com/LeeWio/odyssey/issues/353)) ([3304204](https://github.com/LeeWio/odyssey/commit/3304204c44395a935856903fb2ff5b4b25d99d4d))
+
 ## [1.300.0](https://github.com/LeeWio/odyssey/compare/v1.299.0...v1.300.0) (2026-12-16)
 
 
