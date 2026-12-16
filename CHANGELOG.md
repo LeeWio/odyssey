@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.299.0](https://github.com/LeeWio/odyssey/compare/v1.298.0...v1.299.0) (2026-12-16)
+
+
+### Features
+
+* **home:** add a scroll-driven People story and portrait gallery ([#349](https://github.com/LeeWio/odyssey/issues/349)) ([ae656d1](https://github.com/LeeWio/odyssey/commit/ae656d11f74d6fb30e028887f7cb197cf5e1c4fc))
+
 ## [1.298.0](https://github.com/LeeWio/odyssey/compare/v1.297.0...v1.298.0) (2026-12-15)
 
 
