@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import { activityReveal, ActivityReducedMotion } from "./activity-motion";
+import { activityReveal, useActivityReducedMotion } from "./activity-motion";
 import { Segment } from "@heroui-pro/react/segment";
-import { Card, ToggleButton, Tooltip, Typography } from "@heroui/react";
+import { Card, Tag, TagGroup, Typography } from "@heroui/react";
 import buildingIcon from "@iconify-icons/lucide/building-2";
 import flameIcon from "@iconify-icons/lucide/flame";
 import gridIcon from "@iconify-icons/lucide/grid-2x2";
@@ -11,7 +11,7 @@ import starIcon from "@iconify-icons/lucide/star";
 import trophyIcon from "@iconify-icons/lucide/trophy";
 import { Icon } from "@iconify/react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GitHubContributionDay } from "@/lib/features/github";
 import { visibleDays, summarize } from "./calendar";
 import { ContributionPlot } from "./contribution-plot";
@@ -32,7 +32,7 @@ export default function ContributionCalendar({
   contributionDays: GitHubContributionDay[];
 }) {
   const t = useTranslations("Home.lately.contributions");
-  const reduced = useContext(ActivityReducedMotion);
+  const reduced = useActivityReducedMotion();
   const format = useFormatter();
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -134,29 +134,39 @@ export default function ContributionCalendar({
             width ? "flex w-full flex-wrap items-center justify-between gap-2" : "invisible flex"
           }
         >
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(stats) as Stat[]).map((id) => {
-              const busiest = id === "busiest";
-              const value = busiest ? peak.count : summary[id].length;
-              const label = busiest
-                ? t("busiest", { count: value })
-                : t(historicalWindow && id === "current" ? "ending" : id, { days: value });
-              const detail = busiest && value ? t("peakDate", { date, count: value }) : label;
-              const shortLabel =
-                (width < 320 || historicalWindow) && !busiest
-                  ? t("short.days", { value })
-                  : t(`short.${id}`, { value });
-              return (
-                <Tooltip key={id}>
-                  <ToggleButton
-                    size="sm"
-                    aria-label={label}
-                    isDisabled={!summary[id].length}
-                    isSelected={pinned?.month === month && pinned.id === id && !!summary[id].length}
-                    onChange={(selected) => {
-                      setPreview(null);
-                      setPinned(selected ? { id, month } : null);
-                    }}
+          <TagGroup
+            aria-label={t("highlights")}
+            size="sm"
+            selectionMode="single"
+            selectedKeys={
+              pinned?.month === month && summary[pinned.id].length
+                ? new Set([pinned.id])
+                : new Set()
+            }
+            disabledKeys={(Object.keys(stats) as Stat[]).filter((id) => !summary[id].length)}
+            onSelectionChange={(keys) => {
+              setPreview(null);
+              const next = keys === "all" ? null : ([...keys][0] as Stat | undefined);
+              setPinned(next ? { id: next, month } : null);
+            }}
+          >
+            <TagGroup.List>
+              {(Object.keys(stats) as Stat[]).map((id) => {
+                const busiest = id === "busiest";
+                const value = busiest ? peak.count : summary[id].length;
+                const label = busiest
+                  ? t("busiest", { count: value })
+                  : t(historicalWindow && id === "current" ? "ending" : id, { days: value });
+                const detail = busiest && value ? t("peakDate", { date, count: value }) : label;
+                const shortLabel =
+                  (width < 320 || historicalWindow) && !busiest
+                    ? t("short.days", { value })
+                    : t(`short.${id}`, { value });
+                return (
+                  <Tag
+                    key={id}
+                    id={id}
+                    textValue={label}
                     onHoverStart={() => setPreview(id)}
                     onHoverEnd={() => setPreview(null)}
                     onFocusChange={(focused) => setPreview(focused ? id : null)}
@@ -168,14 +178,11 @@ export default function ContributionCalendar({
                       aria-hidden="true"
                     />
                     {compact ? shortLabel : detail}
-                  </ToggleButton>
-                  <Tooltip.Content>
-                    {busiest && value ? label + " · " + date : label}
-                  </Tooltip.Content>
-                </Tooltip>
-              );
-            })}
-          </div>
+                  </Tag>
+                );
+              })}
+            </TagGroup.List>
+          </TagGroup>
           {width >= 700 && (
             <div className="flex items-center gap-1.5" aria-hidden="true">
               <Typography type="body-xs" color="muted">

@@ -3,8 +3,12 @@
 import { useMediaQuery } from "@mantine/hooks";
 
 /**
- * Keep SSR and hydration identical; read the live preference after mounting.
+ * Keep the first client render identical to SSR. Mantine otherwise reads
+ * matchMedia during that render, so a motion-enabled browser hydrates the
+ * hidden entrance while the server HTML is already visible.
  */
 export function useReducedMotionPreference() {
-  return useMediaQuery("(prefers-reduced-motion: reduce)", true);
+  return useMediaQuery("(prefers-reduced-motion: reduce)", true, {
+    getInitialValueInEffect: true,
+  });
 }

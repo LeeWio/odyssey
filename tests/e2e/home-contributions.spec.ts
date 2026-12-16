@@ -92,10 +92,10 @@ test("the contribution calendar responds to themes and rotates", async ({ page }
     expect((await pixels()) === light).toBe(false);
   }
   const grid = await pixels();
-  const streak = card.getByRole("button", { name: /当前连续/ });
+  const streak = card.getByRole("row", { name: /当前连续/ });
   await streak.click();
   await page.mouse.move(0, 0);
-  await expect(streak).toHaveAttribute("aria-pressed", "true");
+  await expect(streak).toHaveAttribute("aria-selected", "true");
   expect((await pixels()) === grid).toBe(false);
   await streak.click();
   await page.mouse.move(0, 0);
@@ -142,7 +142,7 @@ test.describe("compact calendar", () => {
       await expect
         .poll(() =>
           card.evaluate((node) => {
-            const controls = Array.from(node.querySelectorAll("button"));
+            const controls = Array.from(node.querySelectorAll("button, [role='row']"));
             const bounds = node.getBoundingClientRect();
             return (
               controls.every((button) => button.getBoundingClientRect().right <= bounds.right) &&

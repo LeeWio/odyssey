@@ -332,6 +332,7 @@
         "year": "{count, number} contributions in the last year",
         "halfYear": "{count, number} contributions in 6 months",
         "view": "Contribution view",
+        "highlights": "Contribution highlights",
         "shown": "{count, number} contributions in the displayed 6 months",
         "ending": "Ending streak: {days, plural, one {# day} other {# days}}",
         "instructions": "Use the arrow keys to inspect dates. Press Enter to show activity for that month.",

@@ -13,7 +13,6 @@ import {
 } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -24,7 +23,7 @@ import {
   type PointerEvent,
 } from "react";
 import { pageEaseOut, pageEaseIn } from "@/lib/motion";
-import { ActivityReducedMotion } from "./activity-motion";
+import { useActivityReducedMotion } from "./activity-motion";
 import type { Day, Range } from "./calendar";
 import { calendarColors, drawCalendar, type CalendarTiles } from "./draw-calendar";
 
@@ -92,7 +91,7 @@ export function ContributionPlot({
   const instructionsId = useId();
   const locale = useLocale();
   const t = useTranslations("Home.lately.contributions");
-  const reduce = useContext(ActivityReducedMotion);
+  const reduce = useActivityReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const tooltip = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ x: number; y: number } | null>(null);

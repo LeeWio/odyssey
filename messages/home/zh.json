@@ -332,6 +332,7 @@
         "year": "近一年 {count, number} 次贡献",
         "halfYear": "近半年 {count, number} 次贡献",
         "view": "贡献视图",
+        "highlights": "贡献高亮",
         "shown": "所示半年 {count, number} 次贡献",
         "ending": "期末连续 {days} 天",
         "instructions": "使用方向键查看日期，按回车键查看当月动态。",
