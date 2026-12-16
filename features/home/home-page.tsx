@@ -30,6 +30,7 @@ import { FootprintsShowcase } from "@/features/home/footprints-showcase";
 import { FriendLinksShowcase } from "@/features/home/friend-links-showcase";
 import { HelloApple } from "@/features/home/hello-apple";
 import { LatelySection } from "@/features/home/lately-section";
+import { PeopleShowcase } from "@/features/home/people-showcase";
 import { MotionChip, MotionTypography } from "@/components/ui";
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -145,6 +146,7 @@ export function HomePage({
         <FeaturedWriting />
         <FootprintsShowcase />
         {moments}
+        <PeopleShowcase />
         {siteRecord}
         <FriendLinksShowcase />
 
