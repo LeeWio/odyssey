@@ -1331,6 +1331,7 @@ export interface OpenApiComponents {
       data?: OpenApiComponents["schemas"]["GitHubActivityResponse"];
       traceId?: string;
     };
+    ContributionDay: { date?: string; count?: number; level?: number };
     GitHubActivityResponse: {
       month?: string;
       periodLabel?: string;
@@ -1347,6 +1348,7 @@ export interface OpenApiComponents {
       closedIssues?: number;
       totalReviews?: number;
       latestReviewAt?: string;
+      contributionDays?: Array<OpenApiComponents["schemas"]["ContributionDay"]>;
       fetchedAt?: string;
       available?: boolean;
     };

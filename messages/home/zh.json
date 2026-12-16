@@ -314,7 +314,42 @@
       "activityIssueOpened": "新建 {count}",
       "activityIssueClosed": "已关闭 {count}",
       "activityIssueOpen": "未关闭 {count}",
-      "buildTitle": "手头在做的事",
+      "buildTitle": "不止于想",
+      "buildDescription": "让想法落地，让创造发生。",
+      "buildChips": {
+        "building": "Building",
+        "creating": "Creating",
+        "exploring": "Exploring"
+      },
+      "changeMonth": "切换动态月份",
+      "previousMonth": "上个月",
+      "currentMonth": "本月",
+      "nextMonth": "下个月",
+      "emptyMonth": "这个月暂无公开动态",
+      "retry": "重试",
+      "contributions": {
+        "title": "GitHub 贡献",
+        "year": "近一年 {count, number} 次贡献",
+        "halfYear": "近半年 {count, number} 次贡献",
+        "view": "贡献视图",
+        "shown": "所示半年 {count, number} 次贡献",
+        "ending": "期末连续 {days} 天",
+        "instructions": "使用方向键查看日期，按回车键查看当月动态。",
+        "rotate": "左右拖动可旋转视角。",
+        "count": "贡献次数",
+        "current": "当前连续 {days} 天",
+        "longest": "最长连续 {days} 天",
+        "busiest": "单日最高 {count} 次",
+        "short": {
+          "days": "{value} 天",
+          "current": "连续 {value} 天",
+          "longest": "最长 {value} 天",
+          "busiest": "{value} 次"
+        },
+        "peakDate": "{date} 贡献 {count} 次",
+        "less": "少",
+        "more": "多"
+      },
       "loadingGithub": "正在加载 GitHub 仓库动态",
       "githubUnavailable": "GitHub 动态暂时不可用",
       "githubUnavailableHint": "公开动态现在加载不出来。"

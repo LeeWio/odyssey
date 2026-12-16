@@ -1,36 +1,6 @@
 import { designArticle as article } from "./fixtures/articles";
 import { expect, test } from "@playwright/test";
-import type { GitHubActivityResponse } from "@/lib/features/github";
-
-const repository = { nameWithOwner: "LeeWio/odyssey", url: "https://github.com/LeeWio/odyssey" };
-const githubActivity: GitHubActivityResponse = {
-  month: "2026-12",
-  periodLabel: "December 2026",
-  actor: "wei.li",
-  login: "LeeWio",
-  profileUrl: "https://github.com/LeeWio",
-  commitRepositories: [{ ...repository, count: 12 }],
-  latestMergedPullRequest: {
-    title: "Refine the home page",
-    description: "Update the home page layout.",
-    repositoryNameWithOwner: repository.nameWithOwner,
-    url: `${repository.url}/pull/235`,
-    mergedAt: "2026-12-01T13:55:55Z",
-    additions: 80,
-    deletions: 901,
-    commentCount: 1,
-  },
-  issueRepositories: [{ ...repository, count: 2 }],
-  reviewRepositories: [{ ...repository, count: 3 }],
-  totalCommits: 12,
-  totalIssues: 2,
-  openIssues: 1,
-  closedIssues: 1,
-  totalReviews: 3,
-  latestReviewAt: "2026-12-02T12:00:00Z",
-  fetchedAt: "2026-12-03T12:00:00Z",
-  available: true,
-};
+import { githubActivity, repository } from "./fixtures/github";
 
 test.use({ locale: "en-US" });
 
@@ -117,10 +87,25 @@ for (const viewport of [
     await expect(lately.getByText("On repeat", { exact: true })).toBeVisible();
     await expect(lately.getByRole("heading", { name: "A space for later" })).toBeVisible();
     await expect(lately.locator("[data-slot=empty-state]")).toHaveCSS("text-align", "center");
-    await expect(lately.getByRole("button")).toHaveCount(0);
+    await expect(lately.locator("[data-slot=empty-state]").getByRole("button")).toHaveCount(0);
     const activity = lately.getByRole("region", { name: "What's Being Built" });
+    await expect(activity.getByText("Ideas are meant to be built.")).toBeVisible();
+    for (const chip of ["Building", "Creating", "Exploring"]) {
+      await expect(activity.getByText(chip, { exact: true })).toBeVisible();
+    }
     await activity.scrollIntoViewIfNeeded();
     await expect(activity.getByRole("heading", { name: "December 2026" })).toBeVisible();
+    const contributions = activity.getByRole("region", { name: "GitHub contributions" });
+    await expect(
+      contributions.getByText(
+        viewport.width < 580
+          ? "153 contributions in 6 months"
+          : "315 contributions in the last year"
+      )
+    ).toBeVisible();
+    await expect(contributions.getByRole("slider")).toBeVisible();
+    const period = activity.getByRole("heading", { name: "December 2026" });
+    expect((await contributions.boundingBox())!.y).toBeLessThan((await period.boundingBox())!.y);
     const entries = activity.getByRole("listitem");
     await expect(entries).toHaveCount(4);
     await expect(entries.nth(0)).toContainText("12 commits");
