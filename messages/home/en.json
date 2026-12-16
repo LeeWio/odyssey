@@ -165,6 +165,16 @@
       "title": "This & That",
       "description": "Bits and pieces of everyday life."
     },
+    "people": {
+      "photos": {
+        "01": "Steve Jobs resting his chin on his hand, with the Apple logo and a Macintosh behind him",
+        "02": "Donald Trump raising his fist in front of an American flag",
+        "03": "An esports player in a T1 jersey holding a finger to his lips",
+        "04": "Xu Song holding a microphone and looking up",
+        "05": "A portrait in neon light",
+        "06": "A woman covering her face with her hands in magenta light"
+      }
+    },
     "siteRecord": {
       "eyebrow": "Site record",
       "title": "What I’ve left here",
