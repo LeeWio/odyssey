@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.300.0](https://github.com/LeeWio/odyssey/compare/v1.299.0...v1.300.0) (2026-12-16)
+
+
+### Features
+
+* **home:** connect the GitHub contribution calendar to monthly activity ([#351](https://github.com/LeeWio/odyssey/issues/351)) ([12c203e](https://github.com/LeeWio/odyssey/commit/12c203efadba652e7423cd57ce725ae7931cef3a))
+
 ## [1.299.0](https://github.com/LeeWio/odyssey/compare/v1.298.0...v1.299.0) (2026-12-16)
 
 
