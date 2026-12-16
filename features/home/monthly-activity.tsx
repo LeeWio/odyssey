@@ -1,12 +1,11 @@
 "use client";
 
-import { useContext } from "react";
 import { motion } from "motion/react";
 import {
-  ActivityReducedMotion,
   ActivitySwap,
   TimelineTransition,
   activityReveal,
+  useActivityReducedMotion,
 } from "./contributions/activity-motion";
 import { ChevronLeft, ChevronRight } from "@/components/icons/gravity";
 import { useGetGitHubActivityQuery, type GitHubActivityResponse } from "@/lib/features/github";
@@ -31,7 +30,7 @@ export function MonthlyActivity({
   months,
   onMonthChange,
 }: MonthlyActivityProps) {
-  const reduced = useContext(ActivityReducedMotion);
+  const reduced = useActivityReducedMotion();
   const locale = useLocale();
   const t = useTranslations("Home.lately");
   const isCurrent = current.month === month;

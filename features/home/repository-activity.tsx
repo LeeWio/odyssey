@@ -9,8 +9,7 @@ import { Icon } from "@iconify/react";
 
 import { Card, Chip, Link } from "@heroui/react";
 import { motion } from "motion/react";
-import { useContext } from "react";
-import { activityReveal, ActivityReducedMotion } from "./contributions/activity-motion";
+import { activityReveal, useActivityReducedMotion } from "./contributions/activity-motion";
 import { Timeline } from "@heroui-pro/react/timeline";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -39,7 +38,7 @@ const mapRepositories = (
   }));
 
 export function RepositoryActivity({ activity }: { activity: GitHubActivityResponse }) {
-  const reduced = useContext(ActivityReducedMotion);
+  const reduced = useActivityReducedMotion();
   const locale = useLocale();
   const t = useTranslations("Home.lately");
   const repositoryActivity = [
