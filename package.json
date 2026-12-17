@@ -163,7 +163,7 @@
     "cross-spawn": "7.1.1",
     "source-map-js": "^1.2.2",
     "undici": "^8.10.2",
-    "vite": "8.2.4",
+    "vite": "8.2.6",
     "zod": "^4.6.6"
   },
   "lint-staged": {

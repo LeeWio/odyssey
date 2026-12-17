@@ -14,8 +14,9 @@ import {
   useGetGitHubActivityQuery,
   type GitHubActivityResponse,
 } from "@/lib/features/github";
-import { EmptyState } from "@heroui-pro/react/empty-state";
-import { Card, Chip, Skeleton, Typography } from "@heroui/react";
+import { LanyardTeam } from "@/components/ui/lanyard-team";
+import { latelyTeam } from "./lately-team";
+import { Card, Skeleton, Typography } from "@heroui/react";
 import { useTimeout } from "@mantine/hooks";
 import { useState, type ReactNode } from "react";
 import ContributionCalendar from "./contributions/contribution-calendar";
@@ -40,19 +41,20 @@ export function LatelySection({ children }: { children: ReactNode }) {
         <Typography type="body" color="muted" className={HOME_SECTION_DESCRIPTION}>
           {t("sectionDescription")}
         </Typography>
-        <div className="mt-4">
-          <Chip size="sm" variant="soft">
-            {t("trackBadge")}
-          </Chip>
-        </div>
       </header>
 
-      <EmptyState className="mt-4">
-        <EmptyState.Header>
-          <EmptyState.Title>{t("placeholderTitle")}</EmptyState.Title>
-          <EmptyState.Description>{t("placeholderDescription")}</EmptyState.Description>
-        </EmptyState.Header>
-      </EmptyState>
+      <LanyardTeam
+        members={latelyTeam}
+        event="SHIP WEEK 26"
+        aria-labelledby="lately-title"
+        labels={{
+          flip: t("badge.flip"),
+          flipBack: t("badge.flipBack"),
+          about: t("badge.about"),
+          access: t("badge.access"),
+          hint: t("badge.hint"),
+        }}
+      />
 
       <section
         aria-labelledby="github-activity-title"

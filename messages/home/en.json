@@ -299,10 +299,18 @@
     },
     "lately": {
       "sectionTitle": "What I've been up to",
-      "sectionDescription": "A few updates and everyday notes.",
-      "trackBadge": "On repeat",
-      "placeholderTitle": "A space for later",
-      "placeholderDescription": "I’m still figuring out how to design this section.",
+      "sectionDescription": "Grab a badge and give it a swing. Flip it to read the back.",
+      "music": {
+        "daily": "Daily listening",
+        "repeat": "On repeat"
+      },
+      "badge": {
+        "flip": "Flip badge",
+        "flipBack": "Show front",
+        "about": "About",
+        "access": "All access",
+        "hint": "Drag a badge or use the arrow keys to swing it. Press Enter or Space to flip it."
+      },
       "activityCommitCount": "{count} commits",
       "activityCommittedAcross": "Committed across {count} product workspaces",
       "activityCommentCount": "{count} comments",
