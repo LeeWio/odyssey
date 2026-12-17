@@ -11,7 +11,6 @@ import {
   Italic,
   Ellipsis,
 } from "@/components/icons/gravity";
-import { FormatBrush } from "../extensions/writing/components/format-brush";
 import { LinkPopover } from "../extensions/link/menu/link-popover";
 import { BlockTypeSelector } from "./block-type-selector";
 import { FindReplacePopover } from "../extensions/find-and-replace/components/find-replace-popover";
@@ -58,7 +57,6 @@ export function FixedToolbar({ dim = false }: { dim?: boolean }) {
             <Italic aria-hidden="true" />
           </RichTextEditor.ToggleButton>
           <LinkPopover />
-          <FormatBrush />
           <ToolbarFormattingMenu />
         </RichTextEditor.ToolbarGroup>
         <RichTextEditor.ToolbarGroup

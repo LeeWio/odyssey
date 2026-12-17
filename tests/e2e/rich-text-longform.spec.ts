@@ -120,6 +120,30 @@ test("extends, moves and converts adjacent blocks", async ({ page }) => {
   await expect(body.locator("h2")).toHaveText(["One", "Two", "One", "Two"]);
 });
 
+test("keeps inline code and clear formatting within reach in the phone selection toolbar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const body = await open(page, [paragraph("Autumn"), paragraph("Spring")]);
+  await body.getByText("Autumn").dblclick({ position: { x: 18, y: 10 } });
+  const menu = page.getByRole("toolbar", { name: "Selection formatting toolbar" });
+  const code = menu.getByRole("button", { name: "Inline code", exact: true });
+  const clear = menu.getByRole("button", { name: "Clear formatting", exact: true });
+  for (const control of [code, clear, menu.getByRole("button", { name: "Copy formatting" })]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  await code.press("Enter");
+  await expect(body.locator("p > code")).toHaveText("Autumn");
+  await expect(code).toHaveAttribute("aria-pressed", "true");
+  await clear.click();
+  await expect(body.locator("code")).toHaveCount(0);
+  await expect(body.locator("p")).toHaveText(["Autumn", "Spring"]);
+  await body.press("ControlOrMeta+z");
+  await expect(body.locator("p > code")).toHaveText("Autumn");
+  await code.click();
+  await expect(body.locator("code")).toHaveCount(0);
+});
+
 test("copies formatting, saves a snippet and reuses it through slash commands", async ({
   page,
 }) => {
@@ -128,10 +152,13 @@ test("copies formatting, saves a snippet and reuses it through slash commands", 
     paragraph("Autumn"),
   ]);
   await body.getByText("Spring").dblclick();
-  await button(page, "Copy formatting").click();
+  const menu = page.getByRole("toolbar", { name: "Selection formatting toolbar" });
+  await menu.getByRole("button", { name: "Copy formatting" }).click();
+  await page.keyboard.press("ArrowRight");
+  await expect(menu).toBeHidden();
   await body.getByText("Autumn").dblclick({ position: { x: 18, y: 10 } });
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("Autumn");
-  await button(page, "Apply formatting").click();
+  await menu.getByRole("button", { name: "Apply formatting" }).click();
   await expect(body.locator("strong")).toHaveText(["Spring", "Autumn"]);
   await body.getByText("Autumn").dblclick();
   const modal = await tools(page, "Library");

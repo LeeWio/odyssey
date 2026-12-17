@@ -2,7 +2,6 @@ import { Button, Dropdown, Label, Tooltip } from "@heroui/react";
 import { useRichTextEditor, useRichTextEditorState } from "@heroui-pro/react/rich-text-editor";
 import { useTranslations } from "next-intl";
 import {
-  Code,
   CurlyBrackets,
   Ellipsis,
   ListCheck,
@@ -16,7 +15,6 @@ import {
 const formats = [
   { node: "underline", command: "toggleUnderline", label: "toolbar.underline", Icon: Underline },
   { node: "strike", command: "toggleStrike", label: "toolbar.strike", Icon: Strikethrough },
-  { node: "code", command: "toggleCode", label: "toolbar.code", Icon: Code },
   {
     node: "bulletList",
     command: "toggleBulletList",

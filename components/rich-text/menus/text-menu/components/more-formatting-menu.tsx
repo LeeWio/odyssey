@@ -1,4 +1,3 @@
-import codeIcon from "@iconify-icons/gravity-ui/code";
 import strikethroughIcon from "@iconify-icons/gravity-ui/strikethrough";
 import subscriptIcon from "@iconify-icons/gravity-ui/subscript";
 import superscriptIcon from "@iconify-icons/gravity-ui/superscript";
@@ -45,7 +44,7 @@ export function MoreFormattingMenu({
   const t = useTranslations("EditorDraft");
   const { editor } = useRichTextEditor();
   const marks = useRichTextEditorState(({ editor }) =>
-    ["underline", "strike", "code"].filter((mark) => editor.isActive(mark))
+    ["underline", "strike"].filter((mark) => editor.isActive(mark))
   );
   const inline = [
     {
@@ -58,7 +57,6 @@ export function MoreFormattingMenu({
       icon: strikethroughIcon,
       run: () => editor?.chain().focus().toggleStrike().run(),
     },
-    { id: "code", icon: codeIcon, run: () => editor?.chain().focus().toggleCode().run() },
   ] as const;
   const submenus = [
     { id: "script", icon: superscriptIcon, items: scripts },
@@ -87,12 +85,6 @@ export function MoreFormattingMenu({
           </Dropdown.Section>
           <Dropdown.Item id="formula" onAction={commands.convertSelectionToInlineMath}>
             <Label>{t("formatting.convertFormula")}</Label>
-          </Dropdown.Item>
-          <Dropdown.Item
-            id="clear"
-            onAction={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}
-          >
-            <Label>{t("formatting.clear")}</Label>
           </Dropdown.Item>
           {submenus.map(({ id, icon, items }) => (
             <Dropdown.SubmenuTrigger key={id}>

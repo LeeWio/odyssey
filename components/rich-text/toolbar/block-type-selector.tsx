@@ -56,7 +56,7 @@ export function BlockTypeSelector({ compact = false }: { compact?: boolean }) {
         variant="ghost"
       >
         <activeItem.Icon aria-hidden="true" className="size-4 shrink-0" />
-        <Label className={compact ? "max-[380px]:sr-only" : "@max-[20rem]:sr-only"}>
+        <Label className={compact ? "max-[30rem]:sr-only" : "@max-[20rem]:sr-only"}>
           {t(`slash.commands.${activeItem.id}`)}
         </Label>
         {!compact && <ChevronDown aria-hidden="true" className="text-muted size-3" />}

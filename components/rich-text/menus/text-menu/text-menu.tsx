@@ -1,8 +1,7 @@
-import boldIcon from "@iconify-icons/gravity-ui/bold";
-import italicIcon from "@iconify-icons/gravity-ui/italic";
+import { Bold, Code, Eraser, Italic } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { Icon } from "@iconify/react";
+import { FormatBrush } from "../../extensions/writing/components/format-brush";
 import { BlockTypeSelector } from "../../toolbar/block-type-selector";
 import { LinkPopover } from "../../extensions/link/menu/link-popover";
 import { BubbleMenu } from "../bubble-menu";
@@ -26,7 +25,7 @@ export function TextMenu() {
       shouldShow={states.shouldShow}
       options={bubblePosition}
       toolbarProps={{
-        className: "max-w-[calc(100dvw-1.25rem)] flex-wrap justify-center",
+        className: "max-w-[calc(100dvw-1.25rem)] flex-wrap justify-center max-[30rem]:max-w-52",
       }}
     >
       <RichTextEditor.ToolbarGroup aria-label={t("formatting.typography")} className="shrink-0">
@@ -51,16 +50,26 @@ export function TextMenu() {
           aria-label={t("toolbar.bold")}
           tooltip={t("toolbar.bold")}
         >
-          <Icon aria-hidden="true" icon={boldIcon} />
+          <Bold aria-hidden="true" />
         </RichTextEditor.ToggleButton>
         <RichTextEditor.ToggleButton
           command="italic"
           aria-label={t("toolbar.italic")}
           tooltip={t("toolbar.italic")}
         >
-          <Icon aria-hidden="true" icon={italicIcon} />
+          <Italic aria-hidden="true" />
+        </RichTextEditor.ToggleButton>
+        <RichTextEditor.ToggleButton
+          command="code"
+          aria-label={t("toolbar.code")}
+          tooltip={t("toolbar.code")}
+        >
+          <Code aria-hidden="true" />
         </RichTextEditor.ToggleButton>
       </RichTextEditor.ToolbarGroup>
+
+      <RichTextEditor.ToolbarSeparator orientation="vertical" className={toolbarDividerClassName} />
+
       <RichTextEditor.ToolbarGroup aria-label={t("toolbar.moreFormat")} className="shrink-0">
         <LinkPopover />
         <ColorFormattingPopover
@@ -69,6 +78,14 @@ export function TextMenu() {
           onTextColorChange={commands.setTextColor}
           onHighlightColorChange={commands.setBackgroundColor}
         />
+        <FormatBrush />
+        <RichTextEditor.ActionButton
+          action="clearFormatting"
+          aria-label={t("formatting.clear")}
+          tooltip={t("formatting.clear")}
+        >
+          <Eraser aria-hidden="true" />
+        </RichTextEditor.ActionButton>
         <MoreFormattingMenu states={states} commands={commands} />
       </RichTextEditor.ToolbarGroup>
     </BubbleMenu>

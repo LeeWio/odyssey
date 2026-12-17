@@ -1,6 +1,6 @@
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { toast } from "@heroui/react";
-import { BucketPaint } from "@/components/icons/gravity";
+import { Paintbrush } from "@/components/icons/gravity";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { copyStyle, paint, type Brush } from "../commands/format";
@@ -30,7 +30,7 @@ export function FormatBrush() {
         editor.commands.focus();
       }}
     >
-      <BucketPaint aria-hidden />
+      <Paintbrush aria-hidden />
     </RichTextEditor.CommandButton>
   );
 }
