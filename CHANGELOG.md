@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.301.0](https://github.com/LeeWio/odyssey/compare/v1.300.2...v1.301.0) (2026-12-17)
+
+
+### Features
+
+* **home:** add an interactive music pass to the lanyard gallery ([#357](https://github.com/LeeWio/odyssey/issues/357)) ([903abea](https://github.com/LeeWio/odyssey/commit/903abea71b6d7d387e9f1f0b4693b79d1fc1c0d6))
+
 ## [1.300.2](https://github.com/LeeWio/odyssey/compare/v1.300.1...v1.300.2) (2026-12-16)
 
 
