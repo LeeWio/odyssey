@@ -158,9 +158,8 @@ test.describe("Chinese home", () => {
     );
     await expect(map.getByRole("link")).toHaveCount(1);
     const lately = page.getByRole("region", { name: "此时此刻" });
-    await expect(lately.getByText("一些近况，一些日常", { exact: true })).toBeVisible();
-    await expect(lately.getByText("循环播放", { exact: true })).toBeVisible();
-    await expect(lately.getByText("还没想好这里该怎么设计。", { exact: true })).toBeVisible();
+    const badges = lately.getByRole("list", { name: "此时此刻" });
+    await expect(badges.getByRole("button", { name: /翻到背面/ })).toHaveCount(5);
     await showcase.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("moments-zh.png") });
   });

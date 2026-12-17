@@ -299,10 +299,18 @@
     },
     "lately": {
       "sectionTitle": "此时此刻",
-      "sectionDescription": "一些近况，一些日常",
-      "trackBadge": "循环播放",
-      "placeholderTitle": "这里先留个空位",
-      "placeholderDescription": "还没想好这里该怎么设计。",
+      "sectionDescription": "拖一拖挂绳上的卡片，点一下翻到背面。",
+      "music": {
+        "daily": "每天都在听",
+        "repeat": "最近循环"
+      },
+      "badge": {
+        "flip": "翻到背面",
+        "flipBack": "翻回正面",
+        "about": "简介",
+        "access": "全场通行",
+        "hint": "拖动卡片让它摆动，或用左右方向键轻推。按回车键或空格键翻面。"
+      },
       "activityCommitCount": "{count} 次提交",
       "activityCommittedAcross": "在 {count} 个项目中提交了代码",
       "activityCommentCount": "{count} 条评论",

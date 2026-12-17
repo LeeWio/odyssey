@@ -83,11 +83,9 @@ for (const viewport of [
     await page.screenshot({ path: testInfo.outputPath("writing.png") });
 
     const lately = page.getByRole("region", { name: "What I've been up to" });
-    await expect(lately.getByText("A few updates and everyday notes.")).toBeVisible();
-    await expect(lately.getByText("On repeat", { exact: true })).toBeVisible();
-    await expect(lately.getByRole("heading", { name: "A space for later" })).toBeVisible();
-    await expect(lately.locator("[data-slot=empty-state]")).toHaveCSS("text-align", "center");
-    await expect(lately.locator("[data-slot=empty-state]").getByRole("button")).toHaveCount(0);
+    const badges = lately.getByRole("list", { name: "What I've been up to" });
+    await expect(badges.getByRole("button", { name: /Flip badge/ })).toHaveCount(5);
+    await expect(badges.getByRole("link")).toHaveCount(0);
     const activity = lately.getByRole("region", { name: "What's Being Built" });
     await expect(activity.getByText("Ideas are meant to be built.")).toBeVisible();
     for (const chip of ["Building", "Creating", "Exploring"]) {
