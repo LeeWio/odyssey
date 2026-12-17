@@ -26,6 +26,18 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.302.0](https://github.com/LeeWio/odyssey/compare/v1.301.0...v1.302.0) (2026-12-17)
+
+
+### Features
+
+* **rich-text:** add long-form writing and organization tools ([#361](https://github.com/LeeWio/odyssey/issues/361)) ([1dd2080](https://github.com/LeeWio/odyssey/commit/1dd208020a180bfe3272f39230282282b20561d5))
+
+
+### Bug Fixes
+
+* **home:** restore glass surface on lanyard cards ([#359](https://github.com/LeeWio/odyssey/issues/359)) ([39ddc19](https://github.com/LeeWio/odyssey/commit/39ddc192962caa787c22a692f034cab0c6ad9896))
+
 ## [1.301.0](https://github.com/LeeWio/odyssey/compare/v1.300.2...v1.301.0) (2026-12-17)
 
 
