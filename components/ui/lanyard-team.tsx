@@ -244,7 +244,10 @@ export function LanyardTeam({
       {...rest}
       aria-labelledby={title ? rest["aria-labelledby"] : undefined}
       data-slot="lanyard-team"
-      className={cn("relative mx-auto w-full max-w-7xl overflow-hidden", className)}
+      className={cn(
+        "relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-visible",
+        className
+      )}
     >
       {(eyebrow || title || description) && (
         <header className="relative z-10 mx-auto flex max-w-2xl flex-col items-center gap-3 px-6 pt-14 text-center">
@@ -415,7 +418,7 @@ export function LanyardTeam({
                         inert={isFlipped}
                         className="absolute inset-0 backface-hidden"
                       >
-                        <Card className="h-full">
+                        <Card className="h-full" variant="secondary">
                           <Slot />
                           {"front" in m ? (
                             <m.front flip={flipButton(i, labels.flip + " · " + m.name)} />
@@ -484,7 +487,7 @@ export function LanyardTeam({
                         inert={!isFlipped}
                         className="absolute inset-0 rotate-y-180 backface-hidden"
                       >
-                        <Card className="h-full">
+                        <Card className="h-full" variant="secondary">
                           <Slot />
                           {"back" in m ? (
                             <m.back flip={flipButton(i, labels.flipBack + " · " + m.name)} />
