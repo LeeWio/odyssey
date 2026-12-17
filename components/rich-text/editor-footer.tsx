@@ -88,7 +88,9 @@ export function EditorFooter({ children }: { children?: ReactNode }) {
     <>
       <RichTextEditor.Footer className="shrink-0">
         <RichTextEditor.CharacterCount>
-          {({ characters, words }) => t("shortcut.stats", { characters, words })}
+          {({ characters, words }) =>
+            t(compact ? "writing.shortCount" : "shortcut.stats", { characters, words })
+          }
         </RichTextEditor.CharacterCount>
         <div className="flex shrink-0 items-center gap-1">
           {children}

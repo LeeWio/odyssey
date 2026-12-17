@@ -12,10 +12,10 @@ import { EmptyLineMenu } from "../toolbar/empty-line-menu";
 import { ContentItemMenu } from "./content-item-menu";
 import { TextMenu } from "./text-menu/text-menu";
 
-export function EditorMenus() {
+export function EditorMenus({ focused = false }: { focused?: boolean }) {
   return (
     <>
-      <EmptyLineMenu />
+      {!focused && <EmptyLineMenu />}
       <TextMenu />
       <CalloutMenu />
       <DetailsMenu />
@@ -27,7 +27,7 @@ export function EditorMenus() {
       <MathMenu />
       <CodeBlockMenu />
       <ColumnsMenu />
-      <ContentItemMenu />
+      {!focused && <ContentItemMenu />}
     </>
   );
 }

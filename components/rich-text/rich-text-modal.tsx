@@ -18,6 +18,7 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { getArticlePublicationProblems } from "./utils/publication-validation";
 import { EditorMessages } from "./editor-messages";
 import { RichText } from "@/components/rich-text/rich-text";
+import { useWritingPosition } from "./extensions/writing/hooks/use-writing-position";
 import { useEditorViewport } from "./use-editor-viewport";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
 import { closeRichText, selectRichTextState } from "@/lib/features";
@@ -189,6 +190,7 @@ function ArticleEditorSession({
   const supportsDraft = isExistingPost || activeId === "new";
   const isPending = isCreating || isUpdating || isFinalizing;
   const hasContentSchemaError = contentSchemaError?.activeId === activeId;
+  useWritingPosition(readyEditor, activeId, draftReady && !hasContentSchemaError && !isReadOnly);
 
   // Fetch existing post data if activeId is a numeric string (existing ID)
   const {
