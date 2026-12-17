@@ -1,6 +1,8 @@
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { memo } from "react";
 
+import { WritingTools } from "./extensions/writing/components/writing-tools";
+import { useWritingModes } from "./extensions/writing/hooks/use-writing-modes";
 import { EditorFooter } from "./editor-footer";
 import { MediaInsertDialog } from "./extensions/media/components/media-insert-dialog";
 import { RichTextTableOfContents } from "./extensions/table-of-contents/components/floating-outline";
@@ -16,18 +18,25 @@ export const EditorShell = memo(function EditorShell({
 }: {
   showTableOfContents: boolean;
 }) {
-  const { isReadOnly } = useRichTextEditor();
+  const { isReadOnly, editor } = useRichTextEditor();
+  const modes = useWritingModes(isReadOnly ? null : editor);
 
   return (
     <RichTextEditor.Shell className="flex-1">
       {!isReadOnly && (
         <>
-          <FixedToolbar />
-          <EditorMenus />
+          <FixedToolbar dim={modes.dim} />
+          <EditorMenus focused={modes.focus} />
           <MediaInsertDialog />
         </>
       )}
-      <RichTextEditor.Content className="touch-pan-y overscroll-contain" />
+      <RichTextEditor.Content
+        className={
+          modes.center && !isReadOnly
+            ? "touch-pan-y overscroll-contain [&_.tiptap]:py-(--writing-center)"
+            : "touch-pan-y overscroll-contain"
+        }
+      />
       {isReadOnly ? (
         showTableOfContents && (
           <RichTextTableOfContents
@@ -43,7 +52,10 @@ export const EditorShell = memo(function EditorShell({
           <SuggestionToolbar />
           <TableFeedback />
           <TableResizeFeedback />
-          <EditorFooter>{showTableOfContents && <EditorOutlineMenu />}</EditorFooter>
+          <EditorFooter>
+            <WritingTools modes={modes} />
+            {showTableOfContents && <EditorOutlineMenu />}
+          </EditorFooter>
         </>
       )}
     </RichTextEditor.Shell>

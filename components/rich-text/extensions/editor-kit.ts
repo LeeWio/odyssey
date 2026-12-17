@@ -6,6 +6,7 @@ import { Emoji } from "./emoji/emoji";
 import { FileHandler } from "./file-handler";
 import { createHostExtensions } from "./host-schema";
 import { Columns } from "./multi-column/columns";
+import { WritingFolds } from "./writing/fold";
 import { TableKit } from "./table/table";
 
 export interface ExtensionKitOptions {
@@ -35,6 +36,7 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
       ...(emojiSuggestion ? [Emoji] : []),
     ]),
     DetailsSelectionGuard.configure({}),
+    WritingFolds.configure({}),
     ...(fileHandler ? [FileHandler.configure({})] : []),
     ...(findAndReplace ? [FindAndReplace.configure({ searchDebounceMs: 0 })] : []),
     ...(markdown ? [Markdown.configure({ markedOptions: { gfm: true } })] : []),

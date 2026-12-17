@@ -1,4 +1,15 @@
+import { toast } from "@heroui/react";
+import { selectCurrentUser } from "@/lib/features/auth";
+import { useAppSelector } from "@/lib/hooks";
 import {
+  insertWritingContent,
+  makeTemplate,
+  readSnippets,
+  templateNames,
+} from "../extensions/writing/utils/library";
+import {
+  BookOpen,
+  Bookmark,
   FaceSmile,
   Comment,
   Bulb,
@@ -34,7 +45,7 @@ import { selectedCallout, setCallout } from "../extensions/callout/commands/call
 import { CALLOUT_KINDS } from "../extensions/callout/utils/callout-attributes";
 import { OPEN_YOUTUBE_DIALOG_EVENT } from "../extensions/media/components/media-insert-dialog";
 
-export const slashGroups = ["text", "blocks", "media", "layout"] as const;
+export const slashGroups = ["text", "blocks", "media", "layout", "library"] as const;
 
 export interface SlashCommandItem extends RichTextEditorSuggestionItem {
   group: (typeof slashGroups)[number];
@@ -270,6 +281,7 @@ export function insertAtCursor(
 
 export function useInsertItems() {
   const locale = useLocale();
+  const user = useAppSelector(selectCurrentUser);
   const t = useTranslations("EditorDraft");
   return useMemo(() => {
     const blocks = commands.map((item) => ({ ...item, title: t(`slash.commands.${item.id}`) }));
@@ -300,7 +312,31 @@ export function useInsertItems() {
     ];
     const ordered = slashGroups.flatMap((group) => all.filter((item) => item.group === group));
     return ({ editor, query }: RichTextEditorSuggestionItemsProps) => {
-      const available = ordered.filter(
+      const source = editor.state.selection.$from;
+      const library: SlashCommandItem[] = [];
+      if (source.depth === 1 && ["paragraph", "heading"].includes(source.parent.type.name)) {
+        const templates = templateNames.map((id) => ({
+          name: t("writing." + id),
+          content: makeTemplate(t("writing." + id + "Sections")),
+        }));
+        const saved = readSnippets(user);
+        [...templates, ...saved].forEach((item, index) => {
+          const template = index < templates.length;
+          library.push({
+            group: "library",
+            id: "writing-" + index,
+            title: item.name,
+            icon: template ? <BookOpen /> : <Bookmark />,
+            keywords: template ? ["template", "模板", templateNames[index]] : ["snippet", "片段"],
+            command: ({ editor, range }) => {
+              if (!insertWritingContent(editor, range, item.content))
+                toast.warning(t("writing.insertError"));
+              else editor.commands.focus();
+            },
+          });
+        });
+      }
+      const available = [...ordered, ...library].filter(
         (item) =>
           (!item.searchOnly || !!query.trim()) && (!item.available || item.available(editor))
       );
@@ -308,5 +344,5 @@ export function useInsertItems() {
         ? filterRichTextEditorSuggestionItems(available, query.trim())
         : available;
     };
-  }, [locale, t]);
+  }, [locale, t, user]);
 }

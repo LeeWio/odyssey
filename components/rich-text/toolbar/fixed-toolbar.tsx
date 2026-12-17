@@ -11,6 +11,7 @@ import {
   Italic,
   Ellipsis,
 } from "@/components/icons/gravity";
+import { FormatBrush } from "../extensions/writing/components/format-brush";
 import { LinkPopover } from "../extensions/link/menu/link-popover";
 import { BlockTypeSelector } from "./block-type-selector";
 import { FindReplacePopover } from "../extensions/find-and-replace/components/find-replace-popover";
@@ -18,7 +19,7 @@ import { ContentInteroperabilityDialog } from "./content-interoperability-dialog
 import { InsertToolsPopover } from "./insert-tools-popover";
 import { ToolbarFormattingMenu } from "./toolbar-formatting-menu";
 
-export function FixedToolbar() {
+export function FixedToolbar({ dim = false }: { dim?: boolean }) {
   const t = useTranslations("EditorDraft.toolbar");
   const { editor, isReadOnly } = useRichTextEditor();
   const [expanded, setExpanded] = useState(false);
@@ -26,7 +27,13 @@ export function FixedToolbar() {
   if (!editor || isReadOnly) return null;
 
   return (
-    <div className="@container shrink-0">
+    <div
+      className={
+        dim
+          ? "@container shrink-0 opacity-20 transition-opacity focus-within:opacity-100 hover:opacity-100 motion-reduce:transition-none"
+          : "@container shrink-0 transition-opacity motion-reduce:transition-none"
+      }
+    >
       <RichTextEditor.Toolbar
         aria-label={t("label")}
         className="@max-[36rem]:grid @max-[36rem]:grid-cols-[1fr_auto]"
@@ -51,6 +58,7 @@ export function FixedToolbar() {
             <Italic aria-hidden="true" />
           </RichTextEditor.ToggleButton>
           <LinkPopover />
+          <FormatBrush />
           <ToolbarFormattingMenu />
         </RichTextEditor.ToolbarGroup>
         <RichTextEditor.ToolbarGroup

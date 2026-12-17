@@ -1,3 +1,4 @@
+import { copySlice } from "../../../utils/copy-slice";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import type { Node } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
@@ -26,31 +27,7 @@ export const useContentItemActions = (currentNode: Node | null, currentNodePos: 
     if (!node) return false;
 
     const slice = editor.state.doc.slice(currentNodePos, currentNodePos + node.nodeSize);
-    const { dom, text } = editor.view.serializeForClipboard(slice);
-
-    try {
-      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            "text/html": new Blob([dom.innerHTML], { type: "text/html" }),
-            "text/plain": new Blob([text], { type: "text/plain" }),
-          }),
-        ]);
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        return false;
-      }
-
-      return true;
-    } catch {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        return false;
-      }
-    }
+    return copySlice(editor, slice);
   }, [editor, currentNodePos]);
 
   const canDuplicate = canDuplicateNode(currentNode);
