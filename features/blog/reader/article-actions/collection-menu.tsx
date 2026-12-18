@@ -1,7 +1,8 @@
 "use client";
 
 import ellipsisIcon from "@iconify-icons/gravity-ui/ellipsis";
-import { Button, Popover, Typography } from "@heroui/react";
+import wrapTextIcon from "@iconify-icons/lucide/wrap-text";
+import { Button, Popover, Typography, ToggleButton } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,16 +13,23 @@ import { selectCurrentUser, selectIsAuthenticated } from "@/lib/features/auth";
 import { useAddPostToCollectionMutation, useGetPostCollectionsQuery } from "@/lib/features/library";
 import { useAppSelector } from "@/lib/hooks";
 
+import { LibraryAction } from "./article-navigation";
 import type { Target } from "./target";
 import { useReport, type Report } from "./use-engagement";
 
 export function CollectionMenu({
   article,
   isRefreshing = false,
+  compact,
+  wrapCode,
+  onWrapCodeChange,
   report,
 }: {
   article: Target;
   isRefreshing?: boolean;
+  compact?: boolean;
+  wrapCode: boolean;
+  onWrapCodeChange?: (enabled: boolean) => void;
   report: Report;
 }) {
   const t = useTranslations("Article");
@@ -54,12 +62,26 @@ export function CollectionMenu({
         <Popover.Content placement="top">
           <Popover.Dialog>
             <Popover.Heading>{t("moreActionsTitle")}</Popover.Heading>
-            <div className="mt-3">
-              <ReadingListButton
-                isRefreshing={isRefreshing}
-                isSaved={Boolean(article.isInReadingList)}
-                postId={article.id}
-              />
+            <div className="mt-3 flex flex-col gap-2">
+              {onWrapCodeChange && (
+                <ToggleButton
+                  isSelected={wrapCode}
+                  onChange={onWrapCodeChange}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <Icon aria-hidden="true" className="size-4" icon={wrapTextIcon} />
+                  {t("wrapCode")}
+                </ToggleButton>
+              )}
+              <div className="flex items-center gap-2">
+                {compact && <LibraryAction />}
+                <ReadingListButton
+                  isRefreshing={isRefreshing}
+                  isSaved={Boolean(article.isInReadingList)}
+                  postId={article.id}
+                />
+              </div>
             </div>
             {isAuthenticated ? (
               <div className="mt-3 flex flex-col gap-1">

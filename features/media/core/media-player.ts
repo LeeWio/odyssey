@@ -171,6 +171,7 @@ export class MediaPlayer {
     if (!this.audio || !media.tracks.length) return () => {};
     const article = { media };
     this.article = article;
+    this.updateState({ articleMedia: media });
     // An already playing queue keeps priority until the reader explicitly switches.
     if (!this.state.playing && !this.state.buffering && !this.interruptedBy?.isConnected) {
       this.rememberQueue();
@@ -193,11 +194,15 @@ export class MediaPlayer {
       if (this.article !== article) return;
       const previous = this.article.previous;
       this.article = null;
-      if (!previous || this.state.currentMedia !== media) return;
+      if (!previous || this.state.currentMedia !== media) {
+        this.updateState({ articleMedia: undefined });
+        return;
+      }
       this.failed.clear();
       this.stop();
       this.updateState({
         ...previous,
+        articleMedia: undefined,
         currentMedia: previous.currentMedia,
         volume: this.state.volume,
         autoplay: this.state.autoplay,

@@ -1,10 +1,20 @@
 "use client";
 
-import { Button, Input, Label, TextField, Tooltip, toast } from "@heroui/react";
+import {
+  Button,
+  Checkbox,
+  Input,
+  Label,
+  ProgressBar,
+  TextField,
+  Tooltip,
+  toast,
+} from "@heroui/react";
 import { Icon } from "@iconify/react";
 import add from "@iconify-icons/lucide/plus";
 import check from "@iconify-icons/lucide/check";
 import pencil from "@iconify-icons/lucide/pencil";
+import info from "@iconify-icons/lucide/info";
 import trash from "@iconify-icons/lucide/trash-2";
 import up from "@iconify-icons/lucide/arrow-up";
 import down from "@iconify-icons/lucide/arrow-down";
@@ -12,7 +22,7 @@ import play from "@iconify-icons/lucide/play";
 import pause from "@iconify-icons/lucide/pause";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ACCEPTED_AUDIO_TYPES } from "@/components/rich-text/extensions/media/storage/media-upload";
 import { useUploadFileMutation } from "@/lib/features/file";
 import {
@@ -21,7 +31,8 @@ import {
   type MusicEntry,
 } from "@/lib/features/file/music-api";
 import type { ArticleMusicTrack as Track } from "@/lib/features/post";
-import { useMusicUpload } from "../hooks/use-music-upload";
+import { MusicBatch } from "./music-batch";
+import { useMusicUpload, type ImportJob } from "../hooks/use-music-upload";
 import { TrackCover } from "./track-cover";
 
 type Props = {
@@ -79,12 +90,13 @@ function EditTrack({ entry, close }: { entry: MusicEntry; close: (track?: Track)
       let coverId = entry.coverId;
       if (image === null) coverId = null;
       if (image) {
-        const file = await upload(image).unwrap();
+        const file = await upload({ musicFile: image }).unwrap();
         if (!file.id) throw new Error();
         coverId = file.id;
       }
       const result = await save({
         ...fields,
+        expectedVersion: entry.version,
         title: fields.title.trim(),
         fileId: track.fileId,
         coverId,
@@ -179,15 +191,22 @@ export function MusicPicker({
   const [query, setQuery] = useState("");
   const [keyword] = useDebouncedValue(query.trim(), 250);
   const [page, setPage] = useState(0);
-  const [editing, setEditing] = useState<number>();
+  // Keep the version that the editor opened, even if the library refetches.
+  const [editing, setEditing] = useState<MusicEntry>();
   const library = useMusicLibraryQuery({ keyword, page }, { skip: !open });
-  const { uploadTracks, progress, errors, rateLimited } = useMusicUpload();
+  const [batch, setBatch] = useState<MusicEntry[] | null>(null);
+  const [batchBusy, setBatchBusy] = useState(false);
+  const { uploadTracks, progress, errors, rateLimited, warnings, cancel, dismiss } =
+    useMusicUpload();
   const input = useRef<HTMLInputElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [preview, setPreview] = useState<number>();
   const drag = useRef<number | null>(null);
-  const busy = disabled || Boolean(progress);
+  const busy = disabled || Boolean(progress) || batchBusy;
   const full = tracks.length >= 50;
+
+  const pages = library.currentData?.totalPages;
+  if (pages !== undefined && page > Math.max(0, pages - 1)) setPage(Math.max(0, pages - 1));
 
   function move(from: number, to: number) {
     if (busy || from === to || from < 0 || to < 0 || to >= tracks.length) return;
@@ -195,17 +214,24 @@ export function MusicPicker({
     next.splice(to, 0, ...next.splice(from, 1));
     onChange(next);
   }
-  async function addFiles(files: File[]) {
+  async function addFiles(files: ImportJob[]) {
     if (!files.length || busy) return;
-    if (!manage && files.length + tracks.length > 50) {
+    if (!manage && files.filter((job) => !job.entry).length + tracks.length > 50) {
       toast.warning(t("limit"));
       return;
     }
     onPending(true);
     let next = tracks;
     try {
-      await uploadTracks(files, (track) => {
+      await uploadTracks(files, (track, repair) => {
         if (manage) return;
+        if (repair) {
+          if (next.some((x) => x.fileId === track.fileId)) {
+            next = next.map((x) => (x.fileId === track.fileId ? track : x));
+            onChange(next);
+          }
+          return;
+        }
         if (next.some((item) => item.fileId === track.fileId)) {
           toast.warning(t("duplicate"));
           return;
@@ -221,6 +247,15 @@ export function MusicPicker({
       onPending(false);
     }
   }
+  const resume = useEffectEvent(() => {
+    if (!busy) void addFiles(errors);
+  });
+  useEffect(() => {
+    if (!rateLimited || busy) return;
+    const timer = window.setTimeout(resume, 60_000);
+    return () => window.clearTimeout(timer);
+  }, [rateLimited, busy]);
+
   function listen(track: Track) {
     const el = audio.current;
     if (!el) return;
@@ -285,7 +320,7 @@ export function MusicPicker({
           onChange={(e) => {
             const files = Array.from(e.currentTarget.files ?? []);
             e.currentTarget.value = "";
-            void addFiles(files);
+            void addFiles(files.map((file) => ({ file, step: "audioStep" })));
           }}
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -303,34 +338,95 @@ export function MusicPicker({
           <Button
             size="sm"
             variant={manage ? "primary" : "tertiary"}
-            isDisabled={busy || (!manage && full)}
+            isDisabled={busy || !!batch || !!errors.length || (!manage && full)}
             onPress={() => input.current?.click()}
           >
-            {progress || t("upload")}
+            {t("upload")}
           </Button>
-          <span className="text-muted text-xs">50 MiB / {t("track")}</span>
-        </div>
-        {!!errors.length && (
-          <div className="flex flex-col items-start gap-1">
-            <p role="alert" className="text-danger text-sm break-words">
-              {t(rateLimited ? "uploadLimited" : "uploadError", {
-                files: errors.map((file) => file.name).join(", "),
-              })}
-            </p>
+          {manage && !batch && (
             <Button
               variant="secondary"
               size="sm"
-              isDisabled={busy || (!manage && full)}
-              onPress={() => void addFiles(errors)}
+              isDisabled={busy || !!errors.length}
+              onPress={() => {
+                setEditing(undefined);
+                setBatch([]);
+              }}
             >
-              {t("retry")}
+              {t("batch")}
+            </Button>
+          )}
+          <span className="text-muted text-xs">50 MiB / {t("track")}</span>
+        </div>
+        {progress && (
+          <div className="flex items-center gap-2">
+            <ProgressBar
+              aria-label={progress.label}
+              className="min-w-0 flex-1"
+              isIndeterminate={progress.total === 1}
+              value={progress.completed}
+              maxValue={progress.total}
+            >
+              <Label className="truncate">{progress.label}</Label>
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
+            <Button size="sm" variant="ghost" onPress={cancel}>
+              {t("cancelUpload")}
             </Button>
           </div>
+        )}
+        {!!warnings.length && (
+          <p className="text-warning text-sm break-words" role="status">
+            {t("metadataWarning", { files: warnings.join(", ") })}
+          </p>
+        )}
+        {!!errors.length && (
+          <div className="flex flex-col items-start gap-2">
+            <div role="alert" className="text-danger max-w-full text-sm break-words">
+              <p>{t(rateLimited ? "uploadLimited" : "uploadError")}</p>
+              {errors.map(({ file, step }, i) => (
+                <p key={i}>
+                  {file.name} · {t(step === "coverStep" ? "coverFailed" : step)}
+                </p>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                isDisabled={busy}
+                onPress={() => void addFiles(errors)}
+              >
+                {t("retry")}
+              </Button>
+              <Button variant="ghost" size="sm" isDisabled={busy} onPress={dismiss}>
+                {t("dismiss")}
+              </Button>
+            </div>
+          </div>
+        )}
+        {batch && (
+          <MusicBatch
+            entries={batch}
+            page={library.currentData?.list ?? []}
+            tracks={tracks}
+            disabled={busy || library.isFetching}
+            select={setBatch}
+            onChange={onChange}
+            onInspect={(entry) => onDelete?.(entry)}
+            onPending={(value) => {
+              setBatchBusy(value);
+              onPending(value);
+            }}
+          />
         )}
         {open && (
           <>
             <TextField
               aria-label={t("search")}
+              isDisabled={batchBusy}
               value={query}
               onChange={(v) => {
                 setQuery(v);
@@ -344,7 +440,7 @@ export function MusicPicker({
                 <Button variant="secondary" onPress={() => void library.refetch()}>
                   {t("retry")}
                 </Button>
-              ) : library.isFetching ? (
+              ) : library.isFetching && !library.currentData ? (
                 <span role="status">{t("loading")}</span>
               ) : !library.currentData?.list.length ? (
                 <p className="text-muted text-sm">{t("noResults")}</p>
@@ -355,43 +451,69 @@ export function MusicPicker({
                   return (
                     <div key={track.fileId}>
                       <div className="flex min-w-0 items-center gap-1">
+                        {batch && (
+                          <Checkbox
+                            aria-label={t("selectTrack", { title: track.title })}
+                            isDisabled={busy}
+                            isSelected={batch.some((x) => x.track.fileId === track.fileId)}
+                            onChange={(checked) => {
+                              if (checked && batch.length >= 50) {
+                                toast.warning(t("limit"));
+                                return;
+                              }
+                              setBatch(
+                                checked
+                                  ? [...batch, entry]
+                                  : batch.filter((x) => x.track.fileId !== track.fileId)
+                              );
+                            }}
+                          >
+                            <Checkbox.Content>
+                              <Checkbox.Control>
+                                <Checkbox.Indicator />
+                              </Checkbox.Control>
+                            </Checkbox.Content>
+                          </Checkbox>
+                        )}
                         {summary(track)}
-                        {manage && (
+                        {manage && !batch && (
                           <>
                             <Action
                               icon={pencil}
                               label={t("edit") + " " + track.title}
                               disabled={busy}
-                              onPress={() => setEditing(track.fileId)}
+                              onPress={() => setEditing(entry)}
                             />
                             <Action
-                              icon={trash}
+                              icon={info}
                               label={t("usage") + " " + track.title}
                               disabled={busy}
                               onPress={() => onDelete?.(entry)}
                             />
                           </>
                         )}
-                        <Action
-                          icon={selected ? check : add}
-                          label={
-                            t(selected ? "remove" : manage ? "recommend" : "add") +
-                            " " +
-                            track.title
-                          }
-                          disabled={busy || (!selected && full)}
-                          onPress={() =>
-                            onChange(
-                              selected
-                                ? tracks.filter((x) => x.fileId !== track.fileId)
-                                : [...tracks, track]
-                            )
-                          }
-                        />
+                        {!batch && (
+                          <Action
+                            icon={selected ? check : add}
+                            label={
+                              t(selected ? "remove" : manage ? "recommend" : "add") +
+                              " " +
+                              track.title
+                            }
+                            disabled={busy || (!selected && full)}
+                            onPress={() =>
+                              onChange(
+                                selected
+                                  ? tracks.filter((x) => x.fileId !== track.fileId)
+                                  : [...tracks, track]
+                              )
+                            }
+                          />
+                        )}
                       </div>
-                      {editing === track.fileId && (
+                      {editing?.track.fileId === track.fileId && (
                         <EditTrack
-                          entry={entry}
+                          entry={editing}
                           close={(updated) => {
                             setEditing(undefined);
                             if (updated && selected)

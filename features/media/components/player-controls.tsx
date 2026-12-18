@@ -91,6 +91,7 @@ export function PlayerControls({
   const t = useTranslations("MusicPlayer");
   const player = useMediaPlayer();
   const current = player.queue[player.currentIndex];
+  const article = player.articleMedia;
   const { saved, toggleSaved } = useSavedTracks();
   const liked = saved.some((track) => track.src === current?.src);
   const present = useIsPresent();
@@ -182,6 +183,19 @@ export function PlayerControls({
             transition={{ duration: reduced ? 0 : 0.15 }}
             className="absolute inset-x-0 top-14 bottom-[202px] flex flex-col overflow-y-auto px-5"
           >
+            {view === "queue" && article && article !== player.currentMedia && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  player.play(article);
+                  onQueueChange(false);
+                  queueButton.current?.focus();
+                }}
+              >
+                {t("switchArticle")}
+              </Button>
+            )}
             {view === "settings" ? (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">

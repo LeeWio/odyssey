@@ -1,11 +1,14 @@
 "use client";
 
-import wrapTextIcon from "@iconify-icons/lucide/wrap-text";
-import { ActionBar as Bar } from "@heroui-pro/react";
-import { Separator, ToggleButton, Tooltip } from "@heroui/react";
+import headphonesIcon from "@iconify-icons/lucide/headphones";
 import { Icon } from "@iconify/react";
+import { selectIsMiniPlayerOpen, setMiniPlayerOpen } from "@/lib/features/ui";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { ActionBar as Bar } from "@heroui-pro/react";
+import { Button, Separator, Tooltip } from "@heroui/react";
+
 import { useTranslations } from "next-intl";
-import { useMounted } from "@mantine/hooks";
+import { useMediaQuery, useMounted } from "@mantine/hooks";
 import { useRef, useState, type RefObject } from "react";
 
 import { cn } from "@/lib/utils";
@@ -44,6 +47,12 @@ function ReadingActions({
   onWrapCodeChange,
 }: ArticleActionBarProps) {
   const t = useTranslations("Article");
+  const hasMusic = !!article.music?.tracks.length;
+  const narrow = useMediaQuery("(max-width: 374px)");
+  const compact = !!narrow && hasMusic;
+  const playerOpen = useAppSelector(selectIsMiniPlayerOpen);
+  const dispatch = useAppDispatch();
+  const music = useTranslations("MusicPlayer");
   const rootRef = useRef<HTMLDivElement>(null);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const { isEngaged, report } = useEngagement();
@@ -66,37 +75,44 @@ function ReadingActions({
     >
       <Bar
         aria-label={t("controls")}
-        isOpen={isOpen}
-        className={cn("max-w-[calc(100vw-1rem)]", onWrapCodeChange && "max-sm:gap-0.5")}
+        isOpen={isOpen && !playerOpen}
+        className={cn("max-w-[calc(100vw-1rem)]", hasMusic && "max-sm:gap-0.5")}
       >
         <Bar.Prefix>
           <BackAction />
         </Bar.Prefix>
         <Separator orientation="vertical" />
         <Bar.Content
-          className={cn("min-w-0 flex-wrap justify-center", onWrapCodeChange && "max-sm:gap-x-0")}
+          className={cn("min-w-0 flex-wrap justify-center", hasMusic && "max-sm:gap-x-0")}
         >
           <OutlineAction report={report} />
-          {onWrapCodeChange && (
+          {hasMusic && (
             <Tooltip delay={100}>
-              <ToggleButton
-                aria-label={t("wrapCode")}
+              <Button
                 isIconOnly
-                isSelected={wrapCode}
-                onChange={onWrapCodeChange}
+                aria-label={music("open")}
+                aria-haspopup="dialog"
                 size="sm"
                 variant="ghost"
+                onPress={() => dispatch(setMiniPlayerOpen(true))}
               >
-                <Icon aria-hidden="true" className="size-4" icon={wrapTextIcon} />
-              </ToggleButton>
-              <Tooltip.Content>{t("wrapCode")}</Tooltip.Content>
+                <Icon aria-hidden="true" className="size-4" icon={headphonesIcon} />
+              </Button>
+              <Tooltip.Content>{music("open")}</Tooltip.Content>
             </Tooltip>
           )}
           <LikeAction article={article} report={report} />
           <ShareAction article={article} report={report} />
-          <LibraryAction />
+          {!compact && <LibraryAction />}
           <CommentAction postId={article.id} report={report} />
-          <CollectionMenu article={article} isRefreshing={isRefreshing} report={report} />
+          <CollectionMenu
+            compact={compact}
+            wrapCode={wrapCode}
+            onWrapCodeChange={onWrapCodeChange}
+            article={article}
+            isRefreshing={isRefreshing}
+            report={report}
+          />
         </Bar.Content>
         <Separator orientation="vertical" />
         <Bar.Suffix>

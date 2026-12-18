@@ -1,9 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { serveAudio } from "./fixtures/audio";
 import { streamPath } from "./fixtures/music";
 
 test.use({ locale: "en-US", actionTimeout: 10000, contextOptions: { reducedMotion: "reduce" } });
 const globalAudio = '[data-slot="audio-player-audio"]:not([data-article-audio] audio)';
+async function openPlayer(page: Page) {
+  const bar = page.getByRole("toolbar", { name: "Article controls" });
+  await bar.getByRole("button", { name: "Open player", exact: true }).click();
+  const player = page.getByRole("dialog", { name: "Music player" });
+  await expect(player).toBeVisible();
+  await expect(bar).toBeHidden();
+  return player;
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route(streamPath, serveAudio);
   await page.route("**/audio-e2e/*.wav", serveAudio);
@@ -39,7 +48,9 @@ test("article music loops in order and yields to inline audio", async ({ page })
     el.currentTime = el.duration - 0.1;
   });
   await expect(audio).toHaveJSProperty("paused", false);
-  await page.getByRole("button", { name: "Pause · Article music" }).click();
+  await page.evaluate(() => scrollTo(0, 0));
+  const player = await openPlayer(page);
+  await player.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(audio).toHaveJSProperty("paused", true);
 });
 
@@ -63,7 +74,9 @@ test("autoplay denial waits for a gesture without skipping tracks", async ({ pag
   const audio = page.locator(globalAudio);
   await expect(audio).toHaveAttribute("src", /first.wav/);
   await expect(audio).toHaveJSProperty("paused", true);
-  await page.getByRole("button", { name: "Play · Article music" }).click();
+  const player = await openPlayer(page);
+  await expect(audio).toHaveJSProperty("paused", true);
+  await player.getByRole("button", { name: "Play", exact: true }).click();
   await expect(audio).toHaveJSProperty("paused", false);
   await expect(audio).toHaveAttribute("src", /first.wav/);
 });
@@ -74,7 +87,7 @@ test("skips a broken source once and keeps manual next enabled at the end", asyn
   const audio = page.locator(globalAudio);
   await expect(audio).toHaveAttribute("src", /second.wav/);
   await expect(audio).toHaveJSProperty("paused", false);
-  await page.getByRole("button", { name: "Open player", exact: true }).click();
+  await openPlayer(page);
   await page.getByRole("button", { name: /Expand player/ }).click();
   await expect(page.getByRole("button", { name: "Next track" })).toBeEnabled();
 });
@@ -86,10 +99,49 @@ test("a completely unavailable playlist stops and allows a manual retry", async 
     return route.fulfill({ status: 404 });
   });
   await page.goto("/single/article-music");
-  const retry = page.getByRole("button", { name: "Retry · Article music" });
+  const player = await openPlayer(page);
+  const retry = player.getByRole("button", { name: "Retry", exact: true });
   await expect(retry).toBeVisible();
   expect(failed).toBe(2);
   await page.route(streamPath, serveAudio);
   await retry.click();
   await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+});
+
+test("one music control follows the reading bar without stopping the queue", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/single/article-music");
+  const bar = page.getByRole("toolbar", { name: "Article controls" });
+  const action = bar.getByRole("button", { name: "Open player", exact: true });
+  await expect(action).toBeVisible();
+  await expect(page.getByRole("button", { name: /· Article music|^Open player$/ })).toHaveCount(1);
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(bar).toBeHidden();
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+  await page.evaluate(() => scrollTo(0, 0));
+  const player = await openPlayer(page);
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+  await page.keyboard.press("Escape");
+  await expect(player).toBeHidden();
+  await expect(action).toBeVisible();
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+});
+
+test("the player queue offers a way back to the article after choosing another list", async ({
+  page,
+}) => {
+  await page.goto("/single/article-music");
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+  const player = await openPlayer(page);
+  await player.getByRole("button", { name: /Expand player/ }).click();
+  await player.getByRole("button", { name: "Recently played" }).click();
+  await player.getByRole("option", { name: /Quiet Bloom/ }).click();
+  const queue = player.getByRole("button", { name: "Play queue" });
+  await queue.click();
+  await player.getByRole("button", { name: "Switch to article music" }).click();
+  await expect(page.locator(globalAudio)).toHaveJSProperty("paused", false);
+  await queue.click();
+  await expect(player.getByRole("option", { name: /Second track/ })).toBeVisible();
+  await expect(player.getByRole("button", { name: "Switch to article music" })).toHaveCount(0);
 });

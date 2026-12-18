@@ -34,10 +34,13 @@ export const fileApi = baseApi.injectEndpoints({
     /**
      * Upload a single file
      */
-    uploadFile: builder.mutation<FileResponse, File>({
-      query: (file) => {
+    uploadFile: builder.mutation<FileResponse, File | { musicFile: File }>({
+      query: (input) => {
         const formData = new FormData();
-        formData.append("file", file);
+        if ("musicFile" in input) {
+          formData.append("file", input.musicFile);
+          formData.append("musicImport", "true");
+        } else formData.append("file", input);
         return {
           url: "/api/v1/admin/files/upload",
           method: "POST",
@@ -56,15 +59,19 @@ export const fileApi = baseApi.injectEndpoints({
     /**
      * Delete a file by name
      */
-    deleteFile: builder.mutation<void, string>({
-      query: (fileName) => ({
-        url: `/api/v1/admin/files/${encodeURIComponent(fileName)}`,
-        method: "DELETE",
-      }),
+    deleteFile: builder.mutation<void, string | { name: string; silent: true }>({
+      query: (input) => {
+        const fileName = typeof input === "string" ? input : input.name;
+        return {
+          url: `/api/v1/admin/files/${encodeURIComponent(fileName)}`,
+          method: "DELETE",
+        };
+      },
       rawResponseSchema: apiResponseSchema(z.unknown()),
       transformResponse: (response: ApiResponse<void>) => response.data,
       transformErrorResponse: transformApiError,
-      async onQueryStarted(_arg, { queryFulfilled }) {
+      async onQueryStarted(arg, { queryFulfilled }) {
+        if (typeof arg !== "string" && arg.silent) return;
         await notifyMutation(queryFulfilled, {
           error: "Failed to delete file.",
           success: "Asset removal processed.",
@@ -79,6 +86,7 @@ export const fileApi = baseApi.injectEndpoints({
 export const {
   useSearchFilesQuery,
   useGetFileUsageQuery,
+  useLazyGetFileUsageQuery,
   useUploadFileMutation,
   useDeleteFileMutation,
 } = fileApi;

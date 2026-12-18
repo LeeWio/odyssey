@@ -11,13 +11,17 @@ import { ArticleMusicTrackSchema, type ArticleMusicTrack } from "../post/post-co
 const entry = z.object({
   track: ArticleMusicTrackSchema,
   fileName: z.string(),
+  version: z.number().optional(),
+  coverPending: z.boolean().optional(),
   lyrics: z.string().nullish(),
   coverId: z.number().nullish(),
 });
 export type MusicEntry = z.infer<typeof entry>;
-type Details = Omit<ArticleMusicTrack, "src" | "cover"> & {
+export type MusicDetails = Omit<ArticleMusicTrack, "src" | "cover"> & {
   coverId?: number | null;
   initializeOnly?: boolean;
+  expectedVersion?: number;
+  coverPending?: boolean;
   lyrics?: string | null;
 };
 const playlist = apiResponseSchema(z.array(ArticleMusicTrackSchema));
@@ -43,11 +47,11 @@ export const musicApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<PageResult<MusicEntry>>) => response.data,
       providesTags: [{ type: "File", id: "MUSIC" }],
     }),
-    saveMusic: builder.mutation<MusicEntry, Details>({
-      query: ({ fileId, initializeOnly, ...body }) => ({
+    saveMusic: builder.mutation<MusicEntry, MusicDetails>({
+      query: ({ fileId, initializeOnly, expectedVersion, ...body }) => ({
         url: `/api/v1/admin/music/${fileId}`,
         method: "PUT",
-        params: { initializeOnly },
+        params: { initializeOnly, expectedVersion },
         body,
       }),
       rawResponseSchema: apiResponseSchema(entry),
@@ -58,7 +62,11 @@ export const musicApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/api/v1/admin/music/home", method: "PUT", body }),
       rawResponseSchema: playlist,
       transformResponse: tracks,
-      invalidatesTags: [{ type: "File", id: "HOME_MUSIC" }],
+      // Reordering featured tracks also changes the versions used by library edits.
+      invalidatesTags: [
+        { type: "File", id: "HOME_MUSIC" },
+        { type: "File", id: "MUSIC" },
+      ],
     }),
   }),
 });
