@@ -385,6 +385,10 @@ test("volume, article preference, lyrics and playback position survive normal us
     .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
     .toBeGreaterThanOrEqual(8);
   await page.goto("/single/article-music");
-  await expect(page.getByRole("button", { name: "Play · Article music" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("toolbar", { name: "Article controls" })
+      .getByRole("button", { name: "Open player" })
+  ).toBeVisible();
   await expect(page.locator("audio").last()).toHaveJSProperty("paused", true);
 });

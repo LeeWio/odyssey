@@ -24,6 +24,7 @@ export interface MediaItem {
 
 export interface PlayerState {
   currentMedia?: MediaItem;
+  articleMedia?: MediaItem;
   queue: MediaTrack[];
   currentIndex: number;
   playing: boolean;

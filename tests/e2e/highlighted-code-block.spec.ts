@@ -270,14 +270,17 @@ test("aligns source and line numbers in edit and reading modes across themes", a
 });
 
 for (const width of [1440, 390, 320]) {
-  test(`wraps all article code from the action bar at ${width}px`, async ({ page }) => {
+  test(`wraps all article code from More at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
     await clipboard(page);
     await page.goto("/single/code-wrap");
 
     const bar = page.getByRole("toolbar", { name: "Article controls", exact: true });
-    const toggle = bar.getByRole("button", { name: "Wrap code", exact: true });
+    const more = bar.getByRole("button", { name: "More article actions" });
+    await expect(bar.getByRole("button", { name: "Wrap code" })).toHaveCount(0);
+    await more.click();
+    const toggle = page.getByRole("button", { name: "Wrap code", exact: true });
     const sources = page.locator("[data-article-body] pre[data-code-source]");
     const source = sources.first();
     const widget = page.locator("[data-reading-code]").first();
@@ -288,6 +291,7 @@ for (const width of [1440, 390, 320]) {
       );
 
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.press("Escape");
     const barBounds = (await bar.boundingBox())!;
     expect(barBounds.x).toBeGreaterThanOrEqual(0);
     expect(barBounds.x + barBounds.width).toBeLessThanOrEqual(width);
@@ -300,8 +304,10 @@ for (const width of [1440, 390, 320]) {
     await expect(expand).toHaveCount(0);
 
     await page.evaluate(() => scrollTo(0, 0));
+    await more.click();
     await toggle.press("Space");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await toggle.press("Escape");
     await expect.poll(isOverflowing).toEqual([false, false]);
     await expect(widget).not.toHaveAttribute("data-code-overflow");
     await expect(expand).toBeVisible();
@@ -322,6 +328,7 @@ for (const width of [1440, 390, 320]) {
       .toBe(codeWrapSource);
 
     await page.evaluate(() => scrollTo(0, 0));
+    await more.click();
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect.poll(isOverflowing).toEqual([true, true]);

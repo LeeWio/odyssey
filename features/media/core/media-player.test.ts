@@ -36,6 +36,7 @@ describe("article playback ownership", () => {
     expect(player.getState()).toMatchObject({
       queue: [],
       currentMedia: undefined,
+      articleMedia: undefined,
       buffering: false,
       currentIndex: -1,
     });
@@ -58,12 +59,13 @@ describe("article playback ownership", () => {
   it("does not interrupt user playback or replace a later selection on exit", () => {
     player.play(home);
     const leave = player.enterArticle(article, true);
-    expect(player.getState().currentMedia).toBe(home);
+    expect(player.getState()).toMatchObject({ currentMedia: home, articleMedia: article });
     player.play(article);
     const selected = playlist("favorites");
     player.play(selected);
     leave();
     expect(player.getState().currentMedia).toBe(selected);
+    expect(player.getState().articleMedia).toBeUndefined();
   });
   it("scopes explicitly started article music to the current page", () => {
     player.play(home);

@@ -144,6 +144,7 @@ function ArticleEditorSession({
   const editorRef = useRef<Editor | null>(null);
   const editorScrollTop = useRef(0);
   const initialEditorDocumentRef = useRef<ProseMirrorNode | null>(null);
+  const initialMusicRef = useRef<PostRequest["music"]>(undefined);
   const initialContextRef = useRef<Partial<PostRequest>["entryContext"]>(undefined);
   const initialPostDataRef = useRef(serializePostData(EMPTY_POST_DATA));
   const [isContentDirty, setIsContentDirty] = useState(false);
@@ -337,7 +338,11 @@ function ArticleEditorSession({
         setContentSchemaError({ activeId, message: t("unreadable") });
         return false;
       }
-      const restoredData = { entryContext: initialContextRef.current, ...data };
+      const restoredData = {
+        music: initialMusicRef.current,
+        entryContext: initialContextRef.current,
+        ...data,
+      };
       latestPostDataRef.current = restoredData;
       setPostData(restoredData);
       setIsContentDirty(!initialEditorDocumentRef.current?.eq(editor.state.doc));
@@ -413,6 +418,7 @@ function ArticleEditorSession({
         : null;
     if (!nextPostData) return;
 
+    initialMusicRef.current = nextPostData.music;
     initialContextRef.current = nextPostData.entryContext;
     initialPostDataRef.current = serializePostData(nextPostData);
     const timer = window.setTimeout(() => {

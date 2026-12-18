@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { inspectAudioFile } from "@/components/rich-text/extensions/media/utils/audio-metadata";
 import { validateMediaFile } from "@/components/rich-text/extensions/media/storage/media-upload";
 import { useUploadFileMutation } from "@/lib/features/file";
-import { useSaveMusicMutation } from "@/lib/features/file/music-api";
+import {
+  useSaveMusicMutation,
+  type MusicDetails,
+  type MusicEntry,
+} from "@/lib/features/file/music-api";
 import type { ArticleMusicTrack } from "@/lib/features/post";
 
 async function readTags(file: File) {
@@ -36,66 +40,145 @@ async function readTags(file: File) {
     album: common.album,
     duration: format.duration,
     cover,
+    unsupportedCover: !!picture && !cover,
   };
+}
+
+type Step = "audioStep" | "detailsStep" | "coverStep";
+export type ImportJob = {
+  file: File;
+  step: Step;
+  details?: MusicDetails;
+  cover?: File | null;
+  coverId?: number;
+  entry?: MusicEntry;
+};
+
+async function request<T>(signal: AbortSignal, action: { abort(): void; unwrap(): Promise<T> }) {
+  const abort = () => action.abort();
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    const value = await action.unwrap();
+    signal.throwIfAborted();
+    return value;
+  } finally {
+    signal.removeEventListener("abort", abort);
+  }
 }
 
 export function useMusicUpload() {
   const t = useTranslations("MusicPlayer");
   const [upload] = useUploadFileMutation();
   const [save] = useSaveMusicMutation();
-  const [progress, setProgress] = useState("");
-  const [errors, setErrors] = useState<File[]>([]);
+  const running = useRef<AbortController | null>(null);
+  const [progress, setProgress] = useState<{ label: string; completed: number; total: number }>();
+  const [errors, setErrors] = useState<ImportJob[]>([]);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [rateLimited, setRateLimited] = useState(false);
-  async function uploadTracks(files: File[], onTrack: (track: ArticleMusicTrack) => void) {
+  useEffect(() => () => running.current?.abort(), []);
+
+  function dismiss() {
     setErrors([]);
     setRateLimited(false);
+    setWarnings([]);
+  }
+
+  async function uploadTracks(
+    jobs: ImportJob[],
+    onTrack: (track: ArticleMusicTrack, repair: boolean) => void
+  ) {
+    if (running.current) return;
+    const controller = new AbortController();
+    running.current = controller;
+    const { signal } = controller;
+    dismiss();
+    const failed: ImportJob[] = [];
     try {
-      for (const [index, file] of files.entries()) {
-        setProgress(t("uploading", { index: index + 1, total: files.length }));
+      for (const [index, job] of jobs.entries()) {
+        const file = job.file;
+        const stage = (step: Step) => {
+          job.step = step;
+          const count = t("uploading", { index: index + 1, total: jobs.length });
+          setProgress({
+            label: [count, t(step), file.name].join(" · "),
+            completed: index,
+            total: jobs.length,
+          });
+        };
         try {
-          if (validateMediaFile(file, "audio")) throw new Error();
-          const [asset, info, tags] = await Promise.all([
-            upload(file).unwrap(),
-            inspectAudioFile(file, new AbortController().signal),
-            readTags(file).catch(() => null),
-          ]);
-          if (!asset.id || !asset.fileType.startsWith("audio/")) throw new Error();
-          const coverId = tags?.cover
-            ? (
-                await upload(tags.cover)
-                  .unwrap()
-                  .catch(() => null)
-              )?.id
-            : undefined;
-          const duration = info.duration ?? tags?.duration;
-          const { track } = await save({
-            fileId: asset.id,
-            initializeOnly: true,
-            title: (
-              tags?.title?.trim() ||
-              file.name.replace(/\.[^.]+$/, "").trim() ||
-              file.name
-            ).slice(0, 200),
-            artist: tags?.artist?.trim().slice(0, 200) ?? "",
-            album: tags?.album?.trim().slice(0, 200) ?? "",
-            duration: duration && duration > 0 && duration <= 86400 ? duration : null,
-            peaks: info.waveformPeaks,
-            coverId,
-            lyrics: tags?.lyrics,
-          }).unwrap();
-          onTrack(track);
+          if (!job.details) {
+            stage("audioStep");
+            if (validateMediaFile(file, "audio")) throw new Error();
+            const [asset, info, tags] = await Promise.all([
+              request(signal, upload({ musicFile: file })),
+              inspectAudioFile(file, signal),
+              readTags(file).catch(() => null),
+            ]);
+            signal.throwIfAborted();
+            if (!asset.id || !asset.fileType.startsWith("audio/")) throw new Error();
+            if (!tags || tags.unsupportedCover) setWarnings((prev) => [...prev, file.name]);
+            job.cover = tags?.cover;
+            const duration = info.duration ?? tags?.duration;
+            job.details = {
+              fileId: asset.id,
+              initializeOnly: true,
+              title: (
+                tags?.title?.trim() ||
+                file.name.replace(/\.[^.]+$/, "").trim() ||
+                file.name
+              ).slice(0, 200),
+              artist: tags?.artist?.trim().slice(0, 200) ?? "",
+              album: tags?.album?.trim().slice(0, 200) ?? "",
+              duration: duration && duration > 0 && duration <= 86400 ? duration : null,
+              peaks: info.waveformPeaks,
+              lyrics: tags?.lyrics,
+              coverPending: !!job.cover,
+            };
+          }
+          if (!job.entry) {
+            stage("detailsStep");
+            job.entry = await request(signal, save(job.details));
+            onTrack(job.entry.track, false);
+          }
+          if (job.cover && job.entry.coverPending) {
+            stage("coverStep");
+            if (!job.coverId) {
+              const image = await request(signal, upload({ musicFile: job.cover }));
+              if (!image.id || !image.fileType.startsWith("image/")) throw new Error();
+              job.coverId = image.id;
+            }
+            const updated = await request(
+              signal,
+              save({ ...job.details, coverId: job.coverId, coverPending: false })
+            );
+            onTrack(updated.track, true);
+          }
         } catch (error) {
-          if (error && typeof error === "object" && "status" in error && error.status === 429) {
-            setRateLimited(true);
-            setErrors((current) => [...current, ...files.slice(index)]);
+          if (signal.aborted) {
+            failed.push(...jobs.slice(index));
             break;
           }
-          setErrors((current) => [...current, file]);
+          if (error && typeof error === "object" && "status" in error && error.status === 429) {
+            setRateLimited(true);
+            failed.push(...jobs.slice(index));
+            break;
+          }
+          failed.push(job);
         }
       }
     } finally {
-      setProgress("");
+      running.current = null;
+      setErrors(failed);
+      setProgress(undefined);
     }
   }
-  return { uploadTracks, progress, errors, rateLimited };
+  return {
+    uploadTracks,
+    progress,
+    errors,
+    warnings,
+    rateLimited,
+    cancel: () => running.current?.abort(),
+    dismiss,
+  };
 }

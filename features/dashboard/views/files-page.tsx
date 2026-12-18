@@ -22,7 +22,6 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
-  type AssetUsage,
   type FileResponse,
   useDeleteFileMutation,
   useGetFileUsageQuery,
@@ -35,23 +34,6 @@ import { StorageHealth } from "./storage-health";
 
 const PAGE_SIZE = 20;
 type Upload = { id: string; file: File; status: "uploading" | "failed" };
-
-const usageLabels: Record<AssetUsage["locations"][number]["kind"], string> = {
-  MUSIC_TRACK: "Article music",
-  HOME_MUSIC: "Homepage music",
-  MUSIC_COVER: "Music cover",
-  ARTICLE_COVER: "Article cover",
-  ARTICLE_CONTENT: "Article body",
-  ARTICLE_SUMMARY: "Article summary",
-  COMMENT: "Comment",
-  USER_AVATAR: "User avatar",
-  PROJECT_COVER: "Project cover",
-  SERIES_COVER: "Column cover",
-  FRIEND_LINK_AVATAR: "Friend link avatar",
-  ARTICLE_REVISION: "Article revision",
-  EDITOR_DRAFT: "Editor draft",
-  MOMENT: "Moment",
-};
 
 function formatFileSize(bytes: number, locale: string) {
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -366,7 +348,7 @@ export function FilesPage() {
                     >
                       {locations.locations.map(({ kind, id, label }) => (
                         <li key={`${kind}-${id}`} className="break-words">
-                          {usageLabels[kind]} · {label || `#${id}`}
+                          {t(`files.usageKinds.${kind}`)} · {label || `#${id}`}
                         </li>
                       ))}
                     </ul>
