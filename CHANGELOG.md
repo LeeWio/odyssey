@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.303.0](https://github.com/LeeWio/odyssey/compare/v1.302.0...v1.303.0) (2026-12-18)
+
+
+### Features
+
+* **music:** play local uploads on articles and retire the song proxy ([#363](https://github.com/LeeWio/odyssey/issues/363)) ([507056d](https://github.com/LeeWio/odyssey/commit/507056dad51c510df2a28982eef38d0d54934876))
+
 ## [1.302.0](https://github.com/LeeWio/odyssey/compare/v1.301.0...v1.302.0) (2026-12-17)
 
 
