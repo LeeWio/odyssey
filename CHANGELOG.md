@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.304.1](https://github.com/LeeWio/odyssey/compare/v1.304.0...v1.304.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **music:** retry blocked article autoplay on a reading gesture ([#367](https://github.com/LeeWio/odyssey/issues/367)) ([73255b6](https://github.com/LeeWio/odyssey/commit/73255b68ae8bc805e026c488799c7e1b24bc92dd))
+
 ## [1.304.0](https://github.com/LeeWio/odyssey/compare/v1.303.0...v1.304.0) (2026-12-18)
 
 
