@@ -1,5 +1,5 @@
 {
-  "nexusRevision": "07765fc399dca6f496c3ee0d18bc5ce3b040a61c",
+  "nexusRevision": "ea169f3dddf19ad68ba18f854f7cb1c374453f7a",
   "paths": {
     "/api/v1/admin/analytics/content-funnel": {
       "get": {
@@ -575,6 +575,24 @@
       "delete": {
         "operationId": "deleteMoment",
         "tags": ["Admin Moment Management"]
+      }
+    },
+    "/api/v1/admin/music": {
+      "get": {
+        "operationId": "library",
+        "tags": ["music-controller"]
+      }
+    },
+    "/api/v1/admin/music/home": {
+      "put": {
+        "operationId": "updateHome",
+        "tags": ["music-controller"]
+      }
+    },
+    "/api/v1/admin/music/{id}": {
+      "put": {
+        "operationId": "save_1",
+        "tags": ["music-controller"]
       }
     },
     "/api/v1/admin/newsletter/deliveries": {
@@ -1457,6 +1475,18 @@
       "delete": {
         "operationId": "unlikeMoment",
         "tags": ["Public Moments"]
+      }
+    },
+    "/api/v1/public/music/home": {
+      "get": {
+        "operationId": "home",
+        "tags": ["music-controller"]
+      }
+    },
+    "/api/v1/public/music/lyrics/{fileName}": {
+      "get": {
+        "operationId": "lyrics",
+        "tags": ["music-controller"]
       }
     },
     "/api/v1/public/newsletter/subscribe": {

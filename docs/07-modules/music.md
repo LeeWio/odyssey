@@ -9,16 +9,25 @@ Open the shared player with the headphones in the navbar, the command palette, t
 - The player uses the HeroUI Sheet surface styles without the modal backdrop, focus trap or swipe transform. The page remains interactive.
 - The capsule expands upward and equally to both sides. Its bottom edge stays above the safe area and its horizontal center stays fixed throughout expansion and collapse. Both sizes inherit the site theme. Motion projects the same cover, track information and play control between positions. A shared spring changes the actual dimensions, corner radii and typography. The thumbnail spreads into a blurred, full-panel backdrop. Its color fades into the theme surface beneath the text and dims when the queue opens. The controls fade in separately. Reduced motion jumps directly to the final layout.
 
+## Publishing music
+
+Start Nexus with Docker Compose. Apply migrations through V207 before using the music endpoints. V206 stores the ordered article soundtrack and V207 adds track details, cover references and homepage order to uploaded files.
+
+- In Dashboard → Materials → Music library, upload one or more files, preview tracks and edit the title, artist, album, artwork or LRC lyrics. Files are limited to 50 MiB each. The upload limit is 20 requests per minute, including cover uploads. A batch keeps completed tracks and offers a retry for remaining files.
+- Add tracks to the featured list, reorder them and save. The homepage and empty player use this list. Uploading alone keeps the song off the homepage.
+- In Article settings → Article music, choose uploaded tracks or upload directly. Drag or use the arrow buttons to change the order. Selecting up to 50 distinct tracks creates one looping queue. Remove all tracks to clear the soundtrack.
+- The editor stores the selection separately from the document. Nexus checks the audio file IDs and URLs and snapshots track details for the article and its revisions. Published articles retain their saved titles and artwork until updated. Lyrics are fetched on demand for tracks with a lyrics key.
+- Check usage in Materials before deletion. References from articles, revisions, drafts, featured tracks and cover assignments protect files.
+
 ## Playback
 
-The global MediaProvider hosts one HeroUI Pro AudioPlayer. Closing the controls or navigating within the app preserves playback. A full reload ends the session.
+The shared MediaProvider hosts one HeroUI Pro AudioPlayer. Closing the controls preserves playback. Reloading the tab restores the last regular queue and position paused.
 
-- First open requests the weekly Audius Lo-Fi chart, skipping gated or unavailable tracks and repeated artwork. Up to twelve tracks play in sequence.
-- Audio loads on play. The cover shows a Waveform processing indicator while loading or buffering. It uses no microphone input and does not fetch the stream for analysis.
-- Click, drag or use the arrow keys to seek on the waveform. The elapsed time previews a drag and the audio seeks on release. Tracks without normalized `peaks` share one illustrative waveform. Position and duration always follow the track.
-- Previous, next and the queue switch tracks. Shuffle and save use HeroUI toggle buttons. The heart saves a track locally under `odyssey_music_saved`.
-- The play control retries a failed stream. If the catalog fails, retry reloads the catalog.
+- Article music starts on entry if the reader allows it and another queue is idle. If the browser blocks playback, use the article play button. Inline audio temporarily pauses music and completing that clip resumes it. Leaving restores the previous paused queue unless the reader selected something else.
+- The player skips a broken stream and stops after exhausting the queue. Playback settings control volume, mute, article autoplay and single-track repeat. Shuffle and single-track repeat are mutually exclusive.
+- The browser stores favorites, up to 30 recently played tracks, volume and article autoplay preference locally. Clearing site data resets them.
+- Click, drag or use arrow keys to seek. Uploads use locally measured peaks when decoding finishes within budget. Files over 12 MiB or 180 seconds use an illustrative waveform. Timestamps in LRC lyrics let readers jump to a line.
 
 ## Verification
 
-Run `bun x playwright test tests/e2e/music-player.spec.ts` to check layout, shared element identity, uninterrupted playback, keyboard and touch interaction, queue selection, reduced motion and recovery with intercepted responses.
+Run `bun run test:unit` and the Playwright suites for article music, the music player, the home lanyard, dashboard assets, editor drafts and rich-text audio. For an end-to-end storage check, upload a tagged audio file through the Next.js proxy to a Docker test instance, publish an article and verify a byte range request receives HTTP 206.

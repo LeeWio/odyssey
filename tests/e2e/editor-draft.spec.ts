@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { wav } from "./fixtures/audio";
+import { catalog } from "./fixtures/music";
 import { mobileArticle } from "./fixtures/articles";
 
 const origin = "/test/rich-text?modal=1&postId=new";
@@ -308,4 +310,94 @@ test("locates publication issues in a restored mobile draft and loads organizati
   await settings.click();
   await expect(publish).toBeEnabled();
   await expect(locate).toHaveCount(0);
+});
+
+test("keeps title edits during music upload and saves the selected order to the draft", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "odyssey_auth",
+      JSON.stringify({
+        accessToken: "editor-fixture",
+        username: "writer",
+        roles: ["ROLE_ADMIN"],
+        permissions: [],
+        isAuthenticated: true,
+      })
+    )
+  );
+  const [first, second] = catalog.data;
+  const entry = { track: first, fileName: "first.wav" };
+  let snapshot: Record<string, unknown> | null = null;
+  let writes = 0;
+  const pending = Promise.withResolvers<void>();
+  await page.route("**/api/v1/**", async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const respond = (data: unknown) => route.fulfill({ json: { code: 200, message: "OK", data } });
+    if (path === "/api/v1/user/me") return respond({ id: 1, username: "writer" });
+    if (path === draftPath) {
+      if (req.method() === "PUT")
+        snapshot = {
+          ...req.postDataJSON(),
+          revision: "draft-" + ++writes,
+          savedAt: "2026-11-19T11:00:00Z",
+        };
+      return respond(snapshot);
+    }
+    if (path === "/api/v1/admin/files/upload") {
+      await pending.promise;
+      return respond({
+        id: 1,
+        fileName: "first.wav",
+        originalName: "First.wav",
+        fileUrl: first.src,
+        fileSize: wav.length,
+        fileType: "audio/wav",
+        thumbnailUrl: null,
+        width: null,
+        height: null,
+        createdAt: "2026-11-19T11:00:00Z",
+      });
+    }
+    if (path === "/api/v1/admin/music/1") {
+      expect(req.postDataJSON().title).toBe("First");
+      return respond(entry);
+    }
+    if (path === "/api/v1/admin/music")
+      return respond({
+        list: [entry, { track: second, fileName: "second.wav" }],
+        total: 2,
+        page: 0,
+        size: 12,
+        totalPages: 1,
+      });
+    return route.fallback();
+  });
+  await page.goto(origin);
+  const { modal, document } = await openEditor(page);
+  await document.fill(marker);
+  await modal.getByRole("button", { name: "Open settings" }).click();
+  const button = (name: string) => modal.getByRole("button", { name, exact: true });
+  await modal
+    .locator('input[multiple][accept*="audio/mpeg"]')
+    .setInputFiles({ name: "First.wav", mimeType: "audio/wav", buffer: wav });
+  try {
+    await expect(button("Publish")).toBeDisabled();
+    await expect(button("Close editor")).toBeDisabled();
+    await modal.getByRole("textbox", { name: /^Title/ }).fill("Still editing");
+  } finally {
+    pending.resolve();
+  }
+  await expect(button("Remove Quiet Bloom")).toBeVisible();
+  await button("Choose from library").click();
+  await button("Add Second track").click();
+  await button("Move up Second track").click();
+  await button("Close editor").click();
+  await expect(modal).toBeHidden();
+  expect(snapshot).toMatchObject({
+    postData: { title: "Still editing", music: { autoplay: true, tracks: [second, first] } },
+  });
 });

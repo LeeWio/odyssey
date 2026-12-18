@@ -1,24 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { serveAudio } from "./fixtures/audio";
 
-const chart = "https://api.audius.co/v1/tracks/trending**";
-const stream = "https://api.audius.co/v1/tracks/*/stream";
-const track = {
-  id: "a1",
-  title: "Quiet Bloom",
-  user: { name: "Clara Vance" },
-  duration: 16,
-  is_streamable: true,
-  is_stream_gated: false,
-};
-const catalog = {
-  data: [
-    { ...track, is_stream_gated: true, id: "gated", title: "Restricted" },
-    track,
-    { ...track, id: "b2", title: "Second track" },
-  ],
-};
-
+import { catalogPath as chart, streamPath as stream, track, catalog } from "./fixtures/music";
 test.use({ locale: "en-US" });
 
 async function waitForCapsule(page: Page) {
@@ -58,7 +41,7 @@ test("the player opens as a capsule and closing it keeps the same audio playing"
   await waitForCapsule(page);
   const sheet = page.getByRole("dialog", { name: "Music player" });
   await expect(sheet.getByText(track.title)).toBeVisible();
-  await expect(sheet.getByText(track.user.name)).toBeVisible();
+  await expect(sheet.getByText(track.artist)).toBeVisible();
   await expect(sheet).toHaveCSS("height", "64px");
   await expect(sheet).toHaveCSS("width", "320px");
   await expect(sheet.getByRole("tablist")).toHaveCount(0);
@@ -68,7 +51,7 @@ test("the player opens as a capsule and closing it keeps the same audio playing"
   const time = () => audio.evaluate((el: HTMLAudioElement) => el.currentTime);
   await sheet.getByRole("button", { name: "Play", exact: true }).click();
   await expect.poll(time).toBeGreaterThan(0);
-  expect(streams[0]).toContain("/a1/stream");
+  expect(streams[0]).toContain("/first.wav");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   const elapsed = await time();
@@ -84,7 +67,7 @@ test("the player opens as a capsule and closing it keeps the same audio playing"
   await expect(sheet.getByText("Second track")).toBeVisible();
   await expect.poll(time).toBeGreaterThan(0.1);
   await expect(audio).toHaveJSProperty("paused", false);
-  expect(streams.at(-1)).toContain("/b2/stream");
+  expect(streams.at(-1)).toContain("/second.wav");
   await page.keyboard.press("Control+Alt+m");
   await expect(sheet).toBeHidden();
   expect(requests).toBe(1);
@@ -111,7 +94,7 @@ test("hover keeps both labels above the expand button across theme changes", asy
     await expect
       .poll(() => panel.evaluate((el) => el.closest("[data-theme]") === document.documentElement))
       .toBe(true);
-    for (const label of [track.title, track.user.name]) {
+    for (const label of [track.title, track.artist]) {
       const line = panel.getByText(label);
       await expect(line).toBeVisible();
       // Visibility alone does not detect an opaque hover layer painted over the text.
@@ -166,7 +149,7 @@ test.describe("touch", () => {
     await page.route(chart, (route) =>
       fail
         ? route.fulfill({ status: 503 })
-        : route.fulfill({ json: { data: [{ ...track, title: longTitle }] } })
+        : route.fulfill({ json: { ...catalog, data: [{ ...track, title: longTitle }] } })
     );
     await page.route(stream, (route) => route.fulfill({ status: 404 }));
     await page.goto("/about", { waitUntil: "domcontentloaded" });
@@ -186,7 +169,7 @@ test.describe("touch", () => {
     await expect(sheet.getByText("Playback failed. Try again.")).toBeVisible();
     await page.route(stream, serveAudio);
     await retry.tap();
-    await expect(sheet.getByText(track.user.name)).toBeVisible();
+    await expect(sheet.getByText(track.artist)).toBeVisible();
     await expect
       .poll(() => page.locator("audio").evaluate((el: HTMLAudioElement) => el.currentTime))
       .toBeGreaterThan(0);
@@ -202,7 +185,9 @@ test("keeps the bottom edge fixed while expanding and collapsing the same player
   page.on("pageerror", (error) => errors.push(error.message));
   const artwork = { "480x480": "https://example.test/cover.webp" };
   await page.route(artwork["480x480"], (route) => route.fulfill({ path: "public/music.webp" }));
-  await page.route(chart, (route) => route.fulfill({ json: { data: [{ ...track, artwork }] } }));
+  await page.route(chart, (route) =>
+    route.fulfill({ json: { ...catalog, data: [{ ...track, cover: artwork["480x480"] }] } })
+  );
   await page.route(stream, serveAudio);
   await page.goto("/about", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Music player", exact: true }).click();
@@ -356,4 +341,50 @@ test("adapts to landscape and leaves page controls interactive", async ({ page }
     "aria-expanded",
     "true"
   );
+});
+
+test("volume, article preference, lyrics and playback position survive normal use", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route(chart, (route) =>
+    route.fulfill({ json: { ...catalog, data: [{ ...track, lyricsKey: "first.wav" }] } })
+  );
+  await page.route("**/api/v1/public/music/lyrics/first.wav", (route) =>
+    route.fulfill({
+      json: { code: 200, message: "OK", data: "[00:00.00]First line\n[00:08.00]Second line" },
+    })
+  );
+  await page.route(stream, serveAudio);
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Music player", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "Music player" });
+  const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  await panel.getByRole("button", { name: /Expand player/ }).click();
+  await button("Play").click();
+  const audio = page.locator("audio");
+  await expect
+    .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+    .toBeGreaterThan(0);
+  await button("Lyrics").click();
+  await button("Second line").click();
+  await expect
+    .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+    .toBeGreaterThanOrEqual(8);
+  await button("Playback settings").click();
+  await button("Mute").click();
+  await expect(audio).toHaveJSProperty("volume", 0);
+  const autoplay = panel.getByRole("switch", { name: "Autoplay article music" });
+  await panel.getByText("Autoplay article music", { exact: true }).click();
+  await expect(autoplay).not.toBeChecked();
+  await button("Pause").click();
+  await page.reload();
+  await expect(audio).toHaveJSProperty("paused", true);
+  await expect(audio).toHaveJSProperty("volume", 0);
+  await expect
+    .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+    .toBeGreaterThanOrEqual(8);
+  await page.goto("/single/article-music");
+  await expect(page.getByRole("button", { name: "Play · Article music" })).toBeVisible();
+  await expect(page.locator("audio").last()).toHaveJSProperty("paused", true);
 });

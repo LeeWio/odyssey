@@ -1,7 +1,7 @@
 import type { JSONContent } from "@tiptap/react";
 
 import { entryContextSchema } from "@/lib/features/entry-context/entry-context-contract";
-import type { PostRequest, PostStatus } from "@/lib/features/post";
+import { ArticleMusicSchema, type PostRequest, type PostStatus } from "@/lib/features/post";
 import { parseJSONContent } from "./document-normalizer";
 
 const DRAFT_STORAGE_PREFIX = "odyssey_rich_text_draft:";
@@ -71,6 +71,9 @@ export function sanitizePostData(value: unknown): DraftPostData | null {
 
   const context = entryContextSchema.safeParse(value.entryContext);
   if (context.success) data.entryContext = context.data;
+
+  const music = ArticleMusicSchema.nullable().safeParse(value.music);
+  if (music.success) data.music = music.data;
 
   if (isRecord(value.translations)) data.translations = value.translations;
 

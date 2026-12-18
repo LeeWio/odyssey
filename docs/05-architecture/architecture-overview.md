@@ -75,7 +75,6 @@ LocalStorage、Cookie、主题同步、鉴权持久化等副作用应集中在 p
 - `lib/middleware/`：Redux listener middleware 与持久化逻辑
 - `lib/theme.ts`：主题解析、持久化和服务端初始状态
 - `config/`：站点配置、字体配置等稳定配置
-- `data/`：本地演示或轻量持久化数据
 - `types/`：跨模块共享的基础类型
 - `docs/`：产品、设计、架构、开发和决策文档
 

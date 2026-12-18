@@ -29,7 +29,7 @@ export function MusicMiniWidget() {
           {track?.title ?? t("title")}
         </Typography>
         <Typography color="muted" type="body-xs" className="truncate">
-          {track?.artist ?? "Audius · Lo-Fi"}
+          {track?.artist || t("recommendations")}
         </Typography>
       </Card.Content>
       <Card.Footer>

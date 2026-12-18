@@ -41,6 +41,7 @@ export default defineConfig({
       "components/command-palette/**/*.test.ts",
       "components/card/**/*.test.ts",
       "features/home/**/*.test.ts",
+      "features/media/**/*.test.ts",
       "components/shader-background/**/*.test.ts",
       "lib/**/*.test.ts",
       "i18n/**/*.test.ts",

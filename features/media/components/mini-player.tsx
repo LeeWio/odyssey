@@ -2,6 +2,7 @@
 
 import { AudioPlayer, Waveform } from "@heroui-pro/react";
 import { Button, sheetVariants } from "@heroui/react";
+import playIcon from "@iconify-icons/gravity-ui/play-fill";
 import pauseFillIcon from "@iconify-icons/gravity-ui/pause-fill";
 import { Icon } from "@iconify/react";
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, useIsPresent } from "motion/react";
@@ -12,13 +13,12 @@ import { ArrowRotateRight } from "@/components/icons/gravity";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { selectIsMiniPlayerOpen, setMiniPlayerOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
-import { loadAudiusTracks } from "../core/audius";
 import { useMediaPlayer } from "../hooks/use-media-player";
 import { playerSpring, usePlayerMotion } from "../hooks/use-player-motion";
 import { PlayerControls } from "./player-controls";
 import { TrackCover } from "./track-cover";
 
-const chart = "Audius · Lo-Fi";
+import { useHomeMusic } from "../hooks/use-home-music";
 const sheet = sheetVariants();
 
 const Title = motion.create(AudioPlayer.Title);
@@ -27,44 +27,23 @@ const Artist = motion.create(AudioPlayer.Description);
 export function MiniPlayer() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsMiniPlayerOpen);
-  const { queue, prepare } = useMediaPlayer();
-  const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const hasQueue = queue.length > 0;
-  useEffect(() => {
-    if (hasQueue) return;
-    const controller = new AbortController();
-    // Skip the discarded effect on a development Strict Mode mount.
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return;
-      loadAudiusTracks(controller.signal).then(
-        (tracks) => {
-          if (!controller.signal.aborted) {
-            prepare({ id: "audius-lofi", type: "playlist", title: chart, tracks });
-          }
-        },
-        () => {
-          if (!controller.signal.aborted) setFailed(true);
-        }
-      );
-    });
-    return () => controller.abort();
-  }, [attempt, hasQueue, prepare]);
-
   const reduced = useReducedMotionPreference();
+  const { queue, prepare } = useMediaPlayer();
+  const { playlist, isLoading, isError, refetch } = useHomeMusic(!isOpen || queue.length > 0);
+  useEffect(() => {
+    if (isOpen && playlist.tracks.length) prepare(playlist);
+  }, [isOpen, playlist, prepare, queue.length]);
   return (
     <MotionConfig reducedMotion="user" transition={reduced ? { duration: 0 } : playerSpring}>
       <AnimatePresence>
         {isOpen && (
           <FloatingPlayer
             key="music-player"
-            failed={failed}
             reduced={reduced}
             onDismiss={() => dispatch(setMiniPlayerOpen(false))}
-            onRetry={() => {
-              setFailed(false);
-              setAttempt((n) => n + 1);
-            }}
+            loading={isLoading}
+            catalogError={isError}
+            onRetry={() => void refetch()}
           />
         )}
       </AnimatePresence>
@@ -73,26 +52,29 @@ export function MiniPlayer() {
 }
 
 function FloatingPlayer({
-  failed,
   reduced,
   onDismiss,
   onRetry,
+  loading,
+  catalogError,
 }: {
-  failed: boolean;
   reduced: boolean;
   onDismiss: () => void;
   onRetry: () => void;
+  loading: boolean;
+  catalogError: boolean;
 }) {
   const t = useTranslations("MusicPlayer");
   const { queue, currentIndex, playing, buffering, playbackError } = useMediaPlayer();
   const current = queue[currentIndex];
-  const loading = !current && !failed;
-  const catalogError = !current && failed;
+  const chart = t("recommendations");
   const description = catalogError
     ? t("unavailable")
-    : playbackError
-      ? t("failed")
-      : current?.artist;
+    : !current
+      ? t("empty")
+      : playbackError
+        ? t(playbackError === "blocked" ? "blocked" : "failed")
+        : current?.artist;
   const [expanded, setExpanded] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
   const busy = !showQueue && (loading || buffering);
@@ -277,21 +259,32 @@ function FloatingPlayer({
           </AnimatePresence>
           <motion.div {...anchor("play", expanded ? 0 : edge, expanded ? height / 2 - 55 : 0)}>
             <motion.div style={play} className="[--audio-player-play-size:100%]">
-              {catalogError ? (
+              {!current ? (
                 <Button
                   isIconOnly
                   variant="secondary"
                   className="size-full"
-                  aria-label={t("retry")}
+                  aria-label={t(catalogError ? "retry" : "play")}
+                  isDisabled={!catalogError}
                   onPress={onRetry}
                 >
-                  <ArrowRotateRight aria-hidden="true" />
+                  {catalogError ? (
+                    <ArrowRotateRight aria-hidden="true" />
+                  ) : (
+                    <Icon icon={playIcon} aria-hidden="true" />
+                  )}
                 </Button>
               ) : (
                 <AudioPlayer.PlayButton
-                  aria-label={t(playbackError ? "retry" : playing || buffering ? "pause" : "play")}
+                  aria-label={t(
+                    playbackError === "unavailable"
+                      ? "retry"
+                      : playing || buffering
+                        ? "pause"
+                        : "play"
+                  )}
                 >
-                  {playbackError ? (
+                  {playbackError === "unavailable" ? (
                     <ArrowRotateRight aria-hidden="true" />
                   ) : buffering ? (
                     <Icon icon={pauseFillIcon} aria-hidden="true" />

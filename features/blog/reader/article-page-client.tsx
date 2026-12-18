@@ -22,6 +22,7 @@ import { selectIsAuthenticated } from "@/lib/features/auth";
 import { useAppSelector } from "@/lib/hooks";
 import { getReadingPositionId } from "@/lib/reading-position";
 import { READING_SCROLL_KEY, readingScrollOffset } from "@/lib/reading-scroll";
+import { ArticleMusicController } from "./article/article-music-controller";
 
 interface SinglePageProps {
   initialArticle: PostResponse;
@@ -128,6 +129,7 @@ export function ArticlePageClient({
         wrapCode={wrapCode}
         onWrapCodeChange={hasCode ? setWrapCode : undefined}
       />
+      <ArticleMusicController articleId={article.id} music={article.music} />
     </ArticleOutlineProvider>
   );
 }
