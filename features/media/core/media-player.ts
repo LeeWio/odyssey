@@ -3,9 +3,24 @@ import type { MediaItem, PlayerState } from "../types";
 
 export type StateChangeHandler = (state: PlayerState) => void;
 
+function isArticleTap(event: MouseEvent) {
+  const target = event.target;
+  return (
+    event.isTrusted &&
+    !event.defaultPrevented &&
+    target instanceof Element &&
+    !!target.closest("[data-article-body]") &&
+    !target.closest(
+      'a, button, input, textarea, select, label, summary, [role="button"], [role="link"], [contenteditable="true"], audio, video, [data-article-audio]'
+    ) &&
+    window.getSelection()?.isCollapsed !== false
+  );
+}
+
 export class MediaPlayer {
   private audio: HTMLAudioElement | null = null;
   private pendingPlay = false;
+  private articleAutoplayPending = false;
   private request = 0;
   private failed = new Set<number>();
   private interruptedBy: HTMLAudioElement | null = null;
@@ -73,8 +88,38 @@ export class MediaPlayer {
         : null;
     if (channel)
       channel.onmessage = () => {
-        if (this.state.playing || this.state.buffering || this.interruptedBy) this.pause();
+        if (
+          this.state.playing ||
+          this.state.buffering ||
+          this.interruptedBy ||
+          this.articleAutoplayPending
+        )
+          this.pause();
       };
+    const canRetryArticle = () =>
+      this.articleAutoplayPending &&
+      this.article?.media === this.state.currentMedia &&
+      this.state.autoplay &&
+      this.state.playbackError === "blocked" &&
+      audio.paused &&
+      !document.hidden;
+    // Some WeChat webviews permit playback once their bridge becomes ready.
+    // If it is still blocked, keep the reader's first tap available.
+    document.addEventListener(
+      "WeixinJSBridgeReady",
+      () => {
+        if ("WeixinJSBridge" in window && canRetryArticle()) this.startPlayback();
+      },
+      { once: true, signal }
+    );
+    document.addEventListener(
+      "click",
+      (event) => {
+        // The browser needs play() in the same activation as the tap.
+        if (canRetryArticle() && isArticleTap(event)) this.resume();
+      },
+      { signal }
+    );
     document.addEventListener(
       "play",
       (event) => {
@@ -85,6 +130,7 @@ export class MediaPlayer {
         )) {
           if (preview !== target && !preview.paused) preview.pause();
         }
+        this.articleAutoplayPending = false;
         if (target === audio) return;
         if (!this.state.playing && !this.state.buffering && !this.interruptedBy) return;
         this.pause();
@@ -139,6 +185,7 @@ export class MediaPlayer {
     });
     return () => {
       this.request++;
+      this.articleAutoplayPending = false;
       channel?.close();
       listeners.abort();
       audio.pause();
@@ -148,6 +195,7 @@ export class MediaPlayer {
 
   private fail(blocked = false) {
     this.request++;
+    if (!blocked) this.articleAutoplayPending = false;
     if (!blocked && this.state.queue.length) {
       const { currentIndex, queue, currentMedia } = this.state;
       this.failed.add(currentIndex);
@@ -188,7 +236,10 @@ export class MediaPlayer {
         shuffle: false,
         repeatOne: false,
       });
-      if (autoplay && this.state.autoplay) this.playAt(0);
+      if (autoplay && this.state.autoplay) {
+        this.playAt(0);
+        this.articleAutoplayPending = true;
+      }
     }
     return () => {
       if (this.article !== article) return;
@@ -268,6 +319,7 @@ export class MediaPlayer {
     this.request++;
     this.restoreTime = 0;
     this.interruptedBy = null;
+    this.articleAutoplayPending = false;
     this.pendingPlay = true;
     this.updateState({
       currentIndex: index,
@@ -288,10 +340,11 @@ export class MediaPlayer {
     if (!this.pendingPlay || !this.audio) return;
     this.pendingPlay = false;
     this.audio.currentTime = 0;
-    this.resume();
+    this.startPlayback();
   }
 
   pause() {
+    this.articleAutoplayPending = false;
     this.interruptedBy = null;
     this.pendingPlay = false;
     this.request++;
@@ -300,6 +353,11 @@ export class MediaPlayer {
   }
 
   resume() {
+    this.articleAutoplayPending = false;
+    this.startPlayback();
+  }
+
+  private startPlayback() {
     this.interruptedBy = null;
     if (!this.audio || !this.audio.src) return;
     if (this.audio.error) this.audio.load();
