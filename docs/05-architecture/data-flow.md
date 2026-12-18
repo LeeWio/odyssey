@@ -9,7 +9,7 @@
 Odyssey 当前主要数据来源包括：
 
 - 后端业务 API：文章、评论、用户、角色、权限、分类、标签、项目、作品集等。
-- Route Handler：音乐流解析、分享列表等局部接口。
+- Route Handler：RSS、站点地图和健康检查。
 - 本地持久化：鉴权、主题、语言、富文本草稿 id。
 - 静态配置：站点信息、字体、导航、演示 dashboard 数据。
 - 组件局部状态：表单输入、临时展开状态、动画状态。
@@ -134,19 +134,9 @@ Open editor
 
 编辑器组件应保持编辑态与发布态分离。发布前必须执行内容标准化和元数据校验。
 
-## 外部服务数据流
+## 音乐数据流
 
-外部音乐服务通过 route handler 适配：
-
-```text
-Client request
-  -> app route handler
-  -> external music API
-  -> response validation / URL rewrite
-  -> redirect or JSON error
-```
-
-外部服务不稳定时，route handler 必须返回明确状态码，组件应提供失败态或降级体验。
+管理端将本地音频上传到 Nexus，在音乐库中保存曲目信息。首页按推荐顺序读取公开曲目，文章通过详情接口获取配乐。播放器在需要时请求音频和歌词，音频服务支持分段读取。
 
 ## 数据流反模式
 

@@ -2,6 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { serveAudio } from "./fixtures/audio";
 
+import { catalogPath, streamPath, catalog } from "./fixtures/music";
+test.beforeEach(async ({ page }) => {
+  await page.route(catalogPath, (route) =>
+    route.fulfill({
+      json: {
+        ...catalog,
+        data: [
+          { ...catalog.data[0], title: "Ghosties", cover: "/home/lanyard/music/blue.webp" },
+          { ...catalog.data[1], title: "With You" },
+        ],
+      },
+    })
+  );
+});
 test.use({ locale: "zh-CN" });
 
 async function openBadges(page: Page) {
@@ -99,7 +113,7 @@ test("mobile lanyard scrolls within the page and fits both faces across themes",
 test("the music pass shares audio, artwork and seek position with the player", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const streams: string[] = [];
-  await page.route("https://api.audius.co/v1/tracks/*/stream", (route) => {
+  await page.route(streamPath, (route) => {
     streams.push(route.request().url());
     return serveAudio(route);
   });
@@ -115,7 +129,7 @@ test("the music pass shares audio, artwork and seek position with the player", a
   await expect
     .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
     .toBeGreaterThan(0);
-  expect(streams[0]).toContain("/Q4gmzwv/stream");
+  expect(streams[0]).toContain("/first.wav");
   await mini.getByRole("button", { name: "暂停" }).click();
   await page.keyboard.press("Escape");
   await music.getByRole("button", { name: "翻回正面 · Music" }).click();
@@ -137,33 +151,19 @@ test.describe("music on touch screens", () => {
     hasTouch: true,
     contextOptions: { reducedMotion: "reduce" },
   });
-  test("opening the player keeps an unrelated queue until a song is selected", async ({ page }) => {
-    await page.route("https://api.audius.co/v1/tracks/trending**", (route) =>
-      route.fulfill({
-        json: {
-          data: [
-            {
-              id: "other",
-              title: "Existing song",
-              user: { name: "Artist" },
-              duration: 16,
-              is_streamable: true,
-              is_stream_gated: false,
-            },
-          ],
-        },
-      })
-    );
-    await page.route("https://api.audius.co/v1/tracks/*/stream", serveAudio);
+  test("opening the player prepares the recommendations without starting audio", async ({
+    page,
+  }) => {
+    await page.route(streamPath, serveAudio);
     const list = await openBadges(page);
     const mini = page.getByRole("dialog", { name: "音乐播放器" });
     await page.keyboard.press("Control+Alt+m");
-    await expect(mini.getByText("Existing song")).toBeVisible();
+    await expect(mini.getByText("Ghosties")).toBeVisible();
     await page.keyboard.press("Escape");
     const music = list.getByRole("listitem").first();
     await music.getByRole("button", { name: "翻到背面 · Music" }).tap();
     await music.getByRole("button", { name: "打开播放器" }).tap();
-    await expect(mini.getByText("Existing song")).toBeVisible();
+    await expect(mini.getByText("Ghosties")).toBeVisible();
     await page.keyboard.press("Escape");
     await music.getByRole("option", { name: /播放 With You/ }).tap();
     await expect(mini.getByText("With You")).toBeVisible();

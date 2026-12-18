@@ -1,21 +1,6 @@
 import { useLocalStorage } from "@mantine/hooks";
-import { z } from "zod";
+import { savedTracks } from "../core/player-storage";
 import type { MediaTrack } from "../types";
-
-const savedTracks = z.array(
-  z.object({
-    id: z.string(),
-    src: z.string().min(1),
-    title: z.string(),
-    artist: z.string().optional(),
-    duration: z.number().nonnegative().optional(),
-    cover: z.string().optional(),
-    coverFallbacks: z
-      .array(z.url({ protocol: /^https$/ }))
-      .optional()
-      .catch(undefined),
-  })
-);
 
 function readSaved(value?: string) {
   try {
@@ -27,7 +12,7 @@ function readSaved(value?: string) {
 
 export function useSavedTracks() {
   const [saved, setSaved] = useLocalStorage<MediaTrack[]>({
-    key: "odyssey_music_saved",
+    key: "odyssey_local_music_saved",
     defaultValue: [],
     deserialize: readSaved,
     getInitialValueInEffect: false,

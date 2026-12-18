@@ -302,7 +302,10 @@
       "sectionDescription": "Grab a badge and give it a swing. Flip it to read the back.",
       "music": {
         "daily": "Daily listening",
-        "repeat": "On repeat"
+        "repeat": "On repeat",
+        "localTitle": "Featured music",
+        "localOnly": "No tracks yet",
+        "localDescription": "No featured music yet"
       },
       "badge": {
         "flip": "Flip badge",

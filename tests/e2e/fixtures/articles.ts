@@ -1,3 +1,4 @@
+import { catalog } from "./music";
 import type { JSONContent } from "@tiptap/core";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "../../../components/rich-text/testing/rich-text-document.fixture";
 
@@ -328,6 +329,11 @@ const fieldNotesArticle = {
 };
 
 const fixtures = [
+  {
+    ...entranceArticle("article-music", AUDIO_DOCUMENT.content ?? []),
+    id: 876,
+    music: { autoplay: true, tracks: catalog.data },
+  },
   entranceArticle("audio-player", AUDIO_DOCUMENT.content ?? []),
   mobileArticle,
   collectionArticle,

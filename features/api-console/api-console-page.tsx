@@ -1,8 +1,6 @@
 "use client";
 
 import arrowRotateRightIcon from "@iconify-icons/gravity-ui/arrow-rotate-right";
-import clockIcon from "@iconify-icons/gravity-ui/clock";
-import cpuIcon from "@iconify-icons/gravity-ui/cpu";
 import databaseIcon from "@iconify-icons/gravity-ui/database";
 import paperPlaneIcon from "@iconify-icons/gravity-ui/paper-plane";
 import { pageEaseOut } from "@/lib/motion";
@@ -104,11 +102,7 @@ export function ApiConsolePage() {
       // Build mock dynamic response parameters
       const finalResponse = { ...activeEndpoint.mockResponse };
 
-      if (activeEndpoint.id === "get-vae-stream") {
-        const queryTitle = getParamValue("title", "雅俗共赏");
-        finalResponse.title = queryTitle;
-        finalResponse.streamUrl = `https://secure-cdn.kuwo.cn/audio/${encodeURIComponent(queryTitle)}_secure_128k.mp3?token=odyssey_7fc3b`;
-      } else if (activeEndpoint.id === "post-guestbook") {
+      if (activeEndpoint.id === "post-guestbook") {
         const queryComment = getParamValue("comment", "Awesome portfolio design!");
         finalResponse.comment.content = queryComment;
       }
@@ -283,9 +277,7 @@ export function ApiConsolePage() {
               {responseState.loading ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-16">
                   <Icon icon={arrowRotateRightIcon} className="text-accent size-8 animate-spin" />
-                  <span className="text-muted/60 font-mono text-xs">
-                    Executing dynamic proxy resolver...
-                  </span>
+                  <span className="text-muted/60 font-mono text-xs">正在加载说明…</span>
                 </div>
               ) : responseState.data ? (
                 <div className="h-full max-h-[440px] overflow-auto bg-black/40 p-5 font-mono text-[11px] text-cyan-400 md:p-6">
@@ -300,29 +292,14 @@ export function ApiConsolePage() {
                     <EmptyState.Media variant="icon">
                       <Icon icon={databaseIcon} aria-hidden="true" />
                     </EmptyState.Media>
-                    <EmptyState.Title>Console Offline</EmptyState.Title>
+                    <EmptyState.Title>选择一个入口</EmptyState.Title>
                     <EmptyState.Description>
-                      No request blocks executed. Fine-tune your endpoint parameters on the left and
-                      click &quot;Send Live Request&quot; to trigger actual CDN streams.
+                      点击「看这句说明」查看对应页面的用法。
                     </EmptyState.Description>
                   </EmptyState.Header>
                 </EmptyState>
               )}
             </div>
-
-            {/* Custom Telemetry bottom bar */}
-            {responseState.data && (
-              <div className="border-default-100/60 text-muted/40 flex shrink-0 items-center justify-between border-t bg-black/25 px-5 py-3 font-mono text-[10px] font-semibold uppercase">
-                <span className="flex items-center gap-1">
-                  <Icon icon={clockIcon} className="text-success size-3" />
-                  PROXY TIME: 1.2s
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Icon icon={cpuIcon} className="size-3 text-cyan-500" />
-                  Vae song redirected safely
-                </span>
-              </div>
-            )}
           </Card>
         </div>
       </div>

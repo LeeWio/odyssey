@@ -17,7 +17,7 @@
 - motion/react
 - GSAP
 - 后端 REST API
-- 第三方音乐 API
+- Nexus 音乐库
 - 浏览器 LocalStorage / Cookie
 - Tailwind CSS / CSS variables
 
@@ -137,7 +137,7 @@ GSAP 适用场景：
 
 ## 外部服务集成
 
-第三方音乐 API 通过 route handler 隔离。
+音乐库使用 Nexus 的文件和音乐接口，播放器通过共享的媒体上下文协调播放。
 
 原则：
 

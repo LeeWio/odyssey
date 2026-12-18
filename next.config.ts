@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["happy-dom"],
 
   experimental: {
+    // Match Nexus multipart requests for 50 MiB audio plus form headers.
+    proxyClientMaxBodySize: "51mb",
     optimizePackageImports: [
       "@heroui/react",
       "@heroui-pro/react",

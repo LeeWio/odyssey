@@ -36,6 +36,9 @@ export function MediaProvider({
 
   const actions = useMemo<MediaPlayerAPI>(
     () => ({
+      enterArticle: (media, autoplay) => player.enterArticle(media, autoplay),
+      setAutoplay: (allowed) => player.setAutoplay(allowed),
+      toggleRepeat: () => player.toggleRepeat(),
       prepare: (media) => player.prepare(media),
       play: (media, index) => player.play(media, index),
       playAt: (index) => player.playAt(index),

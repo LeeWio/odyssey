@@ -12,34 +12,12 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Barcode } from "@/components/ui/lanyard-team";
 import { useMediaPlayer } from "@/features/media/hooks/use-media-player";
-import type { MediaItem } from "@/features/media/types";
+import { useHomeMusic } from "@/features/media/hooks/use-home-music";
 import { setMiniPlayerOpen } from "@/lib/features/ui";
 import { useAppDispatch } from "@/lib/hooks";
 
 const art = "/home/lanyard/music";
-function track(id: string, title: string, duration: number, sleeve: string) {
-  return {
-    id,
-    title,
-    duration,
-    artist: "Purrple Cat",
-    cover: `${art}/${sleeve}.webp`,
-    src: `https://api.audius.co/v1/tracks/${id}/stream`,
-  };
-}
-
-const playlist = {
-  id: "home-music-01",
-  title: "Music / 01",
-  type: "playlist",
-  tracks: [
-    track("k3QJMV", "Memories", 171, "album0"),
-    track("Q4gmzwv", "Ghosties", 127, "blue"),
-    track("Zk1JX8y", "With You", 196, "flower"),
-  ],
-} satisfies MediaItem;
-
-// Illustrative waveform. Only the playback position comes from the audio element.
+// Fallback when the upload has no waveform samples.
 const peaks = [
   0.12, 0.2, 0.38, 0.23, 0.43, 0.6, 0.36, 0.2, 0.3, 0.63, 0.95, 0.54, 0.38, 0.55, 0.3, 0.27, 0.42,
   0.68, 0.51, 0.28, 0.38, 0.22, 0.58, 0.91, 0.56, 0.68, 1, 0.53, 0.39, 0.25, 0.45, 0.32, 0.23, 0.6,
@@ -78,9 +56,19 @@ function Print({ back = false }: { back?: boolean }) {
 
 export function MusicFront({ flip }: { flip: ReactNode }) {
   const t = useTranslations("MusicPlayer");
+  const music = useTranslations("Home.lately.music");
   const player = useMediaPlayer();
+  const { playlist, isLoading, isError } = useHomeMusic();
   const active = player.currentMedia?.id === playlist.id;
-  const current = playlist.tracks[active ? player.currentIndex : 0];
+  const current = (active ? player.queue[player.currentIndex] : playlist.tracks[0]) ?? {
+    id: "local-only",
+    title: isLoading ? t("loading") : isError ? t("unavailable") : music("localTitle"),
+    artist: music("localOnly"),
+    cover: art + "/album0.webp",
+    duration: 0,
+    peaks: undefined,
+    src: "",
+  };
   const spinning = active && player.playing && !player.buffering;
   const [preview, setPreview] = useState<number>();
   return (
@@ -100,7 +88,7 @@ export function MusicFront({ flip }: { flip: ReactNode }) {
           />
           <Image
             alt=""
-            src={current.cover}
+            src={current.cover ?? art + "/album0.webp"}
             width={330}
             height={330}
             unoptimized
@@ -108,9 +96,11 @@ export function MusicFront({ flip }: { flip: ReactNode }) {
             className="relative h-full w-auto rounded-sm shadow-md"
           />
         </div>
-        <div className="text-center" aria-live="polite">
-          <Typography weight="bold">{current.title}</Typography>
-          <Typography type="body-xs" color="muted">
+        <div className="w-full min-w-0 truncate text-center" aria-live="polite">
+          <Typography className="truncate" weight="bold">
+            {current.title}
+          </Typography>
+          <Typography className="truncate" type="body-xs" color="muted">
             {current.artist}
           </Typography>
         </div>
@@ -131,7 +121,7 @@ export function MusicFront({ flip }: { flip: ReactNode }) {
               if (active) player.seek(value);
             }}
           >
-            <Waveform.Bars peaks={peaks} />
+            <Waveform.Bars peaks={current.peaks?.length ? current.peaks : peaks} />
             <Waveform.Playhead />
           </Waveform>
         </div>
@@ -152,14 +142,21 @@ export function MusicBack({ flip }: { flip: ReactNode }) {
   const music = useTranslations("Home.lately.music");
   const dispatch = useAppDispatch();
   const player = useMediaPlayer();
+  const { playlist, isLoading, isError } = useHomeMusic();
   const active = player.currentMedia?.id === playlist.id;
-  const index = active ? player.currentIndex : 0;
+  const index = active
+    ? playlist.tracks.findIndex((item) => item.id === player.queue[player.currentIndex]?.id)
+    : 0;
   const playing = active && (player.playing || player.buffering);
   return (
     <>
       <Print back />
-      <Card.Content className="min-h-0 justify-center">
-        <ListBox aria-label={music("repeat")} selectionMode="none">
+      <Card.Content className="min-h-0 justify-center overflow-hidden">
+        <ListBox
+          className="min-h-0 overflow-y-auto"
+          aria-label={music("repeat")}
+          selectionMode="none"
+        >
           {playlist.tracks.map((item, i) => (
             <ListBox.Item
               key={item.id}
@@ -175,7 +172,7 @@ export function MusicBack({ flip }: { flip: ReactNode }) {
               <div className="flex w-full min-w-0 items-center gap-1.5">
                 <Image
                   alt=""
-                  src={item.cover}
+                  src={item.cover ?? art + "/album0.webp"}
                   width={32}
                   height={32}
                   unoptimized
@@ -202,12 +199,18 @@ export function MusicBack({ flip }: { flip: ReactNode }) {
                   />
                 ) : (
                   <span className="text-muted text-[10px] tabular-nums">
-                    {Math.floor(item.duration / 60)}:{String(item.duration % 60).padStart(2, "0")}
+                    {Math.floor((item.duration ?? 0) / 60)}:
+                    {String(Math.floor(item.duration ?? 0) % 60).padStart(2, "0")}
                   </span>
                 )}
               </div>
             </ListBox.Item>
           ))}
+          {!playlist.tracks.length ? (
+            <Typography color="muted" className="px-3 py-6 text-center text-sm">
+              {isLoading ? t("loading") : isError ? t("unavailable") : music("localDescription")}
+            </Typography>
+          ) : null}
         </ListBox>
       </Card.Content>
       <Separator />
@@ -216,7 +219,7 @@ export function MusicBack({ flip }: { flip: ReactNode }) {
           variant="ghost"
           size="sm"
           onPress={() => {
-            player.prepare(playlist);
+            if (playlist.tracks.length) player.prepare(playlist);
             dispatch(setMiniPlayerOpen(true));
           }}
         >

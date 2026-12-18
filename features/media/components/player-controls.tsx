@@ -1,7 +1,13 @@
 "use client";
 
 import { Waveform } from "@heroui-pro/react";
-import { Button, ListBox, ToggleButton } from "@heroui/react";
+import volumeOff from "@iconify-icons/lucide/volume-x";
+import volumeOn from "@iconify-icons/lucide/volume-2";
+import settings from "@iconify-icons/lucide/settings-2";
+import history from "@iconify-icons/lucide/history";
+import lyricsIcon from "@iconify-icons/lucide/mic-2";
+import { Lyrics } from "./lyrics";
+import { Button, ListBox, ToggleButton, Slider, Switch, Label, Tooltip } from "@heroui/react";
 import heart from "@iconify-icons/gravity-ui/heart";
 import heartFill from "@iconify-icons/gravity-ui/heart-fill";
 import shuffle from "@iconify-icons/lucide/shuffle";
@@ -89,6 +95,11 @@ export function PlayerControls({
   const liked = saved.some((track) => track.src === current?.src);
   const present = useIsPresent();
   const queueButton = useRef<HTMLButtonElement>(null);
+  const [view, setView] = useState<"queue" | "history" | "favorites" | "settings" | "lyrics">(
+    "queue"
+  );
+  const items = view === "favorites" ? saved : view === "history" ? player.recent : player.queue;
+  const beforeMute = useRef(1);
   const single = player.queue.length < 2;
   return (
     <motion.div
@@ -117,14 +128,46 @@ export function PlayerControls({
         >
           <ChevronDown aria-hidden="true" className="size-5" />
         </Button>
+        <div className="flex items-center gap-1">
+          {(
+            [
+              ["history", history],
+              ["favorites", heart],
+              ["lyrics", lyricsIcon],
+              ["settings", settings],
+            ] as const
+          ).map(([key, icon]) =>
+            key === "lyrics" && !current?.lyricsKey ? null : (
+              <Tooltip key={key}>
+                <ToggleButton
+                  isIconOnly
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t(key)}
+                  isSelected={showQueue && view === key}
+                  onChange={(selected) => {
+                    setView(key);
+                    onQueueChange(selected);
+                  }}
+                >
+                  <Icon icon={icon} aria-hidden="true" />
+                </ToggleButton>
+                <Tooltip.Content>{t(key)}</Tooltip.Content>
+              </Tooltip>
+            )
+          )}
+        </div>
         <Button
           ref={queueButton}
           isIconOnly
           variant="ghost"
           aria-label={t("queue")}
-          aria-expanded={showQueue}
+          aria-expanded={showQueue && view === "queue"}
           isDisabled={!current}
-          onPress={() => onQueueChange(!showQueue)}
+          onPress={() => {
+            setView("queue");
+            onQueueChange(view !== "queue" || !showQueue);
+          }}
         >
           <ListUl aria-hidden="true" className="size-5" />
         </Button>
@@ -137,36 +180,92 @@ export function PlayerControls({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.15 }}
-            className="absolute inset-x-0 top-0 bottom-[202px] flex flex-col px-4 pt-3"
+            className="absolute inset-x-0 top-14 bottom-[202px] flex flex-col overflow-y-auto px-5"
           >
-            <span className="grid h-9 shrink-0 place-items-center text-sm font-medium">
-              {t("queue")}
-            </span>
-            <ListBox
-              aria-label={t("queue")}
-              selectionMode="none"
-              className="min-h-0 flex-1 scrollbar-none overflow-y-auto overscroll-contain"
-              onAction={(key) => {
-                if (Number(key) !== player.currentIndex) player.playAt(Number(key));
-                onQueueChange(false);
-                queueButton.current?.focus();
-              }}
-            >
-              {player.queue.map((track, index) => (
-                <ListBox.Item
-                  key={track.src}
-                  id={index}
-                  textValue={track.title}
-                  aria-current={index === player.currentIndex ? "true" : undefined}
-                >
-                  <span className="text-muted w-5 shrink-0 text-xs tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">{track.title}</span>
-                  {index === player.currentIndex && <Check aria-hidden="true" />}
-                </ListBox.Item>
-              ))}
-            </ListBox>
+            {view === "settings" ? (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    aria-label={t(player.volume ? "mute" : "unmute")}
+                    variant="ghost"
+                    isIconOnly
+                    onPress={() => {
+                      if (player.volume) beforeMute.current = player.volume;
+                      player.setVolume(player.volume ? 0 : beforeMute.current);
+                    }}
+                  >
+                    <Icon icon={player.volume ? volumeOn : volumeOff} aria-hidden="true" />
+                  </Button>
+                  <Slider
+                    className="min-w-0 flex-1"
+                    value={Math.round(player.volume * 100)}
+                    onChange={(v) => player.setVolume(Number(v) / 100)}
+                  >
+                    <Label>{t("volume")}</Label>
+                    <Slider.Output />
+                    <Slider.Track>
+                      <Slider.Fill />
+                      <Slider.Thumb />
+                    </Slider.Track>
+                  </Slider>
+                </div>
+                <Switch isSelected={player.autoplay} onChange={player.setAutoplay}>
+                  <Switch.Content>
+                    <Switch.Control>
+                      <Switch.Thumb />
+                    </Switch.Control>
+                    {t("autoplay")}
+                  </Switch.Content>
+                </Switch>
+                <Switch isSelected={player.repeatOne} onChange={player.toggleRepeat}>
+                  <Switch.Content>
+                    <Switch.Control>
+                      <Switch.Thumb />
+                    </Switch.Control>
+                    {t("repeatOne")}
+                  </Switch.Content>
+                </Switch>
+              </div>
+            ) : view === "lyrics" ? (
+              current?.lyricsKey ? (
+                <Lyrics fileName={current.lyricsKey} />
+              ) : (
+                t("noLyrics")
+              )
+            ) : items.length === 0 ? (
+              <p className="text-muted text-center text-sm">{t("noTracks")}</p>
+            ) : (
+              <ListBox
+                aria-label={t(view)}
+                selectionMode="none"
+                className="min-h-0 flex-1 scrollbar-none overflow-y-auto overscroll-contain"
+                onAction={(key) => {
+                  if (view !== "queue")
+                    player.play(
+                      { id: view, title: t(view), type: "playlist", loop: true, tracks: items },
+                      Number(key)
+                    );
+                  else if (Number(key) !== player.currentIndex) player.playAt(Number(key));
+                  onQueueChange(false);
+                  queueButton.current?.focus();
+                }}
+              >
+                {items.map((track, index) => (
+                  <ListBox.Item
+                    key={track.src}
+                    id={index}
+                    textValue={track.title}
+                    aria-current={track.id === current?.id ? "true" : undefined}
+                  >
+                    <span className="text-muted w-5 shrink-0 text-xs tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{track.title}</span>
+                    {track.id === current?.id && <Check aria-hidden="true" />}
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -198,7 +297,10 @@ export function PlayerControls({
           variant="ghost"
           size="lg"
           isDisabled={
-            single || (!player.shuffle && player.currentIndex === player.queue.length - 1)
+            single ||
+            (!player.currentMedia?.loop &&
+              !player.shuffle &&
+              player.currentIndex === player.queue.length - 1)
           }
           aria-label={t("next")}
           onPress={player.next}

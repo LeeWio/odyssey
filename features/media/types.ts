@@ -7,6 +7,7 @@ export interface MediaTrack {
   src: string;
   duration?: number;
   peaks?: number[];
+  lyricsKey?: string;
 }
 
 export type MediaItemType = "track" | "album" | "playlist";
@@ -18,6 +19,7 @@ export interface MediaItem {
   cover?: string;
   type: MediaItemType;
   tracks: MediaTrack[];
+  loop?: boolean;
 }
 
 export interface PlayerState {
@@ -26,7 +28,10 @@ export interface PlayerState {
   currentIndex: number;
   playing: boolean;
   buffering: boolean;
-  playbackError: boolean;
+  playbackError: false | "blocked" | "unavailable";
+  repeatOne: boolean;
+  autoplay: boolean;
+  recent: MediaTrack[];
   currentTime: number;
   duration: number;
   volume: number;
@@ -34,6 +39,9 @@ export interface PlayerState {
 }
 
 export interface MediaPlayerAPI {
+  enterArticle: (media: MediaItem, autoplay: boolean) => () => void;
+  setAutoplay: (allowed: boolean) => void;
+  toggleRepeat: () => void;
   prepare: (media: MediaItem) => void;
   play: (media: MediaItem, index?: number) => void;
   playAt: (index: number) => void;

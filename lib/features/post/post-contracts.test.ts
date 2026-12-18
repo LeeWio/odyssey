@@ -50,6 +50,21 @@ describe("PostResponseSchema", () => {
     expect(parsed.tags).toEqual([]);
     expect(parsed.navigation).toBeNull();
     expect(parsed.shaderPreset).toBeNull();
+    expect(parsed.music).toBeUndefined();
+  });
+
+  it("preserves ordered local article music tracks", () => {
+    const parsed = PostResponseSchema.parse({
+      ...basePost,
+      music: {
+        autoplay: true,
+        tracks: [
+          { fileId: 12, title: "First", artist: "A", src: "/uploads/first.mp3" },
+          { fileId: 13, title: "Second", artist: "B", src: "/uploads/second.mp3" },
+        ],
+      },
+    });
+    expect(parsed.music?.tracks.map((track) => track.fileId)).toEqual([12, 13]);
   });
 
   it("keeps a saved shader preset and treats a blank one as unset", () => {

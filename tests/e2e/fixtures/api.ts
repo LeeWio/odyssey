@@ -42,6 +42,9 @@ createServer((request, response) => {
     }
     return send(200, githubActivity);
   }
+  if (pathname === "/api/v1/public/music/home") return send(200, []);
+  if (pathname === "/api/v1/admin/music")
+    return send(200, { list: [], page: 1, total: 0, size: 12, totalPages: 0 });
   if (pathname === "/health") return send(200, { ready: true });
   if (pathname === `${lifeListPath}/1`) return send(200, lifeListFixture(url.searchParams).list[0]);
   if (pathname === lifeListPath) return send(200, lifeListFixture(url.searchParams));

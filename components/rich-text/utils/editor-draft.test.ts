@@ -23,6 +23,20 @@ describe("article draft metadata", () => {
     });
   });
 
+  it("keeps music order and distinguishes clearing music from a missing field", () => {
+    const tracks = [2, 1].map((fileId) => ({
+      fileId,
+      title: "Song",
+      artist: "",
+      src: "/files/" + fileId,
+    }));
+    const music = { autoplay: true, tracks };
+    expect(sanitizePostData({ music })?.music).toEqual(music);
+    expect(sanitizePostData({ music: null })?.music).toBeNull();
+    expect(sanitizePostData({ music: { tracks: [] } })?.music).toBeUndefined();
+    expect(sanitizePostData({})?.music).toBeUndefined();
+  });
+
   it("preserves a saved check-in and an explicit weather removal", () => {
     const entryContext = {
       mood: "CALM",

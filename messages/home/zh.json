@@ -302,7 +302,10 @@
       "sectionDescription": "拖一拖挂绳上的卡片，点一下翻到背面。",
       "music": {
         "daily": "每天都在听",
-        "repeat": "最近循环"
+        "repeat": "最近循环",
+        "localTitle": "首页推荐",
+        "localOnly": "暂无歌曲",
+        "localDescription": "暂时没有推荐音乐"
       },
       "badge": {
         "flip": "翻到背面",

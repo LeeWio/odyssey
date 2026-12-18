@@ -67,6 +67,7 @@ function toPostData(post: PostResponse): Partial<PostRequest> {
     coverImage: post.coverImage || "",
     shaderPreset: post.shaderPreset,
     entryContext: post.entryContext ?? undefined,
+    music: post.music ?? null,
     isFeatured: post.isFeatured,
     categoryId: post.category?.id,
     seriesId: post.series?.id,
@@ -85,6 +86,7 @@ function serializePostData(data: Partial<PostRequest>): string {
     coverImage: data.coverImage || "",
     shaderPreset: data.shaderPreset || null,
     entryContext: cleanEntryContext(data.entryContext ?? {}),
+    music: data.music ?? null,
     isFeatured: Boolean(data.isFeatured),
     categoryId: data.categoryId ?? null,
     seriesId: data.seriesId ?? null,
@@ -137,6 +139,7 @@ function ArticleEditorSession({
   const slugInput = useRef<HTMLInputElement>(null);
   const [slugMissing, setSlugMissing] = useState(false);
   const [titleMissing, setTitleMissing] = useState(false);
+  const [musicPending, setMusicPending] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const editorRef = useRef<Editor | null>(null);
   const editorScrollTop = useRef(0);
@@ -188,7 +191,7 @@ function ArticleEditorSession({
   const [discardEditorDraft] = useDiscardEditorDraftMutation();
   const isExistingPost = /^[1-9]\d*$/.test(activeId);
   const supportsDraft = isExistingPost || activeId === "new";
-  const isPending = isCreating || isUpdating || isFinalizing;
+  const isPending = isCreating || isUpdating || isFinalizing || musicPending;
   const hasContentSchemaError = contentSchemaError?.activeId === activeId;
   useWritingPosition(readyEditor, activeId, draftReady && !hasContentSchemaError && !isReadOnly);
 
@@ -604,6 +607,7 @@ function ArticleEditorSession({
   };
 
   const handleSave = async (statusOverride?: PostRequest["status"]) => {
+    if (musicPending) return;
     if (draftConflictRef.current) {
       void reviewServerDraft();
       return;
@@ -842,8 +846,17 @@ function ArticleEditorSession({
                     </div>
                     <ArticleSettingsPanel
                       data={postData}
+                      musicPending={musicPending}
+                      onMusicPending={setMusicPending}
+                      onMusicChange={(music) =>
+                        handlePostDataChange({ ...latestPostDataRef.current, music })
+                      }
                       isDisabled={
-                        isPending || hasContentSchemaError || (supportsDraft && !draftReady)
+                        isCreating ||
+                        isUpdating ||
+                        isFinalizing ||
+                        hasContentSchemaError ||
+                        (supportsDraft && !draftReady)
                       }
                       isWorkflowDisabled={
                         isPending ||

@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { catalog } from "./fixtures/music";
+import { wav } from "./fixtures/audio";
+
 const filesPath = "/api/v1/admin/files";
 
 const asset = (id: number, originalName: string) => ({
@@ -148,7 +151,7 @@ test("retries the same file and refreshes the server-backed list", async ({ page
   await expect(files.getByText("Asset 21.pdf", { exact: true })).toBeVisible();
   await page
     .getByRole("dialog", { name: "Dashboard Overlay" })
-    .locator("input[type=file]")
+    .locator('input[type=file][accept*="application/pdf"]')
     .setInputFiles({
       name: "Uploaded report.pdf",
       mimeType: "application/pdf",
@@ -209,4 +212,59 @@ test("keeps deletion disabled when the usage check fails or finds a reference", 
   ).toBeVisible();
   await expect(remove).toBeDisabled();
   expect(state.removals).toBe(0);
+});
+
+test("music uploads recover from rate limits and only selected tracks become featured", async ({
+  page,
+}) => {
+  await prepare(page);
+  const [song, other] = catalog.data;
+  let uploads = 0;
+  let featured: number[] = [];
+  await page.route("**/api/v1/admin/files/upload", (route) => {
+    uploads++;
+    if (uploads === 1)
+      return route.fulfill({ status: 429, json: { code: 429, message: "Rate limited" } });
+    return route.fulfill({
+      json: {
+        code: 200,
+        message: "OK",
+        data: {
+          ...asset(1, "first.wav"),
+          fileType: "audio/wav",
+          fileName: "first.wav",
+          fileUrl: song.src,
+        },
+      },
+    });
+  });
+  const entry = { track: song, fileName: "first.wav" };
+  await page.route("**/api/v1/admin/music**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const respond = (data: unknown) => route.fulfill({ json: { code: 200, message: "OK", data } });
+    if (path.endsWith("/home")) {
+      featured = route.request().postDataJSON();
+      return respond([song]);
+    }
+    if (path.endsWith("/1")) return respond(entry);
+    const list = [{ track: other, fileName: "second.wav" }, ...(uploads > 1 ? [entry] : [])];
+    return respond({ list, total: list.length, size: 12, page: 1, totalPages: 1 });
+  });
+  await page.route("**/api/v1/public/music/home", (r) =>
+    r.fulfill({ json: { ...catalog, data: featured.length ? [song] : [] } })
+  );
+  await openAssets(page);
+  const panel = page.getByRole("dialog", { name: "Dashboard Overlay" });
+  const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  await panel
+    .locator('input[accept*="audio/mpeg"]')
+    .setInputFiles({ name: "first.wav", mimeType: "audio/wav", buffer: wav });
+  await expect(panel.getByText(/Upload limit reached/)).toBeVisible();
+  await button("Retry").click();
+  await button("Add to homepage Quiet Bloom").click();
+  expect(uploads).toBe(2);
+  expect(featured).toEqual([]);
+  await button("Save featured music").click();
+  await expect.poll(() => featured).toEqual([1]);
+  await expect(button("Save featured music")).toBeDisabled();
 });

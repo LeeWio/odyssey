@@ -16,7 +16,7 @@
 
 ### Home
 
-位置：`app/(main)/page.tsx`、`features/home`、`components/background`、`components/music`
+位置：`app/(main)/page.tsx`、`features/home`、`components/background`、`features/media`
 
 职责：
 
@@ -163,18 +163,11 @@
 
 ### Music
 
-位置：`components/music`、`features/blog/auxiliary/music-mini-widget`、`app/vae-song-stream`
+音乐库与播放器位于 `features/media`，接口由 `lib/features/file/music-api.ts` 管理。
 
-职责：
-
-- 音乐展示、播放体验、外部音乐资源适配。
-- 局部分享列表。
-
-边界：
-
-- 第三方音乐 API 不属于核心后端。
-- 音乐 route handler 失败不应影响文章或首页核心渲染。
-- 本地 data 写入只适合轻量或实验场景。
+- Nexus 负责文件存储、曲目信息、首页推荐顺序和文章配乐校验。
+- 编辑器将配乐保存在文章字段中，正文音频仍使用独立的富文本节点。
+- 首页与阅读页共用播放器，音乐加载失败不影响文章或首页渲染。
 
 ### Market / Stock
 

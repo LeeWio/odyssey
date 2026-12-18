@@ -68,8 +68,7 @@ clip, barcode and dot pattern. HeroUI owns the card surfaces, controls and focus
 styles. Inactive faces are inert. Reduced motion skips the swing and vinyl rotation.
 On narrow screens the gallery scrolls horizontally.
 
-Music / 01 uses local sleeve illustrations and three sample tracks by
-[Purrple Cat](https://audius.co/purrplecatmusic) on Audius
-([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The waveform is
-illustrative and follows real playback progress. Opening the player preserves an
-existing queue. Choosing a song loads this playlist into the shared media provider.
+Music / 01 displays the ordered selection saved in Dashboard → Materials → Music library.
+It uses local sleeve illustrations when artwork is missing and measured peaks when available.
+Opening the player preserves an existing queue. Choosing a song loads the featured tracks
+into the shared media provider.

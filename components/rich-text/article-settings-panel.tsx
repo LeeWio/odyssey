@@ -13,6 +13,7 @@ import { PublishingWorkflow } from "./publishing-workflow";
 import { RevisionHistoryDialog } from "./revision-history-dialog";
 import { blocksArticleSave, type MediaValidationIssue } from "./utils/document-normalizer";
 import { ArticleDetailsFields, OrganizationFields, FeaturedField } from "./rich-text-form";
+import { ArticleMusicEditor } from "./article-music-editor";
 
 interface SettingsProps {
   data: Partial<PostRequest>;
@@ -27,6 +28,9 @@ interface SettingsProps {
   slugInput: Ref<HTMLInputElement>;
   onLocateMedia: (issue: MediaValidationIssue) => void;
   onChange: (data: Partial<PostRequest>) => void;
+  onMusicChange: (music: Partial<PostRequest>["music"]) => void;
+  onMusicPending: (pending: boolean) => void;
+  musicPending: boolean;
   onRetrySave: () => void;
   onSave: (status: "DRAFT" | "PUBLISHED") => void;
   onWorkflowCompleted: () => Promise<void>;
@@ -53,6 +57,9 @@ function SettingsMotion({
   slugMissing,
   slugInput,
   onChange,
+  onMusicChange,
+  onMusicPending,
+  musicPending,
   onRetrySave,
   onSave,
   onWorkflowCompleted,
@@ -130,6 +137,14 @@ function SettingsMotion({
             </Disclosure>
           </SettingsSection>
           <SettingsSection className="order-4 xl:order-none">
+            <ArticleMusicEditor
+              value={data.music}
+              isDisabled={isDisabled}
+              onChange={onMusicChange}
+              onPending={onMusicPending}
+            />
+          </SettingsSection>
+          <SettingsSection className="order-5 xl:order-none">
             <FeaturedField data={data} onChange={onChange} />
             {isExistingPost && postId ? (
               <div className="border-separator mt-4 flex flex-col gap-4 border-t pt-4">
@@ -161,7 +176,7 @@ function SettingsMotion({
               <Button
                 className="self-start"
                 size="sm"
-                isDisabled={isDisabled}
+                isDisabled={isDisabled || musicPending}
                 variant="tertiary"
                 onPress={onRetrySave}
               >
@@ -179,7 +194,7 @@ function SettingsMotion({
                 className="self-start"
                 size="sm"
                 variant="secondary"
-                isDisabled={isDisabled}
+                isDisabled={isDisabled || musicPending}
                 onPress={() => onLocateMedia(mediaIssue)}
               >
                 {t("locateMedia")}
@@ -191,9 +206,12 @@ function SettingsMotion({
           <Button
             className="flex-1 sm:flex-none"
             isDisabled={
-              isDisabled || weatherPending || Boolean(mediaIssue && blocksArticleSave(mediaIssue))
+              isDisabled ||
+              musicPending ||
+              weatherPending ||
+              Boolean(mediaIssue && blocksArticleSave(mediaIssue))
             }
-            isPending={isPending}
+            isPending={isPending && !musicPending}
             variant="secondary"
             onPress={() => onSave("DRAFT")}
           >
@@ -206,8 +224,8 @@ function SettingsMotion({
           </Button>
           <Button
             className="flex-1 sm:flex-none"
-            isDisabled={isDisabled || weatherPending || Boolean(mediaIssue)}
-            isPending={isPending}
+            isDisabled={isDisabled || musicPending || weatherPending || Boolean(mediaIssue)}
+            isPending={isPending && !musicPending}
             variant="primary"
             onPress={() => onSave("PUBLISHED")}
           >

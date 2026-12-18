@@ -42,6 +42,7 @@ export const fileApi = baseApi.injectEndpoints({
           url: "/api/v1/admin/files/upload",
           method: "POST",
           body: formData,
+          timeout: 180_000,
           // Important: RTK Query will automatically set Content-Type to multipart/form-data
           // and generate the boundary if the body is a FormData object.
         };

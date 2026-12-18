@@ -33,6 +33,26 @@ const shaderPresetSchema = z
     return trimmed ? trimmed : null;
   });
 
+export const ArticleMusicTrackSchema = z.object({
+  fileId: z.number().int().positive(),
+  title: z.string().default(""),
+  artist: z.string().default(""),
+  src: z.string().min(1),
+  cover: z.string().nullish(),
+  album: z.string().nullish(),
+  lyricsKey: z.string().nullish(),
+  duration: z.number().positive().nullish(),
+  peaks: z.array(z.number().min(0).max(1)).max(128).nullish(),
+});
+
+export const ArticleMusicSchema = z.object({
+  autoplay: z.boolean().default(true),
+  tracks: z.array(ArticleMusicTrackSchema).min(1).max(50),
+});
+
+export type ArticleMusicTrack = z.infer<typeof ArticleMusicTrackSchema>;
+export type ArticleMusic = z.infer<typeof ArticleMusicSchema>;
+
 // Series Schema
 export const SeriesResponseSchema = z.object({
   id: z.number(),
@@ -58,6 +78,7 @@ export const PostNavigationSchema = z.object({
 // Detailed Post Response
 export const PostResponseSchema = z.object({
   entryContext: entryContextSchema.nullish(),
+  music: ArticleMusicSchema.nullable().optional(),
   id: z.number(),
   title: z.string(),
   slug: z.string(),
@@ -177,6 +198,7 @@ export type UnifiedSearchResponse = z.infer<typeof UnifiedSearchResponseSchema>;
 
 export interface PostRequest {
   entryContext?: EntryContextData;
+  music?: ArticleMusic | null;
   title: string;
   slug: string;
   coverImage?: string;

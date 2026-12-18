@@ -30,12 +30,16 @@ import {
   useUploadFileMutation,
 } from "@/lib/features/file";
 
+import { MusicLibrary } from "./music-library";
 import { StorageHealth } from "./storage-health";
 
 const PAGE_SIZE = 20;
 type Upload = { id: string; file: File; status: "uploading" | "failed" };
 
 const usageLabels: Record<AssetUsage["locations"][number]["kind"], string> = {
+  MUSIC_TRACK: "Article music",
+  HOME_MUSIC: "Homepage music",
+  MUSIC_COVER: "Music cover",
   ARTICLE_COVER: "Article cover",
   ARTICLE_CONTENT: "Article body",
   ARTICLE_SUMMARY: "Article summary",
@@ -76,7 +80,10 @@ export function FilesPage() {
   const [keyword, setKeyword] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const [fileToDelete, setFileToDelete] = useState<FileResponse | null>(null);
+  const [fileToDelete, setFileToDelete] = useState<Pick<
+    FileResponse,
+    "fileName" | "originalName"
+  > | null>(null);
 
   const files = useSearchFilesQuery(
     { keyword: search || undefined, page, size: PAGE_SIZE, sort: ["createdAt,desc", "id,desc"] },
@@ -139,6 +146,9 @@ export function FilesPage() {
       <h1 className="text-foreground text-2xl font-bold tracking-tight">{t("files.title")}</h1>
 
       <StorageHealth />
+      <MusicLibrary
+        onDelete={({ fileName, track }) => setFileToDelete({ fileName, originalName: track.title })}
+      />
 
       <DropZone className="w-full">
         <DropZone.Area
