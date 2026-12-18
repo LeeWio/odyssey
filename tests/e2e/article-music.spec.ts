@@ -54,8 +54,8 @@ test("article music loops in order and yields to inline audio", async ({ page })
   await expect(audio).toHaveJSProperty("paused", true);
 });
 
-test("autoplay denial waits for a gesture without skipping tracks", async ({ page }) => {
-  await page.addInitScript(() => {
+async function requireGesture(page: Page, allowBridge = false) {
+  await page.addInitScript((bridge) => {
     const play = HTMLMediaElement.prototype.play;
     let allowed = false;
     document.addEventListener(
@@ -65,11 +65,20 @@ test("autoplay denial waits for a gesture without skipping tracks", async ({ pag
       },
       { once: true, capture: true }
     );
+    if (bridge)
+      document.addEventListener("WeixinJSBridgeReady", () => {
+        allowed = true;
+      });
     HTMLMediaElement.prototype.play = function () {
+      this.dataset.playAttempts = String(Number(this.dataset.playAttempts ?? 0) + 1);
       if (!allowed) return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
       return play.call(this);
     };
-  });
+  }, allowBridge);
+}
+
+test("autoplay denial waits for a gesture without skipping tracks", async ({ page }) => {
+  await requireGesture(page);
   await page.goto("/single/article-music");
   const audio = page.locator(globalAudio);
   await expect(audio).toHaveAttribute("src", /first.wav/);
@@ -144,4 +153,87 @@ test("the player queue offers a way back to the article after choosing another l
   await queue.click();
   await expect(player.getByRole("option", { name: /Second track/ })).toBeVisible();
   await expect(player.getByRole("button", { name: "Switch to article music" })).toHaveCount(0);
+});
+
+test.describe("direct mobile entry", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+
+  test("a tap on article text retries denied autoplay once and respects a manual pause", async ({
+    page,
+  }) => {
+    await requireGesture(page);
+    await page.goto("/single/article-music");
+    const audio = page.locator(globalAudio);
+    const paragraph = page.getByText("Notes from the field.", { exact: true });
+    await expect(audio).toHaveAttribute("src", /first.wav/);
+    await expect(audio).toHaveJSProperty("paused", true);
+    await expect(audio).toHaveAttribute("data-play-attempts", "1");
+    await paragraph.evaluate((el: HTMLElement) => el.click());
+    await expect(audio).toHaveAttribute("data-play-attempts", "1");
+    await expect(audio).toHaveJSProperty("paused", true);
+    await paragraph.tap();
+    await expect(audio).toHaveJSProperty("paused", false);
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(0);
+    await expect(audio).toHaveAttribute("src", /first.wav/);
+    await page.evaluate(() => scrollTo(0, 0));
+    const player = await openPlayer(page);
+    await player.getByRole("button", { name: "Pause", exact: true }).tap();
+    await page.keyboard.press("Escape");
+    await paragraph.tap();
+    await expect(audio).toHaveJSProperty("paused", true);
+  });
+
+  for (const allowBridge of [true, false]) {
+    test(`WeChat readiness retries once when playback is ${allowBridge ? "allowed" : "still blocked"}`, async ({
+      page,
+    }) => {
+      await requireGesture(page, allowBridge);
+      await page.goto("/single/article-music");
+      const audio = page.locator(globalAudio);
+      await expect(audio).toHaveAttribute("data-play-attempts", "1");
+      await page.evaluate(() => {
+        Object.assign(window, { WeixinJSBridge: {} });
+        document.dispatchEvent(new Event("WeixinJSBridgeReady"));
+      });
+      await expect(audio).toHaveAttribute("data-play-attempts", "2");
+      await expect(audio).toHaveJSProperty("paused", !allowBridge);
+      await page.evaluate(() => document.dispatchEvent(new Event("WeixinJSBridgeReady")));
+      await expect(audio).toHaveAttribute("data-play-attempts", "2");
+      await page.getByText("Notes from the field.", { exact: true }).tap();
+      await expect(audio).toHaveJSProperty("paused", false);
+      await expect(audio).toHaveAttribute("data-play-attempts", allowBridge ? "2" : "3");
+      await expect(audio).toHaveAttribute("src", /first.wav/);
+    });
+  }
+
+  test("playing inline audio cancels a blocked soundtrack", async ({ page }) => {
+    await requireGesture(page);
+    await page.goto("/single/article-music");
+    const audio = page.locator(globalAudio);
+    await expect(audio).toHaveAttribute("data-play-attempts", "1");
+    const clip = page.getByRole("group", { name: "Field recording", exact: true });
+    await clip.getByRole("button", { name: "Play", exact: true }).tap();
+    await expect
+      .poll(() => clip.locator("audio").evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(0);
+    await page.getByText("Notes from the field.", { exact: true }).tap();
+    await expect(audio).toHaveAttribute("data-play-attempts", "1");
+    await expect(audio).toHaveJSProperty("paused", true);
+    await expect(clip.locator("audio")).toHaveJSProperty("paused", false);
+  });
+
+  test("a tap cannot enable article music when the reader opted out", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("odyssey_article_music", "off"));
+    await page.goto("/single/article-music");
+    const audio = page.locator(globalAudio);
+    await expect(audio).toHaveAttribute("src", /first.wav/);
+    await page.getByText("Notes from the field.", { exact: true }).tap();
+    await expect(audio).toHaveJSProperty("paused", true);
+  });
 });
