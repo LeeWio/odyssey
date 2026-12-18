@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.304.0](https://github.com/LeeWio/odyssey/compare/v1.303.0...v1.304.0) (2026-12-18)
+
+
+### Features
+
+* **music:** simplify article controls and manage local tracks in batches ([#365](https://github.com/LeeWio/odyssey/issues/365)) ([e755e45](https://github.com/LeeWio/odyssey/commit/e755e45ed9fb5f0d059908e136404a47ce6e47a2))
+
 ## [1.303.0](https://github.com/LeeWio/odyssey/compare/v1.302.0...v1.303.0) (2026-12-18)
 
 
