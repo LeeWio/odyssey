@@ -7,7 +7,7 @@
       "dependencies": {
         "@floating-ui/dom": "1.8.0",
         "@gsap/react": "^2.1.2",
-        "@heroui-pro/react": "^1.1.0",
+        "@heroui-pro/react": "^1.1.1",
         "@heroui/react": "^3.2.9",
         "@heroui/styles": "^3.2.9",
         "@iconify-icons/fluent-color": "2.0.1",
@@ -252,7 +252,7 @@
 
     "@gsap/react": ["@gsap/react@2.1.2", "", { "peerDependencies": { "gsap": "^3.12.5", "react": ">=17" } }, "sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw=="],
 
-    "@heroui-pro/react": ["@heroui-pro/react@1.1.0", "", { "dependencies": { "chalk": "5.6.2", "heroui-pro": "^1.0.0-alpha.1" }, "hasInstallScript": true }, "sha512-zapShfOaUe+LdSy02VkmoJeVxWZ3eCzHXIGQxb3wk9q/8ViYxTve//Xs16OLFRHF8tnVc5AX9qdc4lVLgVQM+w=="],
+    "@heroui-pro/react": ["@heroui-pro/react@1.1.1", "", { "dependencies": { "@internationalized/date": "3.12.4", "@internationalized/number": "3.6.10", "@react-stately/utils": "3.12.1", "@types/geojson": "7946.0.16", "chalk": "5.6.2", "heroui-pro": "^1.0.0-alpha.1" }, "peerDependencies": { "@heroui/react": ">=3.2.9", "@heroui/styles": ">=3.2.9", "@number-flow/react": ">=0.5.0", "@react-aria/utils": "^3.34.1", "@tiptap/core": ">=3.23.6", "@tiptap/extension-link": ">=3.23.6", "@tiptap/extension-underline": ">=3.23.6", "@tiptap/extensions": ">=3.23.6", "@tiptap/pm": ">=3.23.6", "@tiptap/react": ">=3.23.6", "@tiptap/starter-kit": ">=3.23.6", "@tiptap/suggestion": ">=3.23.6", "embla-carousel": ">=8.6.0", "embla-carousel-react": ">=8.6.0", "maplibre-gl": ">=6.0.0", "marked": ">=18.0.0", "motion": ">=12.12.0", "react": ">=19.0.0", "react-aria": "^3.54.0", "react-aria-components": "^1.23.0", "react-dom": ">=19.0.0", "react-markdown": ">=10.1.0", "react-resizable-panels": ">=4.10.0", "react-stately": "^3.51.0", "recharts": ">=2.0.0", "remark-breaks": ">=4.0.0", "remark-gfm": ">=4.0.0", "shiki": ">=4.0.0", "streamdown": ">=2.5.0", "tailwind-merge": ">=3.4.0", "tailwind-variants": ">=4.0.2", "tailwindcss": ">=4.0.0" }, "optionalPeers": ["@number-flow/react", "@tiptap/core", "@tiptap/extension-link", "@tiptap/extension-underline", "@tiptap/extensions", "@tiptap/pm", "@tiptap/react", "@tiptap/starter-kit", "@tiptap/suggestion", "embla-carousel", "embla-carousel-react", "maplibre-gl", "marked", "react-markdown", "recharts", "remark-breaks", "remark-gfm", "shiki", "streamdown"], "hasInstallScript": true }, "sha512-cnpq1JOQWCZOYJuQFLAWhjedAf6aOPjL/n1AIBhL1S/TCQAefW1bt0wIySvCXu/wsytGX95OkCz6qx+owQ7L/A=="],
 
     "@heroui/react": ["@heroui/react@3.2.9", "", { "dependencies": { "@heroui/styles": "3.2.9", "input-otp": "1.5.0", "tailwind-variants": "4.1.0" }, "peerDependencies": { "@internationalized/date": "^3.12.4", "react": ">=19.0.0", "react-aria": "^3.54.0", "react-aria-components": "^1.23.0", "react-dom": ">=19.0.0", "tailwindcss": ">=4.0.0" } }, "sha512-VNsZQaLj8k8hF14hjiwU6+n5VD97wYOV09Z4VohVRR8RAPGSVu6wy1Ux/vjvB08si4J44BC0olkox4FPbCw1hA=="],
 

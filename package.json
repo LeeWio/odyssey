@@ -26,7 +26,7 @@
   "dependencies": {
     "@floating-ui/dom": "1.8.0",
     "@gsap/react": "^2.1.2",
-    "@heroui-pro/react": "^1.1.0",
+    "@heroui-pro/react": "^1.1.1",
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
     "@iconify-icons/fluent-color": "2.0.1",
