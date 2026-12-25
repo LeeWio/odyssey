@@ -269,6 +269,37 @@ test("aligns source and line numbers in edit and reading modes across themes", a
   }
 });
 
+test("keeps Mermaid source as the default and switches to an isolated preview", async ({
+  page,
+}) => {
+  await page.goto("/test/rich-text?preview=mermaid");
+  await expect(page.getByTestId("draft-status")).toHaveText("Editor ready");
+  const block = page.locator("[data-code-widget]").first();
+  const source = sourceOf(block);
+  await expect(source).toBeVisible();
+  await source.click();
+  await expect(
+    page.getByRole("toolbar", { name: "Code block settings", exact: true })
+  ).toBeVisible();
+  await page
+    .getByRole("toolbar", { name: "Code block settings", exact: true })
+    .getByRole("radio", { name: "Preview", exact: true })
+    .click();
+  await expect(block.locator("[data-mermaid-preview]")).toBeVisible();
+  await expect(block.locator("[data-mermaid-preview] svg")).toBeVisible();
+  await expect(source).toBeHidden();
+  await block.locator("[data-mermaid-preview]").click({ position: { x: 12, y: 12 } });
+  await expect(
+    page.getByRole("toolbar", { name: "Code block settings", exact: true })
+  ).toBeVisible();
+  await page
+    .getByRole("toolbar", { name: "Code block settings", exact: true })
+    .getByRole("radio", { name: "Code", exact: true })
+    .click();
+  await expect(source).toBeVisible();
+  await expect(block.locator("[data-mermaid-preview]")).toBeHidden();
+});
+
 for (const width of [1440, 390, 320]) {
   test(`wraps all article code from More at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

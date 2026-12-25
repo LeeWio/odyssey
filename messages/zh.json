@@ -447,6 +447,13 @@
   "CodeBlock": {
     "layout": "布局",
     "viewCode": "查看代码",
+    "viewMode": "图表视图",
+    "codeView": "代码",
+    "previewView": "预览",
+    "preview": "Mermaid 图表预览",
+    "previewLoading": "正在绘制图表…",
+    "previewError": "无法绘制这张图表",
+    "previewErrorHint": "切回代码视图，修正 Mermaid 源码。",
     "fileActions": "文件操作",
     "focusSelectionHint": "高亮当前行或选中的代码行",
     "clearFocus": "清除重点行",

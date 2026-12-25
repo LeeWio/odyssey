@@ -11,6 +11,7 @@ import {
   ToggleButton,
   Tooltip,
 } from "@heroui/react";
+import { Segment } from "@heroui-pro/react";
 import {
   RichTextEditor,
   useRichTextEditor,
@@ -24,7 +25,11 @@ import {
   codeBlockActions,
   selectedCodeBlock,
 } from "../commands/code-block-actions";
-import { codeSettingsButtons } from "../storage/code-editing-state";
+import {
+  codeFilesKey,
+  codeSettingsButtons,
+  type CodeViewMode,
+} from "../storage/code-editing-state";
 import { getCodeLineCount } from "../components/code-line-numbers";
 import { codeFiles, CODE_GROUP } from "../utils/code-model";
 import { readCodeBlockChrome, type CodeBlockChrome } from "../utils/code-block-chrome";
@@ -67,6 +72,8 @@ function CodeBlockMenuActions({
   onMetadata,
   onDisplay,
   onSelect,
+  viewMode,
+  onViewMode,
   settingsButton,
   focusRange,
   onFocusLines,
@@ -86,6 +93,8 @@ function CodeBlockMenuActions({
     presentation?: Partial<CodePresentation> | null;
   }) => void;
   onSelect: (index: number) => void;
+  viewMode: CodeViewMode;
+  onViewMode: (mode: CodeViewMode) => void;
   settingsButton: (button: HTMLButtonElement | null) => void;
   focusRange: ReturnType<typeof selectedCodeLines> | null;
   onFocusLines: (value: string) => void;
@@ -255,6 +264,26 @@ function CodeBlockMenuActions({
           </Dropdown.Popover>
         </Dropdown>
       </RichTextEditor.ToolbarGroup>
+
+      {file.language?.trim().toLowerCase() === "mermaid" && (
+        <>
+          <RichTextEditor.ToolbarSeparator orientation="vertical" />
+          <RichTextEditor.ToolbarGroup aria-label={t("viewMode")} className="shrink-0">
+            <Segment
+              aria-label={t("viewMode")}
+              selectedKey={viewMode}
+              size="sm"
+              variant="ghost"
+              onSelectionChange={(key) => {
+                if (key === "code" || key === "preview") onViewMode(key);
+              }}
+            >
+              <Segment.Item id="code">{t("codeView")}</Segment.Item>
+              <Segment.Item id="preview">{t("previewView")}</Segment.Item>
+            </Segment>
+          </RichTextEditor.ToolbarGroup>
+        </>
+      )}
 
       <RichTextEditor.ToolbarSeparator orientation="vertical" />
       <RichTextEditor.ToolbarGroup aria-label={t("source")} className="shrink-0">
@@ -439,6 +468,8 @@ export function CodeBlockMenu() {
       return {
         ...target,
         index,
+        viewMode:
+          codeFilesKey.getState(editor.state)?.viewModes.get(target.node.attrs.codeId) ?? "code",
         from: inFile ? $from.parentOffset : null,
         to: inFile ? $to.parentOffset : null,
       };
@@ -447,6 +478,7 @@ export function CodeBlockMenu() {
       previous?.node === next?.node &&
       previous?.pos === next?.pos &&
       previous?.index === next?.index &&
+      previous?.viewMode === next?.viewMode &&
       previous?.from === next?.from &&
       previous?.to === next?.to
   );
@@ -535,6 +567,7 @@ function SelectedCodeActions({
   editor: NonNullable<ReturnType<typeof useRichTextEditor>["editor"]>;
   target: NonNullable<ReturnType<typeof selectedCodeBlock>> & {
     index: number;
+    viewMode: CodeViewMode;
     from: number | null;
     to: number | null;
   };
@@ -577,6 +610,8 @@ function SelectedCodeActions({
       settings={settings}
       files={files}
       onSelect={actions.select}
+      viewMode={target.viewMode}
+      onViewMode={actions.viewMode}
       settingsButton={settingsButton}
       focusRange={
         target.from === null || target.to === null

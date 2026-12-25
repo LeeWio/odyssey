@@ -62,6 +62,27 @@ const WINDOW_PREVIEW_SNIPPET = {
     "}",
   ].join("\n"),
 };
+const MERMAID_PREVIEW_DOCUMENT: JSONContent = {
+  type: "doc",
+  content: [
+    { type: "paragraph" },
+    {
+      type: HIGHLIGHTED_CODE_BLOCK,
+      attrs: {
+        chrome: "segment",
+        frame: "inset",
+        snippets: [
+          {
+            name: "display-pipeline.mmd",
+            language: "mermaid",
+            code: "flowchart LR\n  input[DP input] --> bridge[GMSL2 bridge]\n  bridge --> dpu[DPU0 compositor]\n  dpu --> display[Display output]",
+          },
+        ],
+      },
+    },
+    { type: "paragraph" },
+  ],
+};
 
 const HIGHLIGHTED_CODE_DOCUMENT: JSONContent = {
   type: "doc",
@@ -323,6 +344,7 @@ export default function RichTextTestClient({
   images = false,
   callouts = false,
   highlightedCode = false,
+  mermaid = false,
   codeMorph = false,
   lifecycle = false,
   revision = false,
@@ -339,6 +361,7 @@ export default function RichTextTestClient({
   images?: boolean;
   callouts?: boolean;
   highlightedCode?: boolean;
+  mermaid?: boolean;
   codeMorph?: boolean;
   lifecycle?: boolean;
   revision?: boolean;
@@ -355,6 +378,9 @@ export default function RichTextTestClient({
   } else if (highlightedCode) {
     draftId = "highlighted-code-preview";
     specimen = HIGHLIGHTED_CODE_DOCUMENT;
+  } else if (mermaid) {
+    draftId = "mermaid-preview";
+    specimen = MERMAID_PREVIEW_DOCUMENT;
   } else if (images) {
     draftId = "image-preview";
     specimen = IMAGE_DOCUMENT;
@@ -383,7 +409,7 @@ export default function RichTextTestClient({
   const [schemaNodes, setSchemaNodes] = useState("");
   const articleEndRef = useRef<HTMLDivElement>(null);
   const hasReadingPreview =
-    images || audio || video || callouts || typography || highlightedCode || table;
+    images || audio || video || callouts || typography || highlightedCode || mermaid || table;
 
   const saveDraft = () => {
     if (!editor) return;
@@ -420,7 +446,13 @@ export default function RichTextTestClient({
         {(["First editor", "Second editor"] as const).map((label) => (
           <section key={label} aria-label={label} className="h-[700px] min-w-0">
             <RichText
-              content={highlightedCode ? HIGHLIGHTED_CODE_DOCUMENT : RICH_TEXT_TABLE_FIXTURE}
+              content={
+                highlightedCode
+                  ? HIGHLIGHTED_CODE_DOCUMENT
+                  : mermaid
+                    ? MERMAID_PREVIEW_DOCUMENT
+                    : RICH_TEXT_TABLE_FIXTURE
+              }
             />
           </section>
         ))}

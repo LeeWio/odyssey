@@ -2,7 +2,12 @@ import type { Editor } from "@tiptap/react";
 import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
 import { NodeSelection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
-import { codeFilesKey, deferredCodeSelection, newCodeId } from "../storage/code-editing-state";
+import {
+  codeFilesKey,
+  deferredCodeSelection,
+  newCodeId,
+  type CodeViewMode,
+} from "../storage/code-editing-state";
 import { CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex } from "../utils/code-model";
 import { compactCodePresentation, readCodePresentation } from "../utils/code-presentation";
 
@@ -152,6 +157,15 @@ export function codeBlockActions(editor: Editor, { pos, node }: Target, index: n
     editor.view.dispatch(closeHistory(editor.state.tr));
   };
   return {
+    viewMode: (mode: CodeViewMode) => {
+      const current = live();
+      if (!current) return;
+      editor.view.dispatch(
+        editor.state.tr
+          .setMeta("code-view-mode", { id: current.node.attrs.codeId, mode })
+          .setMeta("addToHistory", false)
+      );
+    },
     select: (selected: number) => {
       const current = live();
       if (current) selectCodeFile(editor, current.pos, current.node, selected);
@@ -170,12 +184,11 @@ export function codeBlockActions(editor: Editor, { pos, node }: Target, index: n
       const current = live();
       if (!current) return;
       const target = fileAt(current, index);
-      dispatchAction(
-        editor.state.tr.setNodeMarkup(target.pos, undefined, {
-          ...target.node.attrs,
-          ...attrs,
-        })
-      );
+      const next = { ...target.node.attrs, ...attrs };
+      const tr = editor.state.tr.setNodeMarkup(target.pos, undefined, next);
+      if (Object.hasOwn(attrs, "language"))
+        tr.setMeta("code-view-mode", { id: target.node.attrs.codeId, mode: "code" });
+      dispatchAction(tr);
     },
     focusLines: (highlight: string) => {
       const current = live();
