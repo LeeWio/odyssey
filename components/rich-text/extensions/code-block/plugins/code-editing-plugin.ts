@@ -6,6 +6,7 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex, isCodeText } from "../utils/code-model";
 import {
   codeFilesKey,
+  type CodeViewMode,
   codeSettingsButtons,
   deferredCodeSelection,
   newCodeId,
@@ -42,10 +43,11 @@ export function createCodeEditingPlugin(editor: Editor) {
   return new Plugin({
     key: codeFilesKey,
     state: {
-      init: () => ({ active: new Map(), cursors: new Map() }),
+      init: () => ({ active: new Map(), cursors: new Map(), viewModes: new Map() }),
       apply(tr, previous, oldState) {
         const active = new Map(previous.active),
-          cursors = new Map(previous.cursors);
+          cursors = new Map(previous.cursors),
+          viewModes = new Map(previous.viewModes);
         const explicit = tr.getMeta(codeFilesKey) as
           | {
               group: string;
@@ -59,6 +61,10 @@ export function createCodeEditingPlugin(editor: Editor) {
             anchor: explicit.remember.anchor,
             head: explicit.remember.head,
           });
+        const viewMode = tr.getMeta("code-view-mode") as
+          { id?: string; mode?: CodeViewMode } | undefined;
+        if (viewMode?.id && (viewMode.mode === "code" || viewMode.mode === "preview"))
+          viewModes.set(viewMode.id, viewMode.mode);
         const { $anchor, $head } = tr.selection;
         if (isCodeText($head.parent.type.name) && $head.sameParent($anchor)) {
           cursors.set($head.parent.attrs.codeId, {
@@ -75,6 +81,7 @@ export function createCodeEditingPlugin(editor: Editor) {
         }
         if (tr.docChanged) {
           const groups = new Set<string>();
+          const ids = new Set<string>();
           const before = new Map<string, { node: PMNode; pos: number }>(),
             after = new Map<string, { node: PMNode; pos: number }>();
           oldState.doc.descendants((node, pos) => {
@@ -83,6 +90,8 @@ export function createCodeEditingPlugin(editor: Editor) {
           tr.doc.descendants((node, pos) => {
             if (node.type.name === CODE_GROUP) groups.add(node.attrs.codeId);
             if (isCodeText(node.type.name)) after.set(node.attrs.codeId, { node, pos });
+            if ((node.type.name === CODE_GROUP || isCodeText(node.type.name)) && node.attrs.codeId)
+              ids.add(node.attrs.codeId);
           });
           for (const [id, cursor] of previous.cursors) {
             // The selected file already has exact current offsets above.
@@ -106,8 +115,9 @@ export function createCodeEditingPlugin(editor: Editor) {
             }
           }
           for (const id of active.keys()) if (!groups.has(id)) active.delete(id);
+          for (const id of viewModes.keys()) if (!ids.has(id)) viewModes.delete(id);
         }
-        return { active, cursors };
+        return { active, cursors, viewModes };
       },
     },
     appendTransaction(transactions, _old, state) {

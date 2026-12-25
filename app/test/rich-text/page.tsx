@@ -34,6 +34,7 @@ export default async function RichTextTestPage({
         audio={params.preview === "audio"}
         callouts={params.preview === "callouts"}
         highlightedCode={params.preview === "highlighted-code"}
+        mermaid={params.preview === "mermaid"}
         codeMorph={params.preview === "code-morph"}
         lifecycle={params.preview === "lifecycle"}
         revision={params.preview === "revision"}

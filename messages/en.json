@@ -447,6 +447,13 @@
   "CodeBlock": {
     "layout": "Layout",
     "viewCode": "View code",
+    "viewMode": "Diagram view",
+    "codeView": "Code",
+    "previewView": "Preview",
+    "preview": "Mermaid diagram preview",
+    "previewLoading": "Rendering diagram…",
+    "previewError": "This diagram could not be rendered",
+    "previewErrorHint": "Switch back to Code to fix the Mermaid source.",
     "fileActions": "File actions",
     "focusSelectionHint": "Highlight the current line or selected lines",
     "clearFocus": "Clear focus lines",

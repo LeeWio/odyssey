@@ -14,11 +14,11 @@ import { readCodeBlockFrame } from "../utils/code-block-frame";
 import { CodeLineNumbers, getCodeLineCount } from "../components/code-line-numbers";
 import { codeFiles, CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex } from "../utils/code-model";
 import { activeCodeFile, selectCodeFile, selectedCodeBlock } from "../commands/code-block-actions";
-import { codeFilesKey } from "../storage/code-editing-state";
+import { codeFilesKey, type CodeViewMode } from "../storage/code-editing-state";
 import { CodeWidget } from "../components/code-widget";
-import { Diagram } from "../reading/diagram";
 import { ReadingCodeWidget } from "../reading/reading-code-widget";
 import { CodeFocusBands } from "../components/code-preview";
+import { MermaidPreview } from "../components/mermaid-preview";
 import {
   CODE_SOURCE_GEOMETRY,
   CODE_TEXT_CLASSES,
@@ -77,6 +77,7 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
     selector: ({ editor }) => ({
       doc: editor.state.doc,
       files: codeFilesKey.getState(editor.state),
+      viewModes: codeFilesKey.getState(editor.state)?.viewModes,
       editable: editor.isEditable,
     }),
   });
@@ -101,6 +102,8 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
       ? state.doc.resolve(position).parent
       : null;
   const child = node.type.name === CODE_SNIPPET;
+  const viewModeId = group ? node.attrs.codeId : child ? parent?.attrs.codeId : node.attrs.codeId;
+  const viewMode: CodeViewMode = (viewModeId && state.viewModes?.get(viewModeId)) ?? "code";
   const activeFile = child
     ? (state.files?.active.get(parent?.attrs.codeId) ??
       (parent?.type.name === CODE_GROUP
@@ -135,6 +138,7 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
       ];
   const index = activeCodeFile(editor.state, node);
   const file = files[index]!;
+  const isMermaid = file.language?.trim().toLowerCase() === "mermaid";
   const display = child ? (parent?.attrs ?? node.attrs) : node.attrs;
   const chrome = readCodeBlockChrome(display.chrome),
     frame = readCodeBlockFrame(display.frame);
@@ -228,6 +232,15 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
         </div>
       </CodeOverflow>
     );
+  const visibleBody =
+    editable && isMermaid && viewMode === "preview" ? (
+      <>
+        <MermaidPreview code={file.code} />
+        <div hidden>{body}</div>
+      </>
+    ) : (
+      body
+    );
   return (
     <NodeViewWrapper
       ref={wrapper}
@@ -264,7 +277,7 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
               onPointerDownCapture={clear}
               onKeyDownCapture={clear}
             >
-              {body}
+              {visibleBody}
               <div
                 ref={ghosts}
                 contentEditable={false}
@@ -274,11 +287,10 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
               />
             </div>
           ) : (
-            body
+            visibleBody
           )}
         </CodeWidget>
       )}
-      {!child && editable && file.language === "mermaid" && <Diagram source={file.code} />}
     </NodeViewWrapper>
   );
 }
