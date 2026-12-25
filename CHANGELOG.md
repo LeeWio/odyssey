@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.306.0](https://github.com/LeeWio/odyssey/compare/v1.305.0...v1.306.0) (2026-12-25)
+
+
+### Features
+
+* **rich-text:** separate Mermaid preview from source ([#372](https://github.com/LeeWio/odyssey/issues/372)) ([63cf68c](https://github.com/LeeWio/odyssey/commit/63cf68c448e77f059a32e9c477b5dad160c65bab))
+
 ## [1.305.0](https://github.com/LeeWio/odyssey/compare/v1.304.1...v1.305.0) (2026-12-25)
 
 
