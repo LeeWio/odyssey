@@ -162,3 +162,23 @@ test("locates a Chinese typography suggestion and refreshes checks on the next v
   await expect(button(page, "Back to editor")).toBeVisible();
   await expect(page.getByRole("button", { name: /Review .* items?$/ })).toHaveCount(0);
 });
+
+test("hides selection tools outside writing and keeps the selected passage on return", async ({
+  page,
+}) => {
+  const body = await open(page);
+  await body.fill("Selected passage");
+  await body.press("End");
+  await body.press("Shift+Home");
+  const formatting = page.locator(".rich-text-editor__bubble-menu");
+  await expect(formatting).toBeVisible();
+  for (const label of ["Preview", "Open settings"]) {
+    await button(page, label).click();
+    await expect(formatting).toBeHidden();
+    await button(page, "Back to editor").click();
+    await expect(formatting).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => getSelection()?.toString()))
+      .toBe("Selected passage");
+  }
+});

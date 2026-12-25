@@ -842,7 +842,10 @@ function ArticleEditorSession({
             }
           }}
         >
-          <Modal.Container size={compact ? "full" : "cover"}>
+          <Modal.Container
+            size={compact ? "full" : "cover"}
+            data-writing-inactive={settingsOpen || preview ? "" : undefined}
+          >
             <Modal.Dialog
               aria-label={t(isExistingPost ? "editArticle" : "createArticle")}
               className="max-w-7xl"
