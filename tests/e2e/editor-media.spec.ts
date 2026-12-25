@@ -75,3 +75,26 @@ test("validates the gallery before replacing slash text and uploads in order", a
   await expect(pictures).toHaveCount(2);
   expect(uploads).toBe(2);
 });
+
+test("moves the code menu below a diagram close to the phone toolbar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const body = await open(page);
+  await page.keyboard.type("Intro");
+  await body.press("Enter");
+  await page.keyboard.type("/mermaid");
+  await page.getByRole("option", { name: /Mermaid diagram/ }).click();
+  const diagram = page.getByRole("img", { name: "Rendered diagram" });
+  await expect(diagram).toBeVisible({ timeout: 20000 });
+  await expect
+    .poll(() => diagram.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const menu = page.getByRole("toolbar", { name: "Code block settings", exact: true });
+  await expect(menu).toBeVisible();
+  await expect
+    .poll(async () => {
+      const bar = await menu.boundingBox();
+      const image = await diagram.boundingBox();
+      return !!bar && !!image && bar.y >= image.y + image.height && bar.y + bar.height <= 844;
+    })
+    .toBe(true);
+});

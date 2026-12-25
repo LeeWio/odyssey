@@ -478,9 +478,14 @@ export function CodeBlockMenu() {
       });
     };
     updatePosition();
+    // Highlighting and diagram rendering can change the block height after selection.
+    const block = editor.view.nodeDOM(position);
+    const observer = new ResizeObserver(updatePosition);
+    if (block instanceof HTMLElement) observer.observe(block);
     // Tiptap observes the editor scroll container below. The page can scroll independently.
     page.addEventListener("scroll", updatePosition, { passive: true });
     return () => {
+      observer.disconnect();
       page.cancelAnimationFrame(frame);
       page.removeEventListener("scroll", updatePosition);
     };
@@ -501,6 +506,7 @@ export function CodeBlockMenu() {
         placement: "top",
         offset: 6,
         scrollTarget: scrollTarget ?? undefined,
+        flip: { boundary: scrollTarget ?? undefined, padding: 8, crossAxis: false },
         shift: { padding: 8 },
         hide: true,
       }}

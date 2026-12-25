@@ -66,3 +66,12 @@ Recovery depends on IndexedDB and a successful initial server read. Backup write
 can lag the latest keystroke. No background device sync for snippets or notes.
 Large rewrites can use a coarser diff. File trees are editable text and tabs
 hold code. The preview uses the reader body without site navigation or a TOC.
+
+## PR_OPEN → AI_REVIEW
+
+PR #370 into main. All 182 cases passed in the combined Chromium rerun.
+The subsequent WebKit touch review at 390 px showed the code menu could cover
+the introduction and primary toolbar. A failing Chromium regression confirmed
+the overlap. Constrain flipping to the editor content and reposition when the
+selected block changes size. The regression and a WebKit touch replay passed,
+including a late-loading Mermaid diagram. See the PR for checks on the new head.
