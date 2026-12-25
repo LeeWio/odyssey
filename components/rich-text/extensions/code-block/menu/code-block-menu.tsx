@@ -459,9 +459,19 @@ export function CodeBlockMenu() {
     if (!editor || editor.isDestroyed) return null;
     const target = selectedCodeBlock(editor.state);
     const anchor = target ? editor.view.nodeDOM(target.pos) : null;
-    return anchor instanceof HTMLElement
-      ? { contextElement: anchor, getBoundingClientRect: () => anchor.getBoundingClientRect() }
-      : null;
+    if (!(anchor instanceof HTMLElement)) return null;
+    return {
+      contextElement: anchor,
+      getBoundingClientRect: () => {
+        const rect = anchor.getBoundingClientRect();
+        // A trailing empty paragraph is the pointer target for leaving the block.
+        // Keep it reachable when the toolbar flips below the source.
+        const next = anchor.nextElementSibling;
+        if (!(next instanceof HTMLParagraphElement) || next.textContent) return rect;
+        const bottom = Math.max(rect.bottom, next.getBoundingClientRect().bottom);
+        return new DOMRect(rect.x, rect.y, rect.width, bottom - rect.top);
+      },
+    };
   }, [editor]);
   const position = target?.pos;
   const chrome = target?.node.attrs.chrome;

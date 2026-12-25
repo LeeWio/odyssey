@@ -97,4 +97,8 @@ test("moves the code menu below a diagram close to the phone toolbar", async ({ 
       return !!bar && !!image && bar.y >= image.y + image.height && bar.y + bar.height <= 844;
     })
     .toBe(true);
+  const after = body.locator(":scope > p").last();
+  await after.click();
+  await page.keyboard.type("Continue writing");
+  await expect(after).toHaveText("Continue writing");
 });
