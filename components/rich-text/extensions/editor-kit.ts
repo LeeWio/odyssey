@@ -1,3 +1,5 @@
+import { PersonalNotes } from "./writing/personal-notes";
+import { Extension } from "@tiptap/core";
 import { FindAndReplace } from "@tiptap/extension-find-and-replace";
 import { Markdown } from "@tiptap/markdown";
 import { Callout } from "./callout";
@@ -8,6 +10,18 @@ import { createHostExtensions } from "./host-schema";
 import { Columns } from "./multi-column/columns";
 import { WritingFolds } from "./writing/fold";
 import { TableKit } from "./table/table";
+
+// HeroUI reconciles the initial JSON with schema defaults on mount. Even an
+// equivalent replacement adds a history event unless explicitly excluded.
+const InitialDocument = Extension.create({
+  name: "initialDocument",
+  dispatchTransaction({ transaction, next }) {
+    if (transaction.docChanged && !this.editor.isInitialized) {
+      transaction.setMeta("addToHistory", false);
+    }
+    next(transaction);
+  },
+});
 
 export interface ExtensionKitOptions {
   /** Inline emoji suggestion picker. Default true for the editor. */
@@ -35,6 +49,8 @@ export function createExtensionKit(options: ExtensionKitOptions = {}) {
       TableKit,
       ...(emojiSuggestion ? [Emoji] : []),
     ]),
+    InitialDocument.configure({}),
+    PersonalNotes.configure({}),
     DetailsSelectionGuard.configure({}),
     WritingFolds.configure({}),
     ...(fileHandler ? [FileHandler.configure({})] : []),

@@ -9,6 +9,7 @@ import {
   MentionSuggestionMenu,
   mentionPluginKey,
 } from "../extensions/mention/menu/mention-suggestion-menu";
+import { linkKey, LinkResults, useArticleLinks } from "./article-links";
 import { useInsertItems, type SlashCommandItem } from "./slash-commands";
 import { SlashMenuContent } from "./slash-menu-content";
 import { suggestionMenuStyle } from "./use-suggestion-list";
@@ -18,12 +19,13 @@ const suggestionMenuClass = "pointer-events-auto max-w-[calc(100dvw-1rem)]";
 const slashPluginKey = new PluginKey<{ active: boolean }>("slash-command-menu");
 
 export function SuggestionToolbar() {
+  const getLinks = useArticleLinks();
   const getSlashItems = useInsertItems();
   const { editor } = useRichTextEditor();
   const dismissSuggestion = useCallback(
     (event: Pick<KeyboardEvent, "key" | "preventDefault" | "stopPropagation">) => {
-      if (!editor || event.key !== "Escape") return;
-      const key = [slashPluginKey, mentionPluginKey].find(
+      if (!editor || editor.view.composing || event.key !== "Escape") return;
+      const key = [slashPluginKey, mentionPluginKey, linkKey].find(
         (candidate) => candidate.getState(editor.state)?.active
       );
       if (!key) return;
@@ -74,6 +76,24 @@ export function SuggestionToolbar() {
         pluginKey={slashPluginKey}
       >
         {(props) => <SlashMenuContent {...props} />}
+      </RichTextEditor.SuggestionMenu>
+      <RichTextEditor.SuggestionMenu
+        ref={attachSuggestionMenu}
+        onKeyDownCapture={dismissSuggestion}
+        char="[["
+        allowedPrefixes={null}
+        allowSpaces
+        shouldShow={({ query }) => query.length <= 100 && !query.includes("]")}
+        allow={({ state }) =>
+          !state.selection.$from.parent.type.spec.code &&
+          !state.selection.$from.marks().some((m) => m.type.spec.code)
+        }
+        className={suggestionMenuClass + " w-72"}
+        style={suggestionMenuStyle}
+        items={getLinks}
+        pluginKey={linkKey}
+      >
+        {(props) => <LinkResults {...props} />}
       </RichTextEditor.SuggestionMenu>
       <MentionSuggestionMenu
         menuRef={attachSuggestionMenu}

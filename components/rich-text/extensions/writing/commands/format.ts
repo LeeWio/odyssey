@@ -66,11 +66,11 @@ export function paint(editor: Editor, brush: Brush) {
   return true;
 }
 
-export function applyTypography(editor: Editor, doc: PMNode) {
+export function applyTypography(editor: Editor, doc: PMNode, changes = typographyChanges(doc)) {
   if (editor.isDestroyed || !editor.isEditable || editor.view.composing || editor.state.doc !== doc)
     return false;
   const tr = closeHistory(editor.state.tr);
-  for (const { from, before, after } of typographyChanges(doc).reverse()) {
+  for (const { from, before, after } of [...changes].reverse()) {
     const end = from + before.length;
     if (!after) tr.delete(from, end);
     else tr.replaceWith(from, end, editor.schema.text(after, doc.nodeAt(from)?.marks));

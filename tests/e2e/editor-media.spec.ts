@@ -1,0 +1,77 @@
+import { test, expect, type Page } from "@playwright/test";
+test.use({ locale: "en-US", contextOptions: { reducedMotion: "reduce" }, actionTimeout: 9000 });
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+async function open(page: Page) {
+  await page.goto("/test/rich-text?modal=1");
+  await button(page, "Open editor").click();
+  const body = page.locator(".tiptap[contenteditable=true]");
+  await body.click();
+  return body;
+}
+test("renders the Mermaid source in both writing and reading views", async ({ page }) => {
+  const body = await open(page);
+  await page.keyboard.type("/mermaid");
+  await page.getByRole("option", { name: /Mermaid diagram/ }).click();
+  await expect(body).toContainText("flowchart LR");
+  const diagram = page.getByRole("img", { name: "Rendered diagram" });
+  await expect(diagram).toBeVisible({ timeout: 20000 });
+  await expect
+    .poll(() => diagram.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  await button(page, "Preview").click();
+  await expect(
+    page.getByRole("article", { name: "Preview" }).getByRole("img", { name: "Rendered diagram" })
+  ).toBeVisible();
+});
+test("validates the gallery before replacing slash text and uploads in order", async ({ page }) => {
+  let uploads = 0;
+  await page.route("**/api/v1/admin/files/upload", (route) => {
+    uploads++;
+    const name = route.request().postDataBuffer()?.includes(Buffer.from("zelda-hero.webp"))
+      ? "zelda-hero.webp"
+      : "zelda-landscape.jpg";
+    return route.fulfill({
+      json: {
+        code: 200,
+        message: "OK",
+        data: {
+          fileUrl: "/" + name,
+          fileName: name,
+          originalName: name,
+          thumbnailUrl: null,
+          width: null,
+          height: null,
+          fileSize: 200,
+          fileType: "image/jpeg",
+          createdAt: "2026-12-01T00:00:00Z",
+        },
+      },
+    });
+  });
+  const body = await open(page);
+  await page.keyboard.type("Before /gallery");
+  async function choose(files: string[]) {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("option", { name: /Image gallery/ }).click();
+    await (await chooser).setFiles(files);
+  }
+  await choose(["public/zelda-hero.webp"]);
+  await expect(page.getByText(/Choose 2–12/)).toBeVisible();
+  await expect(body).toHaveText("Before /gallery");
+  expect(uploads).toBe(0);
+  await body.press("ControlOrMeta+a");
+  await page.keyboard.type("Before /gallery");
+  await choose(["public/zelda-hero.webp", "public/zelda-landscape.jpg"]);
+  const pictures = body.locator('[data-type="column"] img');
+  await expect(pictures).toHaveCount(2);
+  await expect(pictures.first()).toHaveAttribute("src", "/zelda-hero.webp");
+  await expect(pictures.last()).toHaveAttribute("src", "/zelda-landscape.jpg");
+  await expect(body).toContainText("Before");
+  await expect(body).not.toContainText("/gallery");
+  expect(uploads).toBe(2);
+  await body.press("ControlOrMeta+z");
+  await expect(body).toHaveText("Before /gallery");
+  await body.press("ControlOrMeta+Shift+z");
+  await expect(pictures).toHaveCount(2);
+  expect(uploads).toBe(2);
+});

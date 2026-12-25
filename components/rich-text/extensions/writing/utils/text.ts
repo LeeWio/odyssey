@@ -49,7 +49,7 @@ export function polishText(text: string, previous = "", next = "") {
     .join("");
 }
 
-export function typographyChanges(doc: PMNode) {
+export function typographyChanges(doc: PMNode, range?: { from: number; to: number }) {
   const changes: { from: number; before: string; after: string }[] = [];
   const editable = (node: PMNode | null) =>
     node?.isText && !node.marks.some((mark) => mark.type.spec.code || mark.type.name === "link");
@@ -58,12 +58,16 @@ export function typographyChanges(doc: PMNode) {
     if (!parent || !editable(node) || !node.text) return;
     const left = parent.maybeChild(index - 1),
       right = parent.maybeChild(index + 1);
+    const start = range ? Math.max(0, range.from - pos) : 0;
+    const end = range ? Math.min(node.text.length, range.to - pos) : node.text.length;
+    if (start >= end) return;
+    const before = node.text.slice(start, end);
     const after = polishText(
-      node.text,
-      editable(left) ? left?.text?.slice(-1) : "",
-      editable(right) ? right?.text?.slice(0, 1) : ""
+      before,
+      start ? node.text[start - 1] : editable(left) ? left?.text?.slice(-1) : "",
+      node.text[end] ?? (editable(right) ? right?.text?.slice(0, 1) : "")
     );
-    if (after !== node.text) changes.push({ from: pos, before: node.text, after });
+    if (after !== before) changes.push({ from: pos + start, before, after });
   });
   return changes;
 }

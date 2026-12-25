@@ -16,6 +16,7 @@ import { ArticleDetailsFields, OrganizationFields, FeaturedField } from "./rich-
 import { ArticleMusicEditor } from "./article-music-editor";
 
 interface SettingsProps {
+  checks?: React.ReactNode;
   data: Partial<PostRequest>;
   isDisabled: boolean;
   isExistingPost: boolean;
@@ -45,6 +46,7 @@ export function ArticleSettingsPanel({ isOpen, ...props }: SettingsProps & { isO
 }
 
 function SettingsMotion({
+  checks,
   data,
   isDisabled,
   isExistingPost,
@@ -98,6 +100,7 @@ function SettingsMotion({
               onChange={onChange}
             />
           </SettingsSection>
+          {checks}
           <SettingsSection className="order-2 xl:order-none">
             <EntryContextFields
               value={data.entryContext}

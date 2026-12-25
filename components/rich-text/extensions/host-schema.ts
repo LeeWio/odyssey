@@ -10,14 +10,13 @@ import { Audio } from "./media/audio";
 import { createTableOfContents } from "./table-of-contents";
 import { HeroUITaskItem } from "./task-list/task-item";
 
-// HeroUI supplies these four schema nodes through its own StarterKit.
-const hostNodes = new Set(["bulletList", "heading", "listItem", "orderedList"]);
+// HeroUI supplies these five schema nodes through its own StarterKit.
+const hostNodes = new Set(["codeBlock", "bulletList", "heading", "listItem", "orderedList"]);
 
 export function createHostExtensions(overrides: AnyExtension[] = []) {
   const views = [
     CodeSnippet,
     HighlightedCodeBlock,
-    NativeCodeBlock,
     Image,
     ImageUpload,
     Attachment,
@@ -36,6 +35,7 @@ export function createHostExtensions(overrides: AnyExtension[] = []) {
     ...createDocumentExtensions()
       .filter(({ name }) => !hostNodes.has(name))
       .map((extension) => (replacements.get(extension.name) ?? extension).configure({})),
+    NativeCodeBlock.configure({}),
     HeadingAttributes.configure({}),
     // Both code NodeViews use the active file and per-file scroll positions.
     CodeEditing.configure({}),

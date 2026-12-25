@@ -1,5 +1,7 @@
+import { WritingGoal } from "./writing-goal";
+import { Notes } from "./notes";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
-import { Button, Modal, Switch, Tabs, Tooltip, toast } from "@heroui/react";
+import { Checkbox, Button, Modal, Switch, Tabs, Tooltip, toast } from "@heroui/react";
 import { Sliders } from "@/components/icons/gravity";
 import type { Editor } from "@tiptap/core";
 import { useTranslations } from "next-intl";
@@ -61,6 +63,7 @@ function Overview({ editor, modes }: { editor: Editor; modes: WritingModes }) {
         )}
       </div>
       <p className="text-muted text-xs">{t("statsHint")}</p>
+      <WritingGoal count={editor.storage.characterCount.characters()} />
     </div>
   );
 }
@@ -68,10 +71,31 @@ function Overview({ editor, modes }: { editor: Editor; modes: WritingModes }) {
 function Polish({ editor, finish }: { editor: Editor; finish: () => void }) {
   const t = useTranslations("EditorDraft.writing");
   const [doc] = useState(() => editor.state.doc);
-  const changes = useMemo(() => typographyChanges(doc), [doc]);
+  const [range] = useState(() => editor.state.selection);
+  const [limit, setLimit] = useState(!range.empty);
+  const [ignored, setIgnored] = useState<number[]>([]);
+  const changes = useMemo(
+    () => typographyChanges(doc, limit ? range : undefined),
+    [doc, limit, range]
+  );
+  const selected = changes.filter((change) => !ignored.includes(change.from));
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted text-sm">{t("polishHint")}</p>
+      {!range.empty && (
+        <Switch
+          isSelected={limit}
+          onChange={(value) => {
+            setLimit(value);
+            setIgnored([]);
+          }}
+        >
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Switch.Content>{t("limit")}</Switch.Content>
+        </Switch>
+      )}
       {!changes.length ? (
         <p role="status">{t("clean")}</p>
       ) : (
@@ -79,6 +103,20 @@ function Polish({ editor, finish }: { editor: Editor; finish: () => void }) {
           <div className="flex max-h-[40dvh] flex-col gap-4 overflow-y-auto overscroll-contain">
             {changes.map(({ from, before, after }) => (
               <div key={from} className="text-sm wrap-anywhere whitespace-pre-wrap">
+                <Checkbox
+                  isSelected={!ignored.includes(from)}
+                  onChange={(v) =>
+                    setIgnored((old) => (v ? old.filter((p) => p !== from) : [...old, from]))
+                  }
+                  aria-label={t("include") + " " + before.slice(0, 22)}
+                >
+                  <Checkbox.Content>
+                    <Checkbox.Control>
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    {t("include")}
+                  </Checkbox.Content>
+                </Checkbox>
                 <p className="text-muted">
                   <span className="me-2 font-medium">{t("before")}</span>
                   {before}
@@ -91,12 +129,13 @@ function Polish({ editor, finish }: { editor: Editor; finish: () => void }) {
             ))}
           </div>
           <Button
+            isDisabled={!selected.length}
             onPress={() => {
-              if (applyTypography(editor, doc)) finish();
+              if (applyTypography(editor, doc, selected)) finish();
               else toast.warning(t("unavailable"));
             }}
           >
-            {t("apply", { n: changes.length })}
+            {t("apply", { n: selected.length })}
           </Button>
         </>
       )}
@@ -150,12 +189,14 @@ export function WritingTools({ modes }: { modes: WritingModes }) {
                   <Tabs className="min-w-0 gap-5" defaultSelectedKey="overview">
                     <Tabs.ListContainer>
                       <Tabs.List aria-label={t("title")}>
-                        {["overview", "outline", "blocks", "library", "polish"].map((id) => (
-                          <Tabs.Tab key={id} id={id}>
-                            {t(id)}
-                            <Tabs.Indicator />
-                          </Tabs.Tab>
-                        ))}
+                        {["overview", "outline", "blocks", "library", "polish", "notes"].map(
+                          (id) => (
+                            <Tabs.Tab key={id} id={id}>
+                              {t(id)}
+                              <Tabs.Indicator />
+                            </Tabs.Tab>
+                          )
+                        )}
                       </Tabs.List>
                     </Tabs.ListContainer>
                     <Tabs.Panel id="overview">
@@ -169,6 +210,9 @@ export function WritingTools({ modes }: { modes: WritingModes }) {
                     </Tabs.Panel>
                     <Tabs.Panel id="library">
                       <Library editor={editor} finish={finish} />
+                    </Tabs.Panel>
+                    <Tabs.Panel id="notes">
+                      <Notes editor={editor} finish={finish} />
                     </Tabs.Panel>
                     <Tabs.Panel id="polish">
                       <Polish editor={editor} finish={finish} />

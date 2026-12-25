@@ -81,14 +81,7 @@ export function ImageView({ editor, getPos, node }: NodeViewProps) {
           <MediumImageZoom alt={alt} className="w-full" enableZoom={false} src={src} unoptimized />
         </Surface>
         {caption ? (
-          <Typography
-            align="center"
-            color="muted"
-            type="body-sm"
-            render={(props) => <figcaption {...props} />}
-          >
-            {caption}
-          </Typography>
+          <figcaption className="text-muted text-center text-sm leading-6">{caption}</figcaption>
         ) : null}
       </figure>
     </NodeViewWrapper>

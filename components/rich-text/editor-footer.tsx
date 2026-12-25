@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Keyboard } from "@/components/icons/gravity";
+import { Keyboard, Bold, Italic, ListUl } from "@/components/icons/gravity";
 
 import { Button, Kbd, Modal } from "@heroui/react";
 import { RichTextEditor, useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { useMediaQuery } from "@mantine/hooks";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 const SHORTCUT_GROUPS = [
   {
@@ -49,10 +49,67 @@ const SHORTCUT_GROUPS = [
   },
 ] as const;
 
+function watchViewport(update: () => void) {
+  const viewport = window.visualViewport;
+  viewport?.addEventListener("resize", update);
+  return () => viewport?.removeEventListener("resize", update);
+}
+function keyboardVisible() {
+  const viewport = window.visualViewport;
+  return !!viewport && viewport.scale === 1 && window.innerHeight - viewport.height > 120;
+}
+function KeyboardTools() {
+  const t = useTranslations("EditorDraft");
+  return (
+    <div
+      className="flex min-w-0 items-center gap-1 overflow-x-auto"
+      role="group"
+      aria-label={t("writing.keyboard")}
+    >
+      <RichTextEditor.ToggleButton
+        command="bold"
+        aria-label={t("toolbar.bold")}
+        tooltip={t("toolbar.bold")}
+      >
+        <Bold aria-hidden />
+      </RichTextEditor.ToggleButton>
+      <RichTextEditor.ToggleButton
+        command="italic"
+        aria-label={t("toolbar.italic")}
+        tooltip={t("toolbar.italic")}
+      >
+        <Italic aria-hidden />
+      </RichTextEditor.ToggleButton>
+      <RichTextEditor.CommandButton
+        isIconOnly
+        aria-label={t("slash.commands.bullet-list")}
+        tooltip={t("slash.commands.bullet-list")}
+        onCommand={(editor) => {
+          if (editor.isEditable && !editor.view.composing)
+            editor.chain().focus().toggleBulletList().run();
+        }}
+      >
+        <ListUl aria-hidden />
+      </RichTextEditor.CommandButton>
+      <RichTextEditor.CommandButton
+        isIconOnly
+        aria-label={t("writing.hideKeyboard")}
+        tooltip={t("writing.hideKeyboard")}
+        onCommand={(editor) => {
+          if (!editor.view.composing) editor.commands.blur();
+        }}
+      >
+        <Keyboard aria-hidden />
+      </RichTextEditor.CommandButton>
+    </div>
+  );
+}
+
 export function EditorFooter({ children }: { children?: ReactNode }) {
   const { editor } = useRichTextEditor();
   const t = useTranslations("EditorDraft");
   const compact = useMediaQuery("(width < 40rem)");
+  const keyboard = useSyncExternalStore(watchViewport, keyboardVisible, () => false) && compact;
   const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -87,23 +144,29 @@ export function EditorFooter({ children }: { children?: ReactNode }) {
   return (
     <>
       <RichTextEditor.Footer className="shrink-0">
-        <RichTextEditor.CharacterCount>
-          {({ characters, words }) =>
-            t(compact ? "writing.shortCount" : "shortcut.stats", { characters, words })
-          }
-        </RichTextEditor.CharacterCount>
+        {keyboard ? (
+          <KeyboardTools />
+        ) : (
+          <RichTextEditor.CharacterCount>
+            {({ characters, words }) =>
+              t(compact ? "writing.shortCount" : "shortcut.stats", { characters, words })
+            }
+          </RichTextEditor.CharacterCount>
+        )}
         <div className="flex shrink-0 items-center gap-1">
           {children}
-          <Button
-            aria-label={t("shortcut.short")}
-            isIconOnly={compact}
-            size="sm"
-            variant="tertiary"
-            onPress={() => setIsShortcutHelpOpen(true)}
-          >
-            <Keyboard aria-hidden="true" className="size-4" />
-            {compact ? null : t("shortcut.short")}
-          </Button>
+          {!keyboard && (
+            <Button
+              aria-label={t("shortcut.short")}
+              isIconOnly={compact}
+              size="sm"
+              variant="tertiary"
+              onPress={() => setIsShortcutHelpOpen(true)}
+            >
+              <Keyboard aria-hidden="true" className="size-4" />
+              {compact ? null : t("shortcut.short")}
+            </Button>
+          )}
         </div>
       </RichTextEditor.Footer>
 

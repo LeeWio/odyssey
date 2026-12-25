@@ -42,6 +42,7 @@ export const CODE_LANGUAGES = {
   json: "JSON",
   kotlin: "Kotlin",
   markdown: "Markdown",
+  mermaid: "Mermaid",
   python: "Python",
   sql: "SQL",
   typescript: "TypeScript",

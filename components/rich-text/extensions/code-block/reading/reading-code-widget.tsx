@@ -7,6 +7,7 @@ import { readCodeBlockFrame } from "../utils/code-block-frame";
 import { getCodeLineCount } from "../components/code-line-numbers";
 import { readCodePresentation } from "../utils/code-presentation";
 import { CodePreview } from "../components/code-preview";
+import { Diagram } from "./diagram";
 import { CodeWidget } from "../components/code-widget";
 import type { CodeSnippet } from "../utils/code-snippets";
 import type { HighlightedLines } from "../highlighting/highlight-code";
@@ -154,6 +155,7 @@ export function ReadingCodeWidget({
       className="min-w-0"
       {...handlers}
     >
+      {snippet.language === "mermaid" && <Diagram source={snippet.code} />}
       <CodeWidget
         chrome={appearance}
         frame={readCodeBlockFrame(frame)}

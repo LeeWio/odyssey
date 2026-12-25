@@ -77,7 +77,7 @@ function normalizeMarks(marks: JSONContent["marks"]): JSONContent["marks"] {
         attrs: {
           ...attrs,
           href,
-          ...(target === "_blank" ? { target } : {}),
+          ...(href.startsWith("#") ? { target: null } : target === "_blank" ? { target } : {}),
         },
       },
     ];

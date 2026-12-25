@@ -1,3 +1,4 @@
+import { MarkdownManager } from "@tiptap/markdown";
 import { generateHTML, generateJSON, type JSONContent } from "@tiptap/core";
 import type { Editor } from "@tiptap/react";
 import { marked } from "marked";
@@ -117,7 +118,11 @@ function getMarkdownManager(editor: Editor) {
   if (!editor.markdown) {
     throw new Error("The Markdown extension is not available in this editor.");
   }
-  return editor.markdown;
+  // Conversion uses the portable code serializer, including filenames and line endings.
+  return new MarkdownManager({
+    extensions: createConversionExtensions(),
+    markedOptions: { gfm: true },
+  });
 }
 
 function canonicalizeForComparison(value: JSONContent, format: ContentInteroperabilityFormat) {

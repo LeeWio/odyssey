@@ -46,6 +46,11 @@ export function useImageReplacement(editor: Editor | null) {
     const target = picker.current;
     picker.current = null;
     if (!editor || !target) return;
+    await replaceFile(target, file ?? undefined);
+  }
+
+  async function replaceFile(target: symbol, file?: File) {
+    if (!editor || editor.isDestroyed) return;
     const error = file && validateMediaFile(file, "image");
     if (!file || error) {
       if (error) toast.warning(error);
@@ -65,5 +70,5 @@ export function useImageReplacement(editor: Editor | null) {
     }
   }
 
-  return { inputRef, openPicker, selectFile };
+  return { inputRef, openPicker, selectFile, replaceFile };
 }

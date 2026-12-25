@@ -107,13 +107,21 @@ describe("shared extension kit", () => {
 });
 
 it("preserves the writer schema in a reader without registering editing plugins", () => {
-  const host = () => StarterKit.configure({ codeBlock: false });
+  const host = () => StarterKit.configure({ heading: { levels: [1, 2, 3] } });
   const writer = new Editor({ extensions: [host(), ...createExtensionKit()] });
   const reader = new Editor({
     editable: false,
     extensions: [host(), ...createReaderKit()],
   });
   try {
+    for (const editor of [reader, writer]) {
+      const names = editor.extensionManager.extensions.map((ext) => ext.name);
+      expect(new Set(names).size).toBe(names.length);
+      expect(editor.schema.nodes.codeBlock.spec.attrs).toMatchObject({
+        fileName: { default: null },
+        showLineNumbers: { default: true },
+      });
+    }
     expect(Object.keys(reader.schema.nodes).sort()).toEqual(
       Object.keys(writer.schema.nodes).sort()
     );

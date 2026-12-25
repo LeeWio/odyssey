@@ -1,3 +1,4 @@
+import { diffArrays, diffLines } from "diff";
 import type { JSONContent } from "@tiptap/react";
 
 export type TextDiffPart = {
@@ -9,60 +10,51 @@ function tokenize(value: string) {
   return value.match(/\s+|[\p{Script=Han}]|[^\s\p{Script=Han}]+/gu) ?? [];
 }
 
-const MAX_COMPARISON_CELLS = 2_000_000;
-
-/** A deterministic diff that keeps Latin text word-level and CJK text character-level. */
+// Align unchanged paragraphs first. Limit the amount of work for entirely
+// rewritten passages without penalising a one-character edit in a long chapter.
 export function createTextDiff(original: string, revised: string): TextDiffPart[] {
-  const left = tokenize(original);
-  const right = tokenize(revised);
-
-  if (left.length * right.length > MAX_COMPARISON_CELLS) {
-    return [
-      ...(original ? [{ kind: "delete" as const, text: original }] : []),
-      ...(revised ? [{ kind: "insert" as const, text: revised }] : []),
-    ];
-  }
-
-  const table = Array.from({ length: left.length + 1 }, () =>
-    new Array<number>(right.length + 1).fill(0)
-  );
-
-  for (let row = left.length - 1; row >= 0; row -= 1) {
-    for (let column = right.length - 1; column >= 0; column -= 1) {
-      table[row][column] =
-        left[row] === right[column]
-          ? table[row + 1][column + 1] + 1
-          : Math.max(table[row + 1][column], table[row][column + 1]);
-    }
-  }
-
   const parts: TextDiffPart[] = [];
-  const push = (kind: TextDiffPart["kind"], text: string) => {
+  function push(kind: TextDiffPart["kind"], text: string) {
     if (!text) return;
-    const previous = parts.at(-1);
-    if (previous?.kind === kind) previous.text += text;
+    const last = parts.at(-1);
+    if (last?.kind === kind) last.text += text;
     else parts.push({ kind, text });
-  };
-
-  let row = 0;
-  let column = 0;
-  while (row < left.length || column < right.length) {
-    if (row < left.length && column < right.length && left[row] === right[column]) {
-      push("same", left[row]);
-      row += 1;
-      column += 1;
-    } else if (
-      column < right.length &&
-      (row === left.length || table[row][column + 1] > table[row + 1][column])
-    ) {
-      push("insert", right[column]);
-      column += 1;
-    } else {
-      push("delete", left[row]);
-      row += 1;
+  }
+  let budget = 4096;
+  function compare(a: string, b: string) {
+    if (!a || !b || budget <= 0) {
+      push("delete", a);
+      push("insert", b);
+      return;
+    }
+    const changes = diffArrays(tokenize(a), tokenize(b), { maxEditLength: Math.min(budget, 512) });
+    if (!changes) {
+      budget -= 512;
+      push("delete", a);
+      push("insert", b);
+      return;
+    }
+    for (const part of changes) {
+      if (part.added || part.removed) budget -= part.count;
+      push(part.added ? "insert" : part.removed ? "delete" : "same", part.value.join(""));
     }
   }
-
+  const lines = diffLines(original, revised, { maxEditLength: 1024 });
+  if (!lines) compare(original, revised);
+  else {
+    let removed = "",
+      added = "";
+    for (const line of lines) {
+      if (line.removed) removed += line.value;
+      else if (line.added) added += line.value;
+      else {
+        compare(removed, added);
+        removed = added = "";
+        push("same", line.value);
+      }
+    }
+    compare(removed, added);
+  }
   return parts;
 }
 
@@ -70,9 +62,29 @@ export function extractDocumentText(document: JSONContent): string {
   const chunks: string[] = [];
   const visit = (node: JSONContent) => {
     if (typeof node.text === "string") chunks.push(node.text);
+    if (node.type === "hardBreak") chunks.push("\n");
+    if (["image", "attachment", "audio", "youtube"].includes(node.type ?? "")) {
+      chunks.push(
+        "\n[" +
+          [node.type, node.attrs?.alt, node.attrs?.title, node.attrs?.src]
+            .filter(Boolean)
+            .join(" · ") +
+          "]\n"
+      );
+    }
+    if (node.type === "inlineMath" || node.type === "blockMath")
+      chunks.push(String(node.attrs?.latex ?? ""));
     if (
       node.type &&
-      ["paragraph", "heading", "blockquote", "listItem", "tableCell"].includes(node.type)
+      [
+        "paragraph",
+        "heading",
+        "blockquote",
+        "listItem",
+        "tableCell",
+        "codeBlock",
+        "codeSnippet",
+      ].includes(node.type)
     ) {
       if (chunks.length > 0 && !chunks.at(-1)?.endsWith("\n")) chunks.push("\n");
     }
@@ -85,4 +97,39 @@ export function extractDocumentText(document: JSONContent): string {
     .join("")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+// Match only unambiguous blocks. Insertions before a paragraph change its index,
+// but do not change its relative order and should not be reported as moves.
+export function compareBlocks(before: JSONContent, after: JSONContent) {
+  const a = before.content ?? [],
+    b = after.content ?? [];
+  const left = a.map(extractDocumentText),
+    right = b.map(extractDocumentText);
+  function positions(labels: string[]) {
+    const map = new Map<string, number>();
+    labels.forEach((value, i) => map.set(value, map.has(value) ? -1 : i));
+    return map;
+  }
+  const previous = positions(left),
+    next = positions(right);
+  const edits = diffArrays(left, right, { maxEditLength: 512 });
+  const moved = new Set(edits?.flatMap((change) => (change.removed ? change.value : [])) ?? []);
+  const changes: { kind: "moved" | "formatted"; from: number; to: number; label: string }[] = [];
+  const signature = (node: JSONContent) =>
+    JSON.stringify(node, (key, value) => {
+      if (["codeId", "uploadId", "data-toc-id", "id"].includes(key) || value === null)
+        return undefined;
+      if (key === "attrs")
+        return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
+      return value;
+    });
+  for (const [value, to] of next) {
+    const from = previous.get(value);
+    if (!value || from === undefined || from < 0 || to < 0) continue;
+    const info = { from: from + 1, to: to + 1, label: value.slice(0, 66) };
+    if (from !== to && moved.has(value)) changes.push({ ...info, kind: "moved" });
+    if (signature(a[from]) !== signature(b[to])) changes.push({ ...info, kind: "formatted" });
+  }
+  return changes;
 }
