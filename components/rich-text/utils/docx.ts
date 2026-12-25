@@ -7,6 +7,7 @@ const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const types = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
 const marks = { b: "bold", i: "italic", u: "underline", strike: "strike" };
 const limit = 2 * 1024 * 1024;
+const tableEndStyle = "OdysseyTableEnd";
 
 function run(text: string, format: JSONContent["marks"] = []) {
   const styles = Object.entries(marks)
@@ -99,15 +100,24 @@ export function exportDocx(doc: JSONContent) {
         `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:pPr><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${40 - n * 4}"/></w:rPr></w:style>`
     )
     .join("");
+  // Writer needs a paragraph after a terminal table to end text export.
+  // Mark only the synthetic paragraph so an authored blank line survives import.
+  const content = serialize(doc);
+  const trailing = content.endsWith("</w:tbl>")
+    ? `<w:p><w:pPr><w:pStyle w:val="${tableEndStyle}"/></w:pPr></w:p>`
+    : "";
+  const trailingStyle = trailing
+    ? `<w:style w:type="paragraph" w:styleId="${tableEndStyle}"><w:name w:val="Table end"/></w:style>`
+    : "";
   return zipSync({
     "[Content_Types].xml": strToU8(
       `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${types}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${types}styles+xml"/></Types>`
     ),
     "_rels/.rels": relationships("officeDocument", "word/document.xml"),
     "word/_rels/document.xml.rels": relationships("styles", "styles.xml"),
-    "word/styles.xml": strToU8(`<w:styles xmlns:w="${word}">${styles}</w:styles>`),
+    "word/styles.xml": strToU8(`<w:styles xmlns:w="${word}">${styles}${trailingStyle}</w:styles>`),
     "word/document.xml": strToU8(
-      `<w:document xmlns:w="${word}"><w:body>${serialize(doc)}<w:sectPr/></w:body></w:document>`
+      `<w:document xmlns:w="${word}"><w:body>${content}${trailing}<w:sectPr/></w:body></w:document>`
     ),
   });
 }
@@ -173,7 +183,18 @@ export function importDocx(data: Uint8Array): JSONContent {
   const content: JSONContent[] = [];
   for (const el of Array.from(body.children)) {
     if (el.namespaceURI !== word) continue;
-    if (el.localName === "p") content.push(paragraph(el));
+    if (el.localName === "p") {
+      const node = paragraph(el);
+      const props = children(el, "pPr")[0];
+      if (
+        content.at(-1)?.type === "table" &&
+        !node.content?.length &&
+        props &&
+        value(children(props, "pStyle")[0]) === tableEndStyle
+      )
+        continue;
+      content.push(node);
+    }
     if (el.localName === "tbl") {
       const rows = children(el, "tr").map((row) => ({
         type: "tableRow",

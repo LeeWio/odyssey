@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { zipSync, strToU8 } from "fflate";
+import { zipSync, strToU8, unzipSync, strFromU8 } from "fflate";
 import { getSchema } from "@tiptap/core";
 import { createConversionExtensions } from "../extensions/conversion-schema";
 import { exportDocx, importDocx } from "./docx";
@@ -24,7 +24,12 @@ it("exports and reopens UTF-8 headings, marked text, breaks and tables in the sh
       },
     ],
   };
-  const restored = importDocx(exportDocx(doc));
+  const bytes = exportDocx(doc);
+  const xml = strFromU8(unzipSync(bytes)["word/document.xml"]);
+  expect(xml).toMatch(/<\/w:tbl><w:p>.*<\/w:p><w:sectPr\/>/);
+  const authored = { ...doc, content: [...doc.content, { type: "paragraph", content: [] }] };
+  expect(importDocx(exportDocx(authored))).toEqual(authored);
+  const restored = importDocx(bytes);
   expect(restored).toEqual(doc);
   getSchema(createConversionExtensions()).nodeFromJSON(restored).check();
 });
