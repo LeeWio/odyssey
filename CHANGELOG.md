@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.305.0](https://github.com/LeeWio/odyssey/compare/v1.304.1...v1.305.0) (2026-12-25)
+
+
+### Features
+
+* **editor:** protect unsynced drafts and expand writing, review and interchange ([#370](https://github.com/LeeWio/odyssey/issues/370)) ([bf79f5a](https://github.com/LeeWio/odyssey/commit/bf79f5a75d36aaf5eecbe897aed7a12222b95254))
+
 ## [1.304.1](https://github.com/LeeWio/odyssey/compare/v1.304.0...v1.304.1) (2026-12-18)
 
 
