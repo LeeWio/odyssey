@@ -1,14 +1,11 @@
+import StarterKit from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createExtensionKit } from "../extensions/editor-kit";
-import {
-  createConversionExtensions,
-  createDocumentStarterKit,
-  createReadingSchema,
-} from "../extensions/conversion-schema";
+import { createConversionExtensions, createReadingSchema } from "../extensions/conversion-schema";
 import { RICH_TEXT_DOCUMENT_FIXTURE } from "../testing/rich-text-document.fixture";
 import {
   analyzeContentExport,
@@ -73,7 +70,7 @@ describe("HTML import inspection", () => {
 
   it("keeps multi-paragraph callouts across JSON, HTML, Markdown and article rendering", () => {
     const writer = new Editor({
-      extensions: [createDocumentStarterKit(), ...createExtensionKit()],
+      extensions: [StarterKit, ...createExtensionKit()],
     });
     try {
       writer.commands.setContent(
@@ -107,7 +104,7 @@ describe("HTML import inspection", () => {
 
   it("treats code fences as text while inspecting raw HTML in Markdown", () => {
     const markdownEditor = new Editor({
-      extensions: [createDocumentStarterKit(), ...createExtensionKit({ fileHandler: false })],
+      extensions: [StarterKit, ...createExtensionKit({ fileHandler: false })],
     });
     try {
       expect(

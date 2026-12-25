@@ -46,7 +46,12 @@ import {
   type ImageAlignment,
 } from "../utils/attributes";
 import { ACCEPTED_IMAGE_TYPES } from "../../media/storage/media-upload";
-import { selectedImageIsReplacing } from "../plugins/image-replacement";
+import { ImageAdjustment } from "./image-adjustment";
+import {
+  beginImageReplacement,
+  finishImageReplacement,
+  selectedImageIsReplacing,
+} from "../plugins/image-replacement";
 import { useImageReplacement } from "../hooks/use-image-replacement";
 import type { ShouldShowProps } from "../../../menus/types";
 import { BubbleMenu } from "../../../menus/bubble-menu";
@@ -60,7 +65,8 @@ export function ImageMenu() {
   const [preview, setPreview] = useState<ImagePreview | null>(null);
   const t = useTranslations("EditorDraft.imageMenu");
   const { editor, isReadOnly } = useRichTextEditor();
-  const { inputRef, openPicker, selectFile } = useImageReplacement(editor);
+  const [editing, setEditing] = useState<{ src: string; id: symbol } | null>(null);
+  const { inputRef, openPicker, selectFile, replaceFile } = useImageReplacement(editor);
   const replacing = useRichTextEditorState(({ editor }) => selectedImageIsReplacing(editor.state));
   const imageAttributes = useRichTextEditorState((state) => state.editor.getAttributes("image"));
   const hasSource = Boolean(imageAttributes?.src);
@@ -209,7 +215,13 @@ export function ImageMenu() {
             </Button>
             <Dropdown.Popover placement="bottom end">
               <Dropdown.Menu
-                disabledKeys={hasSource ? [] : ["preview", "original", "copy", "download"]}
+                disabledKeys={
+                  hasSource
+                    ? replacing
+                      ? ["adjust"]
+                      : []
+                    : ["adjust", "preview", "original", "copy", "download"]
+                }
                 aria-label={t("more")}
                 onAction={async (key) => {
                   if (!editor) return;
@@ -217,6 +229,11 @@ export function ImageMenu() {
                   if (!isNodeSelection(selection) || selection.node.type.name !== "image") return;
                   const { src, alt } = selection.node.attrs;
                   switch (key) {
+                    case "adjust": {
+                      const id = beginImageReplacement(editor);
+                      if (id) setEditing({ src, id });
+                      break;
+                    }
                     case "preview":
                       setPreview({ src, alt });
                       break;
@@ -250,6 +267,10 @@ export function ImageMenu() {
                   <ArrowsExpand aria-hidden="true" />
                   <Label>{t("fullScreen")}</Label>
                 </Dropdown.Item>
+                <Dropdown.Item id="adjust" textValue={t("adjust")}>
+                  <Picture aria-hidden="true" />
+                  <Label>{t("adjust")}</Label>
+                </Dropdown.Item>
                 <Dropdown.Item id="original" textValue={t("original")}>
                   <ArrowUpRightFromSquare aria-hidden="true" />
                   <Label>{t("original")}</Label>
@@ -271,6 +292,16 @@ export function ImageMenu() {
           </Dropdown>
         </RichTextEditor.ToolbarGroup>
       </BubbleMenu>
+      {editing && editor && (
+        <ImageAdjustment
+          src={editing.src}
+          finish={(file) => {
+            if (file) void replaceFile(editing.id, file);
+            else finishImageReplacement(editor, editing.id);
+            setEditing(null);
+          }}
+        />
+      )}
       <input
         hidden
         ref={inputRef}

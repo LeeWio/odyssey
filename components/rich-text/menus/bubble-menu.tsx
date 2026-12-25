@@ -20,7 +20,7 @@ export function BubbleMenu({ className, ...props }: BubbleMenuProps) {
     <RichTextEditor.BubbleMenu
       {...props}
       appendTo={appendTo}
-      className={className ? `pointer-events-auto ${className}` : "pointer-events-auto"}
+      className={`pointer-events-auto in-data-[writing-inactive]:invisible! ${className ?? ""}`}
     />
   );
 }

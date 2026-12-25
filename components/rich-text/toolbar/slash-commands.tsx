@@ -1,3 +1,4 @@
+import { templateBlock, chooseGallery } from "./structured-templates";
 import { toast } from "@heroui/react";
 import { selectCurrentUser } from "@/lib/features/auth";
 import { useAppSelector } from "@/lib/hooks";
@@ -6,6 +7,7 @@ import {
   makeTemplate,
   readSnippets,
   templateNames,
+  type Snippet,
 } from "../extensions/writing/utils/library";
 import {
   BookOpen,
@@ -65,6 +67,23 @@ const calloutIcons = { note: <CircleInfo />, tip: <Bulb />, warning: <TriangleEx
 const canInsertCallout = (editor: RichTextEditorSuggestionItemsProps["editor"]) =>
   !selectedCallout(editor.state.selection) && editor.can().wrapIn("callout");
 
+const structured = (error: string, invalid: string) =>
+  (["mermaid", "chart", "timeline", "file-tree", "code-tabs", "gallery"] as const).map(
+    (id): Omit<SlashCommandItem, "title"> => ({
+      id,
+      group: id === "gallery" ? "layout" : "blocks",
+      icon: id === "gallery" ? <Picture /> : <CurlyBrackets />,
+      keywords: [id, id.replace("-", " ")],
+      available: (editor) =>
+        editor.state.selection.$from.depth === 1 &&
+        editor.state.selection.$from.parent.type.name === "paragraph",
+      command: ({ editor, range }) => {
+        if (!editor.isEditable || editor.view.composing) return;
+        if (id === "gallery") return chooseGallery(editor, range, error, invalid);
+        editor.chain().focus().insertContentAt(range, templateBlock(id)).run();
+      },
+    })
+  );
 const commands: Omit<SlashCommandItem, "title">[] = [
   {
     command: ({ editor, range }) => {
@@ -300,6 +319,10 @@ export function useInsertItems() {
     // Tiptap moves by array index. Keep its order identical to the visible sections.
     const all: SlashCommandItem[] = [
       ...blocks,
+      ...structured(t("writing.insertError"), t("slash.invalidGallery")).map((item) => ({
+        ...item,
+        title: t("slash.commands." + item.id),
+      })),
       {
         ...callouts[0],
         id: "callout",
@@ -315,19 +338,23 @@ export function useInsertItems() {
       const source = editor.state.selection.$from;
       const library: SlashCommandItem[] = [];
       if (source.depth === 1 && ["paragraph", "heading"].includes(source.parent.type.name)) {
-        const templates = templateNames.map((id) => ({
+        const templates: Snippet[] = templateNames.map((id) => ({
           name: t("writing." + id),
           content: makeTemplate(t("writing." + id + "Sections")),
         }));
-        const saved = readSnippets(user);
+        const saved = readSnippets(user).sort(
+          (a, b) => Number(!!b.favorite) - Number(!!a.favorite)
+        );
         [...templates, ...saved].forEach((item, index) => {
-          const template = index < templates.length;
+          const template = index < templates.length || item.template;
           library.push({
             group: "library",
             id: "writing-" + index,
             title: item.name,
             icon: template ? <BookOpen /> : <Bookmark />,
-            keywords: template ? ["template", "模板", templateNames[index]] : ["snippet", "片段"],
+            keywords: template
+              ? ["template", "模板", templateNames[index] ?? item.name]
+              : ["snippet", "片段", item.category ?? ""],
             command: ({ editor, range }) => {
               if (!insertWritingContent(editor, range, item.content))
                 toast.warning(t("writing.insertError"));

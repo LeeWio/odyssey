@@ -1,3 +1,4 @@
+import { ReferenceAnchors } from "./writing/references";
 import { BulletList, ListItem, OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -48,6 +49,7 @@ export function createDocumentStarterKit() {
  */
 export function createDocumentExtensions() {
   return [
+    ReferenceAnchors,
     CalloutSchema,
     HighlightedCodeBlockSchema,
     CodeSnippetSchema,

@@ -459,9 +459,19 @@ export function CodeBlockMenu() {
     if (!editor || editor.isDestroyed) return null;
     const target = selectedCodeBlock(editor.state);
     const anchor = target ? editor.view.nodeDOM(target.pos) : null;
-    return anchor instanceof HTMLElement
-      ? { contextElement: anchor, getBoundingClientRect: () => anchor.getBoundingClientRect() }
-      : null;
+    if (!(anchor instanceof HTMLElement)) return null;
+    return {
+      contextElement: anchor,
+      getBoundingClientRect: () => {
+        const rect = anchor.getBoundingClientRect();
+        // A trailing empty paragraph is the pointer target for leaving the block.
+        // Keep it reachable when the toolbar flips below the source.
+        const next = anchor.nextElementSibling;
+        if (!(next instanceof HTMLParagraphElement) || next.textContent) return rect;
+        const bottom = Math.max(rect.bottom, next.getBoundingClientRect().bottom);
+        return new DOMRect(rect.x, rect.y, rect.width, bottom - rect.top);
+      },
+    };
   }, [editor]);
   const position = target?.pos;
   const chrome = target?.node.attrs.chrome;
@@ -478,9 +488,14 @@ export function CodeBlockMenu() {
       });
     };
     updatePosition();
+    // Highlighting and diagram rendering can change the block height after selection.
+    const block = editor.view.nodeDOM(position);
+    const observer = new ResizeObserver(updatePosition);
+    if (block instanceof HTMLElement) observer.observe(block);
     // Tiptap observes the editor scroll container below. The page can scroll independently.
     page.addEventListener("scroll", updatePosition, { passive: true });
     return () => {
+      observer.disconnect();
       page.cancelAnimationFrame(frame);
       page.removeEventListener("scroll", updatePosition);
     };
@@ -501,6 +516,7 @@ export function CodeBlockMenu() {
         placement: "top",
         offset: 6,
         scrollTarget: scrollTarget ?? undefined,
+        flip: { boundary: scrollTarget ?? undefined, padding: 8, crossAxis: false },
         shift: { padding: 8 },
         hide: true,
       }}

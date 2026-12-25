@@ -19,6 +19,13 @@ import { getArticlePublicationProblems } from "./utils/publication-validation";
 import { EditorMessages } from "./editor-messages";
 import { RichText } from "@/components/rich-text/rich-text";
 import { useWritingPosition } from "./extensions/writing/hooks/use-writing-position";
+import { extractDocumentText } from "./utils/text-diff";
+import { selectCurrentUser } from "@/lib/features/auth";
+import { bindPersonalNotes } from "./extensions/writing/personal-notes";
+import { ArticlePreview } from "./article-preview";
+import { PublicationChecks } from "./publication-checks";
+import { RevisionBlockChanges, RevisionInlineDiff } from "./revision-history-dialog";
+import { useDraftRecovery } from "./use-draft-recovery";
 import { useEditorViewport } from "./use-editor-viewport";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
 import { closeRichText, selectRichTextState } from "@/lib/features";
@@ -110,10 +117,11 @@ function areMediaIssuesEqual(
 
 export function RichTextModal() {
   const { isOpen, activeId, initialValue, isReadOnly } = useAppSelector(selectRichTextState);
+  const account = useAppSelector(selectCurrentUser);
   return isOpen && activeId ? (
     <EditorMessages>
       <ArticleEditorSession
-        key={activeId}
+        key={JSON.stringify([account, activeId])}
         activeId={activeId}
         initialValue={initialValue}
         isReadOnly={isReadOnly}
@@ -140,8 +148,10 @@ function ArticleEditorSession({
   const [slugMissing, setSlugMissing] = useState(false);
   const [titleMissing, setTitleMissing] = useState(false);
   const [musicPending, setMusicPending] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const editorRef = useRef<Editor | null>(null);
+  const previewSelection = useRef<Editor["state"]["selection"] | null>(null);
   const editorScrollTop = useRef(0);
   const initialEditorDocumentRef = useRef<ProseMirrorNode | null>(null);
   const initialMusicRef = useRef<PostRequest["music"]>(undefined);
@@ -194,6 +204,34 @@ function ArticleEditorSession({
   const supportsDraft = isExistingPost || activeId === "new";
   const isPending = isCreating || isUpdating || isFinalizing || musicPending;
   const hasContentSchemaError = contentSchemaError?.activeId === activeId;
+  const recovery = useDraftRecovery(
+    activeId,
+    supportsDraft && !isReadOnly,
+    readyEditor,
+    latestPostDataRef,
+    draftRevisionRef
+  );
+  const localCopy = draftReady && !hasContentSchemaError ? recovery.records?.[0] : undefined;
+  const username = useAppSelector(selectCurrentUser);
+  const noteBinding = useRef<ReturnType<typeof bindPersonalNotes> | null>(null);
+  const notesId = JSON.stringify(["odyssey:notes:1", username, activeId]);
+  useEffect(() => {
+    if (
+      !username ||
+      !draftReady ||
+      isReadOnly ||
+      !readyEditor?.isEditable ||
+      hasContentSchemaError ||
+      localCopy
+    )
+      return;
+    const binding = bindPersonalNotes(readyEditor, notesId);
+    noteBinding.current = binding;
+    return () => {
+      binding.stop();
+      noteBinding.current = null;
+    };
+  }, [notesId, username, draftReady, isReadOnly, readyEditor, hasContentSchemaError, localCopy]);
   useWritingPosition(readyEditor, activeId, draftReady && !hasContentSchemaError && !isReadOnly);
 
   // Fetch existing post data if activeId is a numeric string (existing ID)
@@ -256,6 +294,7 @@ function ArticleEditorSession({
     const postData = sanitizePostData(snapshot.postData) ?? {};
     const fingerprint = serializePostData(postData);
     if (!reviewed && fingerprint === savedDraftRef.current) {
+      recovery.clear();
       setDraftState(draftRevisionRef.current ? "saved" : "idle");
       return true;
     }
@@ -283,6 +322,7 @@ function ArticleEditorSession({
             editor.state.doc === document &&
             latestPostDataRef.current === currentData
           ) {
+            recovery.clear();
             setDraftState("saved");
           }
           return true;
@@ -301,14 +341,10 @@ function ArticleEditorSession({
 
   const scheduleDraft = useDebouncedCallback(() => void syncDraft(), 900);
   const scheduleAutosave = () => {
-    if (
-      !supportsDraft ||
-      !draftReady ||
-      isFinalizing ||
-      hasContentSchemaError ||
-      draftConflictRef.current
-    )
+    if (!supportsDraft || !draftReady || isFinalizing || hasContentSchemaError || isReadOnly)
       return;
+    recovery.changed();
+    if (draftConflictRef.current) return;
     setDraftState("saving");
     scheduleDraft();
   };
@@ -330,10 +366,14 @@ function ArticleEditorSession({
       const editor = editorRef.current;
       if (!editor) return false;
       try {
-        editor.commands.setContent(normalizeRichTextDocument(content), {
-          emitUpdate: false,
-          errorOnInvalidContent: true,
-        });
+        editor
+          .chain()
+          .setMeta("addToHistory", false)
+          .setContent(normalizeRichTextDocument(content), {
+            emitUpdate: false,
+            errorOnInvalidContent: true,
+          })
+          .run();
       } catch {
         setContentSchemaError({ activeId, message: t("unreadable") });
         return false;
@@ -354,7 +394,7 @@ function ArticleEditorSession({
   );
 
   useEffect(() => {
-    if (!readyEditor || !isPostDataReady || draftReady || legacyDraft) return;
+    if (!readyEditor || !isPostDataReady || draftReady || legacyDraft || recovery.loading) return;
     if (supportsDraft && (serverDraft.isFetching || !serverDraft.isSuccess)) return;
     const editor = readyEditor;
     if (editor.isDestroyed) return;
@@ -401,6 +441,7 @@ function ArticleEditorSession({
     readyEditor,
     isPostDataReady,
     legacyDraft,
+    recovery.loading,
     serverDraft.currentData,
     serverDraft.isFetching,
     serverDraft.isSuccess,
@@ -506,6 +547,8 @@ function ArticleEditorSession({
           revision: draftRevisionRef.current,
         }).unwrap();
       }
+      if (activeId === "new") noteBinding.current?.finalize();
+      recovery.clear();
       clearRichTextDraft(activeId);
       closeEditor();
     } catch {
@@ -519,8 +562,30 @@ function ArticleEditorSession({
     if (!legacyDraft || !applyDraft(legacyDraft.content, legacyDraft.postData)) return;
     setLegacyDraft(null);
     setDraftReady(true);
+    recovery.changed();
+    if (draftConflictRef.current) return;
     setDraftState("saving");
     scheduleDraft();
+  };
+
+  const recoverCopy = () => {
+    const editor = editorRef.current;
+    if (!localCopy || !editor || editor.isDestroyed) return;
+    try {
+      editor.schema.nodeFromJSON(localCopy.content).check();
+    } catch {
+      toast.danger(t("badLocal"));
+      return;
+    }
+    if (!applyDraft(localCopy.content, localCopy.postData)) return;
+    recovery.take(localCopy);
+    if (localCopy.revision !== draftRevisionRef.current) {
+      // Until explicit review, subsequent backups must keep their original base.
+      draftRevisionRef.current = localCopy.revision;
+      markDraftConflict({ status: 409 });
+      setDraftState("error");
+    }
+    scheduleAutosave();
   };
 
   const reviewServerDraft = async () => {
@@ -560,6 +625,28 @@ function ArticleEditorSession({
     }
   };
 
+  const togglePreview = () => {
+    const editor = editorRef.current;
+    if (!editor || editor.isDestroyed) return;
+    const scroller = editor.view.dom.closest<HTMLElement>('[data-slot="rich-text-editor-content"]');
+    if (!preview) {
+      editorScrollTop.current = scroller?.scrollTop ?? 0;
+      previewSelection.current = editor.state.selection;
+      setPreview(JSON.stringify(editor.getJSON()));
+    } else {
+      setPreview(null);
+      requestAnimationFrame(() => {
+        if (editor.isDestroyed) return;
+        const saved = previewSelection.current;
+        previewSelection.current = null;
+        if (saved && saved.$from.doc === editor.state.doc && !saved.eq(editor.state.selection)) {
+          editor.view.dispatch(editor.state.tr.setSelection(saved).setMeta("addToHistory", false));
+        }
+        if (editor.isEditable) editor.view.focus();
+        if (scroller) scroller.scrollTop = editorScrollTop.current;
+      });
+    }
+  };
   const toggleSettings = () => {
     const editor = editorRef.current;
     const scroller =
@@ -600,6 +687,20 @@ function ArticleEditorSession({
     });
   };
 
+  const reviewedDocument = useMemo(
+    () =>
+      conflictReviewOpen
+        ? (parseJSONContent(reviewedDraft?.snapshot?.postData.content) ??
+          parseJSONContent(reviewedDraft?.snapshot?.content))
+        : null,
+    [conflictReviewOpen, reviewedDraft]
+  );
+  const localDocument = useMemo(
+    () =>
+      reviewedDocument && readyEditor && !readyEditor.isDestroyed ? readyEditor.getJSON() : null,
+    [reviewedDocument, readyEditor]
+  );
+  const reviewedText = reviewedDocument ? extractDocumentText(reviewedDocument) : null;
   const publicationError = (content: string | undefined) =>
     getArticlePublicationProblems(content).length ? t("publicationProblems") : null;
 
@@ -694,8 +795,13 @@ function ArticleEditorSession({
       if (isExistingPost) {
         await updatePost({ id: Number(activeId), body: payload, draftRevision }).unwrap();
       } else {
-        await createPost({ body: payload, draftRevision }).unwrap();
+        const created = await createPost({ body: payload, draftRevision }).unwrap();
+        if (activeId === "new" && created?.id)
+          noteBinding.current?.finalize(
+            JSON.stringify(["odyssey:notes:1", username, String(created.id)])
+          );
       }
+      recovery.clear();
       clearRichTextDraft(activeId);
       closeEditor();
     } catch (error) {
@@ -730,10 +836,16 @@ function ArticleEditorSession({
           isKeyboardDismissDisabled={isPending}
           isOpen
           onOpenChange={(nextIsOpen) => {
-            if (!nextIsOpen) void requestClose();
+            if (!nextIsOpen) {
+              if (preview) togglePreview();
+              else void requestClose();
+            }
           }}
         >
-          <Modal.Container size={compact ? "full" : "cover"}>
+          <Modal.Container
+            size={compact ? "full" : "cover"}
+            data-writing-inactive={settingsOpen || preview ? "" : undefined}
+          >
             <Modal.Dialog
               aria-label={t(isExistingPost ? "editArticle" : "createArticle")}
               className="max-w-7xl"
@@ -745,15 +857,27 @@ function ArticleEditorSession({
                     : t(isExistingPost ? "editArticle" : "createArticle")}
                 </Modal.Heading>
                 <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    isDisabled={isPending}
-                    aria-expanded={settingsOpen}
-                    onPress={toggleSettings}
-                  >
-                    {t(settingsOpen ? "backToEditor" : "openSettings")}
-                  </Button>
+                  {!settingsOpen && (
+                    <Button
+                      size="sm"
+                      variant="tertiary"
+                      isDisabled={!draftReady || isPending || hasContentSchemaError}
+                      onPress={togglePreview}
+                    >
+                      {t(preview ? "backToEditor" : "preview")}
+                    </Button>
+                  )}
+                  {!preview && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      isDisabled={isPending}
+                      aria-expanded={settingsOpen}
+                      onPress={toggleSettings}
+                    >
+                      {t(settingsOpen ? "backToEditor" : "openSettings")}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -787,7 +911,9 @@ function ArticleEditorSession({
                   <div className="flex h-full w-full overflow-hidden">
                     <div
                       className={
-                        settingsOpen ? "hidden" : "relative flex h-full w-full min-w-0 flex-col"
+                        settingsOpen || preview
+                          ? "hidden"
+                          : "relative flex h-full w-full min-w-0 flex-col"
                       }
                     >
                       <div className="relative min-h-0 flex-1">
@@ -850,7 +976,24 @@ function ArticleEditorSession({
                         </div>
                       )}
                     </div>
+                    {preview && (
+                      <div className="h-full min-w-0 flex-1">
+                        <ArticlePreview
+                          content={preview}
+                          title={postData.title}
+                          summary={postData.summary}
+                        />
+                      </div>
+                    )}
                     <ArticleSettingsPanel
+                      checks={
+                        settingsOpen && readyEditor && !readyEditor.isDestroyed ? (
+                          <PublicationChecks
+                            editor={readyEditor}
+                            back={() => setSettingsOpen(false)}
+                          />
+                        ) : null
+                      }
                       data={postData}
                       musicPending={musicPending}
                       onMusicPending={setMusicPending}
@@ -900,6 +1043,9 @@ function ArticleEditorSession({
                       : draftReady && draftState !== "idle"
                         ? t(draftState)
                         : null}
+                    {recovery.stored && draftState !== "saved" && (
+                      <span className="block">{t("localOnly")}</span>
+                    )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     {draftConflict ? (
@@ -952,6 +1098,16 @@ function ArticleEditorSession({
                     {t("refreshServerDraft")}
                   </Button>
                 )}
+                {reviewedText !== null && localDocument && (
+                  <section className="grid gap-2 text-sm wrap-anywhere">
+                    <h3 className="font-medium">{t("reviewChanges")}</h3>
+                    <RevisionBlockChanges original={reviewedDocument} revised={localDocument} />
+                    <RevisionInlineDiff
+                      original={reviewedText}
+                      revised={extractDocumentText(localDocument)}
+                    />
+                  </section>
+                )}
                 {reviewedDraft && (
                   <TextArea
                     aria-label={t("serverDraftContents")}
@@ -960,7 +1116,15 @@ function ArticleEditorSession({
                     readOnly
                     value={
                       reviewedDraft.snapshot
-                        ? JSON.stringify(reviewedDraft.snapshot, null, 2)
+                        ? reviewedText === null
+                          ? JSON.stringify(reviewedDraft.snapshot, null, 2)
+                          : [
+                              reviewedDraft.snapshot.postData.title,
+                              reviewedDraft.snapshot.postData.summary,
+                              reviewedText,
+                            ]
+                              .filter(Boolean)
+                              .join("\n\n")
                         : t("noServerDraft")
                     }
                   />
@@ -986,6 +1150,36 @@ function ArticleEditorSession({
           </Modal.Container>
         </Modal.Backdrop>
       </Modal>
+      {localCopy && (
+        <AlertDialog>
+          <AlertDialog.Backdrop isOpen isDismissable={false} isKeyboardDismissDisabled>
+            <AlertDialog.Container>
+              <AlertDialog.Dialog>
+                <AlertDialog.Header>
+                  <AlertDialog.Heading>{t("recoveryTitle")}</AlertDialog.Heading>
+                </AlertDialog.Header>
+                <AlertDialog.Body>
+                  <p>{t("recoveryHint", { time: new Date(localCopy.savedAt).toLocaleString() })}</p>
+                  {hasPendingMediaUploads(localCopy.content) && <p>{t("reselectFiles")}</p>}
+                  <p className="text-muted line-clamp-3 text-sm wrap-anywhere">
+                    {localCopy.postData.title}{" "}
+                    {extractDocumentText(localCopy.content).slice(0, 180)}
+                  </p>
+                </AlertDialog.Body>
+                <AlertDialog.Footer className="flex-wrap">
+                  <Button variant="tertiary" onPress={closeEditor}>
+                    {t("leaveLocal")}
+                  </Button>
+                  <Button variant="danger-soft" onPress={() => recovery.dismiss(localCopy)}>
+                    {t("forgetLocal")}
+                  </Button>
+                  <Button onPress={recoverCopy}>{t("recover")}</Button>
+                </AlertDialog.Footer>
+              </AlertDialog.Dialog>
+            </AlertDialog.Container>
+          </AlertDialog.Backdrop>
+        </AlertDialog>
+      )}
       <AlertDialog>
         <AlertDialog.Backdrop
           isOpen={isDiscardDialogOpen || confirmClose || Boolean(legacyDraft)}

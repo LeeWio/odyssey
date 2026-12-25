@@ -160,3 +160,30 @@ test("a pasted image replaces its upload placeholder while editing continues els
     "Hyrule artwork"
   );
 });
+
+test("crops and rotates a new WebP copy, preserving the original on undo", async ({ page }) => {
+  let webp = false;
+  await page.route("**/api/v1/admin/files/upload", (route) => {
+    webp = !!route.request().postDataBuffer()?.includes(Buffer.from("WEBP"));
+    return route.fulfill({ json: { code: 200, message: "OK", data: uploadedImage } });
+  });
+  await page.goto("/test/rich-text?preview=images");
+  const first = page.getByRole("img", { name: "Hyrule landscape" });
+  await first.click();
+  await page.getByRole("button", { name: "More image actions" }).click();
+  await page.getByRole("menuitem", { name: "Edit image" }).click();
+  const canvas = page.locator("canvas[aria-label='Image preview']");
+  await expect(page.getByRole("button", { name: "Upload edited image" })).toBeEnabled();
+  const width = await canvas.getAttribute("width");
+  await page.getByRole("button", { name: "Rotate 90°" }).click();
+  await expect(canvas).toHaveAttribute("height", width!);
+  await page.getByRole("button", { name: "Square crop" }).click();
+  await expect
+    .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width === el.height))
+    .toBe(true);
+  await page.getByRole("button", { name: "Upload edited image" }).click();
+  await expect(first).toHaveAttribute("src", "/odyssey-hero.webp");
+  expect(webp).toBe(true);
+  await page.locator(".ProseMirror[contenteditable=true]").press("ControlOrMeta+z");
+  await expect(first).toHaveAttribute("src", "/zelda-landscape.jpg");
+});

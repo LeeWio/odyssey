@@ -5,7 +5,13 @@ import { Selection } from "@tiptap/pm/state";
 import { isJSONContentTree } from "../../../utils/document-normalizer";
 import { normalizeLinkUrl } from "../../../utils/link-utils";
 
-export type Snippet = { name: string; content: JSONContent[] };
+export type Snippet = {
+  name: string;
+  category?: string;
+  favorite?: boolean;
+  template?: boolean;
+  content: JSONContent[];
+};
 const keyFor = (user: string | null | undefined) => JSON.stringify(["odyssey:snippets:1", user]);
 
 export function readSnippets(user: string | null | undefined): Snippet[] {
@@ -15,6 +21,7 @@ export function readSnippets(user: string | null | undefined): Snippet[] {
       ? data.filter(
           (item) =>
             typeof item?.name === "string" &&
+            (item.category === undefined || typeof item.category === "string") &&
             Array.isArray(item.content) &&
             item.content.length &&
             item.content.every(isJSONContentTree)
@@ -49,10 +56,23 @@ const allowed = new Set([
   "horizontalRule",
   "emoji",
   "mention",
+  "table",
+  "tableRow",
+  "tableCell",
+  "tableHeader",
+  "details",
+  "detailsSummary",
+  "detailsContent",
+  "codeBlock",
+  "highlightedCodeBlock",
+  "codeSnippet",
+  "columns",
+  "column",
 ]);
 function clean(node: JSONContent): JSONContent {
   if (!node.type || !allowed.has(node.type)) throw new Error("Unsupported snippet");
   const attrs = { ...node.attrs };
+  delete attrs.codeId;
   if (node.type === "heading") {
     delete attrs.id;
     delete attrs["data-toc-id"];
@@ -75,11 +95,13 @@ function checked(editor: Editor, content: JSONContent[]) {
   return Fragment.fromArray(nodes);
 }
 
-export function capture(editor: Editor): JSONContent[] | null {
+export function capture(editor: Editor, wholeDocument = false): JSONContent[] | null {
   const { selection, doc } = editor.state;
-  if (selection.empty) return null;
+  if (wholeDocument ? editor.isEmpty : selection.empty) return null;
   try {
-    const slice = doc.slice(selection.from, selection.to);
+    const slice = wholeDocument
+      ? doc.slice(0, doc.content.size)
+      : doc.slice(selection.from, selection.to);
     return checked(editor, slice.content.toJSON()).toJSON();
   } catch {
     return null;
@@ -131,4 +153,30 @@ export function makeTemplate(headings: string): JSONContent[] {
       { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text }] },
       { type: "paragraph" },
     ]);
+}
+
+export function mergeSnippets(editor: Editor, existing: Snippet[], source: string) {
+  const data: unknown = JSON.parse(source);
+  if (!Array.isArray(data) || data.length > 1000) throw new Error("Invalid library");
+  const merged = new Map(existing.map((item) => [item.name, item]));
+  for (const item of data) {
+    if (
+      typeof item?.name !== "string" ||
+      !item.name.trim() ||
+      item.name.length > 48 ||
+      !Array.isArray(item.content) ||
+      !item.content.every(isJSONContentTree)
+    )
+      throw new Error("Invalid snippet");
+    const name = item.name.trim();
+    if (!merged.has(name))
+      merged.set(name, {
+        name,
+        content: checked(editor, item.content).toJSON(),
+        category: typeof item.category === "string" ? item.category.slice(0, 32) : "",
+        favorite: item.favorite === true,
+        template: item.template === true,
+      });
+  }
+  return Array.from(merged.values());
 }

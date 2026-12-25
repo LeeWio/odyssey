@@ -15,6 +15,7 @@ import {
 import { RichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { Icon } from "@iconify/react";
 import { skipToken } from "@reduxjs/toolkit/query";
+import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 
 import { createReaderExtensionKit } from "./extensions/reader-kit";
@@ -28,7 +29,7 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { useCompareRevisionsQuery } from "@/lib/features/openapi/openapi-api";
 import type { OpenApiComponents } from "@/lib/features/openapi/openapi.generated";
 import { normalizeRichTextDocument, parseJSONContent } from "./utils/document-normalizer";
-import { createTextDiff, extractDocumentText } from "./utils/text-diff";
+import { compareBlocks, createTextDiff, extractDocumentText } from "./utils/text-diff";
 
 interface RevisionHistoryDialogProps {
   postId: number;
@@ -46,11 +47,7 @@ function formatRevisionDate(value: string) {
   }).format(date);
 }
 
-const comparisonFields = [
-  { key: "title", label: "Title" },
-  { key: "summary", label: "Summary" },
-  { key: "content", label: "Body source" },
-] as const;
+const comparisonFields = ["title", "summary", "content"] as const;
 
 function formatBodySource(value: string) {
   // Tiptap documents are stored as JSON. Line breaks make the source readable
@@ -65,6 +62,7 @@ function formatBodySource(value: string) {
 }
 
 function RevisionContentPreview({ value }: { value: string }) {
+  const t = useTranslations("EditorDraft.revisions");
   const document = useMemo(() => {
     const parsed = parseJSONContent(value);
     return parsed ? normalizeRichTextDocument(parsed) : null;
@@ -81,7 +79,7 @@ function RevisionContentPreview({ value }: { value: string }) {
 
   return (
     <RichTextEditor
-      aria-label="Version content preview"
+      aria-label={t("preview")}
       className="min-w-0"
       defaultValue={document}
       extensions={extensions}
@@ -99,17 +97,45 @@ function RevisionContentPreview({ value }: { value: string }) {
   );
 }
 
-function revisionText(value: string, field: (typeof comparisonFields)[number]["key"]) {
+function revisionText(value: string, field: (typeof comparisonFields)[number]) {
   if (field !== "content") return value;
   const document = parseJSONContent(value);
   return document ? extractDocumentText(document) : formatBodySource(value);
 }
 
-function RevisionInlineDiff({ original, revised }: { original: string; revised: string }) {
+export function RevisionBlockChanges({
+  original,
+  revised,
+}: {
+  original: unknown;
+  revised: unknown;
+}) {
+  const t = useTranslations("EditorDraft.revisions");
+  const changes = useMemo(() => {
+    const a = parseJSONContent(original),
+      b = parseJSONContent(revised);
+    return a && b ? compareBlocks(a, b) : [];
+  }, [original, revised]);
+  if (!changes.length) return null;
+  return (
+    <ul className="grid max-h-40 gap-1 overflow-y-auto text-sm wrap-anywhere">
+      {changes.map(({ kind, label, from, to }) => (
+        <li key={kind + to}>
+          <span className="text-muted">
+            {kind === "moved" ? t("moved", { from, to }) : t("formatted", { n: to })}
+          </span>{" "}
+          · {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function RevisionInlineDiff({ original, revised }: { original: string; revised: string }) {
   const parts = useMemo(() => createTextDiff(original, revised), [original, revised]);
 
   return (
-    <p className="text-foreground text-sm leading-6 whitespace-pre-wrap">
+    <p className="text-foreground text-sm leading-6 wrap-anywhere whitespace-pre-wrap">
       {parts.map((part, index) => {
         if (part.kind === "insert") {
           return (
@@ -146,23 +172,26 @@ export function RevisionComparison({
   baseVersion: number;
   targetVersion: number;
 }) {
-  const changedFields = comparisonFields.filter(({ key }) => diff[key]?.changed);
+  const t = useTranslations("EditorDraft.revisions");
+  const changedFields = comparisonFields
+    .filter((key) => diff[key]?.changed)
+    .map((key) => ({ key, label: t(key) }));
 
   if (changedFields.length === 0) {
-    return <p className="text-muted text-sm">The title, summary, and body match.</p>;
+    return <p className="text-muted text-sm">{t("match")}</p>;
   }
 
   return (
     <div className="grid min-w-0 gap-4">
       <section
-        aria-label="Visual changes"
+        aria-label={t("changes")}
         className="border-separator bg-surface-secondary/50 grid min-w-0 gap-3 rounded-xl border p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-foreground text-sm font-semibold">Visual changes</h3>
+          <h3 className="text-foreground text-sm font-semibold">{t("changes")}</h3>
           <p className="text-muted text-xs">
-            <span className="text-danger-foreground">Deleted</span> ·{" "}
-            <span className="text-success-foreground">Added</span>
+            <span className="text-danger-foreground">{t("removed")}</span> ·{" "}
+            <span className="text-success-foreground">{t("added")}</span>
           </p>
         </div>
         {changedFields.map(({ key, label }) => {
@@ -171,6 +200,12 @@ export function RevisionComparison({
           return (
             <div key={key} className="grid gap-1">
               <h4 className="text-muted text-xs font-medium">{label}</h4>
+              {key === "content" && (
+                <RevisionBlockChanges
+                  original={diff.content?.original}
+                  revised={diff.content?.revised}
+                />
+              )}
               <RevisionInlineDiff original={original} revised={revised} />
             </div>
           );
@@ -179,8 +214,8 @@ export function RevisionComparison({
       {changedFields.map(({ key, label }) => {
         const field = diff[key];
         const versions = [
-          { title: `From version ${baseVersion}`, value: field?.original ?? "" },
-          { title: `To version ${targetVersion}`, value: field?.revised ?? "" },
+          { title: t("from", { n: baseVersion }), value: field?.original ?? "" },
+          { title: t("to", { n: targetVersion }), value: field?.revised ?? "" },
         ];
 
         return (
@@ -199,7 +234,7 @@ export function RevisionComparison({
                       </pre>
                     )
                   ) : (
-                    <p className="text-muted text-xs">Empty</p>
+                    <p className="text-muted text-xs">{t("empty")}</p>
                   )}
                 </div>
               ))}
@@ -216,6 +251,7 @@ export function RevisionHistoryDialog({
   isDisabled = false,
   onRestored,
 }: RevisionHistoryDialogProps) {
+  const t = useTranslations("EditorDraft.revisions");
   const comparisonId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [restoreError, setRestoreError] = useState<string | null>(null);
@@ -293,17 +329,17 @@ export function RevisionHistoryDialog({
         void refetch();
         return;
       }
-      setRestoreError(getApiErrorMessage(error, "The selected version could not be restored."));
+      setRestoreError(getApiErrorMessage(error, t("error")));
       return;
     }
 
     setRestoreRequest(null);
     setIsOpen(false);
-    toast.success(`Version ${revision.versionNumber} restored.`);
+    toast.success(t("restored", { n: revision.versionNumber }));
     try {
       await onRestored?.();
     } catch {
-      toast.danger("The version was restored. Reload the editor to see it.");
+      toast.danger(t("reload"));
     }
   };
 
@@ -318,7 +354,7 @@ export function RevisionHistoryDialog({
           className="justify-start"
         >
           <Icon aria-hidden="true" className="size-4" icon={clockArrowRotateLeftIcon} />
-          Version history
+          {t("history")}
         </Button>
         <Modal.Backdrop
           isOpen={isOpen}
@@ -332,16 +368,16 @@ export function RevisionHistoryDialog({
         >
           <Modal.Container size="lg">
             <Modal.Dialog
-              aria-label="Version history"
+              aria-label={t("history")}
               className="max-h-[min(46rem,calc(100dvh-2rem))]"
             >
               <Modal.CloseTrigger isDisabled={isReverting} />
               <Modal.Header>
-                <Modal.Heading>Version history</Modal.Heading>
+                <Modal.Heading>{t("history")}</Modal.Heading>
               </Modal.Header>
               <Modal.Body className="flex flex-col gap-4 overflow-hidden sm:grid sm:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">
                 <section
-                  aria-label="Saved versions"
+                  aria-label={t("saved")}
                   className="max-h-44 min-h-0 shrink-0 overflow-y-auto sm:max-h-none"
                 >
                   {isFetching ? (
@@ -351,16 +387,16 @@ export function RevisionHistoryDialog({
                   ) : isError ? (
                     <Alert status="danger">
                       <Alert.Content>
-                        <Alert.Title>Unable to load versions</Alert.Title>
+                        <Alert.Title>{t("failed")}</Alert.Title>
                         <Alert.Description>
                           <Button size="sm" variant="tertiary" onPress={() => void refetch()}>
-                            Retry
+                            {t("retry")}
                           </Button>
                         </Alert.Description>
                       </Alert.Content>
                     </Alert>
                   ) : revisions.length === 0 ? (
-                    <p className="text-muted p-2 text-sm">No saved versions yet.</p>
+                    <p className="text-muted p-2 text-sm">{t("none")}</p>
                   ) : (
                     <div className="flex flex-col gap-2">
                       {revisions.map((revision) => {
@@ -376,7 +412,7 @@ export function RevisionHistoryDialog({
                           >
                             <span className="flex min-w-0 flex-col items-start gap-1">
                               <span className="text-foreground font-medium">
-                                Version {revision.versionNumber}
+                                {t("version", { n: revision.versionNumber })}
                               </span>
                               <span className="text-muted truncate text-xs">
                                 {formatRevisionDate(revision.createdAt)}
@@ -392,24 +428,24 @@ export function RevisionHistoryDialog({
                   )}
                 </section>
 
-                <section aria-label="Selected version" className="min-h-0 flex-1 overflow-y-auto">
+                <section aria-label={t("selected")} className="min-h-0 flex-1 overflow-y-auto">
                   {activeRevision ? (
                     <div className="flex min-w-0 flex-col gap-5">
                       <div className="space-y-2">
                         <p className="text-muted text-xs font-medium tracking-normal uppercase">
-                          Selected version
+                          {t("selected")}
                         </p>
                         <h2 className="text-foreground text-xl font-semibold">
-                          {activeRevision.title || "Untitled article"}
+                          {activeRevision.title || t("untitled")}
                         </h2>
                         <p className="text-muted text-sm">
-                          Version {activeRevision.versionNumber} ·{" "}
+                          {t("version", { n: activeRevision.versionNumber })} ·{" "}
                           {formatRevisionDate(activeRevision.createdAt)}
                         </p>
                       </div>
                       <div className="border-default-200 flex flex-col gap-3 border-y py-4">
                         <p className="text-muted text-sm">
-                          Saved by{" "}
+                          {t("by")}{" "}
                           <span className="text-foreground">{activeRevision.createdBy}</span>
                         </p>
                         {activeRevision.summary ? (
@@ -427,20 +463,20 @@ export function RevisionHistoryDialog({
                               aria-controls={isComparing ? comparisonId : undefined}
                               onPress={() => setIsComparing((current) => !current)}
                             >
-                              {isComparing ? "Hide comparison" : "Compare versions"}
+                              {isComparing ? t("hide") : t("compare")}
                             </Button>
                           </div>
                           {isComparing ? (
                             <section
                               id={comparisonId}
-                              aria-label="Version comparison"
+                              aria-label={t("comparison")}
                               className="grid min-w-0 gap-4"
                             >
                               <Select
                                 value={baselineRevision.id}
                                 onChange={(key) => setBaselineId(key == null ? null : Number(key))}
                               >
-                                <Label>Compare from</Label>
+                                <Label>{t("baseline")}</Label>
                                 <Select.Trigger>
                                   <Select.Value />
                                   <Select.Indicator />
@@ -451,9 +487,9 @@ export function RevisionHistoryDialog({
                                       <ListBox.Item
                                         key={revision.id}
                                         id={revision.id}
-                                        textValue={`Version ${revision.versionNumber}`}
+                                        textValue={t("version", { n: revision.versionNumber })}
                                       >
-                                        Version {revision.versionNumber}
+                                        {t("version", { n: revision.versionNumber })}
                                         <ListBox.ItemIndicator />
                                       </ListBox.Item>
                                     ))}
@@ -461,8 +497,10 @@ export function RevisionHistoryDialog({
                                 </Select.Popover>
                               </Select>
                               <p className="text-muted text-sm">
-                                Version {baselineRevision.versionNumber} → version{" "}
-                                {activeRevision.versionNumber}
+                                {t("direction", {
+                                  from: baselineRevision.versionNumber,
+                                  to: activeRevision.versionNumber,
+                                })}
                               </p>
                               {comparison.isFetching ? (
                                 <div
@@ -470,19 +508,19 @@ export function RevisionHistoryDialog({
                                   className="text-muted flex items-center gap-2 text-sm"
                                 >
                                   <Spinner size="sm" />
-                                  Loading comparison…
+                                  {t("loading")}
                                 </div>
                               ) : comparison.isError || !comparison.currentData ? (
                                 <Alert status="danger">
                                   <Alert.Content>
-                                    <Alert.Title>Unable to compare versions</Alert.Title>
+                                    <Alert.Title>{t("compareFailed")}</Alert.Title>
                                     <Alert.Description>
                                       <Button
                                         size="sm"
                                         variant="tertiary"
                                         onPress={() => void comparison.refetch()}
                                       >
-                                        Retry comparison
+                                        {t("retryCompare")}
                                       </Button>
                                     </Alert.Description>
                                   </Alert.Content>
@@ -501,7 +539,7 @@ export function RevisionHistoryDialog({
                     </div>
                   ) : (
                     <div className="text-muted flex h-full min-h-48 items-center justify-center p-6 text-center text-sm">
-                      Select a version to view its details.
+                      {t("choose")}
                     </div>
                   )}
                 </section>
@@ -509,23 +547,21 @@ export function RevisionHistoryDialog({
               {restoreConflict ? (
                 <Alert status="warning">
                   <Alert.Content>
-                    <Alert.Title>A newer version was saved</Alert.Title>
-                    <Alert.Description>
-                      Review the latest saved version before confirming the restore again.
-                    </Alert.Description>
+                    <Alert.Title>{t("newer")}</Alert.Title>
+                    <Alert.Description>{t("check")}</Alert.Description>
                   </Alert.Content>
                 </Alert>
               ) : null}
               <Modal.Footer>
                 <Button variant="tertiary" onPress={closeDialog} isDisabled={isReverting}>
-                  Close
+                  {t("close")}
                 </Button>
                 <Button
                   variant="primary"
                   onPress={confirmRestore}
                   isDisabled={!canConfirmRestore || isReverting}
                 >
-                  Restore selected version
+                  {t("restoreSelected")}
                 </Button>
               </Modal.Footer>
             </Modal.Dialog>
@@ -546,18 +582,20 @@ export function RevisionHistoryDialog({
             <AlertDialog.Dialog>
               <AlertDialog.Header>
                 <AlertDialog.Icon status="warning" />
-                <AlertDialog.Heading>Restore this version?</AlertDialog.Heading>
+                <AlertDialog.Heading>{t("confirm")}</AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
                 <p className="text-sm">
-                  Restore version {restoreRequest?.revision.versionNumber} over the current saved
-                  version {restoreRequest?.expectedRevision}. Unsaved editor changes will be
-                  discarded.
+                  {restoreRequest &&
+                    t("warning", {
+                      from: restoreRequest.revision.versionNumber,
+                      to: restoreRequest.expectedRevision,
+                    })}
                 </p>
                 {restoreError ? (
                   <Alert status="danger">
                     <Alert.Content>
-                      <Alert.Title>Restore failed</Alert.Title>
+                      <Alert.Title>{t("restoreFailed")}</Alert.Title>
                       <Alert.Description>{restoreError}</Alert.Description>
                     </Alert.Content>
                   </Alert>
@@ -570,7 +608,7 @@ export function RevisionHistoryDialog({
                   onPress={() => setRestoreRequest(null)}
                   isDisabled={isReverting}
                 >
-                  Cancel
+                  {t("cancel")}
                 </Button>
                 <Button
                   size="sm"
@@ -581,7 +619,7 @@ export function RevisionHistoryDialog({
                   {({ isPending }) => (
                     <>
                       {isPending ? <Spinner color="current" size="sm" /> : null}
-                      Restore version
+                      {t("restore")}
                     </>
                   )}
                 </Button>

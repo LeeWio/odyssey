@@ -14,6 +14,7 @@ const grammars = {
   jsx: () => import("shiki/dist/langs/jsx.mjs"),
   json: () => import("shiki/dist/langs/json.mjs"),
   kotlin: () => import("shiki/dist/langs/kotlin.mjs"),
+  mermaid: () => import("shiki/dist/langs/mermaid.mjs"),
   markdown: () => import("shiki/dist/langs/markdown.mjs"),
   python: () => import("shiki/dist/langs/python.mjs"),
   sql: () => import("shiki/dist/langs/sql.mjs"),

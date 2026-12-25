@@ -1,5 +1,5 @@
 import { Plugin } from "@tiptap/pm/state";
-import { CellSelection, cellAround, inSameTable } from "@tiptap/pm/tables";
+import { columnResizingPluginKey, CellSelection, cellAround, inSameTable } from "@tiptap/pm/tables";
 
 /** Keep native cell selection semantics, using cell-local highlight inheritance for its visuals. */
 class TableRangeSelection extends CellSelection {
@@ -17,6 +17,9 @@ export function tableSelectionHighlight() {
          * a CellSelection, including when the anchor cell is empty.
          */
         mousedown(view, event) {
+          // The native resize plugin owns a press on the column boundary.
+          // A second drag listener would also select the adjacent cell.
+          if ((columnResizingPluginKey.getState(view.state)?.activeHandle ?? -1) >= 0) return false;
           if (
             event.button !== 0 ||
             event.shiftKey ||

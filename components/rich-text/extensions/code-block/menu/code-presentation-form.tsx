@@ -165,7 +165,14 @@ export function CodePresentationForm({
               <div className="flex items-center gap-2">
                 <ColorField aria-label={t("hexColor")} className="min-w-0 flex-1">
                   <ColorField.Group variant="secondary" fullWidth>
-                    <ColorField.Input />
+                    <ColorField.Input
+                      onKeyDownCapture={(event) => {
+                        // React Aria commits on blur. Escape can unmount the picker
+                        // before focus restoration sends that event.
+                        if (event.key === "Escape" && !event.nativeEvent.isComposing)
+                          event.currentTarget.blur();
+                      }}
+                    />
                   </ColorField.Group>
                 </ColorField>
                 <Tooltip>

@@ -63,29 +63,36 @@ const fileAttributes = () => ({
     renderHTML: (attrs: Record<string, unknown>) => (attrs.name ? { "data-name": attrs.name } : {}),
   },
 });
+export const codeBlockAttributes = () => ({
+  ...fileAttributes(),
+  ...presentationAttributes(),
+  showLineNumbers: {
+    default: true,
+    parseHTML: (el: HTMLElement) => el.getAttribute("data-show-line-numbers") !== "false",
+    renderHTML: (attrs: Record<string, unknown>) => ({
+      "data-show-line-numbers": String(attrs.showLineNumbers !== false),
+    }),
+  },
+  chrome: {
+    default: "none",
+    parseHTML: (el: HTMLElement) => readCodeBlockChrome(el.getAttribute("data-chrome")),
+    renderHTML: (attrs: Record<string, unknown>) => ({
+      "data-chrome": readCodeBlockChrome(attrs.chrome),
+    }),
+  },
+  frame: {
+    default: "solid",
+    parseHTML: (el: HTMLElement) => readCodeBlockFrame(el.getAttribute("data-frame")),
+    renderHTML: (attrs: Record<string, unknown>) => ({
+      "data-frame": readCodeBlockFrame(attrs.frame),
+    }),
+  },
+});
 export const CodeBlockTextSchema = CodeBlock.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
-      ...fileAttributes(),
-      ...presentationAttributes(),
-      showLineNumbers: {
-        default: true,
-        parseHTML: (el) => el.getAttribute("data-show-line-numbers") !== "false",
-        renderHTML: (attrs) => ({
-          "data-show-line-numbers": String(attrs.showLineNumbers !== false),
-        }),
-      },
-      chrome: {
-        default: "none",
-        parseHTML: (el) => readCodeBlockChrome(el.getAttribute("data-chrome")),
-        renderHTML: (attrs) => ({ "data-chrome": readCodeBlockChrome(attrs.chrome) }),
-      },
-      frame: {
-        default: "solid",
-        parseHTML: (el) => readCodeBlockFrame(el.getAttribute("data-frame")),
-        renderHTML: (attrs) => ({ "data-frame": readCodeBlockFrame(attrs.frame) }),
-      },
+      ...codeBlockAttributes(),
     };
   },
   parseHTML() {

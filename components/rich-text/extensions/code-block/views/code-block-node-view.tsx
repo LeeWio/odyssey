@@ -16,6 +16,7 @@ import { codeFiles, CODE_GROUP, CODE_SNIPPET, defaultCodeFileIndex } from "../ut
 import { activeCodeFile, selectCodeFile, selectedCodeBlock } from "../commands/code-block-actions";
 import { codeFilesKey } from "../storage/code-editing-state";
 import { CodeWidget } from "../components/code-widget";
+import { Diagram } from "../reading/diagram";
 import { ReadingCodeWidget } from "../reading/reading-code-widget";
 import { CodeFocusBands } from "../components/code-preview";
 import {
@@ -277,6 +278,7 @@ export function CodeBlockNodeView({ editor, getPos, node }: NodeViewProps) {
           )}
         </CodeWidget>
       )}
+      {!child && editable && file.language === "mermaid" && <Diagram source={file.code} />}
     </NodeViewWrapper>
   );
 }

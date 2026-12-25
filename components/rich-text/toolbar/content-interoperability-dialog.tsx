@@ -16,6 +16,8 @@ import {
 } from "@heroui/react";
 import { useRichTextEditor } from "@heroui-pro/react/rich-text-editor";
 import { ArrowUpArrowDown } from "@/components/icons/gravity";
+import { closeHistory } from "@tiptap/pm/history";
+import type { Node } from "@tiptap/pm/model";
 import { useMemo, useRef, useState } from "react";
 
 import {
@@ -39,6 +41,10 @@ const FORMAT_OPTIONS: Array<{
 
 export function ContentInteroperabilityDialog() {
   const t = useTranslations("EditorDraft.toolbar");
+  const l = useTranslations("EditorDraft.transfer");
+  const [notice, setNotice] = useState<"docx" | "loss" | null>(null);
+  const request = useRef(0);
+  const original = useRef<Node | null>(null);
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"import" | "export">("import");
@@ -55,13 +61,18 @@ export function ContentInteroperabilityDialog() {
 
   const inspectImport = () => {
     if (!editor || !source.trim()) return;
+    original.current = editor.state.doc;
     setAnalysis(analyzeContentImport(editor, format, source));
   };
 
   const chooseImportFile = async (file: File) => {
+    const token = ++request.current;
+    if (!editor || !editor.isEditable) return;
+    const doc = editor.state.doc;
+    setAnalysis(null);
     const extension = file.name.toLowerCase().split(".").at(-1);
     const nextFormat =
-      extension === "json"
+      extension === "json" || extension === "docx"
         ? "json"
         : extension === "html" || extension === "htm"
           ? "html"
@@ -70,37 +81,68 @@ export function ContentInteroperabilityDialog() {
             : null;
 
     if (!nextFormat) {
-      toast.danger("Choose a Markdown, HTML, or Tiptap JSON file.");
+      toast.danger(l("unsupported"));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.danger("Files must be smaller than 2 MB.");
+      toast.danger(l("size"));
       return;
     }
 
     try {
-      const nextSource = await file.text();
+      const word = extension === "docx";
+      const nextSource = word
+        ? JSON.stringify(
+            (await import("../utils/docx")).importDocx(new Uint8Array(await file.arrayBuffer())),
+            null,
+            2
+          )
+        : await file.text();
+      if (request.current !== token || editor.isDestroyed || !editor.isEditable) return;
+      original.current = doc;
+      setNotice(word ? "docx" : null);
       setMode("import");
       setFormat(nextFormat);
       setSource(nextSource);
       setSelectedFileName(file.name);
       setAnalysis(editor ? analyzeContentImport(editor, nextFormat, nextSource) : null);
     } catch {
+      if (request.current !== token || editor.isDestroyed) return;
       setSelectedFileName(null);
       setAnalysis(null);
-      toast.danger("The file could not be read. Keep the current document and try again.");
+      toast.danger(l("failed"));
     }
   };
 
   const importContent = () => {
-    if (!editor || !canImportContent(analysis) || !analysis?.document) return;
+    if (
+      !editor ||
+      !editor.isEditable ||
+      isDisabled ||
+      isReadOnly ||
+      !canImportContent(analysis) ||
+      !analysis?.document
+    )
+      return;
 
+    if (editor.state.doc !== original.current) {
+      setAnalysis(null);
+      toast.warning(l("stale"));
+      return;
+    }
     try {
       if (
-        !editor.commands.setContent(analysis.document, {
-          emitUpdate: true,
-          errorOnInvalidContent: true,
-        })
+        !editor
+          .chain()
+          .command(({ tr }) => {
+            closeHistory(tr);
+            return true;
+          })
+          .setContent(analysis.document, {
+            emitUpdate: true,
+            errorOnInvalidContent: true,
+          })
+          .run()
       )
         throw new Error("The editor could not replace the document.");
     } catch (error) {
@@ -117,20 +159,22 @@ export function ContentInteroperabilityDialog() {
       });
       return;
     }
+    request.current++;
+    setNotice(null);
     setIsOpen(false);
     setSource("");
     setAnalysis(null);
     setSelectedFileName(null);
-    toast.success("Content imported.");
+    toast.success(l("success"));
   };
 
   const copyExport = async () => {
     if (!exportAnalysis) return;
     try {
       await navigator.clipboard.writeText(exportAnalysis.source);
-      toast.success("Export copied to clipboard.");
+      toast.success(l("copied"));
     } catch {
-      toast.danger("Clipboard access failed. Select and copy the export manually.");
+      toast.danger(l("copyFail"));
     }
   };
 
@@ -163,7 +207,7 @@ export function ContentInteroperabilityDialog() {
     const { source: html } = analyzeContentExport(editor, "html");
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
-      toast.danger("The print window was blocked. Allow pop-ups and try again.");
+      toast.danger(l("popups"));
       return;
     }
     printWindow.document.open();
@@ -172,6 +216,27 @@ export function ContentInteroperabilityDialog() {
     printWindow.focus();
     printWindow.print();
   };
+
+  async function downloadDocx() {
+    if (!editor) return;
+    const doc = editor.getJSON();
+    try {
+      const { exportDocx } = await import("../utils/docx");
+      if (editor.isDestroyed) return;
+      const bytes = new Uint8Array(exportDocx(doc));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([bytes], {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        })
+      );
+      a.download = "odyssey-content.docx";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      toast.danger(l("invalid"));
+    }
+  }
 
   const downloadWordHtml = () => {
     if (!editor) return;
@@ -206,33 +271,38 @@ export function ContentInteroperabilityDialog() {
         onOpenChange={(nextIsOpen) => {
           setIsOpen(nextIsOpen);
           if (!nextIsOpen) {
+            request.current++;
             setAnalysis(null);
             setSelectedFileName(null);
           }
         }}
       >
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="Import or export document content">
+          <Modal.Dialog aria-label={l("title")}>
             <Modal.CloseTrigger />
             <Modal.Header>
-              <Modal.Heading>Content interoperability</Modal.Heading>
+              <Modal.Heading>{l("heading")}</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="gap-4">
               <Tabs
                 selectedKey={mode}
                 onSelectionChange={(key) => {
+                  request.current++;
+                  setNotice(null);
+                  setSource("");
+                  setSelectedFileName(null);
                   setMode(String(key) as "import" | "export");
                   setAnalysis(null);
                 }}
               >
                 <Tabs.ListContainer>
-                  <Tabs.List aria-label="Content operation">
+                  <Tabs.List aria-label={l("op")}>
                     <Tabs.Tab id="import">
-                      Import
+                      {l("import")}
                       <Tabs.Indicator />
                     </Tabs.Tab>
                     <Tabs.Tab id="export">
-                      Export
+                      {l("export")}
                       <Tabs.Indicator />
                     </Tabs.Tab>
                   </Tabs.List>
@@ -240,16 +310,17 @@ export function ContentInteroperabilityDialog() {
               </Tabs>
 
               <Select
-                aria-label="Content format"
+                aria-label={l("format")}
                 className="w-full sm:max-w-64"
                 value={format}
                 variant="secondary"
                 onChange={(key) => {
+                  request.current++;
                   setFormat(String(key) as ContentInteroperabilityFormat);
                   setAnalysis(null);
                 }}
               >
-                <Label>Format</Label>
+                <Label>{l("format")}</Label>
                 <Select.Trigger>
                   <Select.Value />
                   <Select.Indicator />
@@ -268,14 +339,14 @@ export function ContentInteroperabilityDialog() {
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="content-interoperability-source">
-                  {mode === "import" ? "Content to import" : "Export preview"}
+                  {mode === "import" ? l("source") : l("preview")}
                 </Label>
                 {mode === "import" ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       ref={fileInputRef}
-                      accept=".md,.markdown,.html,.htm,.json,text/markdown,text/html,application/json"
-                      aria-label="Choose a document file"
+                      accept=".docx,.md,.markdown,.html,.htm,.json,text/markdown,text/html,application/json"
+                      aria-label={l("file")}
                       className="sr-only"
                       type="file"
                       onChange={(event) => {
@@ -290,8 +361,25 @@ export function ContentInteroperabilityDialog() {
                       variant="secondary"
                       onPress={() => fileInputRef.current?.click()}
                     >
-                      Choose file
+                      {l("choose")}
                     </Button>
+                    {format === "markdown" && (
+                      <Button
+                        variant="tertiary"
+                        size="sm"
+                        isDisabled={isReadOnly || !!source}
+                        onPress={() => {
+                          if (!editor) return;
+                          request.current++;
+                          setSource(analyzeContentExport(editor, "markdown").source);
+                          setNotice("loss");
+                          setAnalysis(null);
+                          setSelectedFileName(null);
+                        }}
+                      >
+                        {l("markdown")}
+                      </Button>
+                    )}
                     {selectedFileName ? (
                       <span className="text-muted text-xs">{selectedFileName}</span>
                     ) : null}
@@ -303,13 +391,16 @@ export function ContentInteroperabilityDialog() {
                   id="content-interoperability-source"
                   placeholder={
                     mode === "import"
-                      ? `Paste ${FORMAT_OPTIONS.find((option) => option.id === format)?.label} here…`
+                      ? l("paste", {
+                          format: FORMAT_OPTIONS.find((option) => option.id === format)!.label,
+                        })
                       : undefined
                   }
                   readOnly={mode === "export"}
                   rows={14}
                   value={mode === "import" ? source : (exportAnalysis?.source ?? "")}
                   onChange={(event) => {
+                    request.current++;
                     setSource(event.target.value);
                     setSelectedFileName(null);
                     setAnalysis(null);
@@ -318,34 +409,35 @@ export function ContentInteroperabilityDialog() {
               </div>
 
               <div aria-live="polite" className="flex flex-col gap-2">
+                {(mode === "export" || notice) && (
+                  <p className="text-muted text-sm">{l(mode === "export" ? "docx" : notice!)}</p>
+                )}
                 {warnings?.map((warning, index) => (
                   <Alert
                     key={`${warning.code}-${index}`}
                     status={warning.blocking ? "danger" : "warning"}
                   >
                     <Alert.Content>
-                      <Alert.Title>
-                        {warning.blocking ? "Import blocked" : "Review before continuing"}
-                      </Alert.Title>
-                      <Alert.Description>{warning.message}</Alert.Description>
+                      <Alert.Title>{warning.blocking ? l("blocked") : l("review")}</Alert.Title>
+                      <Alert.Description>
+                        {warning.code === "round-trip-change" ? l("roundTrip") : warning.message}
+                      </Alert.Description>
                     </Alert.Content>
                   </Alert>
                 ))}
                 {mode === "import" && analysis && analysis.warnings.length === 0 && (
                   <Alert status="success">
                     <Alert.Content>
-                      <Alert.Title>Ready to import</Alert.Title>
-                      <Alert.Description>
-                        The content passed schema and round-trip checks.
-                      </Alert.Description>
+                      <Alert.Title>{l("ready")}</Alert.Title>
+                      <Alert.Description>{l("valid")}</Alert.Description>
                     </Alert.Content>
                   </Alert>
                 )}
               </div>
             </Modal.Body>
-            <Modal.Footer>
+            <Modal.Footer className="flex-wrap">
               <Button slot="close" variant="tertiary">
-                Cancel
+                {l("cancel")}
               </Button>
               {mode === "import" ? (
                 <>
@@ -354,27 +446,30 @@ export function ContentInteroperabilityDialog() {
                     variant="secondary"
                     onPress={inspectImport}
                   >
-                    Check content
+                    {l("check")}
                   </Button>
                   <Button
                     isDisabled={isReadOnly || !canImportContent(analysis)}
                     onPress={importContent}
                   >
-                    Import
+                    {l("import")}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="secondary" onPress={copyExport}>
-                    Copy
+                    {l("copy")}
                   </Button>
                   <Button variant="secondary" onPress={printExport}>
-                    Print / PDF
+                    {l("print")}
                   </Button>
                   <Button variant="secondary" onPress={downloadWordHtml}>
                     Word (.doc)
                   </Button>
-                  <Button onPress={downloadExport}>Download</Button>
+                  <Button variant="secondary" onPress={downloadDocx}>
+                    Word (.docx)
+                  </Button>
+                  <Button onPress={downloadExport}>{l("download")}</Button>
                 </>
               )}
             </Modal.Footer>
