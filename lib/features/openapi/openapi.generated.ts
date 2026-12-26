@@ -1558,98 +1558,6 @@ export interface OpenApiComponents {
       size?: number;
       totalPages?: number;
     };
-    ApiResponseListPostRevisionResponse: {
-      code?: number;
-      message?: string;
-      data?: Array<OpenApiComponents["schemas"]["PostRevisionResponse"]>;
-      traceId?: string;
-    };
-    PostRevisionResponse: {
-      id?: number;
-      postId?: number;
-      title?: string;
-      summary?: string;
-      content?: string;
-      contentType?: "JSON" | "MDX";
-      versionNumber?: number;
-      createdBy?: string;
-      changeType?: string;
-      changeSummary?: string;
-      contentHash?: string;
-      createdAt?: string;
-    };
-    ApiResponsePostRevisionDetailResponse: {
-      code?: number;
-      message?: string;
-      data?: OpenApiComponents["schemas"]["PostRevisionDetailResponse"];
-      traceId?: string;
-    };
-    PostRevisionDetailResponse: {
-      id?: number;
-      postId?: number;
-      versionNumber?: number;
-      revisionKind?: "LEGACY" | "CREATED" | "UPDATED" | "RESTORED";
-      changeType?: string;
-      changeSummary?: string;
-      baseVersionNumber?: number;
-      parentRevisionId?: number;
-      sourceRevisionId?: number;
-      contentHash?: string;
-      snapshotHash?: string;
-      createdBy?: string;
-      createdAt?: string;
-      snapshot?: OpenApiComponents["schemas"]["PostRevisionSnapshot"];
-    };
-    PostRevisionSnapshot: {
-      title?: string;
-      slug?: string;
-      coverImage?: string;
-      shaderPreset?: string;
-      summary?: string;
-      content?: string;
-      contentType?: "JSON" | "MDX";
-      status?: "DRAFT" | "PENDING_REVIEW" | "SCHEDULED" | "PUBLISHED" | "REJECTED" | "ARCHIVED";
-      featured?: boolean;
-      categoryId?: number;
-      tagIds?: Array<number>;
-      seriesId?: number;
-      seriesOrder?: number;
-      parentId?: number;
-    };
-    ApiResponseListPostRevisionSummaryResponse: {
-      code?: number;
-      message?: string;
-      data?: Array<OpenApiComponents["schemas"]["PostRevisionSummaryResponse"]>;
-      traceId?: string;
-    };
-    PostRevisionSummaryResponse: {
-      id?: number;
-      postId?: number;
-      title?: string;
-      versionNumber?: number;
-      revisionKind?: "LEGACY" | "CREATED" | "UPDATED" | "RESTORED";
-      changeType?: string;
-      changeSummary?: string;
-      baseVersionNumber?: number;
-      parentRevisionId?: number;
-      sourceRevisionId?: number;
-      contentHash?: string;
-      snapshotHash?: string;
-      createdBy?: string;
-      createdAt?: string;
-    };
-    ApiResponsePostDiffResponse: {
-      code?: number;
-      message?: string;
-      data?: OpenApiComponents["schemas"]["PostDiffResponse"];
-      traceId?: string;
-    };
-    FieldDiff: { original?: string; revised?: string; changed?: boolean; diffHtml?: string };
-    PostDiffResponse: {
-      title?: OpenApiComponents["schemas"]["FieldDiff"];
-      summary?: OpenApiComponents["schemas"]["FieldDiff"];
-      content?: OpenApiComponents["schemas"]["FieldDiff"];
-    };
     ApiResponsePageResultPostReportResponse: {
       code?: number;
       message?: string;
@@ -1927,7 +1835,6 @@ export interface OpenApiComponents {
         | "MOMENT"
         | "SERIES_COVER"
         | "FRIEND_LINK_AVATAR"
-        | "ARTICLE_REVISION"
         | "EDITOR_DRAFT";
       id?: number;
       label?: string;

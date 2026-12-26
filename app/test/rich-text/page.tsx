@@ -37,7 +37,6 @@ export default async function RichTextTestPage({
         mermaid={params.preview === "mermaid"}
         codeMorph={params.preview === "code-morph"}
         lifecycle={params.preview === "lifecycle"}
-        revision={params.preview === "revision"}
         postId={
           params.postId === "new"
             ? "new"

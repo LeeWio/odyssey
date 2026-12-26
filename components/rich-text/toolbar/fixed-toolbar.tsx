@@ -62,7 +62,7 @@ export function FixedToolbar({ dim = false }: { dim?: boolean }) {
           <ToolbarFormattingMenu />
         </RichTextEditor.ToolbarGroup>
         <RichTextEditor.ToolbarGroup
-          aria-label={t("history")}
+          aria-label={t("undoRedo")}
           className="col-start-2 row-start-1 flex-1 justify-end"
         >
           <RichTextEditor.ActionButton

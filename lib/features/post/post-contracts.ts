@@ -174,24 +174,11 @@ export const UnifiedSearchResponseSchema = z.object({
   groups: z.array(UnifiedSearchGroupSchema).nullable().optional().default([]),
 });
 
-// Post Revision
-export const PostRevisionSchema = z.object({
-  id: z.number(),
-  postId: z.number(),
-  title: z.string(),
-  summary: z.string().nullable(),
-  content: z.string(),
-  versionNumber: z.number(),
-  createdBy: z.string(),
-  createdAt: z.string(),
-});
-
 /**
  * --- TypeScript Interfaces ---
  */
 export type PostResponse = z.infer<typeof PostResponseSchema>;
 export type PostDocument = z.infer<typeof PostDocumentSchema>;
-export type PostRevision = z.infer<typeof PostRevisionSchema>;
 export type UnifiedSearchItem = z.infer<typeof UnifiedSearchItemSchema>;
 export type UnifiedSearchGroup = z.infer<typeof UnifiedSearchGroupSchema>;
 export type UnifiedSearchResponse = z.infer<typeof UnifiedSearchResponseSchema>;

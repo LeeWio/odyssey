@@ -24,7 +24,7 @@ import { selectCurrentUser } from "@/lib/features/auth";
 import { bindPersonalNotes } from "./extensions/writing/personal-notes";
 import { ArticlePreview } from "./article-preview";
 import { PublicationChecks } from "./publication-checks";
-import { RevisionBlockChanges, RevisionInlineDiff } from "./revision-history-dialog";
+import { DraftBlockChanges, DraftInlineDiff } from "./draft-changes";
 import { useDraftRecovery } from "./use-draft-recovery";
 import { useEditorViewport } from "./use-editor-viewport";
 import { ArticleSettingsPanel } from "@/components/rich-text/article-settings-panel";
@@ -816,7 +816,7 @@ function ArticleEditorSession({
     }
   };
 
-  const handleRevisionRestored = async () => {
+  const handleWorkflowCompleted = async () => {
     clearRichTextDraft(activeId);
     scheduleDraft.cancel();
     setIsContentDirty(false);
@@ -1029,7 +1029,7 @@ function ArticleEditorSession({
                       onChange={handlePostDataChange}
                       onRetrySave={() => void handleSave(lastSaveStatusRef.current)}
                       onSave={(status) => void handleSave(status)}
-                      onWorkflowCompleted={handleRevisionRestored}
+                      onWorkflowCompleted={handleWorkflowCompleted}
                       validatePublication={validatePublication}
                     />
                   </div>
@@ -1101,8 +1101,8 @@ function ArticleEditorSession({
                 {reviewedText !== null && localDocument && (
                   <section className="grid gap-2 text-sm wrap-anywhere">
                     <h3 className="font-medium">{t("reviewChanges")}</h3>
-                    <RevisionBlockChanges original={reviewedDocument} revised={localDocument} />
-                    <RevisionInlineDiff
+                    <DraftBlockChanges original={reviewedDocument} revised={localDocument} />
+                    <DraftInlineDiff
                       original={reviewedText}
                       revised={extractDocumentText(localDocument)}
                     />
@@ -1143,7 +1143,7 @@ function ArticleEditorSession({
                   isPending={isFinalizing}
                   onPress={() => void saveReviewedDraft()}
                 >
-                  {t("saveLocalVersion")}
+                  {t("saveLocalDraft")}
                 </Button>
               </Modal.Footer>
             </Modal.Dialog>

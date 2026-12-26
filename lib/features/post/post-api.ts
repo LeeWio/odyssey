@@ -15,8 +15,6 @@ import {
   PostDocument,
   UnifiedSearchResponseSchema,
   UnifiedSearchResponse,
-  PostRevisionSchema,
-  PostRevision,
   PostRequest,
   PostSearchQuery,
   PostEditorDraftSchema,
@@ -415,39 +413,6 @@ export const postApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, id) => [{ type: "Post", id }],
     }),
 
-    /**
-     * Admin: Retrieve revision history for a post
-     */
-    getPostRevisions: builder.query<PostRevision[], number>({
-      query: (id) => `/api/v1/admin/posts/${id}/revisions`,
-      rawResponseSchema: apiResponseSchema(z.array(PostRevisionSchema)),
-      transformResponse: (response: ApiResponse<PostRevision[]>) => response.data,
-      transformErrorResponse: transformApiError,
-    }),
-
-    /**
-     * Admin: Revert a post to a specific revision
-     */
-    revertPostRevision: builder.mutation<
-      PostResponse,
-      { id: number; revisionId: number; expectedRevision: number }
-    >({
-      query: ({ id, revisionId, expectedRevision }) => ({
-        url: `/api/v1/admin/posts/${id}/revisions/${revisionId}/revert`,
-        method: "POST",
-        headers: { "If-Match": `"revision-${expectedRevision}"` },
-      }),
-      rawResponseSchema: apiResponseSchema(PostResponseSchema),
-      transformResponse: (response: ApiResponse<PostResponse>) => response.data,
-      invalidatesTags: (result, _error, { id }) =>
-        result
-          ? [
-              { type: "Post", id },
-              { type: "Post", id: "LIST" },
-            ]
-          : [],
-    }),
-
     getEditorDraft: builder.query<PostEditorDraft | null, string>({
       extraOptions: { localize: false },
       query: (identifier) => `/api/v1/admin/posts/editor-drafts/${identifier}`,
@@ -502,8 +467,6 @@ export const {
   useLikePostMutation,
   useUnlikePostMutation,
   useFavoritePostMutation,
-  useGetPostRevisionsQuery,
-  useRevertPostRevisionMutation,
   useGetEditorDraftQuery,
   useSaveEditorDraftMutation,
   useDiscardEditorDraftMutation,

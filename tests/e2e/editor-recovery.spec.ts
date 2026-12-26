@@ -120,16 +120,20 @@ test("restores notes only on the matching article and keeps their text out of dr
     )
     .toBe(true);
   expect(session.writes()).toBe(0);
+  await expect(page.getByRole("dialog", { name: "Writing tools" })).toBeHidden();
+  await expect(body).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => page.evaluate(() => getSelection()?.isCollapsed)).toBe(true);
   const request = page.waitForRequest(
     (r) => r.method() === "PUT" && r.url().includes("editor-drafts")
   );
-  await body.press("ArrowRight");
   await page.keyboard.type(" next");
+  await expect(body).toHaveText("Saved baseline next");
   expect((await request).postData()).not.toContain("My private reminder");
   await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
   await page.close();
   const next = await session.open();
-  await expect(next.body).toContainText("next");
+  await expect(next.body).toHaveText("Saved baseline next");
   await tools(next.page);
   await expect(next.page.getByText("My private reminder", { exact: true })).toBeVisible();
   await next.page.getByRole("button", { name: "Jump to passage" }).click();

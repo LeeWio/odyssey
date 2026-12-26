@@ -32,7 +32,6 @@ export const AssetUsageSchema = z.object({
         "PROJECT_COVER",
         "SERIES_COVER",
         "FRIEND_LINK_AVATAR",
-        "ARTICLE_REVISION",
         "EDITOR_DRAFT",
         "MOMENT",
       ]),

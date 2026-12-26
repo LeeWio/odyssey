@@ -511,11 +511,10 @@
         "COMMENT": "评论",
         "USER_AVATAR": "用户头像",
         "PROJECT_COVER": "项目封面",
-        "SERIES_COVER": "动态",
-        "FRIEND_LINK_AVATAR": "专栏封面",
-        "ARTICLE_REVISION": "友链头像",
-        "EDITOR_DRAFT": "文章历史版本",
-        "MOMENT": "编辑器草稿"
+        "SERIES_COVER": "专栏封面",
+        "FRIEND_LINK_AVATAR": "友链头像",
+        "EDITOR_DRAFT": "编辑器草稿",
+        "MOMENT": "动态"
       },
       "usageLocations": "使用位置",
       "permanentDelete": "移除最后一个引用后将永久删除文件。",

@@ -54,7 +54,7 @@ it("preserves both versions when paragraphs move or a change exceeds the budget"
       .join("")
   ).toBe(b);
 });
-it("distinguishes image-only revisions", () => {
+it("distinguishes image-only draft changes", () => {
   const image = (src: string) =>
     extractDocumentText({ type: "doc", content: [{ type: "image", attrs: { src } }] });
   expect(image("/a")).not.toEqual(image("/b"));
