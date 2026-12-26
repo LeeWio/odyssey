@@ -9,7 +9,7 @@ import { readCodePresentation } from "../utils/code-presentation";
 import { CodePreview } from "../components/code-preview";
 import { Diagram } from "./diagram";
 import { CodeWidget } from "../components/code-widget";
-import type { CodeSnippet } from "../utils/code-snippets";
+import { resolveCodeLanguage, type CodeSnippet } from "../utils/code-snippets";
 import type { HighlightedLines } from "../highlighting/highlight-code";
 import { ReadingCodeHighlighter } from "./reading-code-highlighter";
 import { ReadingCodeWrap } from "./reading-code-wrap";
@@ -52,6 +52,7 @@ export function ReadingCodeWidget({
   const wrap = useContext(ReadingCodeWrap);
   const selectedIndex = minimal ? initial : Math.min(index, snippets.length - 1);
   const snippet = snippets[selectedIndex];
+  const isDiagram = snippet && resolveCodeLanguage(snippet.language) === "mermaid";
   const key = snippet ? tokenKey(snippet) : "";
   const animateSwitch = !reduced && snippets.length > 1;
   const { capture, clear } = useCodeMorph(viewport, ghosts, {
@@ -66,7 +67,7 @@ export function ReadingCodeWidget({
     if (!target || next === selectedIndex) return;
     const targetKey = tokenKey(target);
     const tokens = cache.current.get(targetKey);
-    capture();
+    if (!isDiagram && resolveCodeLanguage(target.language) !== "mermaid") capture();
     setLoaded(tokens === undefined ? undefined : { key: targetKey, tokens });
     setIndex(next);
   };
@@ -83,7 +84,7 @@ export function ReadingCodeWidget({
   });
 
   useEffect(() => {
-    const pre = root.current?.querySelector("pre");
+    const pre = root.current?.querySelector<HTMLPreElement>("pre[data-code-source]");
     if (!pre || wrap) return;
     const updateFade = () => setOverflow(pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1);
     const updateGeometry = () => {
@@ -102,7 +103,7 @@ export function ReadingCodeWidget({
   }, [key, settings.longLines, wrap]);
 
   useEffect(() => {
-    if (!snippet || !inView) return;
+    if (!snippet || !inView || isDiagram) return;
     let active = true;
     const read = async (item: CodeSnippet) => {
       const cacheKey = tokenKey(item);
@@ -124,12 +125,24 @@ export function ReadingCodeWidget({
         if (active) setLoaded({ key, tokens });
       }
       const next = minimal ? undefined : snippets[(selectedIndex + 1) % snippets.length];
-      if (active && next && next !== snippet) await read(next);
+      if (active && next && next !== snippet && resolveCodeLanguage(next.language) !== "mermaid")
+        await read(next);
     })().catch(() => {});
     return () => {
       active = false;
     };
-  }, [highlight, inView, initial, initialTokens, key, minimal, selectedIndex, snippet, snippets]);
+  }, [
+    highlight,
+    inView,
+    initial,
+    initialTokens,
+    isDiagram,
+    key,
+    minimal,
+    selectedIndex,
+    snippet,
+    snippets,
+  ]);
 
   const groupHeight = useMemo(() => {
     if (appearance !== "windows" || settings.height !== "stable" || snippets.length < 2)
@@ -141,6 +154,8 @@ export function ReadingCodeWidget({
   }, [appearance, settings.height, settings.lineHeight, snippets]);
 
   if (!snippet) return null;
+  if (isDiagram && (minimal || snippets.length === 1)) return <Diagram source={snippet.code} />;
+
   const tokens =
     selectedIndex === initial && initialTokens !== undefined
       ? initialTokens
@@ -151,11 +166,12 @@ export function ReadingCodeWidget({
     <div
       ref={root}
       data-reading-code=""
-      data-code-overflow={!wrap && settings.longLines === "fade" && overflow ? "true" : undefined}
+      data-code-overflow={
+        !isDiagram && !wrap && settings.longLines === "fade" && overflow ? "true" : undefined
+      }
       className="min-w-0"
       {...handlers}
     >
-      {snippet.language === "mermaid" && <Diagram source={snippet.code} />}
       <CodeWidget
         chrome={appearance}
         frame={readCodeBlockFrame(frame)}
@@ -172,21 +188,25 @@ export function ReadingCodeWidget({
           className="relative min-w-0"
           onScrollCapture={clear}
         >
-          <CodePreview
-            code={snippet.code}
-            tokens={tokens}
-            showLineNumbers={showLineNumbers}
-            presentation={settings}
-            highlight={snippet.highlight}
-            morph={!minimal && settings.morph && snippets.length > 1}
-            allowExpand={!minimal}
-            wrap={wrap}
-            horizontalScrollable={!wrap && horizontalScrollable}
-            minHeight={
-              groupHeight === undefined ? undefined : Math.min(groupHeight, settings.maxHeight)
-            }
-            stableHeight={groupHeight !== undefined && groupHeight > settings.maxHeight}
-          />
+          {isDiagram ? (
+            <Diagram source={snippet.code} />
+          ) : (
+            <CodePreview
+              code={snippet.code}
+              tokens={tokens}
+              showLineNumbers={showLineNumbers}
+              presentation={settings}
+              highlight={snippet.highlight}
+              morph={!minimal && settings.morph && snippets.length > 1}
+              allowExpand={!minimal}
+              wrap={wrap}
+              horizontalScrollable={!wrap && horizontalScrollable}
+              minHeight={
+                groupHeight === undefined ? undefined : Math.min(groupHeight, settings.maxHeight)
+              }
+              stableHeight={groupHeight !== undefined && groupHeight > settings.maxHeight}
+            />
+          )}
           <div
             ref={ghosts}
             data-code-morph-ghosts=""

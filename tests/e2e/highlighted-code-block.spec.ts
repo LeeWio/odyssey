@@ -597,3 +597,61 @@ for (const mode of ["light", "dark"] as const) {
     );
   });
 }
+
+test("shows Mermaid diagrams without source and preserves file trees on the public reader @smoke", async ({
+  page,
+}) => {
+  await page.goto("/single/mermaid-reading");
+  const body = page.locator("[data-article-body]");
+  const diagrams = body.getByRole("img", { name: "Rendered diagram" });
+  await expect(body.locator("pre")).toHaveCount(1);
+  await expect(body.locator("pre")).toContainText("README.md");
+  await expect(diagrams).toHaveCount(2, { timeout: 20000 });
+  for (const diagram of await diagrams.all()) {
+    await expect(diagram).toBeVisible();
+    await expect
+      .poll(() => diagram.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(body.locator("pre")).toHaveCount(1);
+  await expect(body).not.toContainText("flowchart LR");
+  await expect(body).not.toContainText("pie");
+});
+
+test("keeps a readable collapsed Mermaid fallback without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL, locale: "en-US" });
+  try {
+    await page.goto("/single/mermaid-reading");
+    const diagram = page.locator("[data-reading-diagram]").last();
+    await expect(diagram.locator("pre")).toBeHidden();
+    await diagram.locator("summary").click();
+    await expect(diagram.locator("pre")).toBeVisible();
+    await expect(diagram.locator("pre")).toContainText("flowchart LR");
+  } finally {
+    await page.close();
+  }
+});
+
+test("switches mixed files between Mermaid, code and a collapsed error fallback", async ({
+  page,
+}) => {
+  await page.goto("/single/mermaid-files");
+  const widget = page.locator("[data-reading-code]");
+  const image = widget.getByRole("img", { name: "Rendered diagram" });
+  await expect(image).toBeVisible({ timeout: 20000 });
+  await expect(widget.locator("pre")).toHaveCount(0);
+  await widget.getByRole("radio", { name: "main.ts" }).click();
+  await expect(widget.locator("pre")).toHaveText("const answer = 42;");
+  await expect(image).toHaveCount(0);
+  await widget.getByRole("radio", { name: "invalid.mmd" }).click();
+  await expect(widget.getByRole("status")).toContainText("Diagram unavailable");
+  await expect(widget.locator("pre")).toBeHidden();
+  await widget.locator("summary").click();
+  await expect(widget.locator("pre")).toHaveText("invalid diagram");
+  await widget.getByRole("radio", { name: "flow.mmd" }).click();
+  await expect(image).toBeVisible();
+  await expect(widget.locator("pre")).toHaveCount(0);
+});
