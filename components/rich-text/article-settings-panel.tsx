@@ -10,7 +10,6 @@ import { EntryContextFields } from "@/components/ui/entry-context-fields";
 import type { PostRequest } from "@/lib/features/post";
 
 import { PublishingWorkflow } from "./publishing-workflow";
-import { RevisionHistoryDialog } from "./revision-history-dialog";
 import { blocksArticleSave, type MediaValidationIssue } from "./utils/document-normalizer";
 import { ArticleDetailsFields, OrganizationFields, FeaturedField } from "./rich-text-form";
 import { ArticleMusicEditor } from "./article-music-editor";
@@ -150,12 +149,7 @@ function SettingsMotion({
           <SettingsSection className="order-5 xl:order-none">
             <FeaturedField data={data} onChange={onChange} />
             {isExistingPost && postId ? (
-              <div className="border-separator mt-4 flex flex-col gap-4 border-t pt-4">
-                <RevisionHistoryDialog
-                  isDisabled={isWorkflowDisabled}
-                  postId={postId}
-                  onRestored={() => void onWorkflowCompleted()}
-                />
+              <div className="border-separator mt-4 border-t pt-4">
                 <PublishingWorkflow
                   isDisabled={isWorkflowDisabled}
                   postId={postId}

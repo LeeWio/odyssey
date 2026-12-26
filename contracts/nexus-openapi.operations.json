@@ -1,5 +1,5 @@
 {
-  "nexusRevision": "ea169f3dddf19ad68ba18f854f7cb1c374453f7a",
+  "nexusRevision": "ff50c9ee6ccf6b9387bd31cb99313a3f481284ac",
   "paths": {
     "/api/v1/admin/analytics/content-funnel": {
       "get": {
@@ -754,36 +754,6 @@
     "/api/v1/admin/posts/{id}/review": {
       "post": {
         "operationId": "reviewPost",
-        "tags": ["Admin Post Management"]
-      }
-    },
-    "/api/v1/admin/posts/{id}/revisions": {
-      "get": {
-        "operationId": "retrieveRevisions",
-        "tags": ["Admin Post Management"]
-      }
-    },
-    "/api/v1/admin/posts/{id}/revisions/compare": {
-      "get": {
-        "operationId": "compareRevisions",
-        "tags": ["Admin Post Management"]
-      }
-    },
-    "/api/v1/admin/posts/{id}/revisions/summary": {
-      "get": {
-        "operationId": "retrieveRevisionSummaries",
-        "tags": ["Admin Post Management"]
-      }
-    },
-    "/api/v1/admin/posts/{id}/revisions/{revisionId}": {
-      "get": {
-        "operationId": "retrieveRevision",
-        "tags": ["Admin Post Management"]
-      }
-    },
-    "/api/v1/admin/posts/{id}/revisions/{revisionId}/revert": {
-      "post": {
-        "operationId": "revertToRevision",
         "tags": ["Admin Post Management"]
       }
     },

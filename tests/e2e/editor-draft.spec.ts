@@ -172,7 +172,9 @@ test("preserves local edits and resolves a reviewed server revision conflict", a
   await modal.getByRole("button", { name: "Review server draft" }).click();
   const review = page.getByRole("dialog", { name: "Review server draft" });
   await expect(review.getByRole("textbox")).toHaveValue(new RegExp(concurrent));
-  await review.getByRole("button", { name: "Save my version" }).click();
+  await expect(review.locator("ins").first()).toBeVisible();
+  await expect(review.locator("del").first()).toBeVisible();
+  await review.getByRole("button", { name: "Save my draft" }).click();
   await expect(review).toBeHidden();
   await expect(modal.getByText("Draft saved", { exact: true })).toBeVisible();
   expect(revisions).toEqual(["revision-first", "revision-other-tab"]);

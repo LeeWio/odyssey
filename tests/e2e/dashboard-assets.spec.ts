@@ -192,7 +192,7 @@ test("keeps deletion disabled when the usage check fails or finds a reference", 
           locations: [
             { kind: "SERIES_COVER", id: 17, label: "A draft column" },
             { kind: "FRIEND_LINK_AVATAR", id: 18, label: "A site" },
-            { kind: "ARTICLE_REVISION", id: 19, label: "Saved title · v3" },
+            { kind: "EDITOR_DRAFT", id: 19, label: "#19 · 417" },
           ],
         },
       },
@@ -207,9 +207,7 @@ test("keeps deletion disabled when the usage check fails or finds a reference", 
   await dialog.getByRole("button", { name: "Retry usage check" }).click();
   await expect(dialog.getByText("Column cover · A draft column", { exact: true })).toBeVisible();
   await expect(dialog.getByText("Friend link avatar · A site", { exact: true })).toBeVisible();
-  await expect(
-    dialog.getByText("Article revision · Saved title · v3", { exact: true })
-  ).toBeVisible();
+  await expect(dialog.getByText("Editor draft · #19 · 417", { exact: true })).toBeVisible();
   await expect(remove).toBeDisabled();
   expect(state.removals).toBe(0);
 });

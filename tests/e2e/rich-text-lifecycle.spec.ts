@@ -50,16 +50,7 @@ test("switching to read-only preserves the editor, its history and document upda
   await editor.press("ControlOrMeta+z");
   await expect(editor).not.toContainText("带上雨衣");
   await expect(updates).toHaveText("正文变更 2 次");
-});
-
-test("renders JSON revision bodies as readable side-by-side previews", async ({ page }) => {
-  await page.goto("/test/rich-text?preview=revision", { waitUntil: "domcontentloaded" });
-  const comparison = page.getByRole("region", { name: "Version comparison" });
-
-  const bodySource = comparison.getByRole("region", { name: "Body source" });
-  await expect(bodySource.getByText("From version 2")).toBeVisible();
-  await expect(bodySource.getByText("To version 3")).toBeVisible();
-  await expect(comparison.getByText("上一版正文")).toBeVisible();
-  await expect(comparison.getByRole("heading", { name: "当前版本", exact: true })).toBeVisible();
-  await expect(comparison).not.toContainText('"type":"doc"');
+  await editor.press("ControlOrMeta+Shift+z");
+  await expect(editor).toContainText("带上雨衣");
+  await expect(updates).toHaveText("正文变更 3 次");
 });

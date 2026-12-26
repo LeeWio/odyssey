@@ -415,6 +415,38 @@ const fixtures = [
       },
     },
   ]),
+  entranceArticle("mermaid-reading", [
+    {
+      type: "codeBlock",
+      attrs: { showLineNumbers: false },
+      content: [{ type: "text", text: "project/\n├── src/\n│   └── index.ts\n└── README.md" }],
+    },
+    {
+      type: "codeBlock",
+      attrs: { language: "mermaid", showLineNumbers: false },
+      content: [{ type: "text", text: 'pie\n  "A" : 60\n  "B" : 40' }],
+    },
+    {
+      type: "codeBlock",
+      attrs: { language: "mermaid", showLineNumbers: false },
+      content: [
+        { type: "text", text: "flowchart LR\n  A[Start] --> B[Review]\n  B --> C[Publish]" },
+      ],
+    },
+  ]),
+  entranceArticle("mermaid-files", [
+    {
+      type: "highlightedCodeBlock",
+      attrs: {
+        chrome: "segment",
+        snippets: [
+          { name: "flow.mmd", language: "mermaid", code: "flowchart LR\n  A --> B" },
+          { name: "main.ts", language: "typescript", code: "const answer = 42;" },
+          { name: "invalid.mmd", language: "mermaid", code: "invalid diagram" },
+        ],
+      },
+    },
+  ]),
   entranceArticle("code-wrap", [
     readingHeading("example", "Code example"),
     {

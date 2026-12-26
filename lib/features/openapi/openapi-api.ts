@@ -949,42 +949,6 @@ export const openapiApi = baseApi.injectEndpoints({
       invalidatesTags: ["OpenApi"],
     }),
 
-    retrieveRevision: builder.query<
-      OpenApiData<OpenApiComponents["schemas"]["ApiResponsePostRevisionDetailResponse"]>,
-      { id: number; revisionId: number }
-    >({
-      query: (arg) => ({ url: `/api/v1/admin/posts/${arg.id}/revisions/${arg.revisionId}` }),
-      transformResponse: (response: { data: unknown }) => response.data as never,
-      transformErrorResponse: transformApiError,
-
-      providesTags: ["OpenApi"],
-    }),
-
-    retrieveRevisionSummaries: builder.query<
-      OpenApiData<OpenApiComponents["schemas"]["ApiResponseListPostRevisionSummaryResponse"]>,
-      { id: number }
-    >({
-      query: (arg) => ({ url: `/api/v1/admin/posts/${arg.id}/revisions/summary` }),
-      transformResponse: (response: { data: unknown }) => response.data as never,
-      transformErrorResponse: transformApiError,
-
-      providesTags: ["OpenApi"],
-    }),
-
-    compareRevisions: builder.query<
-      OpenApiData<OpenApiComponents["schemas"]["ApiResponsePostDiffResponse"]>,
-      { id: number; baseId: number; targetId: number }
-    >({
-      query: (arg) => ({
-        url: `/api/v1/admin/posts/${arg.id}/revisions/compare`,
-        params: { baseId: arg.baseId, targetId: arg.targetId },
-      }),
-      transformResponse: (response: { data: unknown }) => response.data as never,
-      transformErrorResponse: transformApiError,
-
-      providesTags: ["OpenApi"],
-    }),
-
     getPostReports: builder.query<
       OpenApiData<OpenApiComponents["schemas"]["ApiResponsePageResultPostReportResponse"]>,
       {
@@ -1180,9 +1144,6 @@ export const {
   useRetrieveArchiveQuery,
   useGetUserByIdQuery,
   useDeleteUserMutation,
-  useRetrieveRevisionQuery,
-  useRetrieveRevisionSummariesQuery,
-  useCompareRevisionsQuery,
   useGetPostReportsQuery,
   useGetSystemSnapshotQuery,
   useGetBrokenLinksQuery,

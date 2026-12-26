@@ -17,8 +17,8 @@ Start Nexus with Docker Compose. Apply migrations through V208 before using the 
 - Select tracks across pages to update artist and album, add homepage recommendations in selection order or review usage before deletion. Blank fields keep existing values. Stale edits fail individually. Only verified unused files qualify for permanent deletion. The server checks usage again on deletion.
 - Add tracks to the featured list, reorder them and save. The homepage and empty player use this list. Uploading alone keeps the song off the homepage.
 - In Article settings → Article music, choose uploaded tracks or upload directly. Drag or use the arrow buttons to change the order. Selecting up to 50 distinct tracks creates one looping queue. Remove all tracks to clear the soundtrack.
-- The editor stores the selection separately from the document. Omitting music on update keeps the saved soundtrack. Explicit null clears it. Nexus checks the audio file IDs and URLs and snapshots track details for the article and its revisions. Published articles retain their saved titles and artwork until updated. Lyrics are fetched on demand for tracks with a lyrics key.
-- Check usage in Materials before deletion. References from articles, revisions, drafts, featured tracks and cover assignments protect files.
+- The editor stores the selection separately from the document. Omitting music on update keeps the saved soundtrack. Explicit null clears it. Nexus checks the audio file IDs and URLs and snapshots track details for the article. Published articles retain their saved titles and artwork until updated. Lyrics are fetched on demand for tracks with a lyrics key.
+- Check usage in Materials before deletion. References from articles, drafts, featured tracks and cover assignments protect files.
 
 ## Playback
 

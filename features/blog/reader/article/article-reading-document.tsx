@@ -5,7 +5,10 @@ import katex from "katex";
 import type { CSSProperties, ReactNode } from "react";
 import { readCodePresentation } from "@/components/rich-text/extensions/code-block/utils/code-presentation";
 import { codeFiles } from "@/components/rich-text/extensions/code-block/utils/code-model";
-import type { CodeSnippet } from "@/components/rich-text/extensions/code-block/utils/code-snippets";
+import {
+  resolveCodeLanguage,
+  type CodeSnippet,
+} from "@/components/rich-text/extensions/code-block/utils/code-snippets";
 import { ReadingCodeHighlighterProvider } from "@/components/rich-text/extensions/code-block/reading/reading-code-highlighter";
 import { ReadingCodeWidget } from "@/components/rich-text/extensions/code-block/reading/reading-code-widget";
 import { ReadingAudioBlock } from "@/components/rich-text/extensions/media/components/audio-player-block";
@@ -48,10 +51,14 @@ async function HighlightedReadingCode({
   showLineNumbers: boolean;
   presentation: unknown;
 }) {
-  const { highlightCode } =
-    await import("@/components/rich-text/extensions/code-block/highlighting/highlight-code");
   const initial =
     snippets[Math.min(readCodePresentation(presentation).defaultStep, snippets.length - 1)];
+  let initialTokens = null;
+  if (initial && resolveCodeLanguage(initial.language) !== "mermaid") {
+    const { highlightCode } =
+      await import("@/components/rich-text/extensions/code-block/highlighting/highlight-code");
+    initialTokens = await highlightCode(initial);
+  }
   return (
     <ReadingCodeWidget
       chrome={chrome}
@@ -59,7 +66,7 @@ async function HighlightedReadingCode({
       snippets={snippets}
       presentation={presentation}
       showLineNumbers={showLineNumbers}
-      initialTokens={initial ? await highlightCode(initial) : null}
+      initialTokens={initialTokens}
     />
   );
 }

@@ -8,20 +8,34 @@ async function open(page: Page) {
   await body.click();
   return body;
 }
-test("renders the Mermaid source in both writing and reading views", async ({ page }) => {
+test("keeps Mermaid source in the editor and only the diagram in the article preview", async ({
+  page,
+}) => {
   const body = await open(page);
   await page.keyboard.type("/mermaid");
   await page.getByRole("option", { name: /Mermaid diagram/ }).click();
   await expect(body).toContainText("flowchart LR");
-  const diagram = page.getByRole("img", { name: "Rendered diagram" });
+  await expect(body.locator("pre[data-code-source]")).toBeVisible();
+  await expect(body.locator("[data-mermaid-preview], [data-reading-diagram]")).toHaveCount(0);
+  await button(page, "Preview").click();
+  const article = page.getByRole("article", { name: "Preview" });
+  const diagram = article.getByRole("img", { name: "Rendered diagram" });
   await expect(diagram).toBeVisible({ timeout: 20000 });
   await expect
     .poll(() => diagram.evaluate((node) => (node as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
-  await button(page, "Preview").click();
-  await expect(
-    page.getByRole("article", { name: "Preview" }).getByRole("img", { name: "Rendered diagram" })
-  ).toBeVisible();
+  // Tiptap retains hidden NodeViewContent to preserve the original document.
+  await expect(article.locator("pre:visible")).toHaveCount(0);
+  await expect(article).not.toContainText("flowchart LR", { useInnerText: true });
+  const current = await diagram.getAttribute("src");
+  const light = button(page, "Light");
+  await (
+    (await light.getAttribute("aria-pressed")) === "true" ? button(page, "Dark") : light
+  ).click();
+  await expect(diagram).not.toHaveAttribute("src", current!);
+  await expect(article.locator("pre:visible")).toHaveCount(0);
+  await button(page, "Back to editor").click();
+  await expect(body.locator("pre[data-code-source]")).toContainText("flowchart LR");
 });
 test("validates the gallery before replacing slash text and uploads in order", async ({ page }) => {
   let uploads = 0;
@@ -83,12 +97,12 @@ test("moves the code menu below a diagram close to the phone toolbar", async ({ 
   await body.press("Enter");
   await page.keyboard.type("/mermaid");
   await page.getByRole("option", { name: /Mermaid diagram/ }).click();
-  const diagram = page.getByRole("img", { name: "Rendered diagram" });
-  await expect(diagram).toBeVisible({ timeout: 20000 });
-  await expect
-    .poll(() => diagram.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0);
+  await body.locator("pre[data-code-source]").click();
   const menu = page.getByRole("toolbar", { name: "Code block settings", exact: true });
+  await menu.getByRole("radio", { name: "Preview", exact: true }).click();
+  const diagram = body.locator("[data-mermaid-preview]");
+  await expect(diagram.locator("svg")).toBeVisible({ timeout: 20000 });
+  await expect(body.locator("pre[data-code-source]")).toBeHidden();
   await expect(menu).toBeVisible();
   await expect
     .poll(async () => {
