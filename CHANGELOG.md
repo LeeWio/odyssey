@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.306.2](https://github.com/LeeWio/odyssey/compare/v1.306.1...v1.306.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **editor:** preserve Chinese IME composition on Backspace ([#376](https://github.com/LeeWio/odyssey/issues/376)) ([7f62f4d](https://github.com/LeeWio/odyssey/commit/7f62f4dbd43399c05f98b778ea44e59ea24f8439))
+
 ## [1.306.1](https://github.com/LeeWio/odyssey/compare/v1.306.0...v1.306.1) (2026-12-26)
 
 
