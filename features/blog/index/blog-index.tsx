@@ -380,7 +380,11 @@ export function BlogIndex({
             className="relative flex min-w-0 flex-col gap-4"
           >
             <div className="flex items-baseline justify-between gap-4">
-              <Typography id="latest-title" type="h2" className="min-w-0 wrap-anywhere">
+              <Typography
+                id="latest-title"
+                type="h2"
+                className="min-w-0 scroll-mt-20 wrap-anywhere"
+              >
                 {normalizedQuery
                   ? t("searchResults")
                   : selectedCategoryId
@@ -428,7 +432,10 @@ export function BlogIndex({
               </Alert>
             ) : latestPool.length > 0 ? (
               <div className="flex min-w-0 flex-col gap-4">
-                <JournalStoryList posts={latestPool} />
+                <JournalStoryList
+                  posts={latestPool}
+                  showLeads={!hasArchiveFilters && latestPage === 0}
+                />
                 <LatestPagination
                   page={latestPage + 1}
                   pages={Math.max(1, latestData?.totalPages ?? 1)}

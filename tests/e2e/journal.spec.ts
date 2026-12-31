@@ -324,3 +324,36 @@ test("a failed later journal page offers Previous without discarding the search"
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/single\\?q=${keyword("reading")}$`));
 });
+
+test("the lead bookmark persists separately from navigation and compact results", async ({
+  page,
+}) => {
+  await signIn(page);
+  let saved = false;
+  const writes: string[] = [];
+  await page.route("**/api/v1/user/library/reading-list/*", (route) => {
+    const method = route.request().method();
+    if (method === "GET")
+      return route.fulfill({ json: envelope(saved && route.request().url().endsWith("/1")) });
+    writes.push(method);
+    saved = method === "PUT";
+    return route.fulfill({ json: envelope(null) });
+  });
+  await page.goto("/single");
+  const lead = page.getByTestId("journal-lead-story").first();
+  const save = lead.getByRole("button", { name: "Save for later" });
+  const remove = lead.getByRole("button", { name: "Remove from reading list" });
+  await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(remove).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(remove).toBeEnabled();
+  await remove.press("Enter");
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  expect(writes).toEqual(["PUT", "DELETE"]);
+  await expect(page).toHaveURL(/\/single$/);
+  await page.goto("/single?category=1");
+  await expect(page.getByTestId("journal-latest-list")).toBeVisible();
+  await expect(page.getByTestId("journal-lead-story")).toHaveCount(0);
+});

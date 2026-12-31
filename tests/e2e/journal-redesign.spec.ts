@@ -82,6 +82,27 @@ test("topic library adapts across screens without overflowing or losing content"
   const filter = toolbar.getByRole("button", { name: /Filter articles by topic/ });
   await expect(heading).toBeVisible();
   await expect(list.getByRole("article")).toHaveCount(12);
+  const leads = list.getByTestId("journal-lead-story");
+  await expect(leads).toHaveCount(2);
+  await expect(leads.locator("img")).toHaveCount(0);
+  await expect(leads.locator('[data-slot="card-description"]')).toHaveCount(2);
+  await expect(leads.locator('[data-slot="toggle-button"]')).toHaveCount(2);
+  await expect(leads.locator('a:not([data-slot="link"]), a button, button a')).toHaveCount(0);
+  await expect(leads.first().getByRole("link", { name: story(1).title })).toHaveAttribute(
+    "href",
+    "/single/design-story-1"
+  );
+  await expect(leads.first().getByRole("link", { name: "Odyssey" })).toHaveAttribute(
+    "href",
+    "/single/authors/Odyssey"
+  );
+  const copy = leads.first().getByRole("button", { name: messages.ArticleCard.copy });
+  await expect(copy).toHaveCSS("opacity", "0");
+  await copy.focus();
+  await expect(copy).toHaveCSS("opacity", "1");
+  await copy.blur();
+  await leads.first().hover();
+  await expect(copy).toHaveCSS("opacity", "1");
   await expect(topicCards).toHaveCount(3);
   await expect(readingPicks).toBeVisible();
   await expect(filter).toBeEnabled();
@@ -181,6 +202,7 @@ test("search prioritizes results and reset restores the topic library", async ({
   await page.getByRole("button", { name: messages.Journal.next, exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(topicGrid(page)).toHaveCount(0);
+  await expect(page.getByTestId("journal-lead-story")).toHaveCount(0);
   await expect(page.getByTestId("journal-latest-list").getByRole("article")).toHaveCount(1);
   await page.getByRole("button", { name: messages.Journal.previous, exact: true }).click();
   await expect(page).toHaveURL(/\/single$/);
@@ -218,7 +240,10 @@ test("topic and article text remain readable in every theme and authored thumbna
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/single");
   await expect(topicGrid(page).getByRole("article")).toHaveCount(3);
-  const cover = page.getByTestId("journal-latest-list").getByRole("article").first().locator("img");
+  const cover = page
+    .getByTestId("journal-latest-list")
+    .getByRole("article", { name: story(4).title, exact: true })
+    .locator("img");
   await expect(cover).toHaveAttribute("src", "/IMG_5332.JPG");
   await expect
     .poll(() => cover.evaluate((el: HTMLImageElement) => el.naturalWidth))
@@ -254,7 +279,7 @@ test("topic and article text remain readable in every theme and authored thumbna
           };
           const articles = [
             document.querySelector('[data-testid="journal-topics"] [role="article"]')!,
-            document.querySelector('[data-testid="journal-latest-list"] [role="article"]')!,
+            ...document.querySelectorAll('[data-testid="journal-latest-list"] [role="article"]'),
           ];
           return Math.min(
             ...articles.flatMap((article) =>

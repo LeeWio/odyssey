@@ -1,0 +1,16 @@
+<svg width="96" height="96" viewBox="0 0 64 64" data-name="作者头像" xmlns="http://www.w3.org/2000/svg">
+<clipPath id="portrait">
+<circle cx="32" cy="32" r="32"/>
+</clipPath>
+<g clip-path="url(#portrait)">
+<path fill="#ffdc95" d="M0 0H64V64H0z"/>
+<path fill="#23332e" d="M12 65Q11 52 24 50L24 42Q14 38 15 25Q16 11 31 11Q46 11 47 24L45 40 39 50Q50 52 54 65Z"/>
+<path fill="#ffebca" stroke="#23332e" stroke-width="2" d="M24 30Q24 23 26 22L43 21 46 30 50 35 46 37Q46 48 37 47V52Q33 56 26 51V43Q16 38 20 33Q22 31 24 33Z"/>
+<path d="M13 28Q9 10 26 7Q42 4 46 20L56 21Q56 25 13 28Z" fill="#eb5a31" stroke="#23332e" stroke-width="2"/>
+<path d="M38 40q6 3 8 -1M19 27l6 6 5 -8" stroke="#23332e" stroke-width="2" fill="none"/>
+<path d="M24 31L34 30M34 29Q41 26 47 28L46 34Q40 39 35 34Z" fill="#c9e9eb" stroke="#23332e" stroke-width="2"/>
+<circle cx="41" cy="31" r="1.9" fill="#23332e"/>
+<path d="M29 9Q38 14 37 24M16 22L46 19" fill="none" stroke="#9c382c" stroke-width="1.5"/>
+<path d="M13 65Q14 54 24 50Q33 58 39 51Q51 55 53 65" fill="#277564" stroke="#23332e" stroke-width="2"/>
+</g>
+</svg>
