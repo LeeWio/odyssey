@@ -1,18 +1,31 @@
 import { useViewportSize } from "@mantine/hooks";
-import { useSpring, useTransform } from "motion/react";
+import { useSpring, useTransform, type MotionValue } from "motion/react";
 import { useLayoutEffect } from "react";
 
 export const playerSpring = { type: "spring", stiffness: 280, damping: 28, mass: 0.9 } as const;
 
-export function usePlayerMotion(expanded: boolean, reduced: boolean) {
+export function playerSize(viewportWidth: number, viewportHeight: number) {
+  return {
+    compactWidth: Math.min(320, viewportWidth - 32),
+    width: Math.min(370, viewportWidth - 16),
+    height: Math.max(288, Math.min(420, viewportHeight - 24)),
+  };
+}
+
+export function usePlayerMotion(
+  expanded: boolean,
+  reduced: boolean,
+  expansion?: MotionValue<number>
+) {
   const viewport = useViewportSize();
-  const available = (viewport.width || window.innerWidth) - 16;
-  const compactWidth = Math.min(320, available - 16);
-  const width = Math.min(370, available);
-  const height = Math.max(288, Math.min(420, (viewport.height || window.innerHeight) - 24));
+  const { compactWidth, width, height } = playerSize(
+    viewport.width || window.innerWidth,
+    viewport.height || window.innerHeight
+  );
   const edge = compactWidth / 2 - 32;
   // The same spring expands the panel and lets the thumbnail spread behind its controls.
-  const progress = useSpring(0, { ...playerSpring, restDelta: 0.0001, restSpeed: 0.001 });
+  const standalone = useSpring(0, { ...playerSpring, restDelta: 0.0001, restSpeed: 0.001 });
+  const progress = expansion ?? standalone;
   const phase = useTransform(progress, [0, 1], [0, 1]);
   const arc = useTransform(phase, [0, 0.25, 0.45, 0.7, 1], [0, 0.8, 1, 0.5, 0]);
   const haze = useTransform(phase, [0, 0.42, 1], [0, 0.85, 1]);
@@ -30,7 +43,7 @@ export function usePlayerMotion(expanded: boolean, reduced: boolean) {
   });
   const playSize = useTransform(phase, [0, 1], [40, 52]);
   const textWidth = useTransform(() => {
-    const start = compactWidth - 128;
+    const start = compactWidth - (expansion ? 160 : 128);
     // Only give long names their full width after the play button has cleared the text.
     return (
       start -

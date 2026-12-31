@@ -118,7 +118,7 @@ test("places a heading anchor below the site navigation", async ({ page }) => {
   await expect(heading).toHaveAttribute("id", "chapter-one");
 
   await page.getByRole("button", { name: "On this page", exact: true }).press("Enter");
-  await page.getByRole("option", { name: "Chapter one", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Chapter one", exact: true }).press("Enter");
   await expect(page).toHaveURL(/#chapter-one$/);
   await expect
     .poll(async () =>

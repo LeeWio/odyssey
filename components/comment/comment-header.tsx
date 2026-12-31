@@ -82,7 +82,7 @@ export const CommentHeader = memo(function CommentHeader({
             variant="tertiary"
             aria-label={t("chooseSort")}
           >
-            {sortLabels[sortOrder]}
+            <span className="@max-[360px]/reading:sr-only">{sortLabels[sortOrder]}</span>
             <Icon icon={chevronDownIcon} aria-hidden="true" className="size-3.5" />
           </Button>
           <Dropdown.Popover placement="bottom end">

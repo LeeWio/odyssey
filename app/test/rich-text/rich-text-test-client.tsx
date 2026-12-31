@@ -296,10 +296,18 @@ const OUTLINE_DOCUMENT: JSONContent = {
       attrs: { level: 2 },
       content: [{ type: "text", text: `Section ${section + 1}` }],
     },
-    ...Array.from({ length: 20 }, () => ({
-      type: "paragraph",
-      content: [{ type: "text", text: "Article content keeps the reading rail in view." }],
-    })),
+    ...Array.from({ length: 20 }, (_, index) =>
+      section < 5 && (index === 5 || index === 12)
+        ? {
+            type: "heading",
+            attrs: { level: 3 },
+            content: [{ type: "text", text: `Topic ${section + 1}.${index === 5 ? 1 : 2}` }],
+          }
+        : {
+            type: "paragraph",
+            content: [{ type: "text", text: "Article content keeps the reading rail in view." }],
+          }
+    ),
   ]).flat(),
 };
 

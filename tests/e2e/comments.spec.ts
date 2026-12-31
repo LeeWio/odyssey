@@ -12,56 +12,84 @@ test("guestbook renders the shared comment system shell", async ({ page }) => {
   await expect(comments.getByRole("button", { name: "Choose comment sort" })).toBeVisible();
 });
 
-test("article comment sheet opens from the reader toolbar", { tag: "@smoke" }, async ({ page }) => {
-  const reply = "A reply to the article";
-  const comment = {
-    id: 100,
-    content: JSON.stringify({
-      type: "doc",
-      content: [{ type: "paragraph", content: [{ type: "text", text: reply }] }],
-    }),
-    replyCount: 0,
-    username: "reader",
-    createdAt: "2026-10-01T12:00:00Z",
-  };
-  const rootsPath = `/api/v1/public/comments/post/${designArticle.id}/roots`;
-  await page.route(
-    (url) => url.pathname === `${rootsPath}/cursor`,
-    (route) =>
-      route.fulfill({
-        json: {
-          code: 200,
-          message: "OK",
-          data: { list: [comment], nextCursor: null, hasMore: false, total: 1 },
-        },
-      })
-  );
-  await page.route(
-    (url) => [rootsPath, `${rootsPath}/hot`].includes(url.pathname),
-    (route) =>
-      route.fulfill({
-        json: {
-          code: 200,
-          message: "OK",
-          data: { list: [comment], total: 1, page: 0, size: 20, totalPages: 1 },
-        },
-      })
-  );
+test(
+  "article toolbar morphs into comments and follows the grip",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    const reply = "A reply to the article";
+    const comment = {
+      id: 100,
+      content: JSON.stringify({
+        type: "doc",
+        content: [{ type: "paragraph", content: [{ type: "text", text: reply }] }],
+      }),
+      replyCount: 0,
+      username: "reader",
+      createdAt: "2026-10-01T12:00:00Z",
+    };
+    const rootsPath = `/api/v1/public/comments/post/${designArticle.id}/roots`;
+    await page.route(
+      (url) => url.pathname === `${rootsPath}/cursor`,
+      (route) =>
+        route.fulfill({
+          json: {
+            code: 200,
+            message: "OK",
+            data: { list: [comment], nextCursor: null, hasMore: false, total: 1 },
+          },
+        })
+    );
+    await page.route(
+      (url) => [rootsPath, `${rootsPath}/hot`].includes(url.pathname),
+      (route) =>
+        route.fulfill({
+          json: {
+            code: 200,
+            message: "OK",
+            data: { list: [comment], total: 1, page: 0, size: 20, totalPages: 1 },
+          },
+        })
+    );
 
-  await page.goto(`/single/${designArticle.slug}`);
-  await expect(page.locator("[data-article-body]")).toBeVisible();
-  await page.getByRole("button", { name: "Open comments", exact: true }).press("Enter");
-  const sheet = page.getByRole("dialog", { name: /^Comments\b/ });
-  await expect(sheet.getByRole("heading", { name: "Comments 1", exact: true })).toBeVisible();
-  await expect(sheet.getByText(reply, { exact: true })).toBeVisible();
-  const overlay = page.locator('[data-slot="sheet-overlay"]');
-  await expect(overlay).not.toHaveAttribute("data-exiting", "true");
-  await expect(overlay).not.toHaveAttribute("data-entering", "true");
-  const close = sheet.getByRole("button", { name: "Close", exact: true });
-  await expect(close).toBeVisible();
-  await close.click();
-  await expect(overlay).toHaveAttribute("data-exiting", "true");
-});
+    await page.goto(`/single/${designArticle.slug}`);
+    await expect(page.locator("[data-article-body]")).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Open comments", exact: true });
+    const shell = page.locator("[data-reading-shell]");
+    await expect(trigger).toBeVisible();
+    const bottom = await shell.evaluate((el) => el.getBoundingClientRect().bottom);
+    await trigger.press("Enter");
+    const comments = page.getByRole("region", { name: "Article comments" });
+    await expect(comments.getByRole("heading", { name: "Comments 1", exact: true })).toBeVisible();
+    await expect(comments.getByText(reply, { exact: true })).toBeVisible();
+    await expect(page.locator('[data-slot="sheet-overlay"]')).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open comments", exact: true })).toHaveCount(0);
+    await expect(comments.locator('[data-slot="close-button"]')).toHaveCount(0);
+    const handle = comments.locator("[data-slot='sheet-handle']");
+    await expect(handle).toBeFocused();
+    await handle.hover();
+    const open = await shell.evaluate((el) => el.getBoundingClientRect().height);
+    await expect(handle).toBeVisible();
+    const box = await handle.boundingBox();
+    if (!box) throw new Error("Comment handle has no box");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 18, { steps: 4 });
+    await expect
+      .poll(() => shell.evaluate((el) => el.getBoundingClientRect().height))
+      .toBeLessThan(open - 10);
+    expect(await shell.evaluate((el) => el.getBoundingClientRect().bottom)).toBeCloseTo(bottom);
+    await page.mouse.up();
+    await expect
+      .poll(() => shell.evaluate((el) => el.getBoundingClientRect().height))
+      .toBeCloseTo(open, 0);
+    await handle.hover();
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 72, { steps: 8 });
+    await page.mouse.up();
+    await expect(comments).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+);
 
 async function swipe(input: CDPSession, x: number, fromY: number, toY: number) {
   await input.send("Input.dispatchTouchEvent", {
@@ -79,6 +107,36 @@ async function swipe(input: CDPSession, x: number, fromY: number, toY: number) {
     await input.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   }
 }
+
+test.describe("Article comments on touch screens", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 664 } });
+
+  test("article grip closes the panel without moving the page", async ({ page, context }) => {
+    await page.goto(`/single/${designArticle.slug}`);
+    const trigger = page.getByRole("button", { name: "Open comments" });
+    await trigger.tap();
+    const handle = page
+      .getByRole("region", { name: "Article comments" })
+      .locator("[data-slot='sheet-handle']");
+    await handle.tap({ trial: true });
+    const initialScroll = await page.evaluate(() => scrollY);
+    const bounds = (await handle.boundingBox())!;
+    const input = await context.newCDPSession(page);
+    try {
+      await swipe(input, 160, Math.round(bounds.y + bounds.height / 2), 590);
+    } finally {
+      await input.detach();
+    }
+    await expect(trigger).toBeFocused();
+    await expect(handle).toBeHidden();
+    expect(await page.evaluate(() => scrollY)).toBe(initialScroll);
+
+    await trigger.tap();
+    await handle.tap();
+    await expect(trigger).toBeFocused();
+    await expect(handle).toBeHidden();
+  });
+});
 
 test.describe("Moment comments on touch screens", () => {
   test.use({ hasTouch: true, isMobile: true });

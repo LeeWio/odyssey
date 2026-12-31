@@ -66,6 +66,7 @@ export function ProgressAction({ progress }: { progress: number }) {
     <Tooltip delay={100}>
       <Button
         isIconOnly
+        data-reading-action="progress"
         aria-label={t("scrollToTop", { progress })}
         size="sm"
         variant="ghost"
@@ -73,6 +74,7 @@ export function ProgressAction({ progress }: { progress: number }) {
       >
         <ProgressCircle
           aria-hidden="true"
+          aria-label={t("readingProgress")}
           className="pointer-events-none"
           color="default"
           maxValue={100}
