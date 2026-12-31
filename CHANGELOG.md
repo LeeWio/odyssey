@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.308.0](https://github.com/LeeWio/odyssey/compare/v1.307.0...v1.308.0) (2026-12-31)
+
+
+### Features
+
+* **journal:** feature the latest stories with generative HeroUI cards ([#380](https://github.com/LeeWio/odyssey/issues/380)) ([81ebaa9](https://github.com/LeeWio/odyssey/commit/81ebaa98af87af71c0f3f00bf0b13b950e35632c))
+
 ## [1.307.0](https://github.com/LeeWio/odyssey/compare/v1.306.2...v1.307.0) (2026-12-31)
 
 
