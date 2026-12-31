@@ -151,7 +151,7 @@
     "heroui-native-pro"
   ],
   "patchedDependencies": {
-    "tar@8.0.5": "patches/tar@8.0.5.patch"
+    "tar@8.2.3": "patches/tar@8.2.3.patch"
   },
   "overrides": {
     "parse5": "8.1.1",
@@ -160,8 +160,8 @@
     "next": "16.4.6",
     "eslint-config-next": "16.4.6",
     "postcss": "^8.5.12",
-    "tar": "8.0.5",
-    "js-yaml": "^4.3.1",
+    "tar": "8.2.3",
+    "js-yaml": "^4.3.3",
     "brace-expansion": "^1.1.17",
     "sharp": "^0.35.3",
     "figlet": "1.11.3",
