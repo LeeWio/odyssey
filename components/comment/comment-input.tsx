@@ -372,8 +372,13 @@ export function CommentInput({
             />
             <Avatar.Fallback>{signatureName.trim().charAt(0).toUpperCase() || "U"}</Avatar.Fallback>
           </Avatar>
-          <span className="flex min-w-0 flex-col items-start">
-            <Typography type="body-sm">{signatureName}</Typography>
+          <span className="flex min-w-0 flex-col items-start @max-[440px]/reading:hidden @min-[440px]/reading:max-w-24">
+            <Typography
+              className="@min-[440px]/reading:max-w-full @min-[440px]/reading:truncate"
+              type="body-sm"
+            >
+              {signatureName}
+            </Typography>
           </span>
         </span>
       </Popover.Trigger>

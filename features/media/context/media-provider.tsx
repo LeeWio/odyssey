@@ -6,6 +6,7 @@ import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
 import { MediaPlayer } from "../core/media-player";
 import type { MediaPlayerAPI, PlayerState } from "../types";
 import { TrackCoverProvider } from "./cover-context";
+import { ActivePlayerDock, RegisterPlayerDock, type PlayerDock } from "./player-dock";
 import { MediaContext } from "./media-context";
 
 export function MediaProvider({
@@ -16,6 +17,7 @@ export function MediaProvider({
   controls: ReactNode;
 }) {
   const t = useTranslations("MusicPlayer");
+  const [dock, setDock] = useState<PlayerDock | null>(null);
   const [state, setState] = useState<PlayerState>();
   const [player] = useState(() => new MediaPlayer(setState));
   const snapshot = state ?? player.getState();
@@ -59,7 +61,7 @@ export function MediaProvider({
   return (
     <TrackCoverProvider>
       <MediaContext.Provider value={value}>
-        {children}
+        <RegisterPlayerDock value={setDock}>{children}</RegisterPlayerDock>
         {/* Keep the audio mounted when the floating controls close. */}
         <AudioPlayer
           aria-label={t("title")}
@@ -72,7 +74,7 @@ export function MediaProvider({
           src={track?.src}
           variant="compact"
         >
-          {controls}
+          <ActivePlayerDock value={dock}>{controls}</ActivePlayerDock>
         </AudioPlayer>
       </MediaContext.Provider>
     </TrackCoverProvider>

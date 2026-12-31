@@ -1,11 +1,19 @@
 "use client";
 
 import { AudioPlayer, Waveform } from "@heroui-pro/react";
-import { Button, sheetVariants } from "@heroui/react";
+import { Button, CloseButton, sheetVariants } from "@heroui/react";
 import playIcon from "@iconify-icons/gravity-ui/play-fill";
 import pauseFillIcon from "@iconify-icons/gravity-ui/pause-fill";
 import { Icon } from "@iconify/react";
-import { AnimatePresence, LayoutGroup, motion, MotionConfig, useIsPresent } from "motion/react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  MotionConfig,
+  useIsPresent,
+  useTransform,
+  useMotionValue,
+} from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
@@ -13,18 +21,19 @@ import { ArrowRotateRight } from "@/components/icons/gravity";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { selectIsMiniPlayerOpen, setMiniPlayerOpen } from "@/lib/features/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import type { PlayerDock } from "../context/player-dock";
+import { useHomeMusic } from "../hooks/use-home-music";
 import { useMediaPlayer } from "../hooks/use-media-player";
 import { playerSpring, usePlayerMotion } from "../hooks/use-player-motion";
 import { PlayerControls } from "./player-controls";
 import { TrackCover } from "./track-cover";
 
-import { useHomeMusic } from "../hooks/use-home-music";
 const sheet = sheetVariants();
 
 const Title = motion.create(AudioPlayer.Title);
 const Artist = motion.create(AudioPlayer.Description);
 
-export function MiniPlayer() {
+export function MiniPlayer({ dock }: { dock?: PlayerDock }) {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsMiniPlayerOpen);
   const reduced = useReducedMotionPreference();
@@ -39,6 +48,7 @@ export function MiniPlayer() {
         {isOpen && (
           <FloatingPlayer
             key="music-player"
+            dock={dock}
             reduced={reduced}
             onDismiss={() => dispatch(setMiniPlayerOpen(false))}
             loading={isLoading}
@@ -52,12 +62,14 @@ export function MiniPlayer() {
 }
 
 function FloatingPlayer({
+  dock,
   reduced,
   onDismiss,
   onRetry,
   loading,
   catalogError,
 }: {
+  dock?: PlayerDock;
   reduced: boolean;
   onDismiss: () => void;
   onRetry: () => void;
@@ -96,9 +108,21 @@ function FloatingPlayer({
     title,
     artist,
     play,
-  } = usePlayerMotion(expanded, reduced);
+  } = usePlayerMotion(expanded, reduced, dock?.expansion);
+
+  const fullyOpen = useMotionValue(1);
+  const reveal = dock?.reveal ?? fullyOpen;
+  const artworkX = useTransform(
+    () => (1 - reveal.get()) * ((dock?.artworkOrigin.get() ?? 0) + edge)
+  );
+  const playX = useTransform(() => (1 - reveal.get()) * ((dock?.playOrigin.get() ?? 0) - edge));
+  const iconScale = useTransform(reveal, [0, 1], [0.48, 1]);
+  const iconOpacity = useTransform(reveal, [0.08, 0.55], [0, 1]);
+  const metadataOpacity = useTransform(reveal, [0.5, 0.94], [0, 1]);
+  const closeLabel = t("dismiss");
 
   useLayoutEffect(() => {
+    if (dock) return;
     const previous = document.activeElement;
     const root = panel.current;
     return () => {
@@ -106,7 +130,7 @@ function FloatingPlayer({
         previous.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [dock]);
 
   useLayoutEffect(() => {
     if (present) (expanded ? collapseButton : expandButton).current?.focus({ preventScroll: true });
@@ -125,7 +149,8 @@ function FloatingPlayer({
       else onDismiss();
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
       if (showQueue) setShowQueue(false);
       else if (expanded) collapse();
       else onDismiss();
@@ -157,31 +182,39 @@ function FloatingPlayer({
     <LayoutGroup id={id} inherit={false}>
       <motion.div
         layoutRoot
-        className={sheet.overlay({
-          className:
-            "pointer-events-none fixed inset-0 flex items-end justify-center pb-[max(1rem,env(safe-area-inset-bottom,0px))]",
-        })}
-        initial={{ opacity: 0 }}
+        className={
+          dock
+            ? "absolute inset-0"
+            : sheet.overlay({
+                className:
+                  "pointer-events-none fixed inset-0 flex items-end justify-center pb-[max(1rem,env(safe-area-inset-bottom,0px))]",
+              })
+        }
+        initial={dock ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={fade}
         inert={!present}
       >
-        <motion.div
-          aria-hidden="true"
-          className="bg-backdrop absolute inset-0 backdrop-blur-[2px]"
-          initial={false}
-          animate={{ opacity: expanded ? 1 : 0 }}
-          transition={{ duration: reduced ? 0 : 0.26 }}
-        />
+        {!dock && (
+          <motion.div
+            aria-hidden="true"
+            className="bg-backdrop absolute inset-0 backdrop-blur-[2px]"
+            initial={false}
+            animate={{ opacity: expanded ? 1 : 0 }}
+            transition={{ duration: reduced ? 0 : 0.26 }}
+          />
+        )}
         {/* Reuse the Sheet surface without its modal scroll lock or swipe transforms. */}
         <motion.div
           ref={panel}
           role="dialog"
           aria-label={t("title")}
           data-expanded={expanded}
-          className={sheet.dialog({ className: "pointer-events-auto" })}
-          style={surface}
+          className={
+            dock ? "relative size-full" : sheet.dialog({ className: "pointer-events-auto" })
+          }
+          style={dock ? undefined : surface}
         >
           {!expanded && (
             <Button
@@ -194,7 +227,10 @@ function FloatingPlayer({
             />
           )}
           <motion.div {...anchor("artwork", expanded ? 0 : -edge, 0)}>
-            <motion.div style={cover} className="relative overflow-hidden">
+            <motion.div
+              style={{ ...cover, x: artworkX, scale: iconScale, opacity: iconOpacity }}
+              className="relative overflow-hidden"
+            >
               <motion.div
                 aria-hidden="true"
                 className="absolute inset-0"
@@ -205,7 +241,7 @@ function FloatingPlayer({
               >
                 <motion.div data-player-artwork="" style={artwork} className="absolute">
                   <TrackCover
-                    track={current ?? { cover: "/music.webp" }}
+                    track={current && (!dock || current.cover) ? current : { cover: "/music.webp" }}
                     showFallbackIcon={!expanded}
                     className="from-accent/25 size-full bg-linear-to-br via-transparent to-transparent"
                   />
@@ -234,7 +270,10 @@ function FloatingPlayer({
             aria-live="polite"
             aria-atomic="true"
           >
-            <motion.div style={text} className="flex w-0 flex-col items-start">
+            <motion.div
+              style={{ ...text, x: artworkX, opacity: metadataOpacity }}
+              className="flex w-0 flex-col items-start"
+            >
               <Title style={title} title={current?.title} className="w-max">
                 {current?.title ?? chart}
               </Title>
@@ -243,6 +282,14 @@ function FloatingPlayer({
               </Artist>
             </motion.div>
           </motion.div>
+          {dock && !expanded && (
+            <motion.div
+              className="absolute top-1/2 right-15 -translate-y-1/2"
+              style={{ opacity: metadataOpacity }}
+            >
+              <CloseButton aria-label={closeLabel} onPress={onDismiss} />
+            </motion.div>
+          )}
           <AnimatePresence>
             {expanded && (
               <PlayerControls
@@ -258,7 +305,10 @@ function FloatingPlayer({
             )}
           </AnimatePresence>
           <motion.div {...anchor("play", expanded ? 0 : edge, expanded ? height / 2 - 55 : 0)}>
-            <motion.div style={play} className="[--audio-player-play-size:100%]">
+            <motion.div
+              style={{ ...play, x: playX, scale: iconScale, opacity: iconOpacity }}
+              className="[--audio-player-play-size:100%]"
+            >
               {!current ? (
                 <Button
                   isIconOnly

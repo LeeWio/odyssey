@@ -13,7 +13,15 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import type { Target } from "./target";
 import { useReport, type Report } from "./use-engagement";
 
-export function LikeAction({ article, report }: { article: Target; report: Report }) {
+export function LikeAction({
+  article,
+  report,
+  compact,
+}: {
+  article: Target;
+  report: Report;
+  compact?: boolean;
+}) {
   const t = useTranslations("Article");
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -72,7 +80,7 @@ export function LikeAction({ article, report }: { article: Target; report: Repor
         icon="heart"
         selected={isLiked}
         count={likesCount}
-        showCount="positive"
+        showCount={compact ? false : "positive"}
         idleVariant="ghost"
         idleColor="inherit"
         selectedVariant="danger-soft"
