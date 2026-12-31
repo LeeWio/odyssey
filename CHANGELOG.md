@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.307.0](https://github.com/LeeWio/odyssey/compare/v1.306.2...v1.307.0) (2026-12-31)
+
+
+### Features
+
+* **reader:** morph the action bar into a chapter outline, comments and music player ([#378](https://github.com/LeeWio/odyssey/issues/378)) ([eda6920](https://github.com/LeeWio/odyssey/commit/eda692046ce368786710a589963fe569d3290be6))
+
 ## [1.306.2](https://github.com/LeeWio/odyssey/compare/v1.306.1...v1.306.2) (2026-12-28)
 
 
