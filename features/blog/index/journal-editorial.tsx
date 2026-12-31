@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { ArticleCardActions } from "@/components/card/article-card-actions";
 import { RemoteMedia } from "@/components/ui/remote-media";
+import type { PostDigestResponse } from "@/lib/features/post";
 import { JOURNAL_PAGE_SIZE } from "@/lib/features/post/journal-query";
 
 import {
@@ -16,6 +17,7 @@ import {
   journalStoryKey,
   type JournalStory,
 } from "./journal-story";
+import { JournalLeadStory } from "./journal-lead-story";
 import { JOURNAL_TOPIC_GRID, journalTopicArtwork } from "./journal-topics";
 
 export function JournalMasthead({ children }: { children: ReactNode }) {
@@ -93,14 +95,29 @@ function JournalStoryCard({ post }: { post: JournalStory }) {
   );
 }
 
-export function JournalStoryList({ posts }: { posts: JournalStory[] }) {
+export function JournalStoryList({
+  posts,
+  showLeads,
+}: {
+  posts: PostDigestResponse[];
+  showLeads: boolean;
+}) {
   return (
-    <ol className={JOURNAL_TOPIC_GRID} data-testid="journal-latest-list">
-      {posts.map((post) => (
-        <li key={journalStoryKey(post)} className="min-w-0">
-          <JournalStoryCard post={post} />
-        </li>
-      ))}
+    <ol
+      className={
+        showLeads ? "grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-6" : JOURNAL_TOPIC_GRID
+      }
+      data-testid="journal-latest-list"
+    >
+      {posts.map((post, index) => {
+        const lead = showLeads && index < 2 && Boolean(post.slug);
+        const span = lead ? "max-md:col-span-full lg:col-span-3" : showLeads ? "lg:col-span-2" : "";
+        return (
+          <li key={journalStoryKey(post)} className={`min-w-0 ${span}`}>
+            {lead ? <JournalLeadStory post={post} /> : <JournalStoryCard post={post} />}
+          </li>
+        );
+      })}
     </ol>
   );
 }

@@ -7,7 +7,7 @@ import {
   Link as LinkIcon,
   PaperPlane,
 } from "@/components/icons/gravity";
-import { Button, Dropdown, Label, Tooltip, toast } from "@heroui/react";
+import { Button, Dropdown, Label, ToggleButton, Tooltip, toast } from "@heroui/react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -24,10 +24,12 @@ export function ArticleCardActions({
   post,
   href,
   compact = false,
+  directSave = false,
 }: {
   post: ActionPost;
   href: string;
   compact?: boolean;
+  directSave?: boolean;
 }) {
   const username = useAppSelector(selectCurrentUser);
   return (
@@ -36,6 +38,7 @@ export function ArticleCardActions({
       post={post}
       href={href}
       compact={compact}
+      directSave={directSave}
     />
   );
 }
@@ -44,10 +47,12 @@ function ArticleCardMenu({
   post,
   href,
   compact,
+  directSave,
 }: {
   post: ActionPost;
   href: string;
   compact: boolean;
+  directSave: boolean;
 }) {
   const t = useTranslations("Article");
   const card = useTranslations("ArticleCard");
@@ -57,7 +62,7 @@ function ArticleCardMenu({
   const username = useAppSelector(selectCurrentUser);
   const canSave = post.id != null;
   const details = useGetReadingListMembershipQuery(
-    isAuthenticated && username && post.id != null && isOpen
+    isAuthenticated && username && post.id != null && (isOpen || directSave)
       ? { username, postId: post.id }
       : skipToken,
     { refetchOnMountOrArgChange: true }
@@ -92,12 +97,54 @@ function ArticleCardMenu({
     }
   }
 
+  function handleSave() {
+    if (details.isError) void details.refetch();
+    else void toggle();
+  }
+
   const disabledKeys = [
     ...(!canSave || busy || (isAuthenticated && !hasMembership && !details.isError)
       ? ["save-article"]
       : []),
     ...(!post.slug ? ["copy-link"] : []),
   ];
+
+  if (directSave)
+    return (
+      <div className="relative z-10 ml-auto flex shrink-0 items-center gap-3">
+        <Tooltip>
+          <Button
+            isIconOnly
+            variant="ghost"
+            className="group-focus-within/story:opacity-100 group-hover/story:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
+            aria-label={card("copy")}
+            isDisabled={!post.slug}
+            onPress={() => void handleShare()}
+          >
+            <LinkIcon aria-hidden="true" className="size-5" />
+          </Button>
+          <Tooltip.Content>{card("copy")}</Tooltip.Content>
+        </Tooltip>
+        <Tooltip>
+          <ToggleButton
+            isIconOnly
+            className="[--toggle-button-bg:color-mix(in_oklab,var(--surface)_45%,transparent)]"
+            aria-label={saveLabel}
+            isSelected={saved}
+            aria-busy={busy}
+            isDisabled={disabledKeys.includes("save-article")}
+            onChange={handleSave}
+          >
+            {saved ? (
+              <Check aria-hidden="true" className="size-5" />
+            ) : (
+              <Bookmark aria-hidden="true" className="size-5" />
+            )}
+          </ToggleButton>
+          <Tooltip.Content>{saveLabel}</Tooltip.Content>
+        </Tooltip>
+      </div>
+    );
 
   return (
     <div className="flex shrink-0 items-center gap-2">
@@ -133,10 +180,7 @@ function ArticleCardMenu({
             disabledKeys={disabledKeys}
             onAction={(key) => {
               if (key === "copy-link") void handleShare();
-              if (key === "save-article") {
-                if (details.isError) void details.refetch();
-                else void toggle();
-              }
+              if (key === "save-article") handleSave();
             }}
           >
             <Dropdown.Item id="save-article" textValue={saveLabel}>
