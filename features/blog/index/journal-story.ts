@@ -66,3 +66,20 @@ export function journalPageNumbers(page: number, totalPages: number) {
   pages.push(totalPages);
   return pages;
 }
+
+export function groupJournalMonths(posts: JournalStory[], locale: string, fallback: string) {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const groups = new Map<string, JournalStory[]>();
+  for (const post of posts) {
+    const date = parseRelativeDate(journalStoryDate(post));
+    const month = date ? formatter.format(date) : fallback;
+    const entries = groups.get(month);
+    if (entries) entries.push(post);
+    else groups.set(month, [post]);
+  }
+  return [...groups];
+}

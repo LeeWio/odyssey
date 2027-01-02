@@ -25,7 +25,7 @@ import type { Key } from "react-aria-components";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDebouncedCallback } from "use-debounce";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, use, useEffect, useState } from "react";
 import { selectIsAuthenticated } from "@/lib/features/auth";
 import {
   useGetPublicColumnBySlugQuery,
@@ -36,7 +36,7 @@ import { type ReadingHistoryResponse, useGetLibraryOverviewQuery } from "@/lib/f
 import { useRetrieveDiscoveryQuery, useRetrieveFacetsQuery } from "@/lib/features/openapi";
 import type { OpenApiComponents } from "@/lib/features/openapi/openapi.generated";
 import { useGetFeaturedPostsQuery, useGetPublicPostDigestsQuery } from "@/lib/features/post";
-import { parseJournalQuery } from "@/lib/features/post/journal-query";
+import { parseJournalView } from "@/lib/features/post/journal-query";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { useNormalizePageParam } from "@/lib/hooks/use-normalize-page-param";
 import { useQueryState } from "@/lib/hooks/use-query-state";
@@ -44,12 +44,9 @@ import { useAppSelector } from "@/lib/hooks";
 import { getReadingPositionHref } from "@/lib/reading-position";
 import { useRelativeTime } from "@/lib/relative-time";
 import { PageContainer } from "@/components/layout/page-container";
-import type {
-  JournalReadingPick,
-  JournalTopicStories,
-  PublicJournalInitialData,
-} from "@/lib/features/post/server";
+import type { JournalReadingPick, PublicJournalInitialData } from "@/lib/features/post/server";
 import { JournalMasthead, JournalStoryList, JournalStoryListSkeleton } from "./journal-editorial";
+import { JournalReadingCard } from "./journal-reading-card";
 import { JournalTopics, type JournalTopic } from "./journal-topics";
 import {
   formatJournalDate,
@@ -177,17 +174,15 @@ function ContinueReading({ entries }: { entries: ReadingHistoryResponse[] }) {
 export function BlogIndex({
   initialData,
   readingPicks,
-  topicStories,
 }: {
   initialData: PublicJournalInitialData;
   readingPicks: Promise<JournalReadingPick[]> | null;
-  topicStories: Promise<JournalTopicStories> | null;
 }) {
   const t = useTranslations("Journal");
   const locale = useLocale();
   const { searchParams, updateQuery } = useQueryState();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const query = parseJournalQuery((key) => searchParams.get(key));
+  const { query, showOverview } = parseJournalView((key) => searchParams.get(key));
   const { categoryId: selectedCategoryId, page: latestPage } = query;
   const normalizedQuery = query.keyword ?? "";
   const [searchDraft, setSearchDraft] = useState(() => ({
@@ -201,16 +196,17 @@ export function BlogIndex({
   const isDebouncingSearch = searchValue.trim() !== normalizedQuery;
   const requestedLatestPage = latestPage + 1;
   const hasArchiveFilters = Boolean(normalizedQuery || selectedCategoryId || isDebouncingSearch);
+  const overview = showOverview && !isDebouncingSearch;
   const hasInitialLatest = Boolean(initialData.latest);
-  const hasInitialFeatured = !hasArchiveFilters && Boolean(initialData.featured);
-  const { ref: discoveryRef, isNear: isDiscoveryNear } = useNearViewport<HTMLDivElement>();
+  const hasInitialFeatured = overview && Boolean(initialData.featured);
+  const { ref: discoveryRef, isNear: isDiscoveryNear } = useNearViewport<HTMLDivElement>("150px");
   const discoveryQuery = useRetrieveDiscoveryQuery(undefined, {
-    skip: hasArchiveFilters || !isDiscoveryNear,
+    skip: !overview || !isDiscoveryNear,
   });
   const facetsQuery = useRetrieveFacetsQuery();
   const featuredQuery = useGetFeaturedPostsQuery(
     { page: 0, size: 8 },
-    { skip: hasArchiveFilters || hasInitialFeatured || !isDiscoveryNear }
+    { skip: !overview || hasInitialFeatured || !isDiscoveryNear }
   );
   const latestQuery = useGetPublicPostDigestsQuery(query, {
     skip: isDebouncingSearch || hasInitialLatest,
@@ -235,7 +231,7 @@ export function BlogIndex({
     latestData && !latestQuery.isFetching ? latestData.totalPages : undefined
   );
   const columnsQuery = useGetPublicColumnsQuery(undefined, {
-    skip: hasArchiveFilters || !isDiscoveryNear,
+    skip: !overview,
   });
   const libraryQuery = useGetLibraryOverviewQuery(undefined, { skip: !isAuthenticated });
 
@@ -259,7 +255,7 @@ export function BlogIndex({
   );
   const topics = categories
     .filter((category): category is JournalTopic => Boolean(category.slug))
-    .slice(0, 3);
+    .slice(0, 6);
   const tags = (facetsQuery.data?.tags ?? []).filter(
     (tag): tag is TagFacet & { id: number; name: string } =>
       tag.id != null && Boolean(tag.name) && (tag.count ?? 0) > 0
@@ -273,12 +269,12 @@ export function BlogIndex({
     : (facetsQuery.data?.totalPublishedCount ?? latestData?.total ?? 0);
   const trending = discoveryData?.trending ?? [];
   const mostRead = discoveryData?.mostRead ?? [];
-  const hasDiscoveryRail = tags.length + archives.length + trending.length + mostRead.length > 0;
+
   const latestSlugs = new Set(latestPool.map((post) => post.slug));
   const extraFeatured = featuredPosts.filter((post) => post.slug && !latestSlugs.has(post.slug));
 
   return (
-    <PageContainer className="flex min-h-dvh flex-col gap-8 pt-19 pb-20 sm:gap-12 sm:pt-24 lg:pt-28">
+    <PageContainer className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-10 pt-20 pb-16 sm:gap-14 sm:pt-24 lg:gap-16 lg:pt-32">
       <JournalMasthead>
         <div
           role="search"
@@ -357,172 +353,156 @@ export function BlogIndex({
         </div>
       </JournalMasthead>
 
-      {!hasArchiveFilters && latestPage === 0 ? (
-        <Suspense
-          fallback={
-            <JournalTopics topics={topics} readingPicksPending isLoading={facetsQuery.isLoading} />
-          }
-        >
-          <JournalTopics
-            topics={topics}
+      <section
+        aria-labelledby="latest-title"
+        aria-busy={latestLoading || latestQuery.isFetching}
+        className="flex min-w-0 flex-col gap-5"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <Typography
+            id="latest-title"
+            type="h2"
+            className="min-w-0 scroll-mt-20 text-2xl wrap-anywhere sm:text-3xl"
+          >
+            {normalizedQuery
+              ? t("searchResults")
+              : selectedCategoryId
+                ? (categories.find((category) => category.id === selectedCategoryId)?.name ??
+                  t("searchResults"))
+                : t(overview ? "newStories" : "allStories")}
+          </Typography>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {!latestLoading && !latestQuery.isError && !overview ? (
+              <Typography aria-live="polite" type="body-sm" className="tabular-nums">
+                {t("indexArticleCount", { count: essayCount })}
+              </Typography>
+            ) : null}
+            {overview ? (
+              <Link href="/single?view=all" className="gap-2">
+                {t("allStories")}
+                {latestData ? (
+                  <Chip variant="soft" size="sm" className="tabular-nums">
+                    {essayCount.toLocaleString(locale)}
+                  </Chip>
+                ) : null}
+                <Link.Icon />
+              </Link>
+            ) : (
+              <Link href="/single">
+                {t("backToOverview")}
+                <Link.Icon />
+              </Link>
+            )}
+          </div>
+        </div>
+        {latestLoading ? (
+          <JournalStoryListSkeleton showLeads={overview} />
+        ) : latestQuery.isError ? (
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>{t("latestFailed")}</Alert.Title>
+              <Alert.Description>{t("latestFailedHint")}</Alert.Description>
+            </Alert.Content>
+            <Button
+              isDisabled={latestQuery.isFetching}
+              variant="outline"
+              onPress={() => void latestQuery.refetch()}
+            >
+              {t("tryAgain")}
+            </Button>
+            {latestPage > 0 ? (
+              <Button
+                variant="secondary"
+                onPress={() =>
+                  updateArchiveSearch({
+                    page: latestPage === 1 ? undefined : String(latestPage),
+                    ...(!hasArchiveFilters && { view: "all" }),
+                  })
+                }
+              >
+                {t("previous")}
+              </Button>
+            ) : null}
+          </Alert>
+        ) : latestPool.length > 0 ? (
+          <div className="flex min-w-0 flex-col gap-4">
+            <JournalStoryList posts={latestPool} showLeads={overview} />
+            {!overview && (
+              <LatestPagination
+                page={latestPage + 1}
+                pages={Math.max(1, latestData?.totalPages ?? 1)}
+                isDisabled={latestQuery.isFetching}
+                onPageChange={(page) => {
+                  updateQuery(
+                    {
+                      page: page <= 1 ? undefined : String(page),
+                      ...(!hasArchiveFilters && { view: "all" }),
+                    },
+                    { pathname: "/single", scroll: true }
+                  );
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <EmptyState>
+            <EmptyState.Header>
+              <EmptyState.Title>
+                {t(hasArchiveFilters ? "noResultsTitle" : "emptyTitle")}
+              </EmptyState.Title>
+              <EmptyState.Description>
+                {t(hasArchiveFilters ? "noResultsDescription" : "emptyDescription")}
+              </EmptyState.Description>
+            </EmptyState.Header>
+          </EmptyState>
+        )}
+      </section>
+      {overview ? <JournalTopics topics={topics} isLoading={facetsQuery.isLoading} /> : null}
+      <ContinueReading entries={libraryQuery.data?.continueReading ?? []} />
+      {overview ? (
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <Collections
             readingPicks={readingPicks}
-            topicStories={topicStories}
-            isLoading={facetsQuery.isLoading}
+            columns={(columnsQuery.data ?? []).filter(
+              (c) => c.isPublished && (c.postsCount > 0 || c.posts.length > 0)
+            )}
           />
         </Suspense>
       ) : null}
-
-      <div className="flex min-w-0 flex-col gap-12 sm:gap-16">
-        <div className="flex min-w-0 flex-col gap-11 sm:gap-14">
-          <section
-            aria-labelledby="latest-title"
-            aria-busy={latestLoading || latestQuery.isFetching}
-            className="relative flex min-w-0 flex-col gap-4"
-          >
-            <div className="flex items-baseline justify-between gap-4">
-              <Typography
-                id="latest-title"
-                type="h2"
-                className="min-w-0 scroll-mt-20 wrap-anywhere"
-              >
-                {normalizedQuery
-                  ? t("searchResults")
-                  : selectedCategoryId
-                    ? (categories.find((category) => category.id === selectedCategoryId)?.name ??
-                      t("latest"))
-                    : t("latest")}
-              </Typography>
-              <div className="flex shrink-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
-                {!latestLoading && !latestQuery.isError ? (
-                  <Typography aria-live="polite" type="body-xs">
-                    {t("indexArticleCount", { count: essayCount })}
-                  </Typography>
-                ) : null}
-                {!hasArchiveFilters ? <Link href="/archive">{t("viewArchive")}</Link> : null}
-              </div>
-            </div>
-            {latestLoading ? (
-              <JournalStoryListSkeleton />
-            ) : latestQuery.isError ? (
-              <Alert status="danger">
-                <Alert.Indicator />
-                <Alert.Content>
-                  <Alert.Title>{t("latestFailed")}</Alert.Title>
-                  <Alert.Description>{t("latestFailedHint")}</Alert.Description>
-                </Alert.Content>
-                <Button
-                  isDisabled={latestQuery.isFetching}
-                  variant="outline"
-                  onPress={() => void latestQuery.refetch()}
-                >
-                  {t("tryAgain")}
-                </Button>
-                {latestPage > 0 ? (
-                  <Button
-                    variant="secondary"
-                    onPress={() =>
-                      updateArchiveSearch({
-                        page: latestPage === 1 ? undefined : String(latestPage),
-                      })
-                    }
-                  >
-                    {t("previous")}
-                  </Button>
-                ) : null}
-              </Alert>
-            ) : latestPool.length > 0 ? (
-              <div className="flex min-w-0 flex-col gap-4">
-                <JournalStoryList
-                  posts={latestPool}
-                  showLeads={!hasArchiveFilters && latestPage === 0}
-                />
-                <LatestPagination
-                  page={latestPage + 1}
-                  pages={Math.max(1, latestData?.totalPages ?? 1)}
-                  isDisabled={latestQuery.isFetching}
-                  onPageChange={(page) => {
-                    updateQuery(
-                      { page: page <= 1 ? undefined : String(page) },
-                      { pathname: "/single", scroll: true }
-                    );
-                  }}
-                />
-              </div>
-            ) : (
-              <EmptyState>
-                <EmptyState.Header>
-                  <EmptyState.Title>
-                    {t(hasArchiveFilters ? "noResultsTitle" : "emptyTitle")}
-                  </EmptyState.Title>
-                  <EmptyState.Description>
-                    {t(hasArchiveFilters ? "noResultsDescription" : "emptyDescription")}
-                  </EmptyState.Description>
-                </EmptyState.Header>
-              </EmptyState>
-            )}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
-              ref={discoveryRef}
-            />
-          </section>
-
-          <ContinueReading entries={libraryQuery.data?.continueReading ?? []} />
-
-          {!hasArchiveFilters ? (
-            <ColumnDecks
-              columns={(columnsQuery.data ?? []).filter((column) => column.isPublished)}
-            />
-          ) : null}
-        </div>
-
-        {!hasArchiveFilters && hasDiscoveryRail ? (
-          <aside
-            aria-label={t("exploreWriting")}
-            className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]"
-          >
-            <Typography type="h2" className="sr-only">
-              {t("exploreWriting")}
+      <div ref={discoveryRef} className="flex min-w-0 flex-col gap-8">
+        {overview && (extraFeatured.length > 0 || mostRead.length + trending.length > 0) ? (
+          <section className="flex min-w-0 flex-col gap-5" aria-labelledby="more-reading-title">
+            <Typography type="h2" id="more-reading-title" className="text-2xl sm:text-3xl">
+              {t("moreReading")}
             </Typography>
-            {mostRead.length + trending.length > 0 ? (
-              <div className="min-w-0">
-                <AttentionCard mostRead={mostRead} trending={trending} />
-              </div>
-            ) : null}
-            {tags.length > 0 ? (
-              <div className="min-w-0">
-                <TagList tags={tags} />
-              </div>
-            ) : null}
-            {archives.length > 0 ? (
-              <div className="min-w-0">
-                <YearList archives={archives} />
-              </div>
-            ) : null}
-          </aside>
+            <div className="grid min-w-0 gap-8 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] lg:gap-16">
+              <MoreFeaturedStories posts={extraFeatured} />
+              <AttentionCard mostRead={mostRead} trending={trending} />
+            </div>
+          </section>
         ) : null}
-      </div>
+        {overview && featuredQuery.isError ? (
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>{t("featuredUnavailable")}</Alert.Title>
+              <Alert.Description>{t("featuredUnavailableHint")}</Alert.Description>
+            </Alert.Content>
+            <Button variant="outline" onPress={() => void featuredQuery.refetch()}>
+              {t("tryAgain")}
+            </Button>
+          </Alert>
+        ) : null}
 
-      {!hasArchiveFilters && featuredQuery.isError ? (
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>{t("featuredUnavailable")}</Alert.Title>
-            <Alert.Description>{t("featuredUnavailableHint")}</Alert.Description>
-          </Alert.Content>
-          <Button variant="outline" onPress={() => void featuredQuery.refetch()}>
-            {t("tryAgain")}
-          </Button>
-        </Alert>
-      ) : null}
-
-      {!hasArchiveFilters && extraFeatured.length > 0 ? (
-        <MoreFeaturedStories posts={extraFeatured} />
-      ) : null}
-
-      <div className="flex flex-col gap-4">
         <Separator />
-        <nav aria-label={t("browseArchive")} className="flex flex-wrap gap-x-5 gap-y-2">
+        {overview && tags.length ? <TagList tags={tags.slice(0, 10)} /> : null}
+        <nav
+          aria-label={t("browseArchive")}
+          className="flex flex-wrap items-center gap-x-5 gap-y-3"
+        >
+          <Link href="/archive">{t("viewArchive")}</Link>
+          <YearList archives={archives} />
           <Link href="/single/categories">{t("topics")}</Link>
           <Link href="/single/authors">{t("authors")}</Link>
           <Link href="/library">{t("library")}</Link>
@@ -545,7 +525,7 @@ function AttentionCard({ mostRead, trending }: { mostRead: Story[]; trending: St
   if (!active) return null;
 
   return (
-    <Card variant="transparent" className="min-w-0">
+    <Card variant="transparent" className="min-w-0 p-0">
       <Card.Header className="flex-row flex-wrap items-center justify-between gap-3">
         <Segment
           aria-label={t("attention")}
@@ -572,7 +552,7 @@ function AttentionCard({ mostRead, trending }: { mostRead: Story[]; trending: St
             if (post) router.push(journalStoryHref(post));
           }}
         >
-          {active.posts.slice(0, 6).map((post, index) => {
+          {active.posts.slice(0, 4).map((post, index) => {
             const title = post.title || t("untitledStory");
             const category = post.category?.name;
 
@@ -583,9 +563,11 @@ function AttentionCard({ mostRead, trending }: { mostRead: Story[]; trending: St
                 id={journalStoryKey(post)}
                 textValue={title}
               >
-                <span className="w-4 shrink-0">{index + 1}</span>
+                <span className="w-4 shrink-0 tabular-nums">{index + 1}</span>
                 <span className="flex min-w-0 flex-col">
-                  <Label className="line-clamp-2 w-full whitespace-normal">{title}</Label>
+                  <Label className="line-clamp-2 w-full wrap-anywhere whitespace-normal">
+                    {title}
+                  </Label>
                   <Description>
                     {category ? `${category} · ` : null}
                     <NumberValue locale={locale} notation="compact" value={post.views ?? 0}>
@@ -605,7 +587,6 @@ function AttentionCard({ mostRead, trending }: { mostRead: Story[]; trending: St
 function YearList({ archives }: { archives: Array<ArchiveFacet & { year: number }> }) {
   const t = useTranslations("Journal");
   const locale = useLocale();
-  const router = useRouter();
   const years = [
     ...archives
       .reduce((totals, facet) => {
@@ -619,29 +600,16 @@ function YearList({ archives }: { archives: Array<ArchiveFacet & { year: number 
 
   if (years.length === 0) return null;
 
-  return (
-    <Card variant="transparent" className="min-w-0">
-      <Card.Header>
-        <Card.Title>{t("years")}</Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <ListBox
-          aria-label={t("years")}
-          selectionMode="none"
-          onAction={(key) => router.push(`/single/years/${key}`)}
-        >
-          {years.map(([year, count]) => (
-            <ListBox.Item key={year} id={String(year)} textValue={String(year)}>
-              <Label>{year}</Label>
-              <Chip className="ms-auto shrink-0" size="sm" variant="soft">
-                {count.toLocaleString(locale)}
-              </Chip>
-            </ListBox.Item>
-          ))}
-        </ListBox>
-      </Card.Content>
-    </Card>
-  );
+  return years.map(([year, count]) => (
+    <Link
+      key={year}
+      href={`/single/years/${year}`}
+      aria-label={t("yearEssays", { year, count: count.toLocaleString(locale) })}
+      className="tabular-nums"
+    >
+      {year}
+    </Link>
+  ));
 }
 
 function TagList({ tags }: { tags: Array<TagFacet & { id: number; name: string }> }) {
@@ -651,7 +619,7 @@ function TagList({ tags }: { tags: Array<TagFacet & { id: number; name: string }
   if (tags.length === 0) return null;
 
   return (
-    <Card variant="transparent" className="min-w-0">
+    <Card variant="transparent" className="min-w-0 p-0">
       <Card.Header className="flex-row items-center justify-between">
         <Card.Title>{t("tags")}</Card.Title>
         <Link href="/single/tags">{t("allTags")}</Link>
@@ -686,7 +654,7 @@ function TagList({ tags }: { tags: Array<TagFacet & { id: number; name: string }
 function StoryLinks({ posts }: { posts: Story[] }) {
   const t = useTranslations("Journal");
   return (
-    <ul className="flex min-w-0 list-none flex-col gap-2">
+    <ul className="flex min-w-0 list-none flex-col gap-4">
       {posts.map((post) => (
         <li key={journalStoryKey(post)} className="min-w-0">
           <Link className="w-full justify-between gap-3" href={journalStoryHref(post)}>
@@ -699,12 +667,47 @@ function StoryLinks({ posts }: { posts: Story[] }) {
   );
 }
 
+function Collections({
+  columns,
+  readingPicks,
+}: {
+  columns: ColumnResponse[];
+  readingPicks: Promise<JournalReadingPick[]> | null;
+}) {
+  const t = useTranslations("Journal");
+  const picks = readingPicks ? use(readingPicks) : [];
+  if (!picks.length && !columns.length) return null;
+  return (
+    <section aria-labelledby="columns-title" className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <Typography id="columns-title" type="h2" className="text-2xl sm:text-3xl">
+          {t(
+            !picks.length ? "indexColumns" : !columns.length ? "readingPicks.title" : "collections"
+          )}
+        </Typography>
+        {columns.length > 0 && (
+          <Link href="/columns">
+            {t("viewAllColumns")}
+            <Link.Icon />
+          </Link>
+        )}
+      </div>
+      <div
+        className={`grid min-w-0 gap-5 ${picks.length && columns.length ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`}
+      >
+        {picks.length > 0 && <JournalReadingCard picks={picks} />}
+        {columns.length > 0 && <ColumnDecks columns={columns} />}
+      </div>
+    </section>
+  );
+}
+
 function ColumnDecks({ columns }: { columns: ColumnResponse[] }) {
   const t = useTranslations("Journal");
   const locale = useLocale();
-  const decks = columns.filter((column) => column.postsCount > 0 || column.posts.length > 0);
-  const [selected, setSelected] = useState<Key>(decks[0]?.slug ?? "");
-  const active = decks.find((column) => column.slug === selected) ?? decks[0];
+
+  const [selected, setSelected] = useState<Key>(columns[0]?.slug ?? "");
+  const active = columns.find((column) => column.slug === selected) ?? columns[0];
   const detail = useGetPublicColumnBySlugQuery(active?.slug ?? "", { skip: !active });
   if (!active) return null;
 
@@ -717,17 +720,8 @@ function ColumnDecks({ columns }: { columns: ColumnResponse[] }) {
     );
 
   return (
-    <section aria-labelledby="columns-title" className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <Typography id="columns-title" type="h2">
-          {t("indexColumns")}
-        </Typography>
-        <Link href="/columns">
-          {t("viewAllColumns")}
-          <Link.Icon />
-        </Link>
-      </div>
-      {decks.length > 1 ? (
+    <Card className="min-w-0 gap-4 sm:p-6">
+      {columns.length > 1 ? (
         <ScrollShadow hideScrollBar orientation="horizontal">
           <Segment
             aria-label={t("indexColumns")}
@@ -735,7 +729,7 @@ function ColumnDecks({ columns }: { columns: ColumnResponse[] }) {
             selectedKey={active.slug}
             onSelectionChange={setSelected}
           >
-            {decks.map((deck) => (
+            {columns.map((deck) => (
               <Segment.Item id={deck.slug} key={deck.slug}>
                 {deck.name}
               </Segment.Item>
@@ -743,48 +737,84 @@ function ColumnDecks({ columns }: { columns: ColumnResponse[] }) {
           </Segment>
         </ScrollShadow>
       ) : null}
-      <Card variant="secondary">
-        <Card.Header>
-          <Card.Title>{column.name || t("untitledColumn")}</Card.Title>
-          {column.description ? <Card.Description>{column.description}</Card.Description> : null}
-          <Typography type="body-xs" color="muted">
-            {[
-              t("essays", { count: column.postsCount.toLocaleString(locale) }),
-              updated ? t("updated", { date: formatJournalDate(updated, locale, "") }) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Typography>
-        </Card.Header>
-        {column.posts.length > 0 ? (
-          <Card.Content>
-            <Separator />
-            <StoryLinks posts={column.posts.slice(0, 4)} />
-          </Card.Content>
-        ) : detail.isLoading ? (
-          <Skeleton className="h-16 w-full" aria-label={t("loadingStories")} />
+
+      <Card.Header className="gap-2">
+        {columns.length === 1 && (
+          <Card.Title className="text-lg wrap-anywhere">
+            {column.name || t("untitledColumn")}
+          </Card.Title>
+        )}
+        {column.description ? (
+          <Card.Description className="text-foreground/80 line-clamp-3 wrap-anywhere">
+            {column.description}
+          </Card.Description>
         ) : null}
-        <Card.Footer>
-          <Link href={"/columns/" + encodeURIComponent(column.slug)}>
-            {t("viewColumn")}
-            <Link.Icon />
-          </Link>
-        </Card.Footer>
-      </Card>
-    </section>
+        <Typography type="body-xs" color="muted">
+          {[
+            t("essays", { count: column.postsCount.toLocaleString(locale) }),
+            updated ? t("updated", { date: formatJournalDate(updated, locale, "") }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Typography>
+      </Card.Header>
+      {column.posts.length > 0 ? (
+        <Card.Content className="gap-4">
+          <Separator />
+          <StoryLinks posts={column.posts.slice(0, 2)} />
+        </Card.Content>
+      ) : detail.isLoading ? (
+        <Skeleton className="h-16 w-full" aria-label={t("loadingStories")} />
+      ) : null}
+      <Card.Footer>
+        <Link href={"/columns/" + encodeURIComponent(column.slug)}>
+          {t("viewColumn")}
+          <Link.Icon />
+        </Link>
+      </Card.Footer>
+    </Card>
   );
 }
 
 function MoreFeaturedStories({ posts }: { posts: Story[] }) {
+  const [expanded, setExpanded] = useState(false);
   const t = useTranslations("Journal");
   if (posts.length === 0) return null;
 
   return (
     <section aria-labelledby="featured-band-title" className="flex min-w-0 flex-col gap-3">
-      <Typography id="featured-band-title" type="h2">
-        {t("moreFeaturedStories")}
-      </Typography>
-      <StoryLinks posts={posts.slice(0, 12)} />
+      <div className="flex items-center justify-between gap-4">
+        <Typography id="featured-band-title" type="h3" className="text-lg">
+          {t("featuredStories")}
+        </Typography>
+        {posts.length > 4 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={expanded}
+            onPress={() => setExpanded(!expanded)}
+          >
+            {t(expanded ? "showLess" : "moreFeaturedStories")}
+          </Button>
+        )}
+      </div>
+      <ul className="flex min-w-0 flex-col gap-4">
+        {posts.slice(0, expanded ? posts.length : 4).map((post) => (
+          <li key={journalStoryKey(post)}>
+            <Link href={journalStoryHref(post)} className="flex w-full justify-between gap-4">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="line-clamp-2 wrap-anywhere">
+                  {post.title || t("untitledStory")}
+                </span>
+                {post.category?.name && (
+                  <span className="text-muted text-sm wrap-anywhere">{post.category.name}</span>
+                )}
+              </span>
+              <Link.Icon />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

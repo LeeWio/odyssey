@@ -9,7 +9,8 @@ test("reading picks switch locally with stable layout and current reading metada
   const card = page.getByTestId("journal-reading-picks");
   const group = card.getByRole("radiogroup", { name: "Reading picks" });
   const initialWidth = (await card.boundingBox())!.width;
-  expect(initialWidth).toBeLessThanOrEqual(448);
+  expect(initialWidth).toBeLessThanOrEqual(1216);
+  expect(initialWidth).toBeLessThanOrEqual(page.viewportSize()!.width - 32);
   await expect(group.getByRole("radio", { name: "Series" })).toBeChecked();
   await expect(card.getByText("9 chapters")).toBeVisible();
   await expect(card.getByRole("link", { name: "Series contents" })).toHaveAttribute(

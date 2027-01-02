@@ -11,3 +11,10 @@ export function parseJournalQuery(get: (key: string) => string | null) {
     size: JOURNAL_PAGE_SIZE,
   };
 }
+
+export function parseJournalView(get: (key: string) => string | null) {
+  const query = parseJournalQuery(get);
+  const showOverview =
+    !query.keyword && !query.categoryId && query.page === 0 && get("view") !== "all";
+  return { showOverview, query: showOverview ? { ...query, size: 2 } : query };
+}

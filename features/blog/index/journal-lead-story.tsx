@@ -26,7 +26,7 @@ export function JournalLeadStory({ post }: { post: PostDigestResponse }) {
       aria-label={title}
       data-testid="journal-lead-story"
       data-theme={art.dark ? "dark" : "light"}
-      className="group/story text-foreground @container isolate h-full min-h-68 min-w-0 gap-5 overflow-hidden p-0 data-[theme=light]:[--foreground:var(--color-slate-900)] xl:min-h-72"
+      className="group/story text-foreground @container isolate h-full min-h-68 min-w-0 gap-5 overflow-hidden p-0 data-[theme=light]:[--foreground:var(--color-slate-900)] lg:min-h-80 xl:min-h-88"
     >
       <JournalArtwork art={art} />
       <Card.Header className="flex-row items-center gap-3 px-5 pt-5 sm:px-6 sm:pt-6 xl:px-8">
@@ -42,9 +42,9 @@ export function JournalLeadStory({ post }: { post: PostDigestResponse }) {
         <ArticleCardActions compact directSave post={post} href={href} />
       </Card.Header>
       <Card.Content className="justify-center gap-3 px-5 sm:px-6 xl:px-8">
-        <Card.Title className="max-w-[97%] text-[1.375rem] leading-tight text-balance wrap-anywhere @lg:min-h-[2.5em] @lg:max-w-[82%] @lg:text-[1.75rem] @2xl:text-[2rem]">
+        <Card.Title className="max-w-[97%] text-[1.375rem] leading-tight text-balance wrap-anywhere @lg:max-w-[82%] @lg:text-[1.75rem] @2xl:text-[2rem]">
           <Link
-            className="text-foreground static line-clamp-3 w-full font-bold after:absolute after:inset-0 @lg:line-clamp-2"
+            className="text-foreground static line-clamp-3 w-full font-bold after:absolute after:inset-0 @lg:line-clamp-3"
             href={href}
           >
             {title}
