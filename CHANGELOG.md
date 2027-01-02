@@ -26,6 +26,13 @@
 
 * **search:** restyle palette scopes and reveal results ([1c33e72](https://github.com/LeeWio/odyssey/commit/1c33e72be38bef32b69c0cf87809fa33237d6294))
 
+## [1.309.0](https://github.com/LeeWio/odyssey/compare/v1.308.0...v1.309.0) (2027-01-02)
+
+
+### Features
+
+* **journal:** organize the journal by topic, series and month ([#382](https://github.com/LeeWio/odyssey/issues/382)) ([5a7d925](https://github.com/LeeWio/odyssey/commit/5a7d92572d8b330e777c77ec6048953427d12216))
+
 ## [1.308.0](https://github.com/LeeWio/odyssey/compare/v1.307.0...v1.308.0) (2026-12-31)
 
 
