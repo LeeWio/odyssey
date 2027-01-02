@@ -1,19 +1,8 @@
 "use client";
 
-import { Card, Link, Separator, Skeleton, Typography } from "@heroui/react";
+import { Link, Skeleton, Typography } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { use } from "react";
-
-import type { JournalReadingPick, JournalTopicStories } from "@/lib/features/post/server";
-
-import { JournalReadingCard } from "./journal-reading-card";
-
-import { journalStoryHref, journalStoryKey } from "./journal-story";
-
-export const JOURNAL_TOPIC_GRID = "grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3";
-const READING_GRID =
-  "grid min-w-0 gap-4 sm:grid-cols-[minmax(0,min(28rem,calc((100%_-_1rem)/2)))_minmax(0,1fr)] min-[72rem]:grid-cols-[minmax(0,min(28rem,32%))_repeat(3,minmax(0,1fr))]";
+import { useId } from "react";
 
 export type JournalTopic = {
   id: number;
@@ -22,165 +11,96 @@ export type JournalTopic = {
   count?: number;
 };
 
-export function journalTopicArtwork(slug?: string | null) {
-  if (slug?.includes("product")) {
-    return "/journal/topic-product.webp";
-  }
-  if (slug && /tech|engineer|devops|software|hardware/i.test(slug)) {
-    return "/journal/topic-engineering.webp";
-  }
-  if (slug && /thought|note|life|personal|essay/i.test(slug)) {
-    return "/journal/topic-notes.webp";
-  }
-  return "/journal/topic-design.webp";
-}
-
-function TopicCard({
-  topic,
-  inReadingGrid,
-  posts,
-  isLoading,
-}: {
-  topic: JournalTopic;
-  inReadingGrid: boolean;
-  posts: JournalTopicStories[number];
-  isLoading: boolean;
-}) {
-  const t = useTranslations("Journal");
-  const href = `/single/categories/${encodeURIComponent(topic.slug)}`;
-  const browse = (
-    <Link href={href} aria-label={t("browseCategory", { name: topic.name })}>
-      {t("browseTopic")}
-      <Link.Icon />
-    </Link>
-  );
-
+// Rotate translucent leaves around an off-centre axis. Each topic keeps its own
+// silhouette and ink across page loads, regardless of the order of the facets.
+function TopicMark({ id }: { id: number }) {
+  const gradient = useId();
+  const hue = (id * 97.43 + 10) % 360;
+  const petals = 5 + ((id * 7) % 12);
+  const radius = (id * 13) % 18;
+  const tilt = (id * 53) % 76;
+  const width = 10 + ((id * 31) % 28);
   return (
-    <Card role="article" aria-label={topic.name} className="min-w-0">
-      <Card.Header
-        className={`grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-3 ${
-          inReadingGrid
-            ? "sm:grid-cols-[4rem_minmax(0,1fr)] min-[72rem]:grid-cols-[3rem_minmax(0,1fr)] xl:grid-cols-[4.5rem_minmax(0,1fr)]"
-            : "sm:grid-cols-1 sm:items-start"
-        }`}
-      >
-        <div
-          className={
-            inReadingGrid
-              ? "relative aspect-[6/5] min-w-0"
-              : "relative aspect-[6/5] min-w-0 sm:aspect-[2.5]"
-          }
-        >
-          <Image
-            src={journalTopicArtwork(topic.slug)}
-            alt=""
-            fill
-            sizes={
-              inReadingGrid
-                ? "(min-width: 1280px) 72px, (min-width: 1152px) 48px, (min-width: 640px) 64px, 40vw"
-                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 40vw"
-            }
-            className="object-cover"
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <Typography type="h3" className="wrap-anywhere">
-            {topic.name}
-          </Typography>
-          {topic.count != null ? (
-            <Typography type="body-sm">{t("indexArticleCount", { count: topic.count })}</Typography>
-          ) : null}
-          <div className="sm:hidden">{browse}</div>
-        </div>
-      </Card.Header>
-      {posts.length > 0 || isLoading ? (
-        <Card.Content className="min-w-0">
-          <Separator />
-          {isLoading ? (
-            <div role="status" aria-label={t("loadingStories")} className="flex flex-col gap-2">
-              <Skeleton className="h-4 w-4/5" />
-              <Skeleton className="h-4 w-3/5" />
-            </div>
-          ) : (
-            <ul className="flex min-w-0 flex-col gap-1">
-              {posts.map((post) => (
-                <li
-                  key={journalStoryKey(post)}
-                  className="min-w-0 not-first:hidden sm:not-first:list-item"
-                >
-                  <Link href={journalStoryHref(post)} className="w-full justify-between gap-2">
-                    <span className="min-w-0 wrap-anywhere">
-                      {post.title || t("untitledStory")}
-                    </span>
-                    <Link.Icon />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card.Content>
-      ) : null}
-      <Card.Footer className="mt-auto hidden sm:flex">{browse}</Card.Footer>
-    </Card>
+    <svg
+      aria-hidden="true"
+      viewBox="-50 -50 100 100"
+      className="size-14 shrink-0 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover/topic:rotate-12 sm:size-16"
+    >
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor={`oklch(91% 0.1 ${hue + 55})`} />
+          <stop offset=".45" stopColor={`oklch(71% 0.18 ${hue})`} />
+          <stop offset="1" stopColor={`oklch(42% 0.19 ${hue - 38})`} stopOpacity=".45" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: petals }, (_, i) => (
+        <rect
+          key={i}
+          x={-width / 2}
+          y="-44"
+          width={width}
+          height={34 + ((id * 7) % 19)}
+          rx={radius}
+          fill={`url(#${gradient})`}
+          fillOpacity=".82"
+          transform={`rotate(${(i * 360) / petals}) rotate(${tilt} 0 -23)`}
+        />
+      ))}
+    </svg>
   );
 }
 
 export function JournalTopics({
   topics,
-  readingPicks,
-  topicStories,
-  readingPicksPending = false,
   isLoading,
 }: {
   topics: JournalTopic[];
-  readingPicks?: Promise<JournalReadingPick[]> | null;
-  topicStories?: Promise<JournalTopicStories> | null;
-  readingPicksPending?: boolean;
   isLoading: boolean;
 }) {
   const t = useTranslations("Journal");
-  const picks = readingPicks ? use(readingPicks) : [];
-  const stories = topicStories ? use(topicStories) : {};
-  const showReadingPicks = readingPicksPending || picks.length > 0;
-  if (!showReadingPicks && !isLoading && topics.length === 0) return null;
-
-  const useReadingGrid = showReadingPicks && (topics.length === 3 || isLoading);
-
+  if (!isLoading && !topics.length) return null;
   return (
-    <section aria-labelledby="journal-topics-title" className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <Typography id="journal-topics-title" type="h2">
-          {t(showReadingPicks ? "discoverWriting" : "topicsHint")}
+    <section aria-labelledby="journal-topics-title" className="flex min-w-0 flex-col gap-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <Typography id="journal-topics-title" type="h2" className="text-2xl sm:text-3xl">
+          {t("topicDirectory")}
         </Typography>
-        <Link href="/single/categories">{t("allCategories")}</Link>
+        <Link href="/single/categories">
+          {t("allCategories")}
+          <Link.Icon />
+        </Link>
       </div>
-      <div
-        className={useReadingGrid ? READING_GRID : JOURNAL_TOPIC_GRID}
+      <nav
+        aria-labelledby="journal-topics-title"
         data-testid="journal-topics"
+        className="grid min-w-0 gap-x-8 gap-y-3 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-3 lg:gap-x-12"
       >
-        {readingPicksPending ? (
-          <Skeleton aria-hidden="true" className="min-h-84 w-full max-w-md min-[375px]:min-h-64" />
-        ) : picks.length > 0 ? (
-          <JournalReadingCard picks={picks} />
-        ) : null}
         {isLoading && !topics.length
-          ? [0, 1, 2].map((index) => (
-              <Skeleton
-                key={index}
-                className={useReadingGrid ? "h-48 sm:h-64" : "h-48 sm:h-74"}
-                aria-hidden="true"
-              />
+          ? Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-16" aria-hidden="true" />
             ))
           : topics.map((topic) => (
-              <TopicCard
+              <Link
                 key={topic.id}
-                topic={topic}
-                inReadingGrid={useReadingGrid}
-                posts={stories[topic.id] ?? []}
-                isLoading={readingPicksPending}
-              />
+                href={`/single/categories/${encodeURIComponent(topic.slug)}`}
+                aria-label={t("browseCategory", { name: topic.name })}
+                className="group/topic flex w-full min-w-0 items-center gap-4 py-1"
+              >
+                <TopicMark id={topic.id} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-foreground text-lg font-semibold tracking-tight wrap-anywhere xl:text-xl">
+                    {topic.name}
+                  </span>
+                  {topic.count != null && (
+                    <span className="text-foreground/80 text-sm tabular-nums">
+                      {t("indexArticleCount", { count: topic.count })}
+                    </span>
+                  )}
+                </span>
+                <Link.Icon />
+              </Link>
             ))}
-      </div>
+      </nav>
     </section>
   );
 }

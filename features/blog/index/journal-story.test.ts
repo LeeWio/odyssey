@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatJournalDate,
+  groupJournalMonths,
   journalPageNumbers,
   journalStoryHref,
   journalStoryKey,
@@ -12,6 +13,20 @@ describe("journal stories", () => {
     expect(formatJournalDate("2026-10-01T04:43:43", "en", "Unknown")).toBe("Oct 1, 2026");
     expect(formatJournalDate("2026-10-01T04:43:43+08:00", "en", "Unknown")).toBe("Sep 30, 2026");
     expect(formatJournalDate("not-a-date", "en", "Unknown")).toBe("Unknown");
+  });
+
+  it("groups by the displayed UTC month and keeps each story in feed order", () => {
+    const posts = [
+      { publishedAt: "2026-11-01T00:03:00Z" },
+      { publishedAt: "2026-11-01T01:00:00+08:00" },
+      { createdAt: "2026-10-01T12:00:00" },
+      { publishedAt: "invalid" },
+    ];
+    expect(groupJournalMonths(posts, "en", "Unknown")).toEqual([
+      ["November 2026", [posts[0]]],
+      ["October 2026", [posts[1], posts[2]]],
+      ["Unknown", [posts[3]]],
+    ]);
   });
 
   it("links a story by slug and falls back to the index", () => {

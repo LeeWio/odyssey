@@ -40,7 +40,7 @@ const covers = {
 
 const MotionContent = motion.create(Card.Content);
 const MotionFooter = motion.create(Card.Footer);
-const supportingText = typographyVariants({ type: "body-sm", color: "muted" }).base();
+const supportingText = typographyVariants({ type: "body-sm" }).base();
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
@@ -96,7 +96,7 @@ function ReadingCover({
                 backgroundImage: [
                   `linear-gradient(180deg, transparent 18%, ${end} 93%)`,
                   `repeating-radial-gradient(ellipse at ${origin}, transparent 0 21px, rgb(${line} / 0.18) 22px, transparent 23px 28px)`,
-                  `radial-gradient(ellipse at ${origin}, rgb(${glow} / 0.60), transparent 69%)`,
+                  `radial-gradient(ellipse at ${origin}, rgb(${glow} / 0.40), transparent 69%)`,
                   `linear-gradient(145deg, ${start}, ${end})`,
                 ].join(", "),
               }}
@@ -171,7 +171,7 @@ function ReadingPane({
         <Typography id={headingId} type="h3" className="wrap-anywhere">
           {t(`${id}.title`)}
         </Typography>
-        <Card.Description>{t(`${id}.summary`)}</Card.Description>
+        <Card.Description className="text-foreground/85">{t(`${id}.summary`)}</Card.Description>
       </MotionContent>
       <MotionFooter
         className="row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-2"
@@ -213,7 +213,7 @@ export function JournalReadingCard({ picks }: { picks: JournalReadingPick[] }) {
       aria-labelledby={headingId}
       data-testid="journal-reading-picks"
       data-theme="dark"
-      className="relative isolate w-full max-w-md min-w-0"
+      className="relative isolate w-full min-w-0 sm:p-6"
     >
       <ReadingCover
         picks={picks}
